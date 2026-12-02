@@ -21,6 +21,7 @@ const notoSansKR = Noto_Sans_KR({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://www.destiny-tarot.kr'),
   title: '운명과 타로 - Destiny & Tarot',
   description: '타로 카드, 사주팔자, 오늘의 운세를 확인하세요. 당신의 운명을 알아보세요.',
   generator: 'v0.app',
@@ -59,6 +60,11 @@ export default function RootLayout({
   return (
     <html lang="ko" suppressHydrationWarning className="bg-[#1e0a3c]">
       <head>
+        {/*
+         * AdSense is injected here and ONLY here. The build-time injector
+         * (scripts/inject-adsense-head.mjs) was removed so the tag is never
+         * duplicated in served HTML. Keep this the single source of truth.
+         */}
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3800755907918334"

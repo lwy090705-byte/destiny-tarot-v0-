@@ -15,8 +15,31 @@ export type PiSessionPayload = PiVerifiedUser & {
   exp: number
 }
 
+/**
+ * Development-only fallback. NEVER used in production: without PI_SESSION_SECRET
+ * a signing key that is public in this repository would let anyone mint 30-day
+ * sessions (P0-2). Production fails closed instead.
+ */
+const DEV_SESSION_SECRET = 'dev-pi-session-secret-change-me'
+
+/** True when sessions can be signed/verified (production requires the env secret). */
+export function isPiSessionSecretConfigured(): boolean {
+  if (process.env.PI_SESSION_SECRET?.trim()) return true
+  return process.env.NODE_ENV !== 'production'
+}
+
 function sessionSecret(): string {
-  return process.env.PI_SESSION_SECRET ?? 'dev-pi-session-secret-change-me'
+  const configured = process.env.PI_SESSION_SECRET?.trim()
+  if (configured) return configured
+
+  if (process.env.NODE_ENV === 'production') {
+    // Fail closed: do not sign or verify anything with a known public key.
+    throw new Error(
+      '[pi-session] PI_SESSION_SECRET is required in production — refusing to use the development session key'
+    )
+  }
+
+  return DEV_SESSION_SECRET
 }
 
 function signBody(body: string): string {
@@ -69,11 +92,6 @@ export function verifyPiSessionToken(token: string | undefined): PiVerifiedUser 
  * Pi Browser WebViews often drop Set-Cookie; clients then send the token in a header.
  */
 export function readPiSessionFromRequest(request: NextRequest): PiVerifiedUser | null {
-  const fromCookie = verifyPiSessionToken(
-    request.cookies.get(PI_SESSION_COOKIE)?.value
-  )
-  if (fromCookie) return fromCookie
-
   const auth = request.headers.get('authorization')?.trim() ?? ''
   const bearer = /^bearer\s+/i.test(auth)
     ? auth.replace(/^bearer\s+/i, '').trim()
@@ -81,7 +99,21 @@ export function readPiSessionFromRequest(request: NextRequest): PiVerifiedUser |
   const headerToken =
     request.headers.get(PI_SESSION_HEADER)?.trim() || bearer || ''
 
-  return verifyPiSessionToken(headerToken || undefined)
+  try {
+    const fromCookie = verifyPiSessionToken(
+      request.cookies.get(PI_SESSION_COOKIE)?.value
+    )
+    if (fromCookie) return fromCookie
+
+    return verifyPiSessionToken(headerToken || undefined)
+  } catch (err) {
+    // Missing/invalid signing configuration in production (fail closed → no session).
+    console.error(
+      '[pi-session] session verification unavailable',
+      err instanceof Error ? err.message : 'error'
+    )
+    return null
+  }
 }
 
 export async function verifyPiAccessToken(

@@ -1,7 +1,7 @@
 /**
- * Client helper: bind app nickname → verified Pi session uid via server.
- * POST /api/profile/link-pi → UPDATE profiles SET pi_uid = session.uid WHERE nickname = …
- * Never puts nicknames into MASTER_PI_UIDS — only the returned pi_uid may be copied there.
+ * Client helper: bind a verified Pi session uid to an app nickname via the server.
+ * POST /api/profile/link-pi → binds profiles.pi_uid (server-side ownership rules).
+ * Never sends a nickname as authorization; only the signed Pi session travels.
  */
 import { piAuthFetch } from '@/lib/pi-session-client'
 
@@ -42,7 +42,7 @@ export async function linkPiToAppNickname(nickname: string): Promise<LinkPiResul
       const res = await piAuthFetch('/api/profile/link-pi', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nickname: nick }),
+        body: JSON.stringify({ nickname: nick, createIfMissing: true }),
       })
       let payload: {
         ok?: boolean

@@ -7,6 +7,7 @@ import {
   KST_TIMEZONE,
 } from '@/lib/kst-date'
 import { cachedFetch, invalidateCachedFetch } from '@/lib/supabase-request-cache'
+import { piAuthHeaders } from '@/lib/pi-session-client'
 
 export type VisitLogRow = {
   user_code: string | null
@@ -165,17 +166,14 @@ function parseVisitStatsPayload(raw: unknown): VisitStats | null {
   }
 }
 
-/** Server API: 대질주 nickname query OR optional Pi operator. */
-async function fetchVisitStatsViaServerApi(
-  requesterNickname?: string
-): Promise<VisitStats | null> {
+/** Server API: verified Pi operator session only (uid-based, no nickname query). */
+async function fetchVisitStatsViaServerApi(): Promise<VisitStats | null> {
   if (typeof window === 'undefined') return null
   try {
-    const nick = requesterNickname?.trim() ?? ''
-    const qs = nick ? `?nickname=${encodeURIComponent(nick)}` : ''
-    const res = await fetch(`/api/operator/visit-stats${qs}`, {
+    const res = await fetch('/api/operator/visit-stats', {
       method: 'GET',
       credentials: 'include',
+      headers: piAuthHeaders(),
       cache: 'no-store',
     })
     if (!res.ok) {
@@ -311,7 +309,7 @@ export async function fetchVisitStats(options: FetchVisitStatsOptions = {}): Pro
     cacheKey,
     async () => {
       try {
-        const apiStats = await fetchVisitStatsViaServerApi(options.requesterNickname)
+        const apiStats = await fetchVisitStatsViaServerApi()
         if (apiStats) {
           if (isDev) {
             console.log('[visit_stats] server API totals', { timezone: KST_TIMEZONE, ...apiStats })

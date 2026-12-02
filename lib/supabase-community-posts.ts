@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase'
 import type { CommunityCategoryKey } from '@/lib/community-sample-posts'
+import { piAuthHeaders } from '@/lib/pi-session-client'
 
 export type CommunityPostRow = {
   id: string
@@ -219,11 +220,10 @@ export async function deleteCommunityPost(
     const res = await fetch('/api/community/post-mutate', {
       method: 'POST',
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
+      headers: piAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         action: 'delete',
         postId: id,
-        nickname: nickname?.trim() || undefined,
       }),
     })
     let payload: { error?: string; code?: string; reason?: string } = {}
@@ -274,11 +274,10 @@ export async function hideCommunityPost(
     const res = await fetch('/api/community/post-mutate', {
       method: 'POST',
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
+      headers: piAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         action: 'hide',
         postId: id,
-        nickname: by,
       }),
     })
     let payload: { error?: string; code?: string; reason?: string } = {}
@@ -325,11 +324,10 @@ export async function unhideCommunityPost(
     const res = await fetch('/api/community/post-mutate', {
       method: 'POST',
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
+      headers: piAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         action: 'unhide',
         postId: id,
-        nickname: nickname?.trim() || undefined,
       }),
     })
     let payload: { error?: string; code?: string; reason?: string } = {}

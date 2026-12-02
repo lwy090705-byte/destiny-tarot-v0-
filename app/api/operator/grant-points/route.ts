@@ -4,6 +4,7 @@ import {
   assertServiceRoleConfigured,
 } from '@/lib/operator-auth-server'
 import { createSupabaseAdmin } from '@/lib/supabase-admin'
+import { assertTrustedMutationRequest } from '@/lib/request-origin'
 
 export const runtime = 'nodejs'
 
@@ -11,15 +12,23 @@ type Body = {
   targetNickname?: string
   amount?: number
   reason?: string
-  /** App nickname of grantor — verified as 대질주 master in DB. */
-  grantedBy?: string
 }
 
 /**
  * POST /api/operator/grant-points
- * 대질주 + DB master (no Pi) OR optional Pi operator.
+ * Operator = verified Pi session (MASTER_PI_UIDS or linked master/operator profile).
+ * A nickname in the body is never accepted as authorization (P0-1).
  */
 export async function POST(request: NextRequest) {
+  const origin = assertTrustedMutationRequest(request)
+  if (!origin.ok) {
+    console.warn('[grant-points] origin rejected', { reason: origin.reason })
+    return NextResponse.json(
+      { error: origin.error, code: 'ORIGIN_REJECTED' },
+      { status: origin.status }
+    )
+  }
+
   const service = assertServiceRoleConfigured()
   if (!service.ok) {
     return NextResponse.json(
@@ -35,8 +44,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
   }
 
-  const grantedBy = body.grantedBy?.trim() ?? ''
-  const gate = await assertOperatorAccess(request, grantedBy)
+  const gate = await assertOperatorAccess(request)
   if (!gate.ok) {
     console.warn('[grant-points] denied', { status: gate.status, reason: gate.reason })
     return NextResponse.json(
@@ -102,7 +110,7 @@ export async function POST(request: NextRequest) {
       targetNickname: nick,
       amount,
       grantedBy: gate.label,
-      authKind: gate.kind,
+      authKind: 'pi',
     })
   } catch (err) {
     console.error('[grant-points]', err instanceof Error ? err.message : 'error')

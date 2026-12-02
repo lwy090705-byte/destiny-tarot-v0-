@@ -7,21 +7,31 @@ import {
 } from '@/lib/operator-auth-server'
 import { createSupabaseAdmin } from '@/lib/supabase-admin'
 import { canMutateCommunityContent } from '@/lib/community-mutate-auth'
+import { assertTrustedMutationRequest } from '@/lib/request-origin'
 
 export const runtime = 'nodejs'
 
 type Body = {
   action?: 'delete' | 'hide' | 'unhide'
   postId?: string
-  /** App nickname — required for 대질주 master path; verified against profiles. */
-  nickname?: string
 }
 
 /**
  * POST /api/community/post-mutate
- * A) 대질주 + DB master flags (no Pi), OR B) Pi operator, OR C) author Pi uid
+ * A) verified Pi operator (MASTER_PI_UIDS / linked master profile), or
+ * B) author of the post (session pi_uid === author's profile pi_uid).
+ * A nickname in the body is never authorization (P0-1, P0-7).
  */
 export async function POST(request: NextRequest) {
+  const origin = assertTrustedMutationRequest(request)
+  if (!origin.ok) {
+    console.warn('[post-mutate] origin rejected', { reason: origin.reason })
+    return NextResponse.json(
+      { error: origin.error, code: 'ORIGIN_REJECTED' },
+      { status: origin.status }
+    )
+  }
+
   const service = assertServiceRoleConfigured()
   if (!service.ok) {
     return NextResponse.json(
@@ -39,7 +49,6 @@ export async function POST(request: NextRequest) {
 
   const action = body.action
   const postId = body.postId?.trim()
-  const nickname = body.nickname?.trim() ?? ''
   if (!action || !postId) {
     return NextResponse.json(
       { error: 'action and postId required' },
@@ -47,16 +56,15 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  const operator = await assertOperatorAccess(request, nickname)
-  const isDaejiljuMaster = operator.ok && operator.kind === 'daejilju'
-  const isPiOperator = operator.ok && operator.kind === 'pi'
+  const operator = await assertOperatorAccess(request)
+  const isPiOperator = operator.ok
   const session = requirePiSession(request)
 
   if (!operator.ok && !session) {
-    console.warn('[post-mutate] 401', { reason: operator.reason ?? 'no_session' })
+    console.warn('[post-mutate] 401', { reason: operator.reason })
     return NextResponse.json(
       {
-        error: 'Operator nickname or Pi session required',
+        error: 'Pi session required',
         code: 'AUTH_REQUIRED',
         reason: operator.reason,
       },
@@ -79,7 +87,6 @@ export async function POST(request: NextRequest) {
   const authorPiUid = await fetchAuthorPiUidByNickname(author)
 
   const gate = canMutateCommunityContent({
-    isDaejiljuMaster,
     isPiOperator,
     sessionPiUid: session?.uid ?? '',
     authorPiUid,
@@ -89,7 +96,6 @@ export async function POST(request: NextRequest) {
     console.warn('[post-mutate] 403', {
       reason: gate.reason,
       operatorReason: operator.ok ? null : operator.reason,
-      isDaejiljuMaster,
       isPiOperator,
     })
     return NextResponse.json(
@@ -102,12 +108,11 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  const isOperator = isDaejiljuMaster || isPiOperator
   const hiddenByLabel =
-    nickname || (operator.ok ? operator.label : session?.username) || 'operator'
+    (operator.ok ? operator.label : null) || session?.username || 'operator'
 
   if (action === 'hide' || action === 'unhide') {
-    if (!isOperator) {
+    if (!isPiOperator) {
       return NextResponse.json(
         { error: 'Only operators can hide/unhide posts', code: 'FORBIDDEN' },
         { status: 403 }

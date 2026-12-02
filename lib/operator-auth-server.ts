@@ -5,7 +5,21 @@ import {
   isUidInMasterList,
   parseMasterPiUidsEnv,
 } from '@/lib/community-mutate-auth'
-import { isMasterNickname, MASTER_NICKNAME, MASTER_ROLE } from '@/lib/master-role'
+
+/**
+ * Operator authorization (P0-1).
+ *
+ * A caller is an operator only when ALL of the following hold:
+ *  - the request carries a Pi session signed by this server (cookie or
+ *    Authorization / X-Pi-Session header), and
+ *  - the session uid is listed in MASTER_PI_UIDS / OPERATOR_PI_UIDS (server
+ *    env), or a profiles row looked up BY THAT UID is flagged
+ *    is_master === true or role in (master, operator).
+ *
+ * Nicknames, request-body strings and client-side flags are never accepted as
+ * proof of identity. The previous nickname-only master shortcut has been
+ * removed entirely.
+ */
 
 /** Comma-separated Pi UIDs allowed as operators (server env only). Optional path. */
 export function masterPiUidsFromEnv(): string[] {
@@ -37,109 +51,39 @@ export function assertServiceRoleConfigured():
   return { ok: true }
 }
 
-/**
- * 대질주 master: app nickname === '대질주' AND profiles.role=master AND is_master=true.
- * Does NOT use pi_uid / MASTER_PI_UIDS.
- */
-export async function assertDaejiljuMaster(nickname: string | undefined | null): Promise<
-  | { ok: true; nickname: string }
-  | { ok: false; status: 403 | 503; error: string; reason: string }
-> {
-  const nick = (nickname ?? '').trim()
-  if (!isMasterNickname(nick)) {
-    return {
-      ok: false,
-      status: 403,
-      error: 'Not an operator',
-      reason: 'nickname_not_daejilju',
-    }
-  }
-
-  const service = assertServiceRoleConfigured()
-  if (!service.ok) {
-    return { ...service, reason: 'service_role_missing' }
-  }
-
-  try {
-    const admin = createSupabaseAdmin()
-    const { data, error } = await admin
-      .from('profiles')
-      .select('nickname, role, is_master')
-      .eq('nickname', MASTER_NICKNAME)
-      .limit(1)
-      .maybeSingle()
-
-    if (error) {
-      console.error('[operator] daejilju profile lookup failed', error.message)
-      return {
-        ok: false,
-        status: 503,
-        error: 'Profile lookup failed',
-        reason: 'profile_lookup_failed',
-      }
-    }
-
-    const role = String(data?.role ?? '')
-      .toLowerCase()
-      .trim()
-    const isDaejiljuMaster =
-      data != null &&
-      String(data.nickname).trim() === MASTER_NICKNAME &&
-      role === MASTER_ROLE &&
-      data.is_master === true
-
-    if (!isDaejiljuMaster) {
-      console.warn('[operator] daejilju denied — profile flags', {
-        reason: 'profile_not_master',
-        hasRow: Boolean(data),
-        role,
-        is_master: data?.is_master === true,
-      })
-      return {
-        ok: false,
-        status: 403,
-        error: 'Not an operator',
-        reason: 'profile_not_master',
-      }
-    }
-
-    return { ok: true, nickname: MASTER_NICKNAME }
-  } catch (err) {
-    console.error(
-      '[operator] daejilju assert error',
-      err instanceof Error ? err.message : 'error'
-    )
-    return {
-      ok: false,
-      status: 503,
-      error: 'Operator check failed',
-      reason: 'exception',
-    }
-  }
-}
+export type OperatorAccess =
+  | { ok: true; user: PiVerifiedUser; label: string }
+  | { ok: false; status: number; error: string; reason: string }
 
 /**
- * Optional Pi operator path (MASTER_PI_UIDS or linked pi_uid master).
- * Not used for 대질주.
+ * Verified Pi session → operator. No nickname path exists.
  */
 export async function assertOperatorSession(
   request: NextRequest
-): Promise<
-  | { ok: true; user: PiVerifiedUser }
-  | { ok: false; status: number; error: string }
-> {
+): Promise<OperatorAccess> {
   const user = requirePiSession(request)
   if (!user) {
-    return { ok: false, status: 401, error: 'Pi session required' }
+    return {
+      ok: false,
+      status: 401,
+      error: 'Pi session required',
+      reason: 'pi_session_required',
+    }
   }
 
+  // Server-env allow-list (uid only) — does not need a DB round trip.
   if (isUidInMasterList(user.uid, masterPiUidsFromEnv())) {
-    return { ok: true, user }
+    return { ok: true, user, label: user.username }
   }
 
   const service = assertServiceRoleConfigured()
   if (!service.ok) {
-    return service
+    return {
+      ok: false,
+      status: service.status,
+      error: service.error,
+      reason: 'service_role_missing',
+    }
   }
 
   try {
@@ -152,8 +96,13 @@ export async function assertOperatorSession(
       .maybeSingle()
 
     if (error) {
-      console.error('[operator] profile lookup failed')
-      return { ok: false, status: 500, error: 'Operator check failed' }
+      console.error('[operator] profile lookup failed', error.message)
+      return {
+        ok: false,
+        status: 500,
+        error: 'Operator check failed',
+        reason: 'profile_lookup_failed',
+      }
     }
 
     const role = String(data?.role ?? '').toLowerCase().trim()
@@ -163,75 +112,43 @@ export async function assertOperatorSession(
       (data.is_master === true || role === 'master' || role === 'operator')
 
     if (!allowed) {
-      return { ok: false, status: 403, error: 'Not an operator' }
+      console.warn('[operator] denied — no operator flags for session uid', {
+        reason: 'not_operator',
+        uidPrefix: `${user.uid.slice(0, 6)}…`,
+      })
+      return {
+        ok: false,
+        status: 403,
+        error: 'Not an operator',
+        reason: 'not_operator',
+      }
     }
 
-    return { ok: true, user }
+    return { ok: true, user, label: user.username }
   } catch (err) {
     console.error(
       '[operator] assert failed',
       err instanceof Error ? err.message : 'error'
     )
-    return { ok: false, status: 500, error: 'Operator check failed' }
+    return {
+      ok: false,
+      status: 500,
+      error: 'Operator check failed',
+      reason: 'exception',
+    }
   }
 }
 
-export type OperatorAccess =
-  | { ok: true; kind: 'daejilju'; label: string }
-  | { ok: true; kind: 'pi'; user: PiVerifiedUser; label: string }
-  | { ok: false; status: number; error: string; reason?: string }
-
 /**
- * A) 대질주 nickname + DB master flags (no Pi required), OR
- * B) Optional Pi MASTER_PI_UIDS / linked operator
+ * Backwards-compatible entry point. Operator access is Pi-session only;
+ * the second argument (nickname) is accepted but ignored so stale callers
+ * cannot reintroduce a nickname gate.
  */
 export async function assertOperatorAccess(
   request: NextRequest,
-  nickname?: string | null
+  _nickname?: string | null
 ): Promise<OperatorAccess> {
-  const dae = await assertDaejiljuMaster(nickname)
-  if (dae.ok) {
-    return { ok: true, kind: 'daejilju', label: dae.nickname }
-  }
-
-  const pi = await assertOperatorSession(request)
-  if (pi.ok) {
-    return {
-      ok: true,
-      kind: 'pi',
-      user: pi.user,
-      label: pi.user.username,
-    }
-  }
-
-  const hasNick = Boolean((nickname ?? '').trim())
-  const hasPi = Boolean(requirePiSession(request))
-
-  if (!hasNick && !hasPi) {
-    console.warn('[operator] denied — no nickname and no Pi session', {
-      reason: 'no_credentials',
-    })
-    return {
-      ok: false,
-      status: 401,
-      error: 'Operator nickname or Pi session required',
-      reason: 'no_credentials',
-    }
-  }
-
-  console.warn('[operator] denied', {
-    reason: dae.reason ?? 'not_operator',
-    piStatus: pi.status,
-    nicknameProvided: hasNick,
-    isDaejiljuNick: isMasterNickname(nickname),
-  })
-
-  return {
-    ok: false,
-    status: dae.status === 503 ? 503 : 403,
-    error: dae.error,
-    reason: dae.reason,
-  }
+  return assertOperatorSession(request)
 }
 
 /** Load profile linked to a Pi uid (service role). */

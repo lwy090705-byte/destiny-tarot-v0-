@@ -1,12 +1,13 @@
 /**
- * Community mutate auth unit tests (대질주 nickname + optional Pi).
+ * Community mutate auth unit tests — mirrors lib/community-mutate-auth.ts.
+ *
+ * Stage 1 (P0-1): nicknames are no longer an input. Operator access comes only
+ * from a verified Pi session (uid in MASTER_PI_UIDS or master/operator profile).
+ *
  * Usage: node scripts/verify-community-mutate-auth.mjs
  */
 
 function canMutateCommunityContent(input) {
-  if (input.isDaejiljuMaster) {
-    return { allowed: true, reason: 'daejilju_master' }
-  }
   if (input.isPiOperator) {
     return { allowed: true, reason: 'pi_operator' }
   }
@@ -19,31 +20,24 @@ function canMutateCommunityContent(input) {
   return { allowed: false, reason: 'denied' }
 }
 
-function isDaejiljuMaster(nickname, profile) {
-  return (
-    nickname === '대질주' &&
-    profile &&
-    profile.role === 'master' &&
-    profile.is_master === true
-  )
+function parseMasterPiUidsEnv(raw) {
+  if (!raw || !String(raw).trim()) return []
+  return String(raw)
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0)
+}
+
+function isUidInMasterList(uid, masterList) {
+  const u = String(uid || '').trim()
+  if (!u) return false
+  return masterList.includes(u)
 }
 
 const cases = [
   {
-    name: '대질주 master without Pi uid allowed',
+    name: 'pi operator (env/DB approved uid) deletes any post',
     input: {
-      isDaejiljuMaster: true,
-      isPiOperator: false,
-      sessionPiUid: '',
-      authorPiUid: null,
-    },
-    expectAllowed: true,
-    expectReason: 'daejilju_master',
-  },
-  {
-    name: 'pi operator deletes any post',
-    input: {
-      isDaejiljuMaster: false,
       isPiOperator: true,
       sessionPiUid: 'uid-op',
       authorPiUid: 'uid-other',
@@ -52,12 +46,24 @@ const cases = [
     expectReason: 'pi_operator',
   },
   {
-    name: 'forged nickname without DB master DENIED',
+    name: 'forged 대질주 nickname in body has no effect → DENIED',
     input: {
-      isDaejiljuMaster: false,
       isPiOperator: false,
       sessionPiUid: 'uid-attacker',
       authorPiUid: 'uid-victim',
+      // legacy callers may still send this; it must be ignored by the server
+      nickname: '대질주',
+      isDaejiljuMaster: true,
+    },
+    expectAllowed: false,
+    expectReason: 'denied',
+  },
+  {
+    name: 'anonymous request (no session uid) → DENIED',
+    input: {
+      isPiOperator: false,
+      sessionPiUid: '',
+      authorPiUid: null,
     },
     expectAllowed: false,
     expectReason: 'denied',
@@ -65,34 +71,12 @@ const cases = [
   {
     name: 'author matching pi_uid allowed',
     input: {
-      isDaejiljuMaster: false,
       isPiOperator: false,
       sessionPiUid: 'uid-author',
       authorPiUid: 'uid-author',
     },
     expectAllowed: true,
     expectReason: 'author_pi_uid',
-  },
-]
-
-const profileCases = [
-  {
-    name: '대질주 + master flags',
-    nickname: '대질주',
-    profile: { role: 'master', is_master: true },
-    expect: true,
-  },
-  {
-    name: '대질주 without master flags',
-    nickname: '대질주',
-    profile: { role: 'user', is_master: false },
-    expect: false,
-  },
-  {
-    name: '파이조아 never master via nickname',
-    nickname: '파이조아',
-    profile: { role: 'master', is_master: true },
-    expect: false,
   },
 ]
 
@@ -108,8 +92,29 @@ for (const c of cases) {
   }
 }
 
-for (const c of profileCases) {
-  const got = isDaejiljuMaster(c.nickname, c.profile)
+const envCases = [
+  {
+    name: 'env allow-list parses comma separated uids',
+    raw: ' uid-a , uid-b,,',
+    uid: 'uid-b',
+    expect: true,
+  },
+  {
+    name: 'empty env allow-list grants nothing',
+    raw: '',
+    uid: 'uid-a',
+    expect: false,
+  },
+  {
+    name: 'empty uid never matches',
+    raw: 'uid-a',
+    uid: '',
+    expect: false,
+  },
+]
+
+for (const c of envCases) {
+  const got = isUidInMasterList(c.uid, parseMasterPiUidsEnv(c.raw))
   if (got !== c.expect) {
     failed += 1
     console.error('FAIL', c.name, got)
