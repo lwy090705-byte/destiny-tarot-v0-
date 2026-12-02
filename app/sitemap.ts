@@ -11,6 +11,8 @@ type PublicRoute = {
 /** Public informational / feature routes (private screens are excluded). */
 const PUBLIC_ROUTES: PublicRoute[] = [
   { path: '/', changeFrequency: 'daily', priority: 1 },
+  { path: '/guide', changeFrequency: 'weekly', priority: 0.7 },
+  { path: '/tarot-guide', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/community', changeFrequency: 'daily', priority: 0.8 },
   { path: '/announcements', changeFrequency: 'weekly', priority: 0.6 },
   { path: '/business', changeFrequency: 'monthly', priority: 0.5 },
