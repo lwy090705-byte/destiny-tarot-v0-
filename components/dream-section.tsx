@@ -381,10 +381,6 @@ export function DreamSection() {
           </div>
         ) : null}
       </div>
-
-      <p className="text-[10px] text-center px-4" style={{ color: '#9ca3af' }}>
-        {t('dream.freeNotice')}
-      </p>
     </div>
   )
 }
