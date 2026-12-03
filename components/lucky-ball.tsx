@@ -135,13 +135,13 @@ export function LottoBall({
           <span
             className="relative flex items-center justify-center rounded-full"
             style={{
-              width: pill ? 'auto' : '66%',
-              height: pill ? '64%' : '66%',
+              width: pill ? 'auto' : size < 18 ? '72%' : '68%',
+              height: pill ? '64%' : size < 18 ? '72%' : '68%',
               maxWidth: pill ? '78%' : undefined,
               padding: pill ? '0 5px' : 0,
-              background: 'radial-gradient(circle at 38% 26%, #ffffff 0%, #fdfbf4 52%, #e7dfcd 100%)',
+              background: 'radial-gradient(circle at 38% 26%, #ffffff 0%, #fdfbf4 55%, #e4dbc8 100%)',
               boxShadow:
-                'inset 0 1px 2px rgba(0,0,0,0.26), inset 0 -1px 1px rgba(255,255,255,0.95), 0 0 1px rgba(0,0,0,0.22)',
+                'inset 0 1px 2px rgba(0,0,0,0.3), inset 0 -1px 1px rgba(255,255,255,0.95), 0 0 0 0.5px rgba(0,0,0,0.14)',
               color: palette.ink,
               fontSize: textSize,
               fontWeight: 900,
@@ -173,12 +173,12 @@ export function LottoBall({
         <span
           className="pointer-events-none absolute rounded-full"
           style={{
-            left: '16%',
-            top: '8%',
-            width: '34%',
-            height: '25%',
+            left: '14%',
+            top: '7%',
+            width: '30%',
+            height: '22%',
             background:
-              'radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.35) 55%, rgba(255,255,255,0) 78%)',
+              'radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.28) 55%, rgba(255,255,255,0) 78%)',
             filter: 'blur(0.4px)',
             transform: 'rotate(-22deg)',
           }}

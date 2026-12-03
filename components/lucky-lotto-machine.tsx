@@ -48,26 +48,36 @@ interface MachineBallShape {
 
 /** 바깥 겹: 유리구 벽을 따라 도는 공들 */
 const OUTER_BALLS: MachineBallShape[] = [
-  { left: 50, top: 11, size: 17, palette: 'yellow', mix: 'a', delay: -0.15, duration: 1.1 },
-  { left: 72, top: 19, size: 13, palette: 'blue', mix: 'c', delay: -0.62, duration: 0.95 },
-  { left: 89, top: 41, size: 18, palette: 'red', mix: 'b', delay: -0.3, duration: 1.25 },
-  { left: 82, top: 68, size: 14, palette: 'white', mix: 'a', delay: -0.85, duration: 1.18 },
-  { left: 63, top: 87, size: 17, palette: 'green', mix: 'c', delay: -0.05, duration: 1.02 },
-  { left: 37, top: 89, size: 13, palette: 'violet', mix: 'b', delay: -0.5, duration: 1.34 },
-  { left: 15, top: 73, size: 16, palette: 'yellow', mix: 'a', delay: -0.95, duration: 1.08 },
-  { left: 9, top: 45, size: 14, palette: 'gray', mix: 'c', delay: -0.38, duration: 0.9 },
-  { left: 24, top: 21, size: 12, palette: 'orange', mix: 'b', delay: -0.7, duration: 1.28 },
+  { left: 50, top: 9, size: 20, palette: 'yellow', mix: 'a', delay: -0.15, duration: 1.1 },
+  { left: 71, top: 13, size: 16, palette: 'blue', mix: 'c', delay: -0.62, duration: 0.95 },
+  { left: 87, top: 27, size: 21, palette: 'red', mix: 'b', delay: -0.3, duration: 1.25 },
+  { left: 93, top: 50, size: 17, palette: 'white', mix: 'a', delay: -0.85, duration: 1.18 },
+  { left: 87, top: 73, size: 20, palette: 'green', mix: 'c', delay: -0.05, duration: 1.02 },
+  { left: 69, top: 88, size: 16, palette: 'violet', mix: 'b', delay: -0.5, duration: 1.34 },
+  { left: 48, top: 93, size: 19, palette: 'orange', mix: 'a', delay: -0.95, duration: 1.08 },
+  { left: 28, top: 87, size: 15, palette: 'teal', mix: 'c', delay: -0.38, duration: 0.9 },
+  { left: 12, top: 71, size: 18, palette: 'yellow', mix: 'b', delay: -0.7, duration: 1.28 },
+  { left: 6, top: 48, size: 14, palette: 'gray', mix: 'a', delay: -0.22, duration: 1.14 },
+  { left: 13, top: 26, size: 17, palette: 'crimson', mix: 'c', delay: -0.44, duration: 1.05 },
+  { left: 31, top: 12, size: 13, palette: 'navy', mix: 'b', delay: -0.78, duration: 1.22 },
+  { left: 60, top: 26, size: 15, palette: 'green', mix: 'c', delay: -0.12, duration: 0.98 },
+  { left: 36, top: 34, size: 14, palette: 'white', mix: 'a', delay: -0.58, duration: 1.16 },
 ]
 
 /** 안쪽 겹: 반대 방향으로 돌며 더 어지럽게 섞이는 공들 */
 const INNER_BALLS: MachineBallShape[] = [
-  { left: 58, top: 33, size: 21, palette: 'white', mix: 'b', delay: -0.22, duration: 1.02 },
-  { left: 38, top: 47, size: 15, palette: 'crimson', mix: 'a', delay: -0.66, duration: 1.16 },
-  { left: 67, top: 58, size: 13, palette: 'teal', mix: 'c', delay: -0.12, duration: 0.94 },
-  { left: 30, top: 63, size: 16, palette: 'blue', mix: 'b', delay: -0.9, duration: 1.3 },
-  { left: 50, top: 71, size: 12, palette: 'navy', mix: 'a', delay: -0.44, duration: 1.12 },
-  { left: 71, top: 42, size: 11, palette: 'green', mix: 'c', delay: -0.75, duration: 0.88 },
-  { left: 36, top: 29, size: 12, palette: 'gold', mix: 'a', delay: -0.32, duration: 1.2 },
+  { left: 50, top: 15, size: 22, palette: 'white', mix: 'b', delay: -0.22, duration: 1.02 },
+  { left: 74, top: 27, size: 17, palette: 'crimson', mix: 'a', delay: -0.66, duration: 1.16 },
+  { left: 86, top: 52, size: 15, palette: 'teal', mix: 'c', delay: -0.12, duration: 0.94 },
+  { left: 74, top: 76, size: 19, palette: 'blue', mix: 'b', delay: -0.9, duration: 1.3 },
+  { left: 50, top: 88, size: 14, palette: 'navy', mix: 'a', delay: -0.44, duration: 1.12 },
+  { left: 25, top: 77, size: 18, palette: 'gold', mix: 'c', delay: -0.75, duration: 0.88 },
+  { left: 12, top: 51, size: 15, palette: 'green', mix: 'a', delay: -0.32, duration: 1.2 },
+  { left: 25, top: 26, size: 17, palette: 'red', mix: 'b', delay: -0.52, duration: 1.06 },
+  { left: 40, top: 44, size: 20, palette: 'yellow', mix: 'c', delay: -0.18, duration: 1.24 },
+  { left: 62, top: 46, size: 16, palette: 'gray', mix: 'a', delay: -0.84, duration: 0.92 },
+  { left: 58, top: 66, size: 13, palette: 'violet', mix: 'b', delay: -0.28, duration: 1.15 },
+  { left: 36, top: 68, size: 12, palette: 'white', mix: 'a', delay: -0.62, duration: 1.0 },
 ]
 
 function MachineBall({ ball, spinning }: { ball: MachineBallShape; spinning: boolean }) {
@@ -144,7 +154,7 @@ export function LuckyLottoMachine({
               className="absolute inset-0 overflow-hidden rounded-full"
               style={{
                 background:
-                  'radial-gradient(circle at 35% 22%, rgba(255,255,255,0.55) 0%, rgba(218,196,255,0.26) 26%, rgba(92,32,140,0.34) 68%, rgba(34,8,80,0.62) 100%)',
+                  'radial-gradient(circle at 34% 22%, rgba(255,255,255,0.4) 0%, rgba(214,190,255,0.2) 28%, rgba(86,28,138,0.4) 66%, rgba(28,6,70,0.72) 100%)',
               }}
             >
               {/* 바깥쪽 공 무리 — 느린 드럼 회전 + 공마다 다른 에어 믹서 궤적 */}
@@ -179,7 +189,7 @@ export function LuckyLottoMachine({
                   background:
                     'conic-gradient(from 0deg, rgba(255,255,255,0.24) 0deg, rgba(255,255,255,0) 55deg, rgba(255,255,255,0.1) 120deg, rgba(255,255,255,0) 190deg, rgba(255,255,255,0.2) 250deg, rgba(255,255,255,0) 320deg, rgba(255,255,255,0.24) 360deg)',
                   mixBlendMode: 'screen',
-                  opacity: 0.75,
+                  opacity: 0.55,
                 }}
               />
             </div>
@@ -199,10 +209,10 @@ export function LuckyLottoMachine({
                 style={{
                   left: '14%',
                   top: '8%',
-                  width: '42%',
-                  height: '28%',
+                  width: '40%',
+                  height: '26%',
                   background:
-                    'linear-gradient(120deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.25) 55%, rgba(255,255,255,0) 100%)',
+                    'linear-gradient(120deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.2) 55%, rgba(255,255,255,0) 100%)',
                   filter: 'blur(2px)',
                   transform: 'rotate(-18deg)',
                 }}
@@ -211,12 +221,12 @@ export function LuckyLottoMachine({
               <span
                 className="absolute rounded-full"
                 style={{
-                  right: '12%',
+                  right: '11%',
                   top: '52%',
-                  width: '16%',
-                  height: '9%',
-                  background: 'rgba(255,255,255,0.62)',
-                  filter: 'blur(2px)',
+                  width: '15%',
+                  height: '7%',
+                  background: 'rgba(255,255,255,0.5)',
+                  filter: 'blur(3px)',
                 }}
               />
               {/* 아래쪽 테두리 반사(유리 두께) */}
