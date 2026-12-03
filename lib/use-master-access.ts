@@ -18,8 +18,8 @@ export type MasterAccessState = {
 }
 
 /**
- * Operator UI: nickname === '대질주' and DB role/is_master (via resolveMasterAccess).
- * No separate admin password / Pi session required for 대질주.
+ * Operator UI: verified Pi session + operator flags (via /api/community/auth-context).
+ * Server authorization never uses a nickname (P0-1).
  */
 export function useMasterAccess(): MasterAccessState {
   const { user, isHydrated } = useUser()
@@ -64,13 +64,12 @@ export function useMasterAccess(): MasterAccessState {
           return
         }
 
-        // Non-대질주: optional Pi operator via auth-context
+        // Non-대질주 display: ask the server about this verified Pi session
         try {
           const { piAuthFetch } = await import('@/lib/pi-session-client')
-          const res = await piAuthFetch(
-            `/api/community/auth-context?nickname=${encodeURIComponent(nick)}`,
-            { cache: 'no-store' }
-          )
+          const res = await piAuthFetch('/api/community/auth-context', {
+            cache: 'no-store',
+          })
           const data = (await res.json()) as { isOperator?: boolean }
           if (cancelled) return
           setIsMaster(data.isOperator === true)

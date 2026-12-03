@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { piAuthHeaders } from '@/lib/pi-session-client'
 
 type MasterPointGrantPanelProps = {
   grantedBy: string
@@ -29,12 +30,11 @@ export function MasterPointGrantPanel({ grantedBy }: MasterPointGrantPanelProps)
       const res = await fetch('/api/operator/grant-points', {
         method: 'POST',
         credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
+        headers: piAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           targetNickname: target,
           amount: points,
           reason: reason.trim(),
-          grantedBy: grantedBy.trim(),
         }),
       })
       const data = (await res.json()) as { ok?: boolean; error?: string; reason?: string }

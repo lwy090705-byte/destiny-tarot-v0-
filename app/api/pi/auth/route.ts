@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import {
   PI_SESSION_COOKIE,
   createPiSessionToken,
+  isPiSessionSecretConfigured,
   piSessionCookieOptions,
   readPiSessionFromRequest,
   verifyPiAccessToken,
@@ -24,6 +25,17 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  // Fail closed (P0-2): never sign sessions with the public development key.
+  if (!isPiSessionSecretConfigured()) {
+    console.error(
+      '[pi/auth] PI_SESSION_SECRET is missing in production — refusing to issue sessions'
+    )
+    return NextResponse.json(
+      { success: false, error: 'Session signing is not configured' },
+      { status: 503 }
+    )
+  }
+
   try {
     const body = (await request.json()) as { accessToken?: string }
     const accessToken = body.accessToken?.trim()

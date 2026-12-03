@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase'
 import { formatCommunityPostDate } from '@/lib/supabase-community-posts'
+import { piAuthHeaders } from '@/lib/pi-session-client'
 
 export type CommunityCommentRow = {
   id: string
@@ -262,11 +263,10 @@ export async function deleteCommunityComment(
     const res = await fetch('/api/community/comment-mutate', {
       method: 'POST',
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
+      headers: piAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         action: 'delete',
         commentId: id,
-        nickname: nickname?.trim() || undefined,
       }),
     })
     let payload: { error?: string; reason?: string } = {}
@@ -315,11 +315,10 @@ export async function hideCommunityComment(
     const res = await fetch('/api/community/comment-mutate', {
       method: 'POST',
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
+      headers: piAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         action: 'hide',
         commentId: id,
-        nickname: by,
       }),
     })
     let payload: { error?: string; reason?: string } = {}
@@ -365,11 +364,10 @@ export async function unhideCommunityComment(
     const res = await fetch('/api/community/comment-mutate', {
       method: 'POST',
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
+      headers: piAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         action: 'unhide',
         commentId: id,
-        nickname: nickname?.trim() || undefined,
       }),
     })
     let payload: { error?: string } = {}
