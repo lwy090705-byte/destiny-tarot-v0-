@@ -442,6 +442,8 @@ export const koTranslations: Record<string, string> = {
     'roulette.spin': '룰렛 돌리기!',
     'roulette.10points': '10포인트',
     'roulette.20points': '20포인트',
+    'roulette.mute': '효과음 끄기',
+    'roulette.unmute': '효과음 켜기',
 
     // Attendance Modal
     'attendance.title': '이번 주 출석부',
