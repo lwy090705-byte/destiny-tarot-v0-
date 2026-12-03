@@ -119,14 +119,14 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
   const { t } = useLanguage()
 
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+    <div className="grid auto-rows-fr grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
       {CATEGORY_CONFIG.map((cat) => {
         const isActive = activeCategory === cat.id
         return (
           <button
             key={cat.id}
             onClick={() => onCategoryChange(cat.id)}
-            className="group relative overflow-hidden rounded-2xl transition-all duration-300 active:scale-95"
+            className="group relative flex h-full flex-col overflow-hidden rounded-2xl transition-all duration-300 active:scale-95"
             aria-pressed={isActive}
             style={{
               background: isActive ? cat.activeBg : cat.idleBg,
@@ -138,7 +138,7 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
             }}
           >
             {/* 이미지 영역 — 6개 모두 동일한 정사각 비율 */}
-            <div className="relative w-full" style={{ aspectRatio: '1 / 1' }}>
+            <div className="relative w-full shrink-0" style={{ aspectRatio: '1 / 1' }}>
               <Image
                 src={cat.image}
                 alt={cat.imageAlt}
@@ -181,7 +181,7 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
             </div>
 
             {/* 텍스트 */}
-            <div className="px-2 pb-3 pt-2 text-center">
+            <div className="flex flex-1 flex-col justify-center px-2 pb-3 pt-2 text-center">
               <h3
                 className="text-sm font-bold tracking-tight leading-tight"
                 style={{ color: isActive ? '#ffffff' : cat.idleTitleColor }}
