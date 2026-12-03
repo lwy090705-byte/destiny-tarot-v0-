@@ -245,32 +245,15 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
           height: 96,
         }}
       >
-        {/* 좌측 행운볼 타일 */}
-        <div
-          className="relative shrink-0"
-          style={{
-            width: 96,
-            height: 96,
-            background: 'linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%)',
-          }}
-        >
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div
-              className="flex h-14 w-14 items-center justify-center rounded-full text-2xl font-extrabold"
-              style={{
-                background:
-                  'radial-gradient(circle at 30% 25%, #fff6c9 0%, #f6d365 42%, #c9971a 100%)',
-                color: '#4c1d95',
-                boxShadow:
-                  '0 4px 14px rgba(0,0,0,0.35), inset 0 2px 0 rgba(255,255,255,0.6)',
-              }}
-            >
-              7
-            </div>
-            <span className="absolute bottom-1.5 text-[9px] font-bold tracking-[0.2em] text-[#f6d365]">
-              LUCKY
-            </span>
-          </div>
+        {/* 좌측 복권 일러스트 (유리볼 추첨기) */}
+        <div className="relative shrink-0" style={{ width: 96, height: 96 }}>
+          <Image
+            src="/icons/lotto.jpg"
+            alt="복권 - 유리볼 추첨기"
+            fill
+            className="object-cover object-center transition-transform duration-300 group-hover:scale-105"
+            sizes="96px"
+          />
           {/* 우측 페이드 */}
           <div
             className="absolute inset-y-0 right-0 w-8"

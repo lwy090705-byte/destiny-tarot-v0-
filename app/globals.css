@@ -211,6 +211,106 @@
   }
 }
 
+/* 복권 유리볼 추첨기 연출 */
+@keyframes lottoBowlSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes lottoBowlSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes lottoMachineShake {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  20% {
+    transform: translate3d(-1.5px, 1px, 0) rotate(-0.5deg);
+  }
+  40% {
+    transform: translate3d(1.5px, -1px, 0) rotate(0.5deg);
+  }
+  60% {
+    transform: translate3d(-1px, -1.5px, 0) rotate(-0.4deg);
+  }
+  80% {
+    transform: translate3d(1px, 1.5px, 0) rotate(0.4deg);
+  }
+}
+
+@keyframes lottoBallEject {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -6px) scale(0.45);
+  }
+  22% {
+    opacity: 1;
+    transform: translate(-50%, 8px) scale(1.12);
+  }
+  62% {
+    opacity: 1;
+    transform: translate(-50%, 18px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 32px) scale(0.9);
+  }
+}
+
+@keyframes lottoGlowPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.06);
+  }
+}
+
+.animate-lotto-bowl {
+  animation: lottoBowlSpin 0.62s linear infinite;
+}
+
+.animate-lotto-bowl-reverse {
+  animation: lottoBowlSpinReverse 0.46s linear infinite;
+}
+
+.animate-lotto-machine {
+  animation: lottoMachineShake 0.24s ease-in-out infinite;
+}
+
+.animate-lotto-eject {
+  animation: lottoBallEject 0.5s cubic-bezier(0.22, 0.9, 0.35, 1) forwards;
+}
+
+.animate-lotto-glow {
+  animation: lottoGlowPulse 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-lotto-bowl,
+  .animate-lotto-bowl-reverse,
+  .animate-lotto-machine,
+  .animate-lotto-glow {
+    animation: none;
+  }
+  .animate-lotto-eject {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 .animate-fade-in {
   animation: fadeIn 0.3s ease-out forwards;
 }

@@ -41,6 +41,12 @@ const KO: Record<string, string> = {
   'lotto.commentTitle': '오늘의 행운 한마디',
   'lotto.basisProfile': '{name}님의 생년월일과 오늘의 날짜를 담았어요',
   'lotto.basisToday': '오늘의 날짜와 기운을 담았어요',
+  'lotto.drawing': '추첨 중…',
+  'lotto.machineLabel': '행운 번호 유리볼 추첨기',
+  'lotto.machineHint': '유리볼 추첨기에서 공이 신나게 섞이고 있어요',
+  'lotto.revealHint': '공이 하나씩 나오고 있어요',
+  'lotto.soundOn': '효과음 켜기',
+  'lotto.soundOff': '효과음 끄기',
 }
 
 const EN: Record<string, string> = {
@@ -78,6 +84,12 @@ const EN: Record<string, string> = {
   'lotto.commentTitle': 'Today’s lucky note',
   'lotto.basisProfile': 'Made with {name}’s birthday and today’s date',
   'lotto.basisToday': 'Made with today’s date and energy',
+  'lotto.drawing': 'Drawing…',
+  'lotto.machineLabel': 'Lucky number ball machine',
+  'lotto.machineHint': 'The balls are spinning inside the glass machine',
+  'lotto.revealHint': 'Balls are popping out one by one',
+  'lotto.soundOn': 'Turn sound on',
+  'lotto.soundOff': 'Turn sound off',
 }
 
 const JA: Record<string, string> = {
@@ -114,6 +126,12 @@ const JA: Record<string, string> = {
   'lotto.commentTitle': '今日の運だめし一言',
   'lotto.basisProfile': '{name}さんの誕生日と今日の日付を込めました',
   'lotto.basisToday': '今日の日付と気運を込めました',
+  'lotto.drawing': '抽選中…',
+  'lotto.machineLabel': 'ラッキーナンバー抽選機',
+  'lotto.machineHint': 'ガラス球の抽選機の中でボールが混ざっています',
+  'lotto.revealHint': 'ボールが1つずつ出てきます',
+  'lotto.soundOn': '効果音をオン',
+  'lotto.soundOff': '効果音をオフ',
 }
 
 const ZH: Record<string, string> = {
@@ -150,6 +168,12 @@ const ZH: Record<string, string> = {
   'lotto.commentTitle': '今日幸运寄语',
   'lotto.basisProfile': '结合了{name}的生日与今天的日期',
   'lotto.basisToday': '结合了今天的日期与气场',
+  'lotto.drawing': '抽取中…',
+  'lotto.machineLabel': '幸运号码摇球机',
+  'lotto.machineHint': '玻璃球摇奖机里彩球正在翻滚',
+  'lotto.revealHint': '彩球正一颗颗弹出',
+  'lotto.soundOn': '开启音效',
+  'lotto.soundOff': '关闭音效',
 }
 
 const ES: Record<string, string> = {
@@ -187,6 +211,12 @@ const ES: Record<string, string> = {
   'lotto.commentTitle': 'El consejo de la suerte de hoy',
   'lotto.basisProfile': 'Hecho con el cumpleaños de {name} y la fecha de hoy',
   'lotto.basisToday': 'Hecho con la fecha y la energía de hoy',
+  'lotto.drawing': 'Sorteando…',
+  'lotto.machineLabel': 'Máquina de bolas de la suerte',
+  'lotto.machineHint': 'Las bolas giran dentro de la máquina de cristal',
+  'lotto.revealHint': 'Las bolas van saliendo una a una',
+  'lotto.soundOn': 'Activar sonido',
+  'lotto.soundOff': 'Desactivar sonido',
 }
 
 const FR: Record<string, string> = {
@@ -224,6 +254,12 @@ const FR: Record<string, string> = {
   'lotto.commentTitle': 'La petite note porte-bonheur du jour',
   'lotto.basisProfile': 'Créé avec la date de naissance de {name} et la date du jour',
   'lotto.basisToday': 'Créé avec la date et l’énergie du jour',
+  'lotto.drawing': 'Tirage…',
+  'lotto.machineLabel': 'Machine à boules de chance',
+  'lotto.machineHint': 'Les boules tourbillonnent dans la machine en verre',
+  'lotto.revealHint': 'Les boules sortent une à une',
+  'lotto.soundOn': 'Activer le son',
+  'lotto.soundOff': 'Couper le son',
 }
 
 const DE: Record<string, string> = {
@@ -261,6 +297,12 @@ const DE: Record<string, string> = {
   'lotto.commentTitle': 'Die Glücksnotiz für heute',
   'lotto.basisProfile': 'Mit {name}s Geburtstag und dem heutigen Datum erstellt',
   'lotto.basisToday': 'Mit dem heutigen Datum und seiner Energie erstellt',
+  'lotto.drawing': 'Ziehung…',
+  'lotto.machineLabel': 'Glückskugel-Maschine',
+  'lotto.machineHint': 'Die Kugeln wirbeln in der Glaskugel-Maschine',
+  'lotto.revealHint': 'Die Kugeln kommen eine nach der anderen',
+  'lotto.soundOn': 'Ton einschalten',
+  'lotto.soundOff': 'Ton ausschalten',
 }
 
 const PT: Record<string, string> = {
@@ -298,6 +340,12 @@ const PT: Record<string, string> = {
   'lotto.commentTitle': 'O recado da sorte de hoje',
   'lotto.basisProfile': 'Feito com o aniversário de {name} e a data de hoje',
   'lotto.basisToday': 'Feito com a data e a energia de hoje',
+  'lotto.drawing': 'Sorteando…',
+  'lotto.machineLabel': 'Máquina de bolas da sorte',
+  'lotto.machineHint': 'As bolas giram dentro da máquina de vidro',
+  'lotto.revealHint': 'As bolas vão saindo uma a uma',
+  'lotto.soundOn': 'Ativar som',
+  'lotto.soundOff': 'Desativar som',
 }
 
 const HI: Record<string, string> = {
@@ -334,6 +382,12 @@ const HI: Record<string, string> = {
   'lotto.commentTitle': 'आज का भाग्यशाली संदेश',
   'lotto.basisProfile': '{name} का जन्मदिन और आज की तारीख़ मिलाकर बनाया गया',
   'lotto.basisToday': 'आज की तारीख़ और ऊर्जा मिलाकर बनाया गया',
+  'lotto.drawing': 'निकाला जा रहा है…',
+  'lotto.machineLabel': 'लकी नंबर बॉल मशीन',
+  'lotto.machineHint': 'कांच की मशीन में गेंदें घूम रही हैं',
+  'lotto.revealHint': 'गेंदें एक-एक करके निकल रही हैं',
+  'lotto.soundOn': 'ध्वनि चालू करें',
+  'lotto.soundOff': 'ध्वनि बंद करें',
 }
 
 const VI: Record<string, string> = {
@@ -370,6 +424,12 @@ const VI: Record<string, string> = {
   'lotto.commentTitle': 'Lời nhắn may mắn hôm nay',
   'lotto.basisProfile': 'Tạo từ ngày sinh của {name} và ngày hôm nay',
   'lotto.basisToday': 'Tạo từ ngày và năng lượng hôm nay',
+  'lotto.drawing': 'Đang quay…',
+  'lotto.machineLabel': 'Lồng quay số may mắn',
+  'lotto.machineHint': 'Những quả bóng đang xoay trong lồng kính',
+  'lotto.revealHint': 'Các quả bóng đang lần lượt xuất hiện',
+  'lotto.soundOn': 'Bật âm thanh',
+  'lotto.soundOff': 'Tắt âm thanh',
 }
 
 const TH: Record<string, string> = {
@@ -406,6 +466,12 @@ const TH: Record<string, string> = {
   'lotto.commentTitle': 'คำอวยพรนำโชคประจำวัน',
   'lotto.basisProfile': 'สร้างจากวันเกิดของ {name} และวันที่วันนี้',
   'lotto.basisToday': 'สร้างจากวันที่และพลังของวันนี้',
+  'lotto.drawing': 'กำลังออกรางวัล…',
+  'lotto.machineLabel': 'เครื่องออกรางวัลลูกบอลนำโชค',
+  'lotto.machineHint': 'ลูกบอลกำลังหมุนวนอยู่ในเครื่องแก้ว',
+  'lotto.revealHint': 'ลูกบอลกำลังออกมาทีละลูก',
+  'lotto.soundOn': 'เปิดเสียง',
+  'lotto.soundOff': 'ปิดเสียง',
 }
 
 const ID: Record<string, string> = {
@@ -442,6 +508,12 @@ const ID: Record<string, string> = {
   'lotto.commentTitle': 'Catatan keberuntungan hari ini',
   'lotto.basisProfile': 'Dibuat dari tanggal lahir {name} dan tanggal hari ini',
   'lotto.basisToday': 'Dibuat dari tanggal dan energi hari ini',
+  'lotto.drawing': 'Mengundi…',
+  'lotto.machineLabel': 'Mesin bola nomor keberuntungan',
+  'lotto.machineHint': 'Bola berputar di dalam mesin kaca',
+  'lotto.revealHint': 'Bola keluar satu per satu',
+  'lotto.soundOn': 'Nyalakan suara',
+  'lotto.soundOff': 'Matikan suara',
 }
 
 const MESSAGES_BY_LANGUAGE: Record<Language, Record<string, string>> = {
