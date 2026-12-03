@@ -46,7 +46,7 @@ export default function HomePage() {
       className="min-h-screen relative"
       style={{
         background:
-          'linear-gradient(180deg, #0f0520 0%, #1a0a35 15%, #2d1560 40%, #3d1a80 60%, #2d1560 80%, #1a0a35 100%)',
+          'radial-gradient(125% 85% at 50% -18%, #1b2a6b 0%, #121c55 26%, #0b1244 48%, #070d2c 74%, #04081e 100%)',
       }}
     >
       <HomeClient>

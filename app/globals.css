@@ -306,3 +306,111 @@
   }
 }
 
+
+/* ════════════════════════════════════════════════════════════════
+   Luxury cosmic glass theme (preview: feat/luxury-cosmic-glass-ui)
+   Deep sapphire night sky · gold filigree · dark glass surfaces.
+   Additive only — existing tokens above stay untouched.
+   ════════════════════════════════════════════════════════════════ */
+:root {
+  --lux-night-0: #04081e;
+  --lux-night-1: #070d2c;
+  --lux-sapphire: #0b1244;
+  --lux-sapphire-2: #101a4f;
+  --lux-indigo: #1b2a6b;
+  --lux-gold: #d4af37;
+  --lux-gold-bright: #fbbf24;
+  --lux-gold-pale: #f7e7a8;
+  --lux-ivory: #f6f1e3;
+  --lux-glass: rgba(15, 23, 52, 0.68);
+  --lux-glass-deep: rgba(8, 12, 38, 0.82);
+  --lux-glass-line: rgba(212, 175, 55, 0.55);
+  --lux-glow: rgba(212, 175, 55, 0.38);
+}
+
+/* Dark glass surface with a fine gold hairline and top light catch */
+.lux-glass {
+  background: rgba(15, 23, 52, 0.68);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  backdrop-filter: blur(14px) saturate(125%);
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  box-shadow:
+    0 10px 34px rgba(2, 6, 24, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.13);
+}
+
+.lux-glass-soft {
+  background: rgba(13, 20, 48, 0.42);
+  -webkit-backdrop-filter: blur(10px) saturate(115%);
+  backdrop-filter: blur(10px) saturate(115%);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Polished gold lettering (crown / titles) */
+.lux-gold-text {
+  background: linear-gradient(180deg, #fff8dc 0%, #f7e7a8 28%, #e8c86a 52%, #d4af37 68%, #a9822b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 6px rgba(212, 175, 55, 0.45)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+}
+
+.lux-gold-line {
+  background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.15) 12%, rgba(247, 231, 168, 0.85) 50%, rgba(212, 175, 55, 0.15) 88%, transparent 100%);
+}
+
+/* Animations used by the cosmic background and gold ornaments */
+@keyframes luxTwinkle {
+  0%, 100% { opacity: var(--lux-star-min, 0.25); transform: scale(0.85); }
+  50% { opacity: var(--lux-star-max, 0.95); transform: scale(1); }
+}
+
+@keyframes luxHalo {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 0.95; transform: scale(1.04); }
+}
+
+@keyframes luxShimmer {
+  0% { transform: translateX(-60%); opacity: 0; }
+  35% { opacity: 0.55; }
+  100% { transform: translateX(60%); opacity: 0; }
+}
+
+@keyframes luxWaterShimmer {
+  0%, 100% { opacity: 0.32; transform: scaleX(0.96); }
+  50% { opacity: 0.7; transform: scaleX(1.04); }
+}
+
+@keyframes luxBadgePulse {
+  0%, 100% { box-shadow: 0 0 12px rgba(251, 191, 36, 0.45), 0 0 26px rgba(212, 175, 55, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+  50% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.75), 0 0 40px rgba(212, 175, 55, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.55); }
+}
+
+.lux-star { animation-name: luxTwinkle; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+.lux-halo { animation: luxHalo 7s ease-in-out infinite; }
+.lux-badge-glow { animation: luxBadgePulse 3.4s ease-in-out infinite; }
+
+/* Horizontal gold rule with a centre diamond, used under section titles */
+.lux-rule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(247, 231, 168, 0.9);
+}
+.lux-rule::before,
+.lux-rule::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.55), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lux-star,
+  .lux-halo,
+  .lux-badge-glow {
+    animation: none !important;
+  }
+}

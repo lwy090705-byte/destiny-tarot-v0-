@@ -15,7 +15,7 @@ import { CompatibilitySection } from "@/components/compatibility-section"
 import { MbtiSection } from "@/components/mbti-section"
 import { DreamSection } from "@/components/dream-section"
 import { BottomNav } from "@/components/bottom-nav"
-import { MysticalBackground } from "@/components/mystical-background"
+import { CosmicBackground } from "@/components/cosmic-background"
 import { ErrorBoundary } from "@/components/error-boundary"
 import { AnnouncementModal } from "@/components/announcement-modal"
 import { safeStorage } from "@/lib/safe-storage"
@@ -169,9 +169,15 @@ export function HomeClient({ children }: HomeClientProps) {
 
   return (
     <>
-    <div className="min-h-screen relative overflow-hidden" style={{ background: 'linear-gradient(180deg, #0f0520 0%, #1a0a35 15%, #2d1560 40%, #3d1a80 60%, #2d1560 80%, #1a0a35 100%)' }}>
-      {/* Mystical celestial background effects */}
-      <MysticalBackground />
+    <div
+      className="min-h-screen relative overflow-hidden"
+      style={{
+        background:
+          'radial-gradient(125% 85% at 50% -18%, #1b2a6b 0%, #121c55 26%, #0b1244 48%, #070d2c 74%, #04081e 100%)',
+      }}
+    >
+      {/* 럭셔리 밤하늘 배경 — 천궁도·보름달·산과 호수 */}
+      <CosmicBackground />
       
       <Header />
 
@@ -197,18 +203,31 @@ export function HomeClient({ children }: HomeClientProps) {
           onAnnouncementsClick={() => setShowAnnouncementsView(true)}
         />
 
-        {/* 카테고리 선택 */}
+        {/* 카테고리 선택 — 바깥 흰 박스 대신 은은한 다크 유리 */}
         <div
-          className="rounded-3xl p-5 mb-2"
+          className="rounded-3xl p-4 mb-2"
           style={{
-            background: 'linear-gradient(180deg, #fefcf8 0%, #faf5ff 50%, #fefcf8 100%)',
-            boxShadow: '0 8px 40px rgba(108, 43, 217, 0.18), 0 0 0 2px #d4af37',
-            border: '2px solid #d4af37',
+            background: 'linear-gradient(180deg, rgba(15,23,52,0.34) 0%, rgba(8,12,38,0.28) 100%)',
+            border: '1px solid rgba(212,175,55,0.24)',
+            boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.06)',
+            backdropFilter: 'blur(6px)',
           }}
         >
-          <h2 className="text-xl font-bold text-[#5b21b6] mb-4 text-center" suppressHydrationWarning>
-            {t('category.title')}
-          </h2>
+          {/* 장식 헤더: ✦ 🌙 카테고리 선택 🌙 ✦ */}
+          <div className="mb-3.5 flex items-center gap-2" suppressHydrationWarning>
+            <span className="h-px flex-1 lux-gold-line" aria-hidden />
+            <span className="text-[13px]" style={{ color: '#f7e7a8' }} aria-hidden>✦</span>
+            <span className="text-[15px]" aria-hidden>🌙</span>
+            <h2
+              className="lux-gold-text whitespace-nowrap text-[18px] font-extrabold tracking-wide"
+              style={{ letterSpacing: '0.06em' }}
+            >
+              {t('category.title')}
+            </h2>
+            <span className="text-[15px]" aria-hidden>🌙</span>
+            <span className="text-[13px]" style={{ color: '#f7e7a8' }} aria-hidden>✦</span>
+            <span className="h-px flex-1 lux-gold-line" aria-hidden />
+          </div>
           <CategoryTabs
             activeCategory={activeCategory}
             onCategoryChange={handleCategoryChange}
@@ -237,9 +256,12 @@ export function HomeClient({ children }: HomeClientProps) {
             ref={contentScrollRef}
             className="rounded-3xl py-5 px-3 scroll-mt-4"
             style={{
-              background: 'linear-gradient(180deg, #fefcf8 0%, #faf5ff 50%, #fefcf8 100%)',
-              boxShadow: '0 8px 40px rgba(108, 43, 217, 0.12)',
-              border: '2px solid #d4af37',
+              background:
+                'linear-gradient(180deg, rgba(15,23,52,0.62) 0%, rgba(10,16,44,0.68) 100%)',
+              boxShadow:
+                '0 14px 44px rgba(2,6,24,0.5), inset 0 1px 0 rgba(255,255,255,0.1), 0 0 0 1px rgba(212,175,55,0.12)',
+              border: '1.5px solid rgba(212,175,55,0.45)',
+              backdropFilter: 'blur(12px) saturate(120%)',
             }}
           >
             <ErrorBoundary>

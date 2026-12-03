@@ -8,6 +8,73 @@ import { useLanguage } from "@/lib/language-context"
 import { usePoints } from "@/lib/points-context"
 import { PiSignInButton } from "@/components/pi-sign-in-button"
 
+/** 왕관 장식 — 타이틀 위의 황금 왕관 */
+function Crown({ size = 22 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size * 0.72}
+      viewBox="0 0 32 23"
+      fill="none"
+      aria-hidden="true"
+      style={{ filter: "drop-shadow(0 0 6px rgba(251,191,36,0.55))" }}
+    >
+      <defs>
+        <linearGradient id="luxCrownGold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#fff6d0" />
+          <stop offset="45%" stopColor="#f3d67f" />
+          <stop offset="100%" stopColor="#c39c34" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M2 20.5 L4.2 8.6 L10.4 13.6 L16 4.2 L21.6 13.6 L27.8 8.6 L30 20.5 Z"
+        fill="url(#luxCrownGold)"
+        stroke="#a9822b"
+        strokeWidth="0.7"
+        strokeLinejoin="round"
+      />
+      <circle cx="16" cy="2.6" r="1.7" fill="#fbbf24" />
+      <circle cx="4.2" cy="7.6" r="1.4" fill="#fbbf24" />
+      <circle cx="27.8" cy="7.6" r="1.4" fill="#fbbf24" />
+      <circle cx="16" cy="11.4" r="1.2" fill="#fde9ad" opacity="0.9" />
+    </svg>
+  )
+}
+
+/** 월계관 가지 — 타이틀 좌우 장식 */
+function Laurel({ flip = false, height = 26 }: { flip?: boolean; height?: number }) {
+  return (
+    <svg
+      width={height * 0.42}
+      height={height}
+      viewBox="0 0 14 34"
+      fill="none"
+      aria-hidden="true"
+      style={{ transform: flip ? "scaleX(-1)" : undefined, opacity: 0.9 }}
+    >
+      <path
+        d="M11 2 C4.5 8 3 18 9.5 32"
+        stroke="#e8c86a"
+        strokeWidth="1.1"
+        strokeLinecap="round"
+        fill="none"
+      />
+      {[6, 11, 16, 21, 26].map((y, i) => (
+        <ellipse
+          key={y}
+          cx={8.4 - i * 0.35}
+          cy={y}
+          rx="3.1"
+          ry="1.5"
+          transform={`rotate(${-38 + i * 6} ${8.4 - i * 0.35} ${y})`}
+          fill="#e8c86a"
+          opacity={0.85 - i * 0.06}
+        />
+      ))}
+    </svg>
+  )
+}
+
 export function Header() {
   const { language, setLanguage, t } = useLanguage()
   const { displayPoints, isHydrated } = usePoints()
@@ -27,96 +94,145 @@ export function Header() {
 
   const currentCode = language.toUpperCase()
   const appTitle = t("app.title")
+  const BRAND = "Destiny & Tarot"
 
   return (
-    <header className="px-4 pt-3 pb-3 z-20" style={{ position: "relative" }}>
-      {/* Main row: logo+text on left, right column (v3.5 + lang) on right */}
-      <div className="flex items-stretch gap-2">
-
-        {/* Left: logo + title + points — vertically centered */}
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          {/* Logo image */}
-          <div className="shrink-0 relative" style={{ width: 68, height: 68 }}>
+    <header className="px-4 pt-3 pb-2 z-20" style={{ position: "relative" }}>
+      {/* 1행: 로고 · 왕관 타이틀 · v3.5 배지 */}
+      <div className="flex items-center gap-2.5">
+        {/* Logo image — 금테 + 은은한 후광 */}
+        <div className="shrink-0 relative" style={{ width: 64, height: 64 }}>
+          <div
+            className="absolute -inset-1.5 rounded-[20px]"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(139,59,245,0.35) 0%, rgba(212,175,55,0.18) 55%, transparent 75%)",
+              filter: "blur(4px)",
+            }}
+          />
+          <div
+            className="absolute inset-0 rounded-2xl overflow-hidden"
+            style={{
+              border: "1.5px solid rgba(212,175,55,0.85)",
+              boxShadow:
+                "0 0 18px rgba(212,175,55,0.35), 0 6px 18px rgba(2,6,24,0.55), inset 0 1px 0 rgba(255,255,255,0.25)",
+            }}
+          >
             <Image
               src="/icons/header-logo.jpg"
               alt="로고"
               fill
               className="object-cover rounded-2xl"
-              style={{
-                boxShadow: "0 0 20px rgba(139,59,245,0.45), 0 4px 16px rgba(212,175,55,0.3)",
-              }}
+              style={{ boxShadow: "inset 0 0 12px rgba(0,0,0,0.4)" }}
             />
-          </div>
-
-          {/* Title + points */}
-          <div className="min-w-0 flex flex-col justify-center">
-            <h1
-              className="font-black leading-tight"
-              style={{
-                /* Fluid: shrinks for long translated titles, wraps if needed */
-                fontSize: "clamp(17px, 5.5vw, 26px)",
-                color: "#d4af37",
-                textShadow: "0 0 18px rgba(212,175,55,0.65), 0 2px 6px rgba(0,0,0,0.45)",
-                letterSpacing: "-0.01em",
-                wordBreak: "break-word",
-                overflowWrap: "break-word",
-              }}
-            >
-              {appTitle}
-            </h1>
-            {isHydrated && (
-              <div
-                className="inline-flex items-center gap-1 mt-1.5 px-3 py-1 rounded-full font-black self-start"
-                style={{
-                  background: "rgba(212,175,55,0.15)",
-                  border: "1px solid rgba(212,175,55,0.45)",
-                  color: "#d4af37",
-                  fontSize: "0.85rem",
-                  textShadow: "0 0 10px rgba(212,175,55,0.55)",
-                }}
-              >
-                <span style={{ fontSize: 11 }}>✦</span>
-                {displayPoints}
-              </div>
-            )}
           </div>
         </div>
 
-        {/* Right column: v3.5 badge top, language selector bottom — same height as left */}
+        {/* Title block */}
+        <div className="min-w-0 flex-1 text-center">
+          <div className="flex items-center justify-center gap-1 leading-none">
+            <Crown size={20} />
+          </div>
+          <div className="mt-1 flex items-center justify-center gap-1.5">
+            <Laurel height={24} />
+            <h1
+              className="lux-gold-text font-black leading-none"
+              style={{
+                fontSize: "clamp(15px, 4.9vw, 23px)",
+                letterSpacing: "0.01em",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {BRAND}
+            </h1>
+            <Laurel height={24} flip />
+          </div>
+          {appTitle && appTitle !== BRAND && (
+            <p
+              className="mt-1 font-bold leading-none"
+              suppressHydrationWarning
+              style={{
+                fontSize: "clamp(11px, 3.1vw, 14px)",
+                letterSpacing: "0.18em",
+                color: "#e9d9a3",
+                textShadow: "0 0 12px rgba(212,175,55,0.45), 0 1px 3px rgba(0,0,0,0.6)",
+              }}
+            >
+              {appTitle}
+            </p>
+          )}
+        </div>
+
+        {/* v3.5 배지 — 빛나는 밝은 골드 */}
         <div
-          className="shrink-0 flex flex-col items-end justify-between"
-          style={{ minHeight: 68 }}
-          ref={dropdownRef}
+          className="lux-badge-glow shrink-0 font-black px-2.5 py-1 rounded-full flex items-center gap-1 whitespace-nowrap"
+          style={{
+            border: "1.5px solid rgba(251,191,36,0.95)",
+            color: "#fff8dc",
+            background:
+              "linear-gradient(180deg, rgba(251,191,36,0.34) 0%, rgba(180,120,20,0.30) 100%)",
+            fontSize: "0.78rem",
+            letterSpacing: "0.01em",
+            textShadow: "0 0 10px rgba(251,191,36,0.85), 0 1px 2px rgba(0,0,0,0.5)",
+            backdropFilter: "blur(6px)",
+          }}
         >
-          {/* v3.5 badge — top of right column */}
+          <span style={{ fontSize: 10, color: "#ffe9a8" }}>✦</span> v3.5
+        </div>
+      </div>
+
+      {/* 2행: 유리 캡슐(포인트 · π 닉네임 · 언어) */}
+      <div className="mt-2.5 flex items-center gap-2">
+        {isHydrated && (
           <div
-            className="font-black px-3 py-1 rounded-full flex items-center gap-1 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-black self-start"
             style={{
-              border: "1.5px solid #d4af37",
-              color: "#d4af37",
-              background: "transparent",
-              fontSize: "0.85rem",
+              background:
+                "linear-gradient(180deg, rgba(21,32,82,0.72) 0%, rgba(9,14,42,0.78) 100%)",
+              border: "1px solid rgba(212,175,55,0.6)",
+              color: "#f7e7a8",
+              fontSize: "0.82rem",
               textShadow: "0 0 10px rgba(212,175,55,0.55)",
+              boxShadow: "0 4px 14px rgba(2,6,24,0.45), inset 0 1px 0 rgba(255,255,255,0.12)",
+              backdropFilter: "blur(10px)",
             }}
           >
-            <span style={{ fontSize: 11 }}>✦</span> v3.5
+            <span
+              className="inline-flex items-center justify-center rounded-full"
+              style={{
+                width: 16,
+                height: 16,
+                background: "radial-gradient(circle at 35% 30%, #fff6d0 0%, #f3d67f 45%, #c39c34 100%)",
+                color: "#3a2a05",
+                fontSize: 10,
+                lineHeight: 1,
+                boxShadow: "0 0 8px rgba(251,191,36,0.6)",
+              }}
+            >
+              π
+            </span>
+            {displayPoints}
           </div>
+        )}
 
-          {/* Pi sign-in + language selector — bottom of right column */}
-          <div className="flex items-center gap-1.5">
-            <PiSignInButton />
+        <PiSignInButton />
+
+        {/* 언어 선택 — 유리 캡슐 */}
+        <div className="ml-auto relative" ref={dropdownRef}>
           <button
             onClick={() => setOpen((v) => !v)}
             className="flex items-center gap-1.5 rounded-full font-bold transition-all active:scale-95"
             style={{
-              background: "#ffffff",
-              color: "#6c2bd9",
-              border: "1.5px solid rgba(212,175,55,0.35)",
-              boxShadow: "0 4px 14px rgba(0,0,0,0.14)",
-              padding: "6px 12px",
-              fontSize: 13,
+              background: "linear-gradient(180deg, rgba(21,32,82,0.72) 0%, rgba(9,14,42,0.78) 100%)",
+              color: "#f7e7a8",
+              border: "1px solid rgba(212,175,55,0.6)",
+              boxShadow: "0 4px 14px rgba(2,6,24,0.45), inset 0 1px 0 rgba(255,255,255,0.12)",
+              backdropFilter: "blur(10px)",
+              padding: "5px 11px",
+              fontSize: 12.5,
               whiteSpace: "nowrap",
             }}
+            aria-label="Language"
           >
             <span>{currentCode}</span>
             <svg
@@ -131,27 +247,28 @@ export function Header() {
             >
               <path
                 d="M1 3l4 4 4-4"
-                stroke="#6c2bd9"
+                stroke="#f7e7a8"
                 strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
             </svg>
           </button>
-          </div>
 
-          {/* Dropdown */}
+          {/* Dropdown — 다크 유리 */}
           {open && (
             <div
-              className="absolute right-4 mt-2 rounded-2xl overflow-hidden"
+              className="absolute right-0 mt-2 rounded-2xl overflow-hidden"
               style={{
                 top: "100%",
-                background: "#fff",
-                boxShadow: "0 12px 40px rgba(0,0,0,0.22)",
-                width: 160,
+                background: "linear-gradient(180deg, rgba(18,26,68,0.97) 0%, rgba(8,12,38,0.98) 100%)",
+                border: "1px solid rgba(212,175,55,0.45)",
+                boxShadow: "0 12px 40px rgba(2,6,24,0.7), inset 0 1px 0 rgba(255,255,255,0.1)",
+                width: 168,
                 maxHeight: 280,
                 overflowY: "auto",
                 zIndex: 50,
+                backdropFilter: "blur(14px)",
               }}
             >
               {languages.map((lang) => {
@@ -165,9 +282,9 @@ export function Header() {
                     }}
                     className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left text-sm font-medium transition-colors"
                     style={{
-                      color: isSelected ? "#6c2bd9" : "#2d1b4e",
+                      color: isSelected ? "#f7e7a8" : "rgba(240,235,255,0.82)",
                       background: isSelected
-                        ? "linear-gradient(90deg, #f3eeff, #ede9f8)"
+                        ? "linear-gradient(90deg, rgba(212,175,55,0.22), rgba(212,175,55,0.06))"
                         : "transparent",
                     }}
                   >
@@ -179,7 +296,6 @@ export function Header() {
             </div>
           )}
         </div>
-
       </div>
     </header>
   )
