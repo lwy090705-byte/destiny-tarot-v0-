@@ -99,9 +99,10 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
     useResultScroll<HTMLDivElement>()
   const { targetRef: cardGridRef, requestScroll: requestCardGridScroll } =
     useResultScroll<HTMLDivElement>()
-  // 결과 보기 버튼은 이미 보이면 움직이지 않고, 가려진 만큼만 올려서 바로 누를 수 있게 한다.
+  // 결과 보기 버튼은 하단 네비게이션 바에 가리지 않도록 화면 중앙 부근에 맞춰 준다.
+  // (scroll-mb-28 여백만큼 버튼이 중앙보다 살짝 위에 놓여 하단바와 겹치지 않는다.)
   const { targetRef: revealRef, requestScroll: requestRevealScroll } =
-    useResultScroll<HTMLDivElement>({ block: "nearest" })
+    useResultScroll<HTMLDivElement>({ block: "center" })
 
   const profileSeed = useMemo(() => {
     if (selectedProfile) {
@@ -626,7 +627,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
 
           {/* 하단 버튼 */}
           {selectedCards.length === requiredCount ? (
-            <div ref={revealRef} className="flex gap-3 scroll-mt-4">
+            <div ref={revealRef} className="flex gap-3 scroll-mt-4 scroll-mb-28">
               <Button
                 onClick={handleReset}
                 className="flex-1 bg-gray-400 hover:bg-gray-500 text-white py-6 rounded-xl text-base font-semibold shadow-lg"

@@ -8,6 +8,8 @@ interface ResultScrollOptions {
   /**
    * scrollIntoView의 block 옵션. 기본값은 "start"(대상 상단을 화면 위쪽에 붙임).
    * - "nearest": 대상이 이미 화면에 보이면 움직이지 않고, 가려진 만큼만 이동한다.
+   * - "center": 대상을 화면 세로 중앙에 맞춘다. 하단 고정 바에 가리지 않게 할 때 사용하며,
+   *   scroll-mb-* 여백을 주면 그만큼 대상이 중앙보다 위에 놓인다.
    */
   block?: ScrollBlock
 }
@@ -45,10 +47,13 @@ function isMisaligned(target: HTMLElement, block: ScrollBlock): boolean {
         Math.abs(rect.bottom - (viewportHeight - scrollMargin(target, "bottom"))) >
         ALIGN_TOLERANCE
       )
-    case "center":
-      return (
-        Math.abs(rect.top + rect.height / 2 - viewportHeight / 2) > ALIGN_TOLERANCE
-      )
+    case "center": {
+      // scrollIntoView는 scroll-margin을 포함한 snap 영역을 기준으로 중앙을 맞춘다.
+      // 따라서 재보정 여부도 상/하단 여백을 반영한 snap 영역 중앙으로 판단한다.
+      const snapTop = rect.top - scrollMargin(target, "top")
+      const snapBottom = rect.bottom + scrollMargin(target, "bottom")
+      return Math.abs((snapTop + snapBottom) / 2 - viewportHeight / 2) > ALIGN_TOLERANCE
+    }
     case "nearest": {
       // 화면 밖으로 잘린 경우에만 어긋난 것으로 본다(이미 보이면 그대로 둔다).
       const topCut = rect.top < scrollMargin(target, "top") - ALIGN_TOLERANCE
