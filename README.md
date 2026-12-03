@@ -8,6 +8,36 @@ This repository is linked to a [v0](https://v0.app) project. You can continue de
 
 [Continue working on v0 →](https://v0.app/chat/projects/prj_0hbCs4HzVsUiVIpwnpwLR3FuOE5w)
 
+## Pi Payments (Testnet / Sandbox)
+
+Pi payments are wired for premium subscriptions, points packages, the
+"not enough points" top-up and the support (donation) screen.
+
+Flow: `Pi.createPayment` (client) → `POST /api/pi/approve` → user pays in the Pi
+Wallet → `POST /api/pi/complete` → the server completes the payment with Pi and
+delivers the product with the Supabase service role.
+
+Server routes (`app/api/pi/`):
+
+| Route | Purpose |
+| --- | --- |
+| `POST /api/pi/approve` | Verifies the payment from `GET /v2/payments/{id}` (owner, product, price, network) and calls `/approve` |
+| `POST /api/pi/complete` | Re-verifies, checks the txid against Pi, calls `/complete`, then grants premium/points |
+| `POST /api/pi/cancel` | Cancels an incomplete payment that was never submitted on-chain |
+
+Product catalog: `lib/pi-products.ts` (premium plans, points packages,
+donation / custom top-up rate). Prices are always resolved on the server.
+
+Environment:
+
+- `PI_API_KEY` — Server API Key of the app (required; payments fail closed with
+  503 without it).
+- `NEXT_PUBLIC_PI_SANDBOX=true` — for the Testnet app (also switch
+  `PI_PAYMENT_NETWORK` if needed; it defaults to `Pi Testnet` when sandbox is on).
+- `SUPABASE_SERVICE_ROLE_KEY` and `PI_SESSION_SECRET` — required in production.
+- Run `supabase/pi_payments.sql` once for the payment receipt table (the routes
+  work without it, but then rely on Pi's own completion flag for idempotency).
+
 ## Getting Started
 
 First, run the development server:

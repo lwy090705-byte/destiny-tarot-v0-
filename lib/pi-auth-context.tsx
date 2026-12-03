@@ -104,6 +104,22 @@ function clearSessionCache(): void {
   memorySessionCache = null
 }
 
+/**
+ * Resolve payments that were paid on-chain but never completed on our server
+ * (SDK onIncompletePaymentFound). Runs once the session cookie/header exists.
+ */
+async function flushIncompletePayments(): Promise<void> {
+  try {
+    const { flushIncompletePiPayments } = await import('@/lib/pi-client')
+    await flushIncompletePiPayments()
+    window.setTimeout(() => {
+      void flushIncompletePiPayments()
+    }, 2500)
+  } catch {
+    /* ignore — retried on the next sign-in */
+  }
+}
+
 async function verifyAccessTokenOnServer(accessToken: string): Promise<PiAuthUser> {
   logDevRequest({
     url: '/api/pi/auth',
@@ -166,6 +182,7 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
       const verified = await verifyAccessTokenOnServer(auth.accessToken)
       setPiUser(verified)
       setStatus('authenticated')
+      void flushIncompletePayments()
       // Ensure cookie/header session is usable before link-pi (Pi WebView needs token in storage)
       const { linkPiToAppNickname, readStoredAppNickname } = await import(
         '@/lib/link-pi-client'
@@ -225,6 +242,7 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
         if (existing) {
           setPiUser(existing)
           setStatus('authenticated')
+          void flushIncompletePayments()
           const { linkPiToAppNickname, readStoredAppNickname } = await import(
             '@/lib/link-pi-client'
           )

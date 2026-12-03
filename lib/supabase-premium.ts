@@ -5,20 +5,8 @@ import {
   type ProfilePremiumRow,
   type PremiumAccessState,
 } from '@/lib/premium-access'
-import {
-  buildPremiumPaymentPayload,
-  type PlanId,
-  type PremiumPaymentPayload,
-  type PremiumType,
-} from '@/lib/premium-plans'
 
 export type { ProfilePremiumRow, PremiumAccessState }
-
-export type PremiumActivationResult = {
-  ok: boolean
-  state: PremiumAccessState | null
-  payload: PremiumPaymentPayload | null
-}
 
 const PREMIUM_SELECT =
   'premium_active, premium_type, premium_started_at, premium_expires_at'
@@ -110,54 +98,4 @@ export async function fetchAndSyncProfilePremium(
   }
 
   return { ok: true, state }
-}
-
-/**
- * Activate or extend premium after Pi payment (or dev/test activation).
- * Sets premium_active, premium_type, premium_started_at, premium_expires_at.
- */
-export async function activatePremiumSubscription(params: {
-  nickname: string
-  planId: PlanId
-  existingExpiresAt?: string | null
-}): Promise<PremiumActivationResult> {
-  const nick = params.nickname.trim()
-  if (!nick) return { ok: false, state: null, payload: null }
-
-  const payload = buildPremiumPaymentPayload(params.planId, params.existingExpiresAt)
-  const nowIso = new Date().toISOString()
-
-  const { ok: readOk, premium: existing } = await fetchProfilePremium(nick)
-  const startedAt =
-    existing?.premium_started_at && readOk ? existing.premium_started_at : nowIso
-
-  try {
-    const { error } = await supabase
-      .from('profiles')
-      .update({
-        premium_active: true,
-        premium_type: payload.premiumType as PremiumType,
-        premium_started_at: startedAt,
-        premium_expires_at: payload.premiumExpiresAt,
-      })
-      .ilike('nickname', nick)
-
-    if (error) {
-      console.error('[premium] activate update failed', error, { nick, payload })
-      return { ok: false, state: null, payload: null }
-    }
-
-    const state = buildPremiumAccessState({
-      premium_active: true,
-      premium_type: payload.premiumType,
-      premium_started_at: startedAt,
-      premium_expires_at: payload.premiumExpiresAt,
-    })
-
-    console.log('[premium] activate success', { nick, payload, state })
-    return { ok: true, state, payload }
-  } catch (err) {
-    console.error('[premium] activate error', err)
-    return { ok: false, state: null, payload: null }
-  }
 }

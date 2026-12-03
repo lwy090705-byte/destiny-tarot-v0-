@@ -1,24 +1,51 @@
 "use client"
 
 import { useState, useCallback } from "react"
-import { X, Zap } from "lucide-react"
+import { X, Zap, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useLanguage } from "@/lib/language-context"
+import { useUser } from "@/lib/user-context"
+import { usePiAuth } from "@/lib/pi-auth-context"
+import { PiSignInButton } from "@/components/pi-sign-in-button"
+import {
+  CUSTOM_POINTS_PRODUCT_ID,
+  DONATION_PRODUCT_ID,
+  PI_POINTS_PER_PI,
+} from "@/lib/pi-products"
+import { payWithPi, piPaymentErrorKey } from "@/lib/pi-payment-client"
+
+type PaymentMode = 'donation' | 'points'
 
 interface PiPaymentModalProps {
   isOpen: boolean
   onClose: () => void
+  /** Called only after the server confirmed the Pi payment. */
   onPayment: (amount: number) => void
   title?: string
+  /**
+   * `donation` → 후원하기 (records a donation + points),
+   * `points`   → Pi로 포인트 충전 (points at the base shop rate).
+   */
+  mode?: PaymentMode
 }
 
-export function PiPaymentModal({ isOpen, onClose, onPayment, title }: PiPaymentModalProps) {
+export function PiPaymentModal({
+  isOpen,
+  onClose,
+  onPayment,
+  title,
+  mode = 'donation',
+}: PiPaymentModalProps) {
   const { t } = useLanguage()
+  const { user } = useUser()
+  const { piUser, status: piStatus } = usePiAuth()
   const headerTitle = title ?? t('support.piPaymentTitle')
   const [selectedAmount, setSelectedAmount] = useState<number | null>(1)
   const [customAmount, setCustomAmount] = useState<string>("")
   const [isProcessing, setIsProcessing] = useState(false)
+  const [errorKey, setErrorKey] = useState<string | null>(null)
+  const [paidAmount, setPaidAmount] = useState<number | null>(null)
 
   const piOptions = [1, 5, 10, 20]
 
@@ -26,7 +53,7 @@ export function PiPaymentModal({ isOpen, onClose, onPayment, title }: PiPaymentM
   const getFinalAmount = useCallback((): number | null => {
     if (customAmount && !isNaN(parseFloat(customAmount))) {
       const value = parseFloat(customAmount)
-      return value > 0 ? value : null
+      return value > 0 ? Math.round(value * 100) / 100 : null
     }
     return selectedAmount && selectedAmount > 0 ? selectedAmount : null
   }, [customAmount, selectedAmount])
@@ -50,29 +77,73 @@ export function PiPaymentModal({ isOpen, onClose, onPayment, title }: PiPaymentM
   const handleQuickSelect = useCallback((amount: number) => {
     setSelectedAmount(amount)
     setCustomAmount("")
+    setErrorKey(null)
   }, [])
 
-  // 결제 처리 — 현재는 실제 결제 실행 없이 안내 메시지만 표시
-  const [showComingSoon, setShowComingSoon] = useState(false)
+  const finalAmount = getFinalAmount()
+  const isSignedIn = piStatus === 'authenticated' && Boolean(piUser)
+  const pointsPreview = finalAmount
+    ? Math.floor(finalAmount * PI_POINTS_PER_PI + 1e-9)
+    : 0
 
-  const handlePayment = useCallback(() => {
-    const finalAmount = getFinalAmount()
-    if (!finalAmount) return
-    // Pi SDK 결제 / blockchain 호출 금지 — 추후 지원 예정
-    setShowComingSoon(true)
-  }, [getFinalAmount])
+  // 실제 Pi 결제 — Pi.createPayment → /api/pi/approve → /api/pi/complete
+  const handlePayment = useCallback(async () => {
+    const amount = getFinalAmount()
+    if (!amount || isProcessing) return
+
+    if (!isSignedIn) {
+      setErrorKey('payment.authRequired')
+      return
+    }
+
+    setIsProcessing(true)
+    setErrorKey(null)
+
+    const result = await payWithPi({
+      productId: mode === 'points' ? CUSTOM_POINTS_PRODUCT_ID : DONATION_PRODUCT_ID,
+      amountPi: amount,
+      nickname: user?.nickname,
+    })
+
+    setIsProcessing(false)
+
+    if (result.ok) {
+      setPaidAmount(amount)
+      onPayment(amount)
+      return
+    }
+
+    setErrorKey(piPaymentErrorKey(result.code))
+    console.warn('[pi-payment] failed', result.code, result.detail ?? '')
+  }, [getFinalAmount, isProcessing, isSignedIn, mode, onPayment, user?.nickname])
+
+  const handleClose = useCallback(() => {
+    if (isProcessing) return
+    setErrorKey(null)
+    setPaidAmount(null)
+    onClose()
+  }, [isProcessing, onClose])
 
   if (!isOpen) return null
 
-  const finalAmount = getFinalAmount()
+  const successText = paidAmount
+    ? mode === 'points'
+      ? t('payment.pointsAdded').replace(
+          '{n}',
+          String(Math.floor(paidAmount * PI_POINTS_PER_PI + 1e-9))
+        )
+      : t('payment.supportThanks')
+    : ''
 
   return (
     <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto relative shadow-2xl">
         {/* 닫기 버튼 */}
         <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition"
+          onClick={handleClose}
+          disabled={isProcessing}
+          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition disabled:opacity-40"
+          type="button"
         >
           <X className="h-6 w-6" />
         </button>
@@ -95,8 +166,10 @@ export function PiPaymentModal({ isOpen, onClose, onPayment, title }: PiPaymentM
           {piOptions.map((amount) => (
             <button
               key={amount}
+              type="button"
               onClick={() => handleQuickSelect(amount)}
-              className={`p-4 rounded-xl border-2 transition-all font-bold text-center ${
+              disabled={isProcessing || paidAmount !== null}
+              className={`p-4 rounded-xl border-2 transition-all font-bold text-center disabled:opacity-60 ${
                 selectedAmount === amount && !customAmount
                   ? 'border-amber-500 bg-amber-50 text-amber-700'
                   : 'border-gray-200 bg-white text-gray-700 hover:border-amber-300'
@@ -121,6 +194,7 @@ export function PiPaymentModal({ isOpen, onClose, onPayment, title }: PiPaymentM
               onChange={(e) => handleCustomInput(e.target.value)}
               className="flex-1"
               inputMode="decimal"
+              disabled={isProcessing || paidAmount !== null}
             />
             <span className="flex items-center text-gray-600 font-bold">π</span>
           </div>
@@ -143,31 +217,55 @@ export function PiPaymentModal({ isOpen, onClose, onPayment, title }: PiPaymentM
               {finalAmount ? `${finalAmount} Pi` : "0 Pi"}
             </p>
           </div>
+          {mode === 'points' && pointsPreview > 0 && (
+            <div className="border-t border-amber-200 pt-3 mt-3">
+              <p className="text-xs text-gray-600 mb-1">{t('pointsShop.totalPoints')}</p>
+              <p className="text-lg font-bold text-purple-700">{pointsPreview}P</p>
+            </div>
+          )}
         </div>
+
+        {/* 로그인 안내 */}
+        {!isSignedIn && piStatus !== 'loading' && (
+          <div className="mb-4 p-3 bg-blue-50 rounded-xl border border-blue-200 flex items-center justify-between gap-3">
+            <p className="text-xs text-blue-700 leading-relaxed">
+              {t('payment.authRequired')}
+            </p>
+            <PiSignInButton />
+          </div>
+        )}
 
         {/* 결제 버튼 */}
         <Button
-          onClick={handlePayment}
-          disabled={!finalAmount}
+          onClick={() => void handlePayment()}
+          disabled={!finalAmount || isProcessing || paidAmount !== null}
           className="w-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-3 rounded-xl transition-all"
         >
-          {finalAmount
-            ? t('support.piModalPayCta').replace('{amount}', String(finalAmount))
-            : t('support.piModalPayCtaGeneric')}
+          {isProcessing
+            ? t('payment.processing')
+            : finalAmount
+              ? t('support.piModalPayCta').replace('{amount}', String(finalAmount))
+              : t('support.piModalPayCtaGeneric')}
         </Button>
 
-        {/* 추후 지원 예정 안내 — 결제 버튼 클릭 후 표시 */}
-        {showComingSoon && (
+        {/* 결제 완료 */}
+        {paidAmount !== null && (
+          <div className="mt-3 p-4 bg-green-50 rounded-xl border border-green-300 flex items-start gap-3">
+            <CheckCircle2 className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold text-green-800 mb-1">
+                {t('payment.success')}
+              </p>
+              <p className="text-xs text-green-700 leading-relaxed">{successText}</p>
+            </div>
+          </div>
+        )}
+
+        {/* 결제 오류 */}
+        {errorKey && paidAmount === null && (
           <div className="mt-3 p-4 bg-amber-50 rounded-xl border border-amber-300 flex items-start gap-3">
             <span className="text-amber-500 text-lg leading-none mt-0.5">ℹ</span>
-            <div>
-              <p className="text-sm font-semibold text-amber-800 mb-1">
-                {t('support.piModalComingSoonTitle')}
-              </p>
-              <p className="text-xs text-amber-700 leading-relaxed">
-                {t('support.piModalComingSoonBody')}
-              </p>
-            </div>
+            <p className="text-xs text-amber-800 leading-relaxed">{t(errorKey)}</p>
           </div>
         )}
 

@@ -1,11 +1,15 @@
 "use client"
 
 import { useState, useCallback } from "react"
-import { X, Zap, Check } from "lucide-react"
+import { X, Zap, Check, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useLanguage } from "@/lib/language-context"
+import { usePiAuth } from "@/lib/pi-auth-context"
+import { PiSignInButton } from "@/components/pi-sign-in-button"
 import type { PlanId, PremiumPaymentPayload } from "@/lib/premium-plans"
 import { formatPlanPrice } from "@/lib/premium-plans"
+import { piProductIdForPremium } from "@/lib/pi-products"
+import { payWithPi, piPaymentErrorKey } from "@/lib/pi-payment-client"
 
 export type PremiumPlanModalView = {
   id: PlanId
@@ -20,7 +24,10 @@ interface PremiumPaymentModalProps {
   onClose: () => void
   plan: PremiumPlanModalView
   paymentPayload: PremiumPaymentPayload
+  /** Called only after the server confirmed the Pi payment and granted premium. */
   onPayment: (payload: PremiumPaymentPayload) => void
+  /** App nickname — links the Pi account to the profile before paying. */
+  nickname?: string
 }
 
 export function PremiumPaymentModal({
@@ -29,21 +36,56 @@ export function PremiumPaymentModal({
   plan,
   paymentPayload,
   onPayment,
+  nickname,
 }: PremiumPaymentModalProps) {
   const { t } = useLanguage()
-  const [showComingSoon, setShowComingSoon] = useState(false)
+  const { piUser, status: piStatus } = usePiAuth()
+  const [isProcessing, setIsProcessing] = useState(false)
+  const [errorKey, setErrorKey] = useState<string | null>(null)
+  const [isPaid, setIsPaid] = useState(false)
 
   const amount = plan.pricePi
   const priceLabel = formatPlanPrice({ pricePi: amount })
+  const isSignedIn = piStatus === 'authenticated' && Boolean(piUser)
 
-  const handlePayment = useCallback(() => {
-    setShowComingSoon(true)
-    onPayment({
-      ...paymentPayload,
-      planId: plan.id,
-      amount: plan.pricePi,
+  const handlePayment = useCallback(async () => {
+    if (isProcessing || isPaid) return
+
+    if (!isSignedIn) {
+      setErrorKey('payment.authRequired')
+      return
+    }
+
+    setIsProcessing(true)
+    setErrorKey(null)
+
+    const result = await payWithPi({
+      productId: piProductIdForPremium(plan.id),
+      nickname,
     })
-  }, [onPayment, paymentPayload, plan.id, plan.pricePi])
+
+    setIsProcessing(false)
+
+    if (result.ok) {
+      setIsPaid(true)
+      onPayment({
+        ...paymentPayload,
+        planId: plan.id,
+        amount: plan.pricePi,
+      })
+      return
+    }
+
+    setErrorKey(piPaymentErrorKey(result.code))
+    console.warn('[premium] Pi payment failed', result.code, result.detail ?? '')
+  }, [isProcessing, isPaid, isSignedIn, onPayment, paymentPayload, plan.id, plan.pricePi, nickname])
+
+  const handleClose = useCallback(() => {
+    if (isProcessing) return
+    setErrorKey(null)
+    setIsPaid(false)
+    onClose()
+  }, [isProcessing, onClose])
 
   if (!isOpen) return null
 
@@ -59,8 +101,9 @@ export function PremiumPaymentModal({
     <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto relative shadow-2xl">
         <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition"
+          onClick={handleClose}
+          disabled={isProcessing}
+          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition disabled:opacity-40"
           type="button"
           aria-label={t("premium.cancel")}
         >
@@ -105,28 +148,55 @@ export function PremiumPaymentModal({
           </div>
         </div>
 
+        {!isSignedIn && piStatus !== 'loading' && (
+          <div className="mb-4 p-3 bg-blue-50 rounded-xl border border-blue-200 flex items-center justify-between gap-3">
+            <p className="text-xs text-blue-700 leading-relaxed">
+              {t('payment.authRequired')}
+            </p>
+            <PiSignInButton />
+          </div>
+        )}
+
         <div className="flex gap-3">
           <Button
             type="button"
             variant="outline"
-            onClick={onClose}
+            onClick={handleClose}
+            disabled={isProcessing}
             className="flex-1"
           >
             {t("premium.cancel")}
           </Button>
           <Button
             type="button"
-            onClick={handlePayment}
-            className={`flex-1 bg-gradient-to-r ${plan.color} text-white font-bold border-0 hover:opacity-90`}
+            onClick={() => void handlePayment()}
+            disabled={isProcessing || isPaid}
+            className={`flex-1 bg-gradient-to-r ${plan.color} text-white font-bold border-0 hover:opacity-90 disabled:opacity-60`}
           >
-            {t("premium.payNow")} · {priceLabel}
+            {isProcessing
+              ? t('payment.processing')
+              : isPaid
+                ? t('payment.success')
+                : `${t("premium.payNow")} · ${priceLabel}`}
           </Button>
         </div>
 
-        {showComingSoon && (
+        {isPaid && (
+          <div className="mt-3 p-4 bg-green-50 rounded-xl border border-green-300 flex items-start gap-3">
+            <CheckCircle2 className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-sm font-semibold text-green-800 mb-1">
+                {t('payment.success')}
+              </p>
+              <p className="text-xs text-green-700">{t('payment.premiumActivated')}</p>
+            </div>
+          </div>
+        )}
+
+        {errorKey && !isPaid && (
           <div className="mt-3 p-4 bg-amber-50 rounded-xl border border-amber-300 flex items-start gap-3">
             <span className="text-amber-500 text-lg leading-none mt-0.5">ℹ</span>
-            <p className="text-sm text-amber-800">{t("premium.alertComingSoon")}</p>
+            <p className="text-sm text-amber-800">{t(errorKey)}</p>
           </div>
         )}
       </div>
