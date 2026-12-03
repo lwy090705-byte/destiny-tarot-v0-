@@ -316,7 +316,7 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 px-1">
       {/* 제목 */}
       <div className="text-center">
         <div className="mb-1 flex items-center justify-center gap-1.5 text-[10px] font-bold tracking-[0.18em] text-[#b8962e]">
