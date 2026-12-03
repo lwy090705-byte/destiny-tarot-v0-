@@ -97,7 +97,8 @@ export function Header() {
   const BRAND = "Destiny & Tarot"
 
   return (
-    <header className="px-4 pt-3 pb-2 z-20" style={{ position: "relative" }}>
+    <header className="z-20 px-4 pb-2 pt-3" style={{ position: "relative" }}>
+      <div className="mx-auto w-full max-w-lg">
       {/* 1행: 로고 · 왕관 타이틀 · v3.5 배지 */}
       <div className="flex items-center gap-2.5">
         {/* Logo image — 금테 + 은은한 후광 */}
@@ -296,6 +297,7 @@ export function Header() {
             </div>
           )}
         </div>
+      </div>
       </div>
     </header>
   )
