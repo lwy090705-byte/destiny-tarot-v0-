@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { X } from 'lucide-react'
 import { useLanguage } from '@/lib/language-context'
 import { useAnnouncement } from '@/lib/announcement-context'
-import { WELCOME_ANNOUNCEMENT_ID } from '@/lib/update-announcement-content'
+import { WELCOME_ANNOUNCEMENT_ID, WELCOME_ANNOUNCEMENT_UPDATED_AT } from '@/lib/update-announcement-content'
 import {
   getLanguageTypographyClass,
   languageTypography,
@@ -49,10 +49,10 @@ export function AnnouncementsViewModal({ isOpen, onClose }: AnnouncementsViewMod
   const announcement = getLatestAnnouncement()
 
   const displayDate = useMemo(() => {
-    if (!announcement) return formatAnnouncementDate(language, '2026-06-09T00:00:00.000Z')
+    if (!announcement) return formatAnnouncementDate(language, WELCOME_ANNOUNCEMENT_UPDATED_AT)
     const iso =
       announcement.id === WELCOME_ANNOUNCEMENT_ID
-        ? '2026-06-09T00:00:00.000Z'
+        ? WELCOME_ANNOUNCEMENT_UPDATED_AT
         : announcement.createdAt
     return formatAnnouncementDate(language, iso)
   }, [announcement, language])
@@ -117,6 +117,18 @@ export function AnnouncementsViewModal({ isOpen, onClose }: AnnouncementsViewMod
             )}
           </div>
 
+          {/* v3.5 대규모 업데이트 배너 */}
+          <div
+            className="flex items-center justify-center gap-1.5 mb-2.5 py-1 rounded-full"
+            style={{
+              background: 'linear-gradient(90deg, #4c1d95 0%, #7c3aed 45%, #d4af37 100%)',
+              boxShadow: '0 4px 14px rgba(108,43,217,0.28)',
+            }}
+          >
+            <span className="text-[11px] font-black tracking-widest text-white">v3.5</span>
+            <span className="text-[10px] font-bold text-white/90">MAJOR UPDATE</span>
+          </div>
+
           <p
             className="text-sm font-bold text-[#5b21b6] leading-snug mb-1.5 text-center"
             style={{ letterSpacing: typo.letterSpacing }}
@@ -151,7 +163,7 @@ export function AnnouncementsViewModal({ isOpen, onClose }: AnnouncementsViewMod
                 style={{ letterSpacing: typo.letterSpacing }}
                 suppressHydrationWarning
               >
-                • {t(key)}
+                {t(key)}
               </li>
             ))}
           </ul>

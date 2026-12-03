@@ -1,7 +1,7 @@
 'use client'
 
 import React, { createContext, useContext, useState, useEffect } from 'react'
-import { WELCOME_ANNOUNCEMENT_ID } from '@/lib/update-announcement-content'
+import { WELCOME_ANNOUNCEMENT_ID, WELCOME_ANNOUNCEMENT_UPDATED_AT } from '@/lib/update-announcement-content'
 
 export interface Announcement {
   id: string
@@ -25,8 +25,8 @@ interface AnnouncementContextType {
 
 const AnnouncementContext = createContext<AnnouncementContextType | undefined>(undefined)
 
-// 기본 공지사항 버전
-const DEFAULT_ANNOUNCEMENT_VERSION = '1.0.0'
+// 기본 공지사항 버전 (v3.5 대규모 업데이트)
+const DEFAULT_ANNOUNCEMENT_VERSION = '3.5.0'
 
 export function AnnouncementProvider({ children }: { children: React.ReactNode }) {
   const [announcements, setAnnouncements] = useState<Announcement[]>([])
@@ -40,10 +40,42 @@ export function AnnouncementProvider({ children }: { children: React.ReactNode }
     if (saved) {
       try {
         loaded = JSON.parse(saved)
-        setAnnouncements(loaded)
       } catch {
         loaded = []
       }
+      // v3.5 이전 버전의 기본 공지를 최신 v3.5 공지로 갱신한다 (맨 위에 표시).
+      if (Array.isArray(loaded) && loaded.length > 0) {
+        const isDefaultTop =
+          loaded[0]?.id === WELCOME_ANNOUNCEMENT_ID &&
+          loaded[0]?.version !== DEFAULT_ANNOUNCEMENT_VERSION
+        if (isDefaultTop) {
+          loaded = [
+            {
+              ...loaded[0],
+              isNew: true,
+              createdAt: WELCOME_ANNOUNCEMENT_UPDATED_AT,
+              updatedAt: WELCOME_ANNOUNCEMENT_UPDATED_AT,
+              version: DEFAULT_ANNOUNCEMENT_VERSION,
+            },
+            ...loaded.slice(1),
+          ]
+        }
+      }
+      if (!Array.isArray(loaded) || loaded.length === 0) {
+        loaded = [
+          {
+            id: WELCOME_ANNOUNCEMENT_ID,
+            title: '',
+            content: '',
+            isNew: true,
+            createdAt: WELCOME_ANNOUNCEMENT_UPDATED_AT,
+            updatedAt: WELCOME_ANNOUNCEMENT_UPDATED_AT,
+            version: DEFAULT_ANNOUNCEMENT_VERSION,
+          },
+        ]
+      }
+      setAnnouncements(loaded)
+      localStorage.setItem('announcements', JSON.stringify(loaded))
     } else {
       // 기본 공지사항 초기화
       const defaultAnnouncement: Announcement = {
@@ -51,8 +83,8 @@ export function AnnouncementProvider({ children }: { children: React.ReactNode }
         title: '',
         content: '',
         isNew: true,
-        createdAt: '2026-06-09T00:00:00.000Z',
-        updatedAt: '2026-06-09T00:00:00.000Z',
+        createdAt: WELCOME_ANNOUNCEMENT_UPDATED_AT,
+        updatedAt: WELCOME_ANNOUNCEMENT_UPDATED_AT,
         version: DEFAULT_ANNOUNCEMENT_VERSION,
       }
       loaded = [defaultAnnouncement]

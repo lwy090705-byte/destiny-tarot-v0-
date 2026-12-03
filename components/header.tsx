@@ -30,7 +30,7 @@ export function Header() {
 
   return (
     <header className="px-4 pt-3 pb-3 z-20" style={{ position: "relative" }}>
-      {/* Main row: logo+text on left, right column (v3.0 + lang) on right */}
+      {/* Main row: logo+text on left, right column (v3.5 + lang) on right */}
       <div className="flex items-stretch gap-2">
 
         {/* Left: logo + title + points — vertically centered */}
@@ -82,13 +82,13 @@ export function Header() {
           </div>
         </div>
 
-        {/* Right column: v3.0 badge top, language selector bottom — same height as left */}
+        {/* Right column: v3.5 badge top, language selector bottom — same height as left */}
         <div
           className="shrink-0 flex flex-col items-end justify-between"
           style={{ minHeight: 68 }}
           ref={dropdownRef}
         >
-          {/* v3.0 badge — top of right column */}
+          {/* v3.5 badge — top of right column */}
           <div
             className="font-black px-3 py-1 rounded-full flex items-center gap-1 whitespace-nowrap"
             style={{
@@ -99,7 +99,7 @@ export function Header() {
               textShadow: "0 0 10px rgba(212,175,55,0.55)",
             }}
           >
-            <span style={{ fontSize: 11 }}>✦</span> v3.0
+            <span style={{ fontSize: 11 }}>✦</span> v3.5
           </div>
 
           {/* Pi sign-in + language selector — bottom of right column */}

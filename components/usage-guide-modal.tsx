@@ -119,6 +119,37 @@ export function UsageGuideModal({ isOpen, onClose }: UsageGuideModalProps) {
             {t('usageGuide.intro')}
           </p>
 
+          {/* v3.5 새 기능 안내 */}
+          <div
+            className="rounded-2xl px-3.5 py-3 mb-4"
+            style={{
+              background: 'linear-gradient(135deg, #f3e8ff 0%, #fef3c7 100%)',
+              border: '1.5px solid #d4af37',
+              boxShadow: '0 4px 16px rgba(212,175,55,0.18)',
+            }}
+          >
+            <p
+              className="flex items-center gap-1.5 text-sm font-extrabold text-[#7c2d12] m-0 mb-1.5"
+              style={{ letterSpacing: typo.letterSpacing }}
+              suppressHydrationWarning
+            >
+              <span
+                className="text-[10px] font-black px-1.5 py-0.5 rounded-full text-white"
+                style={{ background: 'linear-gradient(90deg, #6c2bd9, #d4af37)' }}
+              >
+                v3.5
+              </span>
+              {t('usageGuide.v35Title')}
+            </p>
+            <p
+              className="text-[13px] font-medium text-[#3b0764] m-0 leading-[1.7] whitespace-pre-line"
+              style={{ letterSpacing: typo.letterSpacing }}
+              suppressHydrationWarning
+            >
+              {t('usageGuide.v35Body')}
+            </p>
+          </div>
+
           <ul className="space-y-3.5 m-0 p-0 list-none">
             {GUIDE_BLOCKS.map(({ icon, labelKey, descKey }) => (
               <li key={labelKey}>

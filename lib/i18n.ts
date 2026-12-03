@@ -14,6 +14,7 @@ import { getPagesMisc } from './i18n/pages-misc-i18n'
 import { resolveTranslation } from './i18n/resolve-translation'
 import { getModalOverlay } from './i18n/packs/modal-overlay'
 import { getDreamMessages } from './i18n/dream-i18n'
+import { getV35Messages } from './i18n/v35-i18n'
 
 export { resolveTranslation } from './i18n/resolve-translation'
 
@@ -712,6 +713,7 @@ function buildLangPack(language: Language, pack: Record<string, string>): Record
     ...getPagesMisc(language),
     ...getModalOverlay(language),
     ...getDreamMessages(language),
+    ...getV35Messages(language),
   }
 }
 
@@ -722,6 +724,7 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getPagesMisc('ko'),
     ...getModalOverlay('ko'),
     ...getDreamMessages('ko'),
+    ...getV35Messages('ko'),
   },
   en: buildLangPack('en', enMessages),
   ja: buildLangPack('ja', jaMessages),
