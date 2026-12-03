@@ -7,7 +7,6 @@ export const natureDreams: DreamEntry[] = [
     theme: 'nature',
     polarity: 'lucky',
     popularity: 5,
-    featured: true,
     title: '맑은 물이 흐르는 꿈',
     keywords: ['물', '맑은물', '재물', '흐름', '정화'],
     summary: '막힌 흐름이 트이고 재물이 흐르는 길몽',

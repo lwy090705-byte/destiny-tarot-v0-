@@ -92,7 +92,6 @@ export const wealthDreams: DreamEntry[] = [
     theme: 'wealth',
     polarity: 'lucky',
     popularity: 5,
-    featured: true,
     title: '복권에 당첨되는 꿈',
     keywords: ['복권', '당첨', '횡재', '행운', '대박'],
     summary: '큰 행운이 가까이 있다는 강한 길몽',

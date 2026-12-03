@@ -92,7 +92,6 @@ export const peopleDreams: DreamEntry[] = [
     theme: 'people',
     polarity: 'lucky',
     popularity: 5,
-    featured: true,
     title: '연예인을 만나는 꿈',
     keywords: ['연예인', '존경', '인기', '기회', '만남'],
     summary: '동경하는 사람을 만나 기운을 받는 꿈',

@@ -51,7 +51,6 @@ export const situationDreams: DreamEntry[] = [
     theme: 'situation',
     polarity: 'psych',
     popularity: 5,
-    featured: true,
     title: '누군가에게 쫓기는 꿈',
     keywords: ['쫓김', '도망', '불안', '회피', '압박'],
     summary: '피하고 있는 문제를 마주하라는 마음의 꿈',
