@@ -72,4 +72,5 @@ export const esPackD: Record<string, string> = {
   'copyright.section6.title': '6. Exención',
   'copyright.contact': 'Consultas de copyright',
   'copyright.contactDesc': 'copyright@example.com para licencias y copyright.',
+  'home.guideShowAgain': 'Mostrar la guía de nuevo',
 }

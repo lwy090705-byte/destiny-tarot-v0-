@@ -49,11 +49,12 @@ export default function HomePage() {
           'linear-gradient(180deg, #0f0520 0%, #1a0a35 15%, #2d1560 40%, #3d1a80 60%, #2d1560 80%, #1a0a35 100%)',
       }}
     >
-      <HomeClient />
-
-      {/* Server-rendered content: readable without opening any modal or running JS.
-          It renders in Korean on the server, then follows the selected language. */}
-      <HomeEditorialSection />
+      <HomeClient>
+        {/* Server-rendered content: readable without opening any modal or running JS.
+            It renders in Korean on the server, is present in the initial HTML, and only
+            hides on the client after the user taps a category card (AdSense review safe). */}
+        <HomeEditorialSection />
+      </HomeClient>
 
       <script
         type="application/ld+json"

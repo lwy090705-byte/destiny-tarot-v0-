@@ -72,4 +72,5 @@ export const frPackD: Record<string, string> = {
   'copyright.section6.title': '6. Limitation',
   'copyright.contact': 'Questions sur le copyright',
   'copyright.contactDesc': 'copyright@example.com pour licences et copyright.',
+  'home.guideShowAgain': 'Afficher à nouveau le guide',
 }

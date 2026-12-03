@@ -102,6 +102,7 @@ export const koTranslations: Record<string, string> = {
     // Home feature buttons
     'home.buttons.usageGuide': '이용방법',
     'home.buttons.announcements': '공지사항',
+    'home.guideShowAgain': '안내글 다시 보기',
     'intro.skip': '건너뛰기',
     'intro.videoLabel': '앱 인트로 영상',
     'pi.signIn': 'Pi 로그인',

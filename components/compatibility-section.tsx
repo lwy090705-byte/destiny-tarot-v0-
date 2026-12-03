@@ -25,6 +25,7 @@ import { usePoints } from "@/lib/points-context"
 import { usePremium } from "@/lib/use-premium"
 import { shouldSkipFortunePointCharge } from "@/lib/premium-access"
 import { PointsInsufficientModal } from "./points-insufficient-modal"
+import { useResultScroll } from "@/hooks/use-result-scroll"
 
 interface CompatibilitySectionProps {
   profiles: UserProfile[]
@@ -324,6 +325,8 @@ export function CompatibilitySection({ profiles, selectedProfile, userCode }: Co
   const [person2, setPerson2] = useState<PersonInput>(defaultPerson)
   const [result, setResult] = useState<CompatibilityResult | null>(null)
   const [showPointsModal, setShowPointsModal] = useState(false)
+  // 결과가 새로 렌더링된 직후에만 결과 영역으로 이동한다(최초 진입 시에는 이동하지 않음).
+  const { targetRef: resultRef, requestScroll: requestResultScroll } = useResultScroll()
 
   // 언어 변경 시 결과 리셋
   useEffect(() => {
@@ -367,6 +370,7 @@ export function CompatibilitySection({ profiles, selectedProfile, userCode }: Co
       generate: () => generateResult(person1, person2, language),
     })
     setResult(data)
+    requestResultScroll()
   }
 
   const handleReset = () => setResult(null)
@@ -378,7 +382,7 @@ export function CompatibilitySection({ profiles, selectedProfile, userCode }: Co
       'text-orange-500'
 
     return (
-      <div className="space-y-4">
+      <div ref={resultRef} className="space-y-4 scroll-mt-4">
         <Button variant="ghost" onClick={handleReset} className="text-rose-700 hover:text-rose-800">
           {`← ${t('button.back')}`}
         </Button>

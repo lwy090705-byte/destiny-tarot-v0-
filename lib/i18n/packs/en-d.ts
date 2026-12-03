@@ -72,4 +72,5 @@ export const enPackD: Record<string, string> = {
   'copyright.section6.title': '6. Disclaimer',
   'copyright.contact': 'Copyright questions',
   'copyright.contactDesc': 'Email copyright@example.com for copyright and licensing questions.',
+  'home.guideShowAgain': 'Show guide again',
 }

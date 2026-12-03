@@ -25,6 +25,7 @@ import { usePointsExemption } from "@/lib/use-points-exemption"
 import { usePremium } from "@/lib/use-premium"
 import { isMbtiSectionUnlocked, shouldSkipFortunePointCharge } from "@/lib/premium-access"
 import { PointsInsufficientModal } from "./points-insufficient-modal"
+import { useResultScroll } from "@/hooks/use-result-scroll"
 import { Brain, Heart, Briefcase, Users, Lock, Sparkles, ChevronRight, Check } from "lucide-react"
 
 export function MbtiSection() {
@@ -44,6 +45,8 @@ export function MbtiSection() {
   const [showPremium, setShowPremium] = useState(false)
   const [unlockedSections, setUnlockedSections] = useState<string[]>([])
   const [showPointsModal, setShowPointsModal] = useState(false)
+  // 테스트 결과·상세 페이지가 새로 렌더링된 직후에만 해당 영역 위로 이동한다.
+  const { targetRef: resultRef, requestScroll: requestResultScroll } = useResultScroll()
 
   const questions = useMemo(() => getMbtiQuestions(language), [language])
 
@@ -158,6 +161,7 @@ export function MbtiSection() {
     setSavedResult(type)
     localStorage.setItem('mbtiResult', type)
     setStep('result')
+    requestResultScroll()
   }
 
   const restartTest = () => {
@@ -173,6 +177,7 @@ export function MbtiSection() {
       // Start the test if user hasn't completed it yet
       // 포인트 검사는 위의 4개 버튼에서 이미 함
       setStep('test')
+      requestResultScroll()
       return
     }
     
@@ -191,6 +196,7 @@ export function MbtiSection() {
     }
 
     setStep(feature as 'personality' | 'love' | 'career' | 'compatibility')
+    requestResultScroll()
   }
 
   const unlockPremium = (section: string) => {
@@ -281,7 +287,7 @@ export function MbtiSection() {
 
     return (
       <>
-        <div className="space-y-6 bg-gradient-to-br from-violet-50/30 via-white to-fuchsia-100/20 rounded-3xl p-4 pb-3">
+        <div ref={resultRef} className="space-y-6 scroll-mt-4 bg-gradient-to-br from-violet-50/30 via-white to-fuchsia-100/20 rounded-3xl p-4 pb-3">
           {/* Progress */}
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
@@ -332,7 +338,7 @@ export function MbtiSection() {
 
     return (
       <>
-        <div className="space-y-4 bg-gradient-to-br from-violet-50/30 via-white to-fuchsia-100/20 rounded-3xl p-4 pb-3">
+        <div ref={resultRef} className="space-y-4 scroll-mt-4 bg-gradient-to-br from-violet-50/30 via-white to-fuchsia-100/20 rounded-3xl p-4 pb-3">
         {/* Result Header */}
         <div className={`bg-gradient-to-br ${data.color} rounded-2xl p-6 text-white text-center`}>
           <div className="text-4xl mb-2">{data.emoji}</div>
@@ -555,7 +561,7 @@ export function MbtiSection() {
     const data = getMbtiTypeDisplay(savedResult, language)
     return (
       <>
-        <div className="space-y-4 bg-gradient-to-br from-violet-50/30 via-white to-fuchsia-100/20 rounded-3xl p-4 pb-3">
+        <div ref={resultRef} className="space-y-4 scroll-mt-4 bg-gradient-to-br from-violet-50/30 via-white to-fuchsia-100/20 rounded-3xl p-4 pb-3">
         <Button
           variant="ghost"
           onClick={() => setStep(result ? 'result' : 'start')}
@@ -623,7 +629,7 @@ export function MbtiSection() {
     const data = getMbtiTypeDisplay(savedResult, language)
     return (
       <>
-        <div className="space-y-4 bg-gradient-to-br from-pink-50/30 via-white to-rose-100/20 rounded-3xl p-4 pb-3">
+        <div ref={resultRef} className="space-y-4 scroll-mt-4 bg-gradient-to-br from-pink-50/30 via-white to-rose-100/20 rounded-3xl p-4 pb-3">
         <Button
           variant="ghost"
           onClick={() => setStep(result ? 'result' : 'start')}
@@ -679,7 +685,7 @@ export function MbtiSection() {
     const data = getMbtiTypeDisplay(savedResult, language)
     return (
       <>
-        <div className="space-y-4 bg-gradient-to-br from-blue-50/30 via-white to-indigo-100/20 rounded-3xl p-4 pb-3">
+        <div ref={resultRef} className="space-y-4 scroll-mt-4 bg-gradient-to-br from-blue-50/30 via-white to-indigo-100/20 rounded-3xl p-4 pb-3">
         <Button
           variant="ghost"
           onClick={() => setStep(result ? 'result' : 'start')}
@@ -745,7 +751,7 @@ export function MbtiSection() {
 
     return (
       <>
-        <div className="space-y-4 bg-gradient-to-br from-emerald-50/30 via-white to-teal-100/20 rounded-3xl p-4 pb-3">
+        <div ref={resultRef} className="space-y-4 scroll-mt-4 bg-gradient-to-br from-emerald-50/30 via-white to-teal-100/20 rounded-3xl p-4 pb-3">
         <Button
           variant="ghost"
           onClick={() => setStep(result ? 'result' : 'start')}
