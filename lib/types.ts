@@ -9,7 +9,7 @@ export interface UserProfile {
   gender?: 'male' | 'female'
 }
 
-export type Category = 'myungli' | 'daily' | 'tarot' | 'compatibility' | 'mbti'
+export type Category = 'myungli' | 'daily' | 'tarot' | 'compatibility' | 'mbti' | 'lotto'
 
 export type FortuneType = 'lifetime' | 'yearly' | 'monthly' | 'daily'
 

@@ -35,6 +35,11 @@ const GUIDE_BLOCKS = [
     descKey: 'usageGuide.mbtiDesc',
   },
   {
+    icon: '🎰',
+    labelKey: 'usageGuide.lottoLabel',
+    descKey: 'usageGuide.lottoDesc',
+  },
+  {
     icon: '📢',
     labelKey: 'usageGuide.noticeLabel',
     descKey: 'usageGuide.noticeDesc',
