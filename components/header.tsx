@@ -219,7 +219,7 @@ export function Header() {
         <PiSignInButton />
 
         {/* 언어 선택 — 유리 캡슐 */}
-        <div className="ml-auto relative" ref={dropdownRef}>
+        <div className="relative" ref={dropdownRef}>
           <button
             onClick={() => setOpen((v) => !v)}
             className="flex items-center gap-1.5 rounded-full font-bold transition-all active:scale-95"

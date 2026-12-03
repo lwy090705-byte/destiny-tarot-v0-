@@ -132,10 +132,10 @@ function FullMoon() {
     <div
       className="absolute"
       style={{
-        top: 58,
-        right: 'max(8px, calc(50% - 264px))',
-        width: 'clamp(62px, 17vw, 96px)',
-        height: 'clamp(62px, 17vw, 96px)',
+        top: 52,
+        right: 'max(0px, calc(50% - 262px))',
+        width: 'clamp(70px, 20vw, 104px)',
+        height: 'clamp(70px, 20vw, 104px)',
       }}
     >
       {/* 달무리 */}
