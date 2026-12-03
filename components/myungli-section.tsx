@@ -187,7 +187,7 @@ export function MyungliSection({
     }
 
     try {
-      const saju = calculateSaju(year, month, day, hour)
+      const saju = calculateSaju(year, month, day, hour, calendarType === 'lunar')
       if (!saju) {
         console.log('[v0] Saju calculation failed')
         return
@@ -202,7 +202,7 @@ export function MyungliSection({
       setSajuResult(null)
       setShowResult(false)
     }
-  }, [year, month, day, hour, hasEnoughPoints, deductPoints, ANALYSIS_COST, skipPointCharge, requestResultScroll])
+  }, [year, month, day, hour, calendarType, hasEnoughPoints, deductPoints, ANALYSIS_COST, skipPointCharge, requestResultScroll])
 
   if (showResult && sajuResult) {
     return (

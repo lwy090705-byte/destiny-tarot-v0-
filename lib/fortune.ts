@@ -22,6 +22,12 @@ import { getPersonalizationVariant, createPersonalization, type FortunePersonali
 import { resolveProfileNumericSeed } from './fortune-seed'
 import { getMonthlyFortune } from './monthly-fortunes'
 import { generateRichMonthlyFortune } from './monthly-fortune-generator'
+import { computeSajuChart, type SajuChart } from './saju-engine'
+import {
+  buildLifetimeSajuTexts,
+  buildMonthlySajuText,
+  buildYearlySajuText,
+} from './saju-interpretation'
 import { 
   loveFortuneTemplates, 
   wealthFortuneTemplates, 
@@ -45,7 +51,7 @@ import {
 
 // ─── Safety Utils ─────────────────────────────────────────────────────────────
 
-const MAX_DESCRIPTION_LENGTH = 2000
+const MAX_DESCRIPTION_LENGTH = 2600
 const MAX_RESULTS_COUNT = 12
 
 /**
@@ -1366,6 +1372,43 @@ export function generateFortune(
   }
 }
 
+// ─── 사주 원국 캐시 (같은 프로필의 반복 계산 방지) ────────────────────────────
+const sajuChartCache = new Map<string, SajuChart | null>()
+
+/**
+ * 프로필에서 만세력 원국을 계산한다. 값이 부족하면 null을 돌려주고
+ * 호출부는 기존 문장 풀 폴백을 사용한다.
+ */
+export function resolveSajuChart(profile: FortuneProfileContext): SajuChart | null {
+  try {
+    if (!profile || typeof profile.birthYear !== 'number' || profile.birthYear < 1900) return null
+    if (!profile.name) return null
+    const month = profile.birthMonth
+    const day = profile.birthDay
+    if (typeof month !== 'number' || month < 1 || month > 12) return null
+    if (typeof day !== 'number' || day < 1 || day > 31) return null
+    const cacheKey = [
+      profile.birthYear,
+      month,
+      day,
+      profile.birthHour ?? 'x',
+      profile.gender,
+      profile.isLunar ? 'lunar' : 'solar',
+    ].join('|')
+    if (sajuChartCache.has(cacheKey)) return sajuChartCache.get(cacheKey) ?? null
+    const chart = computeSajuChart(profile.birthYear, month, day, profile.birthHour, {
+      isLunar: Boolean(profile.isLunar),
+      gender: profile.gender === 'female' ? 'female' : 'male',
+    })
+    if (sajuChartCache.size > 80) sajuChartCache.clear()
+    sajuChartCache.set(cacheKey, chart)
+    return chart
+  } catch (error) {
+    console.log('[v0] Saju chart calculation failed:', error)
+    return null
+  }
+}
+
 // ─── Enhanced Fortune Generation with Multiple Categories ─────────────────
 
 /**
@@ -1440,12 +1483,23 @@ export function generateEnhancedFortuneWithProfile(
 
     let description = getFallbackTemplate('general', language)
     
-    // For yearly type, use comprehensive templates with 4-5+ lines
+    // For yearly type, build from the computed saju chart when possible
     if (type === 'yearly') {
-      const yearlyPool = getYearlyComprehensivePool(language)
-      if (yearlyPool.length > 0) {
-        const templateIndex = Math.abs(seed) % yearlyPool.length
-        description = yearlyPool[templateIndex] || getFallbackTemplate('yearly', language)
+      const chart = resolveSajuChart(profile)
+      if (chart) {
+        description = buildYearlySajuText({
+          chart,
+          year: now.getFullYear(),
+          category: primaryCategory,
+          language,
+          seed,
+        })
+      } else {
+        const yearlyPool = getYearlyComprehensivePool(language)
+        if (yearlyPool.length > 0) {
+          const templateIndex = Math.abs(seed) % yearlyPool.length
+          description = yearlyPool[templateIndex] || getFallbackTemplate('yearly', language)
+        }
       }
     } else {
       // For other types, use category-specific templates
@@ -1579,6 +1633,7 @@ export function generateEnhancedMonthlyFortunesWithProfile(
     }
 
     const calendarYear = new Date().getFullYear()
+    const chart = resolveSajuChart(profile)
 
     return Array.from({ length: 12 }, (_, monthIndex) => {
       try {
@@ -1598,12 +1653,21 @@ export function generateEnhancedMonthlyFortunesWithProfile(
             )
         const rng = new SeededRandom(personalSeed)
         
-        const monthlyDescription = generateRichMonthlyFortune(
-          month,
-          personalSeed,
-          language,
-          primaryCategory
-        )
+        const monthlyDescription = chart
+          ? buildMonthlySajuText({
+              chart,
+              year: calendarYear,
+              month,
+              category: primaryCategory,
+              language,
+              seed: personalSeed,
+            })
+          : generateRichMonthlyFortune(
+              month,
+              personalSeed,
+              language,
+              primaryCategory
+            )
         
         const score = Math.min(10, Math.max(1, 6 + rng.nextInt(4)))
         const colorArr = luckyColorsByLang[language] || luckyColorsByLang[langKey] || luckyColorsByLang.ko || []
@@ -1726,7 +1790,18 @@ export function generateLifetimeFortuneWithProfile(
     let midDescription: string
     let lateDescription: string
 
-    if (langKey === 'ko') {
+    const chart = resolveSajuChart(profile)
+    if (chart) {
+      const sajuTexts = buildLifetimeSajuTexts({
+        chart,
+        category,
+        language,
+        seed: lifetimeBase,
+      })
+      earlyDescription = sajuTexts.early
+      midDescription = sajuTexts.mid
+      lateDescription = sajuTexts.late
+    } else if (langKey === 'ko') {
       earlyDescription = generateCustomFortune(earlyPersonalSeed, {
         flow: lifetimeDetailedPools.flow,
         personality: lifetimeDetailedPools.personality,

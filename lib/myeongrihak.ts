@@ -10,7 +10,9 @@
  * And Five Elements (오행) analysis
  */
 
-type Element = 'wood' | 'fire' | 'earth' | 'metal' | 'water'
+import { computeSajuChart, type SajuChart, type Element } from './saju-engine'
+
+export type { Element }
 type YinYang = 'yang' | 'yin'
 
 // ─── Saju Heavenly Stems (천간) ───────────────────────────────────────────
@@ -56,6 +58,11 @@ export interface FortunePersonalization {
 
 /**
  * Calculate Saju Four Pillars from birth date and time
+ *
+ * 실제 만세력 엔진(lib/saju-engine)에 위임한다. 과거 구현은 년주를 단순
+ * `year % 10`, 월주를 월 숫자로, 일주를 `day % 10`으로 계산해 실제 간지와
+ * 어긋났고, 지지 오행은 집계에서 빠져 있었다. 반환 타입은 기존 소비처를
+ * 위해 그대로 유지한다.
  */
 export function calculateSaju(
   birthYear: number,
@@ -64,106 +71,32 @@ export function calculateSaju(
   birthHour: number | undefined,
   gender: 'male' | 'female'
 ): SajuAnalysis {
-  // Year Pillar - Year divded by 10 gives stem, by 12 gives branch
-  const yearStemIdx = birthYear % 10
-  const yearBranchIdx = birthYear % 12
-  const yearStem = HEAVENLY_STEMS[yearStemIdx]
-  const yearBranch = EARTHLY_BRANCHES[yearBranchIdx]
-  const yearElement = HEAVENLY_STEM_ELEMENTS[yearStemIdx]
-  const yearYinYang = HEAVENLY_STEM_YIN_YANG[yearStemIdx] ? 'yang' : 'yin'
+  const chart = computeSajuChart(birthYear, birthMonth, birthDay, birthHour, { gender })
 
-  // Month Pillar - More complex calculation based on solar terms
-  // Simplified: use month (1-12) as branch directly
-  const monthBranchIdx = ((birthMonth - 1) % 12)
-  const monthStemIdx = (yearStemIdx * 2 + monthBranchIdx) % 10
-  const monthStem = HEAVENLY_STEMS[monthStemIdx]
-  const monthBranch = EARTHLY_BRANCHES[monthBranchIdx]
-  const monthElement = HEAVENLY_STEM_ELEMENTS[monthStemIdx]
-  const monthYinYang = HEAVENLY_STEM_YIN_YANG[monthStemIdx] ? 'yang' : 'yin'
-
-  // Day Pillar - Day mod 10 for stem, mod 12 for branch
-  const dayStemIdx = birthDay % 10
-  const dayBranchIdx = birthDay % 12
-  const dayStem = HEAVENLY_STEMS[dayStemIdx]
-  const dayBranch = EARTHLY_BRANCHES[dayBranchIdx]
-  const dayElement = HEAVENLY_STEM_ELEMENTS[dayStemIdx]
-  const dayYinYang = HEAVENLY_STEM_YIN_YANG[dayStemIdx] ? 'yang' : 'yin'
-
-  // Hour Pillar - If birth hour provided
-  let hourStemIdx = 0
-  let hourBranchIdx = 0
-  let hourStem = '?'
-  let hourBranch = '?'
-  let hourElement: Element = 'wood'
-  let hourYinYang: YinYang = 'yang'
-
-  if (birthHour !== undefined) {
-    hourBranchIdx = Math.floor(birthHour / 2) % 12
-    hourStemIdx = (dayStemIdx * 2 + hourBranchIdx) % 10
-    hourStem = HEAVENLY_STEMS[hourStemIdx]
-    hourBranch = EARTHLY_BRANCHES[hourBranchIdx]
-    hourElement = HEAVENLY_STEM_ELEMENTS[hourStemIdx]
-    hourYinYang = HEAVENLY_STEM_YIN_YANG[hourStemIdx] ? 'yang' : 'yin'
-  }
-
-  // Count Five Elements
-  const elements = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 }
-  const elementSources: Element[] = [
-    yearElement as Element,
-    monthElement as Element,
-    dayElement as Element,
-  ]
-
-  if (birthHour !== undefined) {
-    elementSources.push(hourElement)
-  }
-
-  elementSources.forEach(el => {
-    elements[el]++
+  const toDetail = (pillar: SajuChart['yearPillar']): SajuPillarDetail => ({
+    stem: pillar.stemKr,
+    branch: pillar.branchKr,
+    element: pillar.stemElement,
+    yinYang: pillar.yinYang,
   })
 
-  // Find dominant and missing
-  const dominantElement = (Object.entries(elements).reduce((a, b) => a[1] > b[1] ? a : b)[0] as Element)
-  const missingElements: Element[] = (Object.entries(elements)
-    .filter(([, count]) => count === 0)
-    .map(([el]) => el as Element))
-
-  // Count Yin/Yang
-  const yinYangValues = [yearYinYang, monthYinYang, dayYinYang]
-  if (birthHour !== undefined) yinYangValues.push(hourYinYang)
-  const yangCount = yinYangValues.filter(v => v === 'yang').length
-  const yinCount = yinYangValues.filter(v => v === 'yin').length
-  const yinYangTendency = yangCount > yinCount ? 'yangDominant' : yinCount > yangCount ? 'yinDominant' : 'balanced'
+  const yinYangBalance = chart.yinYangBalance
+  const yinYangTendency: SajuAnalysis['yinYangTendency'] =
+    yinYangBalance.yang > yinYangBalance.yin
+      ? 'yangDominant'
+      : yinYangBalance.yin > yinYangBalance.yang
+        ? 'yinDominant'
+        : 'balanced'
 
   return {
-    year: {
-      stem: yearStem,
-      branch: yearBranch,
-      element: yearElement as Element,
-      yinYang: yearYinYang,
-    },
-    month: {
-      stem: monthStem,
-      branch: monthBranch,
-      element: monthElement as Element,
-      yinYang: monthYinYang,
-    },
-    day: {
-      stem: dayStem,
-      branch: dayBranch,
-      element: dayElement as Element,
-      yinYang: dayYinYang,
-    },
-    hour: birthHour !== undefined ? {
-      stem: hourStem,
-      branch: hourBranch,
-      element: hourElement,
-      yinYang: hourYinYang,
-    } : undefined,
-    dominantElement,
-    missingElements,
-    elementBalance: elements,
-    yinYangBalance: { yang: yangCount, yin: yinCount },
+    year: toDetail(chart.yearPillar),
+    month: toDetail(chart.monthPillar),
+    day: toDetail(chart.dayPillar),
+    hour: chart.hourPillar ? toDetail(chart.hourPillar) : undefined,
+    dominantElement: chart.dominantElement,
+    missingElements: chart.missingElements,
+    elementBalance: chart.elementCounts,
+    yinYangBalance,
     yinYangTendency,
   }
 }

@@ -1,110 +1,39 @@
 import type { SajuResult, FiveElementsAnalysis } from './types'
 import type { Language } from './i18n'
 import { getFortuneContentLanguage } from './fortune-generator'
+import { computeSajuChart } from './saju-engine'
 
-// 천간 (Heavenly Stems)
-const heavenlyStems = ['갑', '을', '병', '정', '무', '기', '경', '신', '임', '계']
-const heavenlyStemsHanja = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸']
-
-// 지지 (Earthly Branches)
-const earthlyBranches = ['자', '축', '인', '묘', '진', '사', '오', '미', '신', '유', '술', '해']
-const earthlyBranchesHanja = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥']
-
-// 오행 매핑
-const stemToElement: Record<string, 'wood' | 'fire' | 'earth' | 'metal' | 'water'> = {
-  '갑': 'wood', '을': 'wood',
-  '병': 'fire', '정': 'fire',
-  '무': 'earth', '기': 'earth',
-  '경': 'metal', '신': 'metal',
-  '임': 'water', '계': 'water'
-}
-
-const branchToElement: Record<string, 'wood' | 'fire' | 'earth' | 'metal' | 'water'> = {
-  '인': 'wood', '묘': 'wood',
-  '사': 'fire', '오': 'fire',
-  '진': 'earth', '술': 'earth', '축': 'earth', '미': 'earth',
-  '신': 'metal', '유': 'metal',
-  '해': 'water', '자': 'water'
-}
-
-export function calculateSaju(year: number, month: number, day: number, hour?: number): SajuResult {
-  // 년주 계산
-  const yearStemIndex = (year - 4) % 10
-  const yearBranchIndex = (year - 4) % 12
-  
-  // 월주 계산 (간략화된 버전)
-  const monthStemIndex = ((yearStemIndex % 5) * 2 + month) % 10
-  const monthBranchIndex = (month + 1) % 12
-  
-  // 일주 계산 (간략화된 버전 - 실제로는 만세력 필요)
-  const baseDate = new Date(1900, 0, 31)
-  const targetDate = new Date(year, month - 1, day)
-  const diffDays = Math.floor((targetDate.getTime() - baseDate.getTime()) / (1000 * 60 * 60 * 24))
-  const dayStemIndex = diffDays % 10
-  const dayBranchIndex = diffDays % 12
-  
-  // 시주 계산
-  const hourIndex = hour !== undefined ? Math.floor((hour + 1) / 2) % 12 : 0
-  const hourStemIndex = ((dayStemIndex % 5) * 2 + hourIndex) % 10
-  const hourBranchIndex = hourIndex
-  
-  const yearPillar = {
-    heavenlyStem: heavenlyStemsHanja[yearStemIndex < 0 ? yearStemIndex + 10 : yearStemIndex],
-    earthlyBranch: earthlyBranchesHanja[yearBranchIndex < 0 ? yearBranchIndex + 12 : yearBranchIndex],
-    combined: heavenlyStems[yearStemIndex < 0 ? yearStemIndex + 10 : yearStemIndex] + 
-              earthlyBranches[yearBranchIndex < 0 ? yearBranchIndex + 12 : yearBranchIndex]
-  }
-  
-  const monthPillar = {
-    heavenlyStem: heavenlyStemsHanja[monthStemIndex],
-    earthlyBranch: earthlyBranchesHanja[monthBranchIndex],
-    combined: heavenlyStems[monthStemIndex] + earthlyBranches[monthBranchIndex]
-  }
-  
-  const dayStemIdx = ((dayStemIndex % 10) + 10) % 10
-  const dayBranchIdx = ((dayBranchIndex % 12) + 12) % 12
-  const dayPillar = {
-    heavenlyStem: heavenlyStemsHanja[dayStemIdx],
-    earthlyBranch: earthlyBranchesHanja[dayBranchIdx],
-    combined: heavenlyStems[dayStemIdx] + earthlyBranches[dayBranchIdx]
-  }
-  
-  const hourPillar = {
-    heavenlyStem: heavenlyStemsHanja[hourStemIndex],
-    earthlyBranch: earthlyBranchesHanja[hourBranchIndex],
-    combined: heavenlyStems[hourStemIndex] + earthlyBranches[hourBranchIndex]
-  }
-  
-  // 오행 분석
-  const elements = {
-    wood: 0, fire: 0, earth: 0, metal: 0, water: 0
-  }
-  
-  const pillars = [yearPillar, monthPillar, dayPillar, hourPillar]
-  const koreanStems = pillars.map(p => heavenlyStems[heavenlyStemsHanja.indexOf(p.heavenlyStem)])
-  const koreanBranches = pillars.map(p => earthlyBranches[earthlyBranchesHanja.indexOf(p.earthlyBranch)])
-  
-  koreanStems.forEach(stem => {
-    if (stemToElement[stem]) elements[stemToElement[stem]]++
+export function calculateSaju(
+  year: number,
+  month: number,
+  day: number,
+  hour?: number,
+  isLunar = false
+): SajuResult {
+  // 실제 만세력 엔진(절입·60갑자·음양력 변환)으로 원국을 계산한다.
+  const chart = computeSajuChart(year, month, day, hour, { isLunar })
+  const toPillar = (pillar: { stemHanja: string; branchHanja: string; korean: string }) => ({
+    heavenlyStem: pillar.stemHanja,
+    earthlyBranch: pillar.branchHanja,
+    combined: pillar.korean,
   })
-  koreanBranches.forEach(branch => {
-    if (branchToElement[branch]) elements[branchToElement[branch]]++
-  })
-  
-  const dominant = (Object.entries(elements) as [keyof typeof elements, number][])
-    .reduce((a, b) => a[1] > b[1] ? a : b)[0]
-  
+
+  // 오행 분포는 화면 표시와 동일하게 8글자(천간·지지) 개수 기준으로 센다.
+  const elements = chart.elementCounts
+
   const fiveElements: FiveElementsAnalysis = {
     ...elements,
-    dominant
+    dominant: chart.dominantElement,
   }
-  
+
   return {
-    yearPillar,
-    monthPillar,
-    dayPillar,
-    hourPillar,
-    fiveElements
+    yearPillar: toPillar(chart.yearPillar),
+    monthPillar: toPillar(chart.monthPillar),
+    dayPillar: toPillar(chart.dayPillar),
+    hourPillar: chart.hourPillar
+      ? toPillar(chart.hourPillar)
+      : { heavenlyStem: '—', earthlyBranch: '—', combined: '—' },
+    fiveElements,
   }
 }
 
