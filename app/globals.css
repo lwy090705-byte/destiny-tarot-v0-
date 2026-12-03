@@ -414,3 +414,21 @@
     animation: none !important;
   }
 }
+
+/* 가로 스크롤(카드 덱·선택 카드) 금빛 스크롤바 */
+.lux-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 175, 55, 0.6) rgba(8, 12, 38, 0.45);
+}
+.lux-scroll::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.lux-scroll::-webkit-scrollbar-track {
+  background: rgba(8, 12, 38, 0.5);
+  border-radius: 999px;
+}
+.lux-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #d4af37, #f7e7a8);
+  border-radius: 999px;
+}

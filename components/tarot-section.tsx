@@ -567,7 +567,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
 
             {/* 선택된 카드 미리보기 */}
             {selectedCards.length > 0 && (
-              <div className="mb-4 flex gap-3 overflow-x-auto pb-1">
+              <div className="lux-scroll mb-4 flex gap-3 overflow-x-auto pb-1">
                 {selectedCards.map((card, idx) => (
                   <div key={`${card.id}-${idx}`} className="relative flex-shrink-0">
                     <div
@@ -596,7 +596,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
 
             {/* 카드 덱 */}
             <div
-              className="select-none overflow-x-auto pb-3"
+              className="lux-scroll select-none overflow-x-auto pb-3"
               style={{ WebkitOverflowScrolling: 'touch' }}
             >
               <div className="flex px-4 py-5" style={{ gap: 0 }}>
