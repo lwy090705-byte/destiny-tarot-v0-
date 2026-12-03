@@ -92,6 +92,16 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
   const { points } = usePoints()
   // 리딩 결과가 새로 렌더링된 직후에만 결과 영역으로 이동한다(최초 진입 시에는 이동하지 않음).
   const { targetRef: resultRef, requestScroll: requestResultScroll } = useResultScroll()
+  // 단계별 자동 스크롤: 아래 단계(뽑기 방식 → 카드 덱 → 결과 보기 버튼)가 화면에 나타난 뒤
+  // 사용자가 직접 누른 경우에만 이동한다. requestScroll()을 부르기 전에는 움직이지 않으므로
+  // 최초 페이지 로드에서는 자동 스크롤되지 않는다.
+  const { targetRef: tarotModeRef, requestScroll: requestTarotModeScroll } =
+    useResultScroll<HTMLDivElement>()
+  const { targetRef: cardGridRef, requestScroll: requestCardGridScroll } =
+    useResultScroll<HTMLDivElement>()
+  // 결과 보기 버튼은 이미 보이면 움직이지 않고, 가려진 만큼만 올려서 바로 누를 수 있게 한다.
+  const { targetRef: revealRef, requestScroll: requestRevealScroll } =
+    useResultScroll<HTMLDivElement>({ block: "nearest" })
 
   const profileSeed = useMemo(() => {
     if (selectedProfile) {
@@ -236,12 +246,32 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
     return card.nameEn
   }
 
+  // 4가지 주제 선택 → 뽑기 방식(1장/3장) 영역으로 이동
+  const handleCategorySelect = (type: TarotType) => {
+    setTarotType(type)
+    setTarotMode(null)
+    setSelectedCards([])
+    requestTarotModeScroll()
+  }
+
+  // 뽑기 방식 선택 → 카드 뽑기(카드 덱) 화면으로 이동
+  const handleModeSelect = (mode: 'one' | 'three') => {
+    setTarotMode(mode)
+    setSelectedCards([])
+    requestCardGridScroll()
+  }
+
   const handleCardClick = (card: typeof tarotCards[0]) => {
     const already = selectedCards.find(c => c.id === card.id)
     if (already) {
       setSelectedCards(selectedCards.filter(c => c.id !== card.id))
     } else if (selectedCards.length < requiredCount) {
-      setSelectedCards([...selectedCards, card])
+      const nextCards = [...selectedCards, card]
+      setSelectedCards(nextCards)
+      // 카드 선택이 모두 끝나면 아래 결과 보기 버튼이 보이도록 이동한다.
+      if (nextCards.length === requiredCount) {
+        requestRevealScroll()
+      }
     }
   }
 
@@ -377,7 +407,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
           return (
             <button
               key={type}
-              onClick={() => { setTarotType(type); setTarotMode(null); setSelectedCards([]) }}
+              onClick={() => handleCategorySelect(type)}
               className="rounded-2xl transition-all duration-200 text-left relative overflow-hidden"
               style={{
                 background: isActive ? activeBg : idleBg,
@@ -459,9 +489,9 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
 
       {/* 한 장/세 장 선택 (카테고리 선택 후에만 표시) */}
       {tarotType && !tarotMode && (
-        <div className="grid grid-cols-2 gap-3 pt-3">
+        <div ref={tarotModeRef} className="grid grid-cols-2 gap-3 pt-3 scroll-mt-4">
           <button
-            onClick={() => setTarotMode('one')}
+            onClick={() => handleModeSelect('one')}
             className="rounded-2xl py-3.5 px-4 text-center transition-all duration-200 text-white font-semibold text-sm"
             style={{
               background: 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)',
@@ -471,7 +501,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
             {t('tarot.pickOne')}
           </button>
           <button
-            onClick={() => setTarotMode('three')}
+            onClick={() => handleModeSelect('three')}
             className="rounded-2xl py-3.5 px-4 text-center transition-all duration-200 text-white font-semibold text-sm"
             style={{
               background: 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)',
@@ -486,7 +516,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
       {/* 카드 선택 영역 (모드 선택 후에만 표시) */}
       {tarotMode && (
         <>
-          <div className="bg-white rounded-2xl p-4 shadow-sm border-l-4 border-gray-900">
+          <div ref={cardGridRef} className="bg-white rounded-2xl p-4 shadow-sm border-l-4 border-gray-900 scroll-mt-4">
             <div className="flex items-center justify-between mb-3">
               <p className="text-sm text-gray-600">
                 {cardSelectHint}
@@ -596,7 +626,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
 
           {/* 하단 버튼 */}
           {selectedCards.length === requiredCount ? (
-            <div className="flex gap-3">
+            <div ref={revealRef} className="flex gap-3 scroll-mt-4">
               <Button
                 onClick={handleReset}
                 className="flex-1 bg-gray-400 hover:bg-gray-500 text-white py-6 rounded-xl text-base font-semibold shadow-lg"
