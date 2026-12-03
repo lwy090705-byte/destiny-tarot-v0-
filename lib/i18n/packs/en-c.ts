@@ -34,6 +34,8 @@ export const enPackC: Record<string, string> = {
   'roulette.spin': 'Spin',
   'roulette.10points': '10 points',
   'roulette.20points': '20 points',
+  'roulette.mute': 'Mute sound',
+  'roulette.unmute': 'Unmute sound',
   'attendance.title': 'This week’s attendance',
   'attendance.description': 'Visit each day and earn points!',
   'attendance.weekly': 'This week',

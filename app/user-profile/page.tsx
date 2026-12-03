@@ -22,6 +22,7 @@ import type { AuthorProfileFields } from "@/lib/community-author-display"
 import { fetchVisitStats, type VisitStats } from "@/lib/supabase-visit-logs"
 import { LevelSystemCards } from "@/components/level-system-cards"
 import { ProfileLevelAvatar, ProfileLevelDisplay } from "@/components/profile-level-display"
+import { BonusRouletteWheel } from "@/components/bonus-roulette-wheel"
 import { resolveProfileEmblemVariant } from "@/lib/profile-level-emblem"
 import { OPERATOR_LEVEL, getLevelTitleKo, translateLevelTitle } from "@/lib/level-system"
 import { fetchProfileMasterFields } from "@/lib/supabase-profile-master"
@@ -65,6 +66,21 @@ interface Achievement {
   reward: string
 }
 
+// 보너스 룰렛 8칸 — 칸을 크게 키워 글씨를 선명하게 (10P×4 · 20P×2 · 40P×1 · 50P×1)
+// 당첨 확률은 기존과 동일한 가중치(10P 60% / 20P 30% / 40P 6% / 50P 4%)를 그대로 사용한다.
+const ROULETTE_SEGMENTS: { label: string; points: number }[] = [
+  { label: '10P', points: 10 },
+  { label: '20P', points: 20 },
+  { label: '10P', points: 10 },
+  { label: '40P', points: 40 },
+  { label: '10P', points: 10 },
+  { label: '20P', points: 20 },
+  { label: '10P', points: 10 },
+  { label: '50P', points: 50 },
+]
+
+const ROULETTE_SPIN_MS = 4000
+
 export default function UserProfilePage() {
   const { t, language } = useLanguage()
   const { points: contextPoints, addPoints, isUnlimitedPoints } = usePoints()
@@ -73,7 +89,8 @@ export default function UserProfilePage() {
   const { isMaster } = useMasterAccess()
   const hideAds = premium.benefits.hideAds
   const [profileFields, setProfileFields] = useState<AuthorProfileFields | null>(null)
-  const showMasterUi = isMaster || profileIndicatesMaster(profileFields)
+  // 타입 전용 수정: profileIndicatesMaster는 undefined만 받으므로 null을 undefined로 정규화한다.
+  const showMasterUi = isMaster || profileIndicatesMaster(profileFields ?? undefined)
   const [visitStats, setVisitStats] = useState<VisitStats>({
     daily: 0,
     weekly: 0,
@@ -201,27 +218,6 @@ export default function UserProfilePage() {
   
   // 보너스 받기 강조 상태
   const [highlightBonus, setHighlightBonus] = useState(false)
-  // 20구간 업그레이드된 룰렛: 10P(60%), 20P(30%), 40P(6%), 50P(4%)
-  const SEGMENTS = Array.from({ length: 20 }, (_, i) => {
-    let points, label, color
-    if (i < 12) { // 60% = 12/20
-      points = 10; label = '10P'
-      color = ['#8b5cf6', '#7c3aed', '#6d28d9'][i % 3]
-    } else if (i < 18) { // 30% = 6/20
-      points = 20; label = '20P'
-      color = ['#6366f1', '#4f46e5', '#4338ca'][i % 3]
-    } else if (i < 19) { // 6% = 1/20
-      points = 40; label = '40P'
-      color = '#f59e0b'
-    } else { // 4% = 1/20
-      points = 50; label = '50P'
-      color = '#ef4444'
-    }
-    return { label, points, color }
-  })
-
-  const SEGMENT_COUNT = SEGMENTS.length
-  const SEGMENT_DEG = 360 / SEGMENT_COUNT
 
   // 모달이 열릴 때 body 스크롤 잠금 — 스크롤 위치 이동 방지
   useEffect(() => {
@@ -335,29 +331,30 @@ export default function UserProfilePage() {
     setIsSpinning(true)
     setRouletteResult(null)
 
-    // Weighted odds:
-    // 10P: 60% (12/20)
-    // 20P: 30% (6/20)
-    // 40P: 6% (1/20)
-    // 50P: 4% (1/20)
+    // 가중치(기존과 동일): 10P 60% · 20P 30% · 40P 6% · 50P 4%
     const rand = Math.random()
-    let resultIdx: number
+    let targetPoints: number
 
     if (rand < 0.60) {
-      resultIdx = Math.floor(Math.random() * 12) // 10P (0-11)
+      targetPoints = 10
     } else if (rand < 0.90) {
-      resultIdx = 12 + Math.floor(Math.random() * 6) // 20P (12-17)
+      targetPoints = 20
     } else if (rand < 0.96) {
-      resultIdx = 18 // 40P
+      targetPoints = 40
     } else {
-      resultIdx = 19 // 50P
+      targetPoints = 50
     }
 
-    const result = SEGMENTS[resultIdx]
+    // 같은 점수대의 칸 중 하나를 무작위로 선택 — 칸 배치가 바뀌어도 확률은 동일하게 유지된다
+    const candidates = ROULETTE_SEGMENTS
+      .map((seg, idx) => ({ seg, idx }))
+      .filter(({ seg }) => seg.points === targetPoints)
+    const picked = candidates[Math.floor(Math.random() * candidates.length)] ?? { seg: ROULETTE_SEGMENTS[0], idx: 0 }
+    const result = picked.seg
 
-    // SVG 휠 회전 계산 (20 segments)
-    const SEGMENT_DEG = 360 / 20
-    const segMidDeg = resultIdx * SEGMENT_DEG + SEGMENT_DEG / 2
+    // SVG 휠 회전 계산 (8칸) — 선택된 칸의 정중앙이 상단 포인터에 정확히 오도록 멈춘다
+    const segmentDeg = 360 / ROULETTE_SEGMENTS.length
+    const segMidDeg = picked.idx * segmentDeg + segmentDeg / 2
     const extraSpins = 2160 // 6바퀴
     const correction = (360 - (segMidDeg % 360)) % 360
     const target = extraSpins + correction
@@ -367,7 +364,7 @@ export default function UserProfilePage() {
       setIsSpinning(false)
       setRouletteResult(result.label)
       updateRewardCount(result.points)
-    }, 4000)
+    }, ROULETTE_SPIN_MS)
   }
 
   const handlePickDraw = (boxIndex: number) => {
@@ -693,10 +690,10 @@ export default function UserProfilePage() {
             style={{
               borderRadius: 20,
             background: canClaimReward()
-              ? 'linear-gradient(135deg, #ea580c 0%, #f97316 30%, #fb923c 60%, #ec4899 100%)'
-              : 'linear-gradient(135deg, #6b7280, #9ca3af)',
+              ? 'linear-gradient(135deg, #7c2d12 0%, #b45309 18%, #ea580c 42%, #f59e0b 70%, #fbbf24 88%, #f472b6 100%)'
+              : 'linear-gradient(135deg, #4b5563, #9ca3af)',
             boxShadow: canClaimReward()
-              ? '0 8px 32px rgba(234,88,12,0.45), 0 0 0 1px rgba(251,146,60,0.25), inset 0 1px 0 rgba(255,255,255,0.15)'
+              ? '0 10px 34px rgba(180,83,9,0.45), 0 0 0 1px rgba(253,224,138,0.45), inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -18px 32px rgba(124,45,18,0.35)'
               : '0 4px 16px rgba(0,0,0,0.2)',
             padding: '18px 16px 16px',
             position: 'relative',
@@ -704,6 +701,7 @@ export default function UserProfilePage() {
             cursor: canClaimReward() ? 'pointer' : 'not-allowed',
           }}
         >
+          {canClaimReward() && <span className="bonus-card-sheen" aria-hidden="true" />}
           {/* sparkle bg */}
           <div style={{ position: 'absolute', top: 12, right: 80, width: 4, height: 4, borderRadius: '50%', background: 'rgba(255,255,255,0.5)' }} />
           <div style={{ position: 'absolute', top: 28, right: 130, width: 3, height: 3, borderRadius: '50%', background: 'rgba(255,255,255,0.4)' }} />
@@ -956,103 +954,71 @@ export default function UserProfilePage() {
 
       {/* 룰렛 모달 */}
       {showRoulette && (
-        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
-          <div className="bg-gradient-to-br from-purple-900 to-indigo-900 rounded-2xl p-6 max-w-sm w-full relative">
-            <button 
+        <div className="roulette-overlay fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+          <div className="roulette-modal relative w-full max-w-sm">
+            <div className="roulette-modal-aura" aria-hidden="true" />
+            <button
               onClick={() => { setShowRoulette(false); setRouletteResult(null); setSpinDeg(0); }}
-              className="absolute top-3 right-3 text-white/70 hover:text-white"
+              aria-label={t('common.close')}
+              className="roulette-close"
             >
-              <X className="h-6 w-6" />
+              <X className="h-4 w-4" />
             </button>
 
-            <h3 className="text-xl font-bold text-center text-amber-400 mb-4">{t('roulette.title')}</h3>
-
-            {/* 룰렛 휠 */}
-            <div className="relative w-56 h-56 mx-auto mb-5">
-              {/* 화살표 - 정중앙 위에서 아래를 향함 */}
-              <div className="absolute top-0 left-1/2 z-20" style={{ transform: 'translateX(-50%) translateY(-4px)' }}>
-                <svg width="22" height="28" viewBox="0 0 22 28">
-                  {/* 아래를 향하는 삼각형 화살표 */}
-                  <polygon points="11,28 0,0 22,0" fill="#fbbf24" stroke="#b45309" strokeWidth="1.5" strokeLinejoin="round" />
-                </svg>
-              </div>
-
-              {/* SVG 휠 */}
-              <svg
-                viewBox="0 0 200 200"
-                className="w-full h-full drop-shadow-lg"
-                style={{
-                  transform: `rotate(${spinDeg}deg)`,
-                  transition: isSpinning ? 'transform 4s cubic-bezier(0.17,0.67,0.12,0.99)' : 'none',
-                }}
-              >
-                {SEGMENTS.map((seg, i) => {
-                  const SEGMENT_DEG = 360 / 20
-                  const startAngle = (i * SEGMENT_DEG - 90) * (Math.PI / 180)
-                  const endAngle = ((i + 1) * SEGMENT_DEG - 90) * (Math.PI / 180)
-                  const r = 98
-                  const x1 = 100 + r * Math.cos(startAngle)
-                  const y1 = 100 + r * Math.sin(startAngle)
-                  const x2 = 100 + r * Math.cos(endAngle)
-                  const y2 = 100 + r * Math.sin(endAngle)
-                  const midAngle = ((i + 0.5) * SEGMENT_DEG - 90) * (Math.PI / 180)
-                  // 텍스트를 바깥쪽 가장자리로 이동 (60 → 75)
-                  const tx = 100 + 75 * Math.cos(midAngle)
-                  const ty = 100 + 75 * Math.sin(midAngle)
-                  const textAngle = (i + 0.5) * SEGMENT_DEG
-                  return (
-                    <g key={i}>
-                      <path
-                        d={`M 100 100 L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z`}
-                        fill={seg.color}
-                        stroke="#fbbf24"
-                        strokeWidth="1"
-                      />
-                      <text
-                        x={tx}
-                        y={ty}
-                        fill="#fff"
-                        fontSize="10"
-                        fontWeight="bold"
-                        textAnchor="middle"
-                        dominantBaseline="middle"
-                        transform={`rotate(${textAngle}, ${tx}, ${ty})`}
-                      >
-                        {seg.label}
-                      </text>
-                    </g>
-                  )
-                })}
-                <circle cx="100" cy="100" r="12" fill="#1e1b4b" stroke="#fbbf24" strokeWidth="2" />
-              </svg>
+            <div className="roulette-header">
+              <Sparkles className="h-3.5 w-3.5" />
+              <h3>{t('roulette.title')}</h3>
+              <Sparkles className="h-3.5 w-3.5" />
             </div>
+            <div className="roulette-divider" aria-hidden="true" />
 
-            {/* 결과 또는 스핀 버튼 */}
+            <BonusRouletteWheel
+              segments={ROULETTE_SEGMENTS}
+              rotationDeg={spinDeg}
+              spinning={isSpinning}
+              revealed={!!rouletteResult}
+              spinDurationMs={ROULETTE_SPIN_MS}
+              soundLabels={{ mute: t('roulette.mute'), unmute: t('roulette.unmute') }}
+            />
+
             {rouletteResult ? (
-              <div className="text-center">
-                <div className="mb-4 text-4xl animate-bounce">🎉</div>
-                <p className="text-purple-200 mb-1 text-sm">{t('common.congrats')}</p>
-                <p className="text-2xl font-bold text-amber-400">{rouletteResult}</p>
-                <p className="text-purple-300 text-xs mt-1">{t('userProfile.rewardReceived')}</p>
-                <Button
+              <div className="roulette-result">
+                <div className="roulette-result-badge">
+                  <Sparkles className="h-3 w-3" />
+                  <span>{t('common.congrats')}</span>
+                </div>
+                <p className="roulette-result-value">{rouletteResult}</p>
+                <p className="roulette-result-note">{t('userProfile.rewardReceived')}</p>
+                <button
+                  type="button"
                   onClick={() => { setShowRoulette(false); setRouletteResult(null); setSpinDeg(0); }}
-                  className="mt-4 bg-amber-500 hover:bg-amber-600 text-white font-bold"
+                  className="roulette-cta"
                 >
                   {t('common.close')}
-                </Button>
+                </button>
               </div>
             ) : (
-              <Button
-                onClick={spinRoulette}
-                disabled={isSpinning || !canClaimReward()}
-                className="w-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold py-3 disabled:opacity-50"
-              >
-                {isSpinning
-                  ? t('roulette.spinning')
-                  : !canClaimReward()
-                    ? t('userProfile.bonusAllClaimedToday')
-                    : t('roulette.spin')}
-              </Button>
+              <div className="roulette-actions">
+                <button
+                  type="button"
+                  onClick={spinRoulette}
+                  disabled={isSpinning || !canClaimReward()}
+                  className={`roulette-cta${isSpinning ? ' is-spinning' : ''}`}
+                >
+                  {isSpinning
+                    ? t('roulette.spinning')
+                    : !canClaimReward()
+                      ? t('userProfile.bonusAllClaimedToday')
+                      : t('roulette.spin')}
+                </button>
+                <p className="roulette-hint">
+                  {canClaimReward()
+                    ? t('userProfile.dailyRewardWithMax')
+                        .replace('{current}', String(dailyRewardCount))
+                        .replace('{max}', String(DAILY_AD_REWARD_LIMIT))
+                    : t('userProfile.availableTomorrow')}
+                </p>
+              </div>
             )}
           </div>
         </div>
@@ -1118,6 +1084,290 @@ export default function UserProfilePage() {
         </div>
       )}
 
+      <style jsx>{`
+        /* ── 보너스 카드: 골드 광택 스윕 ── */
+        .bonus-card-sheen {
+          position: absolute;
+          top: -40%;
+          left: -60%;
+          width: 70%;
+          height: 180%;
+          pointer-events: none;
+          background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+          transform: rotate(18deg);
+          animation: bonusCardSheen 4.6s ease-in-out infinite;
+        }
+
+        @keyframes bonusCardSheen {
+          0% {
+            transform: translateX(0) rotate(18deg);
+            opacity: 0;
+          }
+          10% {
+            opacity: 0.9;
+          }
+          52% {
+            opacity: 0;
+          }
+          100% {
+            transform: translateX(430%) rotate(18deg);
+            opacity: 0;
+          }
+        }
+
+        /* ── 보너스 룰렛 모달 ── */
+        .roulette-overlay {
+          background: radial-gradient(circle at 50% 28%, rgba(76, 29, 149, 0.5), rgba(2, 0, 8, 0.93) 64%);
+          -webkit-backdrop-filter: blur(6px);
+          backdrop-filter: blur(6px);
+          animation: rouletteOverlayIn 0.22s ease-out;
+        }
+
+        .roulette-modal {
+          border-radius: 28px;
+          padding: 20px 16px 18px;
+          overflow: hidden;
+          background:
+            radial-gradient(140% 70% at 50% -10%, rgba(139, 92, 246, 0.42), transparent 62%),
+            linear-gradient(165deg, #2a1149 0%, #1b0a33 46%, #0c0419 100%);
+          border: 1px solid rgba(226, 189, 106, 0.42);
+          box-shadow:
+            0 28px 64px rgba(0, 0, 0, 0.7),
+            inset 0 0 0 1px rgba(255, 240, 189, 0.06),
+            0 0 46px rgba(124, 58, 237, 0.22);
+          animation: rouletteModalIn 0.28s cubic-bezier(0.2, 1.2, 0.4, 1);
+        }
+
+        .roulette-modal::before {
+          content: '';
+          position: absolute;
+          inset: 7px;
+          border-radius: 22px;
+          border: 1px solid rgba(226, 189, 106, 0.16);
+          pointer-events: none;
+        }
+
+        .roulette-modal-aura {
+          position: absolute;
+          top: -38%;
+          left: 50%;
+          width: 130%;
+          height: 76%;
+          transform: translateX(-50%);
+          background: radial-gradient(circle, rgba(168, 85, 247, 0.32), transparent 66%);
+          filter: blur(22px);
+          pointer-events: none;
+        }
+
+        .roulette-header {
+          position: relative;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          color: #f3d489;
+        }
+
+        .roulette-header h3 {
+          font-size: 17px;
+          font-weight: 800;
+          letter-spacing: 0.09em;
+          background: linear-gradient(180deg, #fff8dc 8%, #f0cd77 54%, #c3922c 100%);
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+        }
+
+        .roulette-divider {
+          position: relative;
+          height: 1px;
+          width: 74%;
+          margin: 10px auto 0;
+          background: linear-gradient(90deg, transparent, rgba(226, 189, 106, 0.62), transparent);
+        }
+
+        .roulette-divider::after {
+          content: '';
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          width: 5px;
+          height: 5px;
+          transform: translate(-50%, -50%) rotate(45deg);
+          border-radius: 1px;
+          background: linear-gradient(135deg, #fff2c4, #c3922c);
+          box-shadow: 0 0 8px rgba(246, 208, 112, 0.8);
+        }
+
+        .roulette-close {
+          position: absolute;
+          top: 11px;
+          right: 11px;
+          z-index: 4;
+          width: 30px;
+          height: 30px;
+          border-radius: 50%;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          color: rgba(255, 240, 200, 0.8);
+          background: rgba(255, 255, 255, 0.06);
+          border: 1px solid rgba(226, 189, 106, 0.28);
+          transition: background 0.15s ease, transform 0.15s ease;
+        }
+
+        .roulette-close:active {
+          transform: scale(0.92);
+          background: rgba(255, 255, 255, 0.12);
+        }
+
+        .roulette-actions {
+          position: relative;
+          margin-top: 2px;
+        }
+
+        .roulette-cta {
+          position: relative;
+          overflow: hidden;
+          display: block;
+          width: 100%;
+          padding: 14px 18px;
+          border-radius: 16px;
+          font-size: 15px;
+          font-weight: 800;
+          letter-spacing: 0.01em;
+          color: #33200a;
+          background: linear-gradient(180deg, #fff6d3 0%, #f6d780 34%, #e2b148 68%, #b9821f 100%);
+          border: 1px solid rgba(255, 244, 205, 0.85);
+          box-shadow:
+            0 10px 26px rgba(226, 177, 72, 0.34),
+            inset 0 1px 0 rgba(255, 255, 255, 0.8),
+            inset 0 -2px 0 rgba(122, 74, 6, 0.35);
+          transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+        }
+
+        .roulette-cta::after {
+          content: '';
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          left: -55%;
+          width: 40%;
+          background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.62), transparent);
+          transform: skewX(-18deg);
+          animation: rouletteCtaShine 3.2s ease-in-out infinite;
+        }
+
+        .roulette-cta:active:not(:disabled) {
+          transform: translateY(1px) scale(0.995);
+        }
+
+        .roulette-cta:disabled {
+          cursor: not-allowed;
+          filter: saturate(0.3) brightness(0.82);
+          box-shadow: none;
+        }
+
+        .roulette-cta:disabled::after {
+          display: none;
+        }
+
+        .roulette-hint {
+          margin-top: 10px;
+          text-align: center;
+          font-size: 11px;
+          color: rgba(228, 214, 255, 0.6);
+        }
+
+        .roulette-result {
+          position: relative;
+          text-align: center;
+        }
+
+        .roulette-result-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 5px 14px;
+          border-radius: 999px;
+          font-size: 10.5px;
+          font-weight: 700;
+          letter-spacing: 0.16em;
+          color: #ffe9a8;
+          background: rgba(226, 189, 106, 0.1);
+          border: 1px solid rgba(226, 189, 106, 0.4);
+        }
+
+        .roulette-result-value {
+          margin: 6px 0 0;
+          font-size: 46px;
+          line-height: 1.02;
+          font-weight: 900;
+          background: linear-gradient(180deg, #fffbe6 6%, #f8dc93 42%, #e0ab35 72%, #b47f18 100%);
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+          filter: drop-shadow(0 3px 12px rgba(246, 208, 112, 0.35));
+          animation: rouletteResultPop 0.5s cubic-bezier(0.2, 1.35, 0.4, 1);
+        }
+
+        .roulette-result-note {
+          margin-top: 2px;
+          font-size: 11.5px;
+          color: rgba(232, 220, 255, 0.72);
+        }
+
+        .roulette-result .roulette-cta {
+          max-width: 210px;
+          margin: 14px auto 0;
+        }
+
+        @keyframes rouletteOverlayIn {
+          from {
+            opacity: 0;
+          }
+          to {
+            opacity: 1;
+          }
+        }
+
+        @keyframes rouletteModalIn {
+          from {
+            opacity: 0;
+            transform: translateY(12px) scale(0.97);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
+
+        @keyframes rouletteCtaShine {
+          0% {
+            left: -55%;
+          }
+          55% {
+            left: 120%;
+          }
+          100% {
+            left: 120%;
+          }
+        }
+
+        @keyframes rouletteResultPop {
+          0% {
+            opacity: 0;
+            transform: scale(0.7);
+          }
+          70% {
+            transform: scale(1.06);
+          }
+          100% {
+            opacity: 1;
+            transform: scale(1);
+          }
+        }
+      `}</style>
 
     </div>
   )
