@@ -15,21 +15,16 @@ interface CategoryConfig {
   descriptionKey: string
   image: string
   imageAlt: string
-  idleBg: string
-  idleTitleColor: string
-  idleBorder: string
-  activeBg: string
-  activeBorder: string
-  activeGlow: string
   badge?: {
     text: string
-    idleBg: string
-    idleColor: string
+    bg: string
+    color: string
   }
 }
 
 /**
- * 6개 카테고리를 모두 같은 크기의 큰 정사각 카드로 보여준다 (2×3 균형).
+ * 6개 카테고리를 모두 같은 크기의 카드로 보여준다 (2×3 균형).
+ * 럭셔리 다크 글래스 + 황금 테두리: 카드 이미지를 배경처럼 깔고 그 위에 제목/부제를 얹는다.
  * 모바일 2열 → 태블릿/데스크톱 3열, 어떤 화면에서도 카드 크기는 동일하다.
  */
 const CATEGORY_CONFIG: CategoryConfig[] = [
@@ -39,12 +34,6 @@ const CATEGORY_CONFIG: CategoryConfig[] = [
     descriptionKey: 'category.desc.myungli',
     image: '/icons/saju.jpg',
     imageAlt: '동양사주 - 초승달과 별',
-    idleBg: '#fdf6e3',
-    idleTitleColor: '#3d2800',
-    idleBorder: '#e8d48b',
-    activeBg: 'linear-gradient(135deg, #d4af37 0%, #b8962e 50%, #8a6c00 100%)',
-    activeBorder: 'rgba(255,255,255,0.45)',
-    activeGlow: 'rgba(212,175,55,0.55)',
   },
   {
     id: 'daily',
@@ -52,12 +41,6 @@ const CATEGORY_CONFIG: CategoryConfig[] = [
     descriptionKey: 'category.desc.daily',
     image: '/icons/daily.jpg',
     imageAlt: '오늘의 운세 - 태양',
-    idleBg: '#ede8fb',
-    idleTitleColor: '#2d0a6e',
-    idleBorder: '#c9aaf0',
-    activeBg: 'linear-gradient(135deg, #8b3ff5 0%, #6c2bd9 50%, #4a1a9e 100%)',
-    activeBorder: 'rgba(255,255,255,0.45)',
-    activeGlow: 'rgba(108,43,217,0.55)',
   },
   {
     id: 'compatibility',
@@ -65,12 +48,6 @@ const CATEGORY_CONFIG: CategoryConfig[] = [
     descriptionKey: 'category.desc.compatibility',
     image: '/icons/compatibility.jpg',
     imageAlt: '궁합 - 겹쳐진 하트',
-    idleBg: '#fff0f6',
-    idleTitleColor: '#9d174d',
-    idleBorder: '#fbb6d4',
-    activeBg: 'linear-gradient(135deg, #f472b6 0%, #e11d74 50%, #be185d 100%)',
-    activeBorder: 'rgba(255,255,255,0.45)',
-    activeGlow: 'rgba(225,29,116,0.55)',
   },
   {
     id: 'tarot',
@@ -78,12 +55,6 @@ const CATEGORY_CONFIG: CategoryConfig[] = [
     descriptionKey: 'category.desc.tarot',
     image: '/icons/tarot.jpg',
     imageAlt: '타로 - 수정구슬',
-    idleBg: '#f0ebff',
-    idleTitleColor: '#3b1280',
-    idleBorder: '#c4b5fd',
-    activeBg: 'linear-gradient(135deg, #5a22b8 0%, #3d1278 50%, #2d0a6e 100%)',
-    activeBorder: 'rgba(255,255,255,0.45)',
-    activeGlow: 'rgba(90,34,184,0.55)',
   },
   {
     id: 'mbti',
@@ -91,13 +62,7 @@ const CATEGORY_CONFIG: CategoryConfig[] = [
     descriptionKey: 'category.desc.mbti',
     image: '/icons/mbti.jpg',
     imageAlt: 'MBTI - 퍼즐 조각',
-    idleBg: '#f5f0ff',
-    idleTitleColor: '#4c1d95',
-    idleBorder: '#d8b4fe',
-    activeBg: 'linear-gradient(135deg, #7c3aed 0%, #a855f7 40%, #ec4899 100%)',
-    activeBorder: 'rgba(255,255,255,0.4)',
-    activeGlow: 'rgba(168,85,247,0.5)',
-    badge: { text: 'HOT', idleBg: '#ef4444', idleColor: '#ffffff' },
+    badge: { text: 'HOT', bg: '#e11d48', color: '#ffffff' },
   },
   {
     id: 'dream',
@@ -105,13 +70,7 @@ const CATEGORY_CONFIG: CategoryConfig[] = [
     descriptionKey: 'category.desc.dream',
     image: '/icons/dream.jpg',
     imageAlt: '꿈해몽 - 달과 별',
-    idleBg: '#eef4ff',
-    idleTitleColor: '#3730a3',
-    idleBorder: '#a5b4fc',
-    activeBg: 'linear-gradient(135deg, #38bdf8 0%, #6366f1 55%, #4338ca 100%)',
-    activeBorder: 'rgba(255,255,255,0.45)',
-    activeGlow: 'rgba(99,102,241,0.5)',
-    badge: { text: 'NEW', idleBg: '#4f46e5', idleColor: '#ffffff' },
+    badge: { text: 'NEW', bg: '#3b5bdb', color: '#ffffff' },
   },
 ]
 
@@ -126,82 +85,120 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
           <button
             key={cat.id}
             onClick={() => onCategoryChange(cat.id)}
-            className="group relative flex h-full flex-col overflow-hidden rounded-2xl transition-all duration-300 active:scale-95"
+            className="group relative h-full w-full overflow-hidden rounded-[20px] transition-all duration-300 active:scale-[0.97]"
             aria-pressed={isActive}
             style={{
-              background: isActive ? cat.activeBg : cat.idleBg,
-              border: `2px solid ${isActive ? cat.activeBorder : cat.idleBorder}`,
+              aspectRatio: '1 / 1',
+              background: isActive
+                ? 'linear-gradient(160deg, rgba(32,46,110,0.88) 0%, rgba(14,20,58,0.92) 100%)'
+                : 'linear-gradient(160deg, rgba(15,23,52,0.72) 0%, rgba(8,12,38,0.84) 100%)',
+              border: isActive
+                ? '2px solid rgba(251,191,36,0.95)'
+                : '1.5px solid rgba(212,175,55,0.55)',
               boxShadow: isActive
-                ? `0 8px 32px ${cat.activeGlow}, 0 0 0 1px ${cat.activeBorder}`
-                : '0 2px 12px rgba(180,140,60,0.13)',
-              transform: isActive ? 'scale(1.03)' : 'scale(1)',
+                ? '0 0 0 1px rgba(251,191,36,0.55), 0 12px 34px rgba(251,191,36,0.32), 0 0 26px rgba(212,175,55,0.28), inset 0 1px 0 rgba(255,255,255,0.22)'
+                : '0 8px 24px rgba(2,6,24,0.5), inset 0 1px 0 rgba(255,255,255,0.12)',
+              transform: isActive ? 'scale(1.02)' : 'scale(1)',
+              backdropFilter: 'blur(10px) saturate(120%)',
             }}
           >
-            {/* 이미지 영역 — 6개 모두 동일한 정사각 비율 */}
-            <div className="relative w-full shrink-0" style={{ aspectRatio: '1 / 1' }}>
-              <Image
-                src={cat.image}
-                alt={cat.imageAlt}
-                fill
-                className="object-cover object-center transition-transform duration-300 group-hover:scale-105"
-                sizes="(max-width: 768px) 45vw, 30vw"
-              />
-              {/* 하단 그라데이션 오버레이 - 텍스트 가독성 */}
+            {/* 카드 이미지 — 배경처럼 은은하게 */}
+            <Image
+              src={cat.image}
+              alt={cat.imageAlt}
+              fill
+              className="object-cover object-center transition-all duration-500 group-hover:scale-105"
+              sizes="(max-width: 768px) 45vw, 30vw"
+              style={{
+                opacity: isActive ? 0.95 : 0.82,
+                filter: isActive ? 'saturate(1.15) brightness(1.05)' : 'saturate(0.9) brightness(0.92)',
+              }}
+            />
+
+            {/* 다크 스크림 — 텍스트 가독성 */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(6,10,32,0.32) 0%, rgba(6,10,32,0.05) 34%, rgba(6,10,32,0.62) 68%, rgba(4,8,26,0.94) 100%)',
+              }}
+            />
+
+            {/* 상단 유리 반사 */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 h-1/3"
+              style={{
+                background: 'linear-gradient(180deg, rgba(255,255,255,0.10) 0%, transparent 100%)',
+              }}
+            />
+
+            {/* 활성 카드의 금빛 후광 */}
+            {isActive && (
               <div
-                className="absolute inset-x-0 bottom-0 h-1/3"
+                aria-hidden
+                className="pointer-events-none absolute inset-0"
                 style={{
-                  background: isActive
-                    ? 'linear-gradient(to top, rgba(0,0,0,0.28) 0%, transparent 100%)'
-                    : 'linear-gradient(to top, rgba(0,0,0,0.10) 0%, transparent 100%)',
+                  background:
+                    'radial-gradient(ellipse at 50% -10%, rgba(251,191,36,0.30) 0%, transparent 62%)',
                 }}
               />
-              {/* 활성 반짝임 오버레이 */}
-              {isActive && (
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    background:
-                      'radial-gradient(ellipse at 70% 20%, rgba(255,255,255,0.18) 0%, transparent 65%)',
-                  }}
-                />
-              )}
-              {/* HOT / NEW 배지 — 카드 우상단 */}
-              {cat.badge && (
-                <span
-                  className="absolute right-1.5 top-1.5 z-10 text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-sm"
-                  style={
-                    isActive
-                      ? { background: 'rgba(255,255,255,0.9)', color: '#1f2937' }
-                      : { background: cat.badge.idleBg, color: cat.badge.idleColor }
-                  }
-                >
-                  {cat.badge.text}
-                </span>
-              )}
-            </div>
+            )}
 
-            {/* 텍스트 */}
-            <div className="flex flex-1 flex-col justify-center px-2 pb-3 pt-2 text-center">
+            {/* 내부 금테 라인 */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-[3px] rounded-[17px]"
+              style={{ border: '1px solid rgba(247,231,168,0.16)' }}
+            />
+
+            {/* HOT / NEW 배지 — 카드 우상단 */}
+            {cat.badge && (
+              <span
+                className="absolute right-2 top-2 z-10 rounded-full px-2 py-0.5 text-[10px] font-extrabold"
+                style={{
+                  background: cat.badge.bg,
+                  color: cat.badge.color,
+                  border: '1px solid rgba(255,255,255,0.35)',
+                  boxShadow: '0 2px 8px rgba(2,6,24,0.45)',
+                }}
+              >
+                {cat.badge.text}
+              </span>
+            )}
+
+            {/* 제목 · 부제 — 카드 하단 중앙 */}
+            <div className="absolute inset-x-0 bottom-0 z-10 px-2 pb-2.5 pt-8 text-center">
               <h3
-                className="text-sm font-bold tracking-tight leading-tight"
-                style={{ color: isActive ? '#ffffff' : cat.idleTitleColor }}
+                className="text-[14px] font-extrabold leading-tight tracking-tight md:text-[15px]"
+                style={{
+                  color: '#ffffff',
+                  textShadow: '0 2px 8px rgba(2,6,24,0.95), 0 0 14px rgba(2,6,24,0.7)',
+                }}
               >
                 {t(cat.labelKey)}
               </h3>
               <p
-                className="text-xs mt-0.5 leading-tight line-clamp-2"
-                style={{ color: isActive ? 'rgba(255,255,255,0.82)' : '#6b7280' }}
+                className="mt-0.5 line-clamp-2 text-[10.5px] leading-tight md:text-[11.5px]"
+                style={{
+                  color: isActive ? '#ffe9a8' : '#e9d9a3',
+                  textShadow: '0 1px 6px rgba(2,6,24,0.9)',
+                }}
               >
                 {t(cat.descriptionKey)}
               </p>
             </div>
 
-            {/* 활성 테두리 내부 하이라이트 */}
+            {/* 활성 카드 금빛 반짝임 */}
             {isActive && (
-              <div
-                className="absolute inset-0 rounded-2xl pointer-events-none"
-                style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.3)' }}
-              />
+              <span
+                aria-hidden
+                className="pointer-events-none absolute left-3 top-2.5 text-[10px]"
+                style={{ color: '#ffe9a8', textShadow: '0 0 8px rgba(251,191,36,0.9)' }}
+              >
+                ✦
+              </span>
             )}
           </button>
         )

@@ -2,6 +2,7 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
+import type { CSSProperties } from "react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { tarotCards } from "@/lib/tarot"
@@ -18,56 +19,6 @@ import { useResultScroll } from "@/hooks/use-result-scroll"
 
 type TarotType = 'love' | 'wealth' | 'career' | 'health'
 type TarotMode = 'category' | 'mode' | 'cards'
-
-const TAROT_CATEGORY_STYLES: Record<
-  TarotType,
-  {
-    idleBg: string
-    idleBorder: string
-    idleText: string
-    activeBg: string
-    activeBorder: string
-    activeText: string
-    activeShadow: string
-  }
-> = {
-  love: {
-    idleBg: '#fdf2f8',
-    idleBorder: '#f9a8d4',
-    idleText: '#be185d',
-    activeBg: '#fce7f3',
-    activeBorder: '#ec4899',
-    activeText: '#9d174d',
-    activeShadow: 'rgba(236, 72, 153, 0.25)',
-  },
-  wealth: {
-    idleBg: '#fefce8',
-    idleBorder: '#fcd34d',
-    idleText: '#92400e',
-    activeBg: '#fef3c7',
-    activeBorder: '#d4af37',
-    activeText: '#78350f',
-    activeShadow: 'rgba(212, 175, 55, 0.3)',
-  },
-  career: {
-    idleBg: '#eff6ff',
-    idleBorder: '#93c5fd',
-    idleText: '#1e40af',
-    activeBg: '#dbeafe',
-    activeBorder: '#3b82f6',
-    activeText: '#1e3a8a',
-    activeShadow: 'rgba(59, 130, 246, 0.25)',
-  },
-  health: {
-    idleBg: '#f0fdf4',
-    idleBorder: '#86efac',
-    idleText: '#15803d',
-    activeBg: '#dcfce7',
-    activeBorder: '#22c55e',
-    activeText: '#14532d',
-    activeShadow: 'rgba(34, 197, 94, 0.25)',
-  },
-}
 
 interface TarotSectionProps {
   selectedProfile?: UserProfile | null
@@ -140,7 +91,6 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
     return ids.map((type) => ({
       type,
       label: t(`tarot.cat.${type}`),
-      ...TAROT_CATEGORY_STYLES[type],
     }))
   }, [t])
 
@@ -335,17 +285,41 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
 
     return (
       <div ref={resultRef} className="space-y-4 scroll-mt-4">
-        <Button variant="ghost" onClick={handleReset} className="text-gray-700 hover:text-gray-800">
+        <Button
+          variant="ghost"
+          onClick={handleReset}
+          className="text-[#e9d9a3] hover:bg-white/5 hover:text-[#fff8dc]"
+        >
           {`← ${t('button.back')}`}
         </Button>
 
-        <div className="bg-white rounded-2xl p-6 shadow-sm border-l-4 border-gray-900 space-y-5">
-          <h3 className="text-xl font-bold text-gray-900 text-center">{t('tarot.yourReading')}</h3>
+        <div
+          className="space-y-5 rounded-2xl p-5"
+          style={{
+            background: 'linear-gradient(160deg, rgba(19,28,74,0.78) 0%, rgba(8,12,38,0.86) 100%)',
+            border: '1.5px solid rgba(212,175,55,0.55)',
+            boxShadow: '0 12px 34px rgba(2,6,24,0.55), inset 0 1px 0 rgba(255,255,255,0.12)',
+            backdropFilter: 'blur(12px)',
+          }}
+        >
+          <h3 className="lux-gold-text text-center text-xl font-extrabold">
+            {t('tarot.yourReading')}
+          </h3>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {selectedCards.map((card, index) => (
-              <div key={`${card.id}-${index}`} className="bg-gray-50 rounded-xl p-3 text-center">
-                <div className="relative w-16 h-24 mx-auto rounded-lg overflow-hidden shadow-md mb-2">
+              <div
+                key={`${card.id}-${index}`}
+                className="rounded-xl p-3 text-center"
+                style={{
+                  background: 'rgba(255,255,255,0.05)',
+                  border: '1px solid rgba(212,175,55,0.28)',
+                }}
+              >
+                <div
+                  className="relative mx-auto mb-2 h-24 w-16 overflow-hidden rounded-lg"
+                  style={{ boxShadow: '0 4px 16px rgba(2,6,24,0.6), 0 0 0 1px rgba(212,175,55,0.45)' }}
+                >
                   <Image
                     src={getCardImagePath(card.id)}
                     alt={getCardName(card.id, language)}
@@ -354,8 +328,12 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                     sizes="64px"
                   />
                 </div>
-                <p className="text-xs font-bold text-purple-700 mb-1">{getPositionLabel(index)}</p>
-                <p className="text-xs font-medium text-gray-800">{getCardName(card.id, language)}</p>
+                <p className="mb-1 text-xs font-bold" style={{ color: '#f7e7a8' }}>
+                  {getPositionLabel(index)}
+                </p>
+                <p className="text-xs font-medium" style={{ color: 'rgba(255,255,255,0.9)' }}>
+                  {getCardName(card.id, language)}
+                </p>
               </div>
             ))}
           </div>
@@ -364,24 +342,51 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
           {tarotMode === 'three' && cardInterpretations.length > 0 ? (
             <div className="space-y-3">
               {cardInterpretations.map((interp, idx) => (
-                <div key={idx} className="bg-gradient-to-r from-gray-50 to-purple-50 rounded-xl p-4 border-l-4 border-purple-400">
-                  <h4 className="font-bold text-gray-800 mb-1 text-sm">{interp.position}</h4>
-                  <p className="text-gray-700 leading-relaxed text-sm">{interp.message}</p>
+                <div
+                  key={idx}
+                  className="rounded-xl p-4"
+                  style={{
+                    background: 'rgba(255,255,255,0.05)',
+                    borderLeft: '3px solid rgba(212,175,55,0.7)',
+                  }}
+                >
+                  <h4 className="mb-1 text-sm font-bold" style={{ color: '#f7e7a8' }}>
+                    {interp.position}
+                  </h4>
+                  <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.88)' }}>
+                    {interp.message}
+                  </p>
                 </div>
               ))}
             </div>
           ) : (
             // 한 장 뽑기일 때: 전체 해석
-            <div className="bg-gradient-to-r from-gray-50 to-purple-50 rounded-xl p-4">
-              <h4 className="font-bold text-gray-800 mb-1">{t('tarot.reading')}</h4>
-              <p className="text-gray-700 leading-relaxed text-sm">{reading.message}</p>
+            <div
+              className="rounded-xl p-4"
+              style={{
+                background: 'rgba(255,255,255,0.05)',
+                borderLeft: '3px solid rgba(212,175,55,0.7)',
+              }}
+            >
+              <h4 className="mb-1 font-bold" style={{ color: '#f7e7a8' }}>
+                {t('tarot.reading')}
+              </h4>
+              <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.88)' }}>
+                {reading.message}
+              </p>
             </div>
           )}
         </div>
 
         <Button
           onClick={handleReset}
-          className="w-full bg-gradient-to-r from-gray-800 to-purple-900 hover:from-gray-900 hover:to-purple-950 text-white py-6 rounded-xl text-lg font-semibold shadow-lg"
+          className="w-full rounded-xl py-6 text-lg font-extrabold"
+          style={{
+            background: 'linear-gradient(135deg, #fff3c4 0%, #f7d774 42%, #d4af37 100%)',
+            color: '#241705',
+            border: '1px solid rgba(255,255,255,0.5)',
+            boxShadow: '0 10px 26px rgba(212,175,55,0.35), inset 0 1px 0 rgba(255,255,255,0.6)',
+          }}
         >
           {t('button.again')}
         </Button>
@@ -396,26 +401,40 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
     health: '/icons/tarot-health.jpg',
   }
 
+  const modeButtonStyle: CSSProperties = {
+    background: 'linear-gradient(180deg, rgba(26,38,96,0.80) 0%, rgba(10,16,48,0.88) 100%)',
+    border: '1.5px solid rgba(212,175,55,0.7)',
+    color: '#fff8dc',
+    boxShadow:
+      '0 8px 22px rgba(2,6,24,0.5), inset 0 1px 0 rgba(255,255,255,0.14), 0 0 16px rgba(212,175,55,0.12)',
+    backdropFilter: 'blur(10px)',
+    textShadow: '0 1px 4px rgba(0,0,0,0.55)',
+  }
 
   // 타로 타입 선택 + 카드 선택 화면
   return (
-    <div className="space-y-4 bg-gradient-to-br from-slate-700/10 via-white to-purple-900/10 rounded-3xl p-4 pb-3">
-      {/* 카테고리 선택 버튼 - 2x2 그리드 */}
+    <div className="space-y-4">
+      {/* 주제 선택 — 2x2 다크 글래스 + 금테두리 */}
       <div className="grid grid-cols-2 gap-3">
-        {tarotCategoryButtons.map(({ type, label, idleBg, idleBorder, idleText, activeBg, activeBorder, activeText, activeShadow }) => {
+        {tarotCategoryButtons.map(({ type, label }) => {
           const isActive = tarotType === type
           const subtitle = t(`tarot.subtitle.${type}`)
           return (
             <button
               key={type}
               onClick={() => handleCategorySelect(type)}
-              className="rounded-2xl transition-all duration-200 text-left relative overflow-hidden"
+              className="group relative overflow-hidden rounded-2xl text-left transition-all duration-200 active:scale-[0.97]"
               style={{
-                background: isActive ? activeBg : idleBg,
-                border: `1.5px solid ${isActive ? activeBorder : idleBorder}`,
+                background: isActive
+                  ? 'linear-gradient(160deg, rgba(32,46,110,0.88) 0%, rgba(12,18,52,0.94) 100%)'
+                  : 'linear-gradient(160deg, rgba(15,23,52,0.72) 0%, rgba(8,12,38,0.86) 100%)',
+                border: isActive
+                  ? '1.5px solid rgba(251,191,36,0.95)'
+                  : '1.5px solid rgba(212,175,55,0.5)',
                 boxShadow: isActive
-                  ? `0 0 0 3px ${activeShadow}, 0 4px 16px ${activeShadow}`
-                  : '0 1px 4px rgba(0,0,0,0.06)',
+                  ? '0 0 0 1px rgba(251,191,36,0.4), 0 10px 26px rgba(251,191,36,0.26), inset 0 1px 0 rgba(255,255,255,0.22)'
+                  : '0 6px 18px rgba(2,6,24,0.5), inset 0 1px 0 rgba(255,255,255,0.1)',
+                backdropFilter: 'blur(10px) saturate(120%)',
                 padding: '0',
               }}
             >
@@ -423,11 +442,9 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
               <div
                 style={{
                   width: '100%',
-                  height: 90,
+                  height: 88,
                   overflow: 'hidden',
-                  borderRadius: '14px 14px 0 0',
                   position: 'relative',
-                  background: isActive ? activeBg : idleBg,
                 }}
               >
                 <img
@@ -439,27 +456,38 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                     objectFit: 'cover',
                     objectPosition: 'center',
                     filter: isActive
-                      ? 'brightness(1.08) saturate(1.2) drop-shadow(0 0 8px currentColor)'
-                      : 'brightness(0.97) saturate(1)',
+                      ? 'brightness(1.08) saturate(1.18)'
+                      : 'brightness(0.9) saturate(0.95)',
                     transition: 'filter 0.2s',
                   }}
                 />
-                {/* glow overlay on active */}
+                {/* 아이콘을 다크 글래스에 자연스럽게 녹이는 스크림 */}
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    background:
+                      'linear-gradient(180deg, rgba(6,10,32,0.10) 0%, rgba(6,10,32,0.30) 55%, rgba(8,12,38,0.92) 100%)',
+                    pointerEvents: 'none',
+                  }}
+                />
+                {/* 활성 금빛 글로우 */}
                 {isActive && (
                   <div
                     style={{
                       position: 'absolute',
                       inset: 0,
-                      background: `radial-gradient(ellipse at 50% 80%, ${activeShadow} 0%, transparent 70%)`,
+                      background:
+                        'radial-gradient(ellipse at 50% 20%, rgba(251,191,36,0.28) 0%, transparent 68%)',
                       pointerEvents: 'none',
                     }}
                   />
                 )}
-                {/* sparkle dots */}
+                {/* 스파클 */}
                 {isActive && (
                   <>
-                    <span style={{ position: 'absolute', top: 6, right: 8, fontSize: 10, color: activeText, opacity: 0.7 }}>✦</span>
-                    <span style={{ position: 'absolute', top: 14, right: 20, fontSize: 7, color: activeText, opacity: 0.5 }}>✦</span>
+                    <span style={{ position: 'absolute', top: 6, right: 8, fontSize: 10, color: '#ffe9a8', opacity: 0.85 }}>✦</span>
+                    <span style={{ position: 'absolute', top: 14, right: 20, fontSize: 7, color: '#ffe9a8', opacity: 0.6 }}>✦</span>
                   </>
                 )}
               </div>
@@ -467,16 +495,16 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
               {/* Text area */}
               <div style={{ padding: '8px 10px 10px' }}>
                 <div
-                  className="font-bold text-sm leading-tight"
-                  style={{ color: isActive ? activeText : idleText }}
+                  className="text-sm font-bold leading-tight"
+                  style={{ color: '#fff8dc', textShadow: '0 1px 6px rgba(2,6,24,0.9)' }}
                 >
                   {label}
                 </div>
                 <div
-                  className="text-xs mt-0.5 leading-snug"
+                  className="mt-0.5 text-xs leading-snug"
                   style={{
-                    color: isActive ? activeText : idleText,
-                    opacity: 0.7,
+                    color: '#e9d9a3',
+                    opacity: 0.85,
                     wordBreak: 'keep-all',
                   }}
                 >
@@ -490,24 +518,18 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
 
       {/* 한 장/세 장 선택 (카테고리 선택 후에만 표시) */}
       {tarotType && !tarotMode && (
-        <div ref={tarotModeRef} className="grid grid-cols-2 gap-3 pt-3 scroll-mt-4">
+        <div ref={tarotModeRef} className="grid grid-cols-2 gap-3 scroll-mt-4 pt-1">
           <button
             onClick={() => handleModeSelect('one')}
-            className="rounded-2xl py-3.5 px-4 text-center transition-all duration-200 text-white font-semibold text-sm"
-            style={{
-              background: 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)',
-              boxShadow: '0 2px 10px rgba(139, 92, 246, 0.25)'
-            }}
+            className="rounded-2xl px-4 py-3.5 text-center text-sm font-semibold transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
+            style={modeButtonStyle}
           >
             {t('tarot.pickOne')}
           </button>
           <button
             onClick={() => handleModeSelect('three')}
-            className="rounded-2xl py-3.5 px-4 text-center transition-all duration-200 text-white font-semibold text-sm"
-            style={{
-              background: 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)',
-              boxShadow: '0 2px 10px rgba(124, 58, 237, 0.25)'
-            }}
+            className="rounded-2xl px-4 py-3.5 text-center text-sm font-semibold transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
+            style={modeButtonStyle}
           >
             {t('tarot.pickThree')}
           </button>
@@ -517,27 +539,43 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
       {/* 카드 선택 영역 (모드 선택 후에만 표시) */}
       {tarotMode && (
         <>
-          <div ref={cardGridRef} className="bg-white rounded-2xl p-4 shadow-sm border-l-4 border-gray-900 scroll-mt-4">
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-sm text-gray-600">
+          <div
+            ref={cardGridRef}
+            className="scroll-mt-4 rounded-2xl p-4"
+            style={{
+              background: 'linear-gradient(160deg, rgba(19,28,74,0.78) 0%, rgba(8,12,38,0.86) 100%)',
+              border: '1.5px solid rgba(212,175,55,0.5)',
+              boxShadow: '0 12px 34px rgba(2,6,24,0.55), inset 0 1px 0 rgba(255,255,255,0.12)',
+              backdropFilter: 'blur(12px)',
+            }}
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <p className="text-sm" style={{ color: 'rgba(255,255,255,0.75)' }}>
                 {cardSelectHint}
               </p>
-              <span className="text-xs font-semibold text-gray-500 bg-gray-100 rounded-full px-2 py-0.5">
+              <span
+                className="rounded-full px-2 py-0.5 text-xs font-semibold"
+                style={{
+                  background: 'rgba(212,175,55,0.16)',
+                  border: '1px solid rgba(212,175,55,0.45)',
+                  color: '#f7e7a8',
+                }}
+              >
                 {selectedCards.length} / {requiredCount}
               </span>
             </div>
 
             {/* 선택된 카드 미리보기 */}
             {selectedCards.length > 0 && (
-              <div className="flex gap-3 mb-4 overflow-x-auto pb-1">
+              <div className="lux-scroll mb-4 flex gap-3 overflow-x-auto pb-1">
                 {selectedCards.map((card, idx) => (
                   <div key={`${card.id}-${idx}`} className="relative flex-shrink-0">
                     <div
-                      className="relative rounded-lg overflow-hidden ring-2 ring-yellow-400"
+                      className="relative overflow-hidden rounded-lg"
                       style={{
                         width: 52,
                         height: 78,
-                        boxShadow: '0 4px 16px rgba(212,175,55,0.4)',
+                        boxShadow: '0 4px 16px rgba(212,175,55,0.4), 0 0 0 2px #fbbf24',
                       }}
                     >
                       <Image
@@ -548,7 +586,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                         sizes="52px"
                       />
                     </div>
-                    <span className="absolute -top-1.5 -right-1.5 text-white text-xs font-bold bg-yellow-500 rounded-full w-5 h-5 flex items-center justify-center shadow-lg">
+                    <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-yellow-500 text-xs font-bold text-white shadow-lg">
                       {idx + 1}
                     </span>
                   </div>
@@ -558,7 +596,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
 
             {/* 카드 덱 */}
             <div
-              className="overflow-x-auto pb-3 select-none"
+              className="lux-scroll select-none overflow-x-auto pb-3"
               style={{ WebkitOverflowScrolling: 'touch' }}
             >
               <div className="flex px-4 py-5" style={{ gap: 0 }}>
@@ -587,19 +625,15 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                           ? 'drop-shadow(0 8px 16px rgba(212,175,55,0.55))'
                           : isDisabled
                           ? 'none'
-                          : 'drop-shadow(0 2px 4px rgba(91,33,182,0.25))',
+                          : 'drop-shadow(0 2px 6px rgba(2,6,24,0.55))',
                       }}
                     >
                       <div
-                        className={`relative w-full h-full rounded-lg overflow-hidden ${
-                          isSelected
-                            ? 'ring-2 ring-yellow-400 shadow-xl'
-                            : 'shadow-md'
-                        }`}
+                        className="relative h-full w-full overflow-hidden rounded-lg"
                         style={{
                           boxShadow: isSelected
                             ? '0 0 0 2px #fbbf24, 0 8px 24px rgba(212,175,55,0.4)'
-                            : '0 2px 8px rgba(91,33,182,0.3)',
+                            : '0 2px 8px rgba(2,6,24,0.5)',
                         }}
                       >
                         <Image
@@ -611,7 +645,8 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                         />
                       </div>
                       {isSelected && (
-                        <div className="absolute -top-1.5 -right-1 bg-yellow-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-lg pointer-events-none"
+                        <div
+                          className="pointer-events-none absolute -right-1 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-yellow-500 text-xs font-bold text-white"
                           style={{ boxShadow: '0 2px 8px rgba(212,175,55,0.5)' }}
                         >
                           {selIdx + 1}
@@ -622,21 +657,35 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                 })}
               </div>
             </div>
-            <p className="text-center text-xs text-gray-400 mt-1">{t('tarot.swipeHint')}</p>
+            <p className="mt-1 text-center text-xs" style={{ color: 'rgba(255,255,255,0.45)' }}>
+              {t('tarot.swipeHint')}
+            </p>
           </div>
 
           {/* 하단 버튼 */}
           {selectedCards.length === requiredCount ? (
-            <div ref={revealRef} className="flex gap-3 scroll-mt-4 scroll-mb-28">
+            <div ref={revealRef} className="flex gap-3 scroll-mb-28 scroll-mt-4">
               <Button
                 onClick={handleReset}
-                className="flex-1 bg-gray-400 hover:bg-gray-500 text-white py-6 rounded-xl text-base font-semibold shadow-lg"
+                className="flex-1 rounded-xl py-6 text-base font-semibold"
+                style={{
+                  background: 'linear-gradient(180deg, rgba(26,38,96,0.80) 0%, rgba(10,16,48,0.88) 100%)',
+                  border: '1px solid rgba(212,175,55,0.55)',
+                  color: '#e9d9a3',
+                  boxShadow: '0 8px 22px rgba(2,6,24,0.5), inset 0 1px 0 rgba(255,255,255,0.12)',
+                }}
               >
                 {t('button.back')}
               </Button>
               <Button
                 onClick={handleReveal}
-                className="flex-1 bg-gradient-to-r from-gray-800 to-purple-900 hover:from-gray-900 hover:to-purple-950 text-white py-6 rounded-xl text-base font-semibold shadow-lg"
+                className="flex-1 rounded-xl py-6 text-base font-extrabold"
+                style={{
+                  background: 'linear-gradient(135deg, #fff3c4 0%, #f7d774 42%, #d4af37 100%)',
+                  color: '#241705',
+                  border: '1px solid rgba(255,255,255,0.5)',
+                  boxShadow: '0 10px 26px rgba(212,175,55,0.35), inset 0 1px 0 rgba(255,255,255,0.6)',
+                }}
               >
                 {t('button.viewReading')}
               </Button>
