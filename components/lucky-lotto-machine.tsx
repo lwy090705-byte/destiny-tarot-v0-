@@ -220,7 +220,8 @@ export function LuckyLottoMachine({
                 key={ejectedBall.tick}
                 className="animate-lotto-eject absolute left-1/2 flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-extrabold"
                 style={{
-                  top: 'calc(100% - 20px)',
+                  top: 'calc(100% - 18px)',
+                  zIndex: 3,
                   background: ejectedBall.background,
                   color: ejectedBall.color,
                   boxShadow:
@@ -235,7 +236,7 @@ export function LuckyLottoMachine({
         </div>
 
         {/* 골드 받침대 */}
-        <div className="relative mx-auto -mt-1 h-4 w-[74%]" aria-hidden>
+        <div className="relative z-[1] mx-auto -mt-1 h-4 w-[74%]" aria-hidden>
           <div
             className="absolute inset-x-0 top-0 h-2.5 rounded-[5px]"
             style={{

@@ -255,15 +255,15 @@
   }
   22% {
     opacity: 1;
-    transform: translate(-50%, 8px) scale(1.12);
+    transform: translate(-50%, 6px) scale(1.12);
   }
   62% {
     opacity: 1;
-    transform: translate(-50%, 18px) scale(1);
+    transform: translate(-50%, 14px) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, 32px) scale(0.9);
+    transform: translate(-50%, 26px) scale(0.9);
   }
 }
 
