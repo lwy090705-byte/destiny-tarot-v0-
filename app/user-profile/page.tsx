@@ -87,7 +87,6 @@ export default function UserProfilePage() {
   const { user } = useUser()
   const { premium } = usePremium()
   const { isMaster } = useMasterAccess()
-  const hideAds = premium.benefits.hideAds
   const [profileFields, setProfileFields] = useState<AuthorProfileFields | null>(null)
   // 타입 전용 수정: profileIndicatesMaster는 undefined만 받으므로 null을 undefined로 정규화한다.
   const showMasterUi = isMaster || profileIndicatesMaster(profileFields ?? undefined)
@@ -680,8 +679,7 @@ export default function UserProfilePage() {
           </div>
           </button>
 
-          {/* 보너스 받기 카드 — 프리미엄 구독 시 광고 보상 숨김 */}
-          {!hideAds && (
+          {/* 보너스 받기 카드 — 프리미엄 구독자·운영자 포함 모든 사용자에게 표시 */}
           <button
             id="bonus-card"
             onClick={() => canClaimReward() ? setShowRoulette(true) : null}
@@ -803,7 +801,6 @@ export default function UserProfilePage() {
             </div>
           </div>
           </button>
-          )}
 
         </div>{/* end flex-col gap-4 wrapper */}
 
