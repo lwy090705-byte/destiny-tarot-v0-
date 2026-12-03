@@ -70,6 +70,7 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
   const { t } = useLanguage()
 
   const mbtiActive = activeCategory === 'mbti'
+  const dreamActive = activeCategory === 'dream'
 
   return (
     <div className="flex flex-col gap-3">
@@ -221,6 +222,81 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
 
         {/* 활성 내부 하이라이트 */}
         {mbtiActive && (
+          <div
+            className="absolute inset-0 rounded-2xl pointer-events-none"
+            style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.3)' }}
+          />
+        )}
+      </button>
+
+      {/* 꿈해몽 전체 너비 */}
+      <button
+        onClick={() => onCategoryChange('dream')}
+        className="group relative overflow-hidden rounded-2xl transition-all duration-300 active:scale-[0.99] w-full flex items-center gap-0"
+        style={{
+          background: dreamActive
+            ? 'linear-gradient(135deg, #38bdf8 0%, #6366f1 55%, #4338ca 100%)'
+            : '#eef4ff',
+          border: `2px solid ${dreamActive ? 'rgba(255,255,255,0.45)' : '#a5b4fc'}`,
+          boxShadow: dreamActive
+            ? '0 8px 32px rgba(99,102,241,0.5), 0 0 0 1px rgba(255,255,255,0.3)'
+            : '0 2px 12px rgba(180,140,60,0.13)',
+          transform: dreamActive ? 'scale(1.02)' : 'scale(1)',
+          height: 96,
+        }}
+      >
+        {/* 좌측 이미지 */}
+        <div className="relative shrink-0" style={{ width: 96, height: 96 }}>
+          <Image
+            src="/icons/dream.jpg"
+            alt={t('category.dream')}
+            fill
+            className="object-cover object-center transition-transform duration-300 group-hover:scale-105"
+            sizes="96px"
+          />
+          {/* 우측 페이드 */}
+          <div
+            className="absolute inset-y-0 right-0 w-8"
+            style={{
+              background: dreamActive
+                ? 'linear-gradient(to right, transparent, rgba(67,56,202,0.45))'
+                : 'linear-gradient(to right, transparent, #eef4ff)',
+            }}
+          />
+        </div>
+
+        {/* 텍스트 */}
+        <div className="flex-1 text-left px-3">
+          <h3
+            className="text-base font-bold tracking-tight"
+            style={{ color: dreamActive ? '#ffffff' : '#3730a3' }}
+          >
+            {t('category.dream')}
+          </h3>
+          <p
+            className="text-sm mt-0.5 leading-snug"
+            style={{ color: dreamActive ? 'rgba(255,255,255,0.85)' : '#6b7280' }}
+          >
+            {t('category.desc.dream')}
+          </p>
+        </div>
+
+        {/* NEW 뱃지 */}
+        <div className="shrink-0 mr-4">
+          <span
+            className="text-xs font-extrabold px-3 py-1.5 rounded-full"
+            style={
+              dreamActive
+                ? { background: 'rgba(255,255,255,0.25)', color: '#ffffff' }
+                : { background: '#4f46e5', color: '#ffffff' }
+            }
+          >
+            NEW
+          </span>
+        </div>
+
+        {/* 활성 내부 하이라이트 */}
+        {dreamActive && (
           <div
             className="absolute inset-0 rounded-2xl pointer-events-none"
             style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.3)' }}

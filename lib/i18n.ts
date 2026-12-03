@@ -13,6 +13,7 @@ import { getCopyrightBodies } from './i18n/copyright-bodies'
 import { getPagesMisc } from './i18n/pages-misc-i18n'
 import { resolveTranslation } from './i18n/resolve-translation'
 import { getModalOverlay } from './i18n/packs/modal-overlay'
+import { getDreamMessages } from './i18n/dream-i18n'
 
 export { resolveTranslation } from './i18n/resolve-translation'
 
@@ -708,6 +709,7 @@ function buildLangPack(language: Language, pack: Record<string, string>): Record
     ...getCopyrightBodies(language),
     ...getPagesMisc(language),
     ...getModalOverlay(language),
+    ...getDreamMessages(language),
   }
 }
 
@@ -717,6 +719,7 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getCopyrightBodies('ko'),
     ...getPagesMisc('ko'),
     ...getModalOverlay('ko'),
+    ...getDreamMessages('ko'),
   },
   en: buildLangPack('en', enMessages),
   ja: buildLangPack('ja', jaMessages),
