@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { useLanguage } from '@/lib/language-context'
+import { usePoints } from '@/lib/points-context'
 import { PiPaymentModal } from './pi-payment-modal'
 
 interface PointsInsufficientModalProps {
@@ -26,6 +27,7 @@ export function PointsInsufficientModal({
   hideAdOptions = false,
 }: PointsInsufficientModalProps) {
   const { t } = useLanguage()
+  const { refreshPoints } = usePoints()
   const [isClosing, setIsClosing] = useState(false)
   const [showPiModal, setShowPiModal] = useState(false)
   const pointsNeeded = requiredPoints - currentPoints
@@ -183,7 +185,9 @@ export function PointsInsufficientModal({
       <PiPaymentModal
         isOpen={showPiModal}
         onClose={() => setShowPiModal(false)}
-        onPayment={(amount) => {
+        onPayment={() => {
+          // Points were added server-side in /api/pi/complete — refresh the balance.
+          void refreshPoints()
           setShowPiModal(false)
           // Pi 결제 후 포인트 부족 모달도 닫기
           setIsClosing(true)
@@ -192,7 +196,8 @@ export function PointsInsufficientModal({
             onClose()
           }, 300)
         }}
-        title="Pi로 포인트 충전"
+        title={t('pointsShop.title')}
+        mode="points"
       />
     </>
   )

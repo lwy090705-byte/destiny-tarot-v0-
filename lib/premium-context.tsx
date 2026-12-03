@@ -18,9 +18,7 @@ import {
 } from '@/lib/premium-access'
 import {
   fetchAndSyncProfilePremium,
-  type PremiumActivationResult,
 } from '@/lib/supabase-premium'
-import type { PlanId } from '@/lib/premium-plans'
 
 const PREMIUM_CACHE_KEY = 'fortune-premium-status'
 
@@ -35,7 +33,6 @@ type PremiumContextValue = {
   isLoading: boolean
   isHydrated: boolean
   refreshPremium: () => Promise<PremiumAccessState>
-  activatePlan: (planId: PlanId) => Promise<PremiumActivationResult>
 }
 
 const PremiumContext = createContext<PremiumContextValue | undefined>(undefined)
@@ -126,31 +123,6 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
     }
   }, [applyState])
 
-  const activatePlan = useCallback(
-    async (planId: PlanId): Promise<PremiumActivationResult> => {
-      const nick = nicknameRef.current
-      if (!nick) {
-        return { ok: false, state: null, payload: null }
-      }
-
-      const { activatePremiumSubscription } = await import('@/lib/supabase-premium')
-      const result = await activatePremiumSubscription({
-        nickname: nick,
-        planId,
-        existingExpiresAt: premium.premium_expires_at,
-      })
-
-      if (result.ok && result.state) {
-        applyState(result.state)
-      } else {
-        await refreshPremium()
-      }
-
-      return result
-    },
-    [premium.premium_expires_at, applyState, refreshPremium]
-  )
-
   useEffect(() => {
     if (!userHydrated) return
 
@@ -193,9 +165,8 @@ export function PremiumProvider({ children }: { children: ReactNode }) {
       isLoading,
       isHydrated,
       refreshPremium,
-      activatePlan,
     }),
-    [premium, isLoading, isHydrated, refreshPremium, activatePlan]
+    [premium, isLoading, isHydrated, refreshPremium]
   )
 
   return <PremiumContext.Provider value={value}>{children}</PremiumContext.Provider>
@@ -218,6 +189,5 @@ export function usePremiumOptional(): PremiumContextValue {
     isLoading: false,
     isHydrated: true,
     refreshPremium: async () => EMPTY_PREMIUM_ACCESS,
-    activatePlan: async () => ({ ok: false, state: null, payload: null }),
   }
 }

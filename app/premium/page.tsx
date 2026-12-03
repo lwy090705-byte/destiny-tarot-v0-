@@ -70,7 +70,7 @@ function buildModalData(
 export default function PremiumPage() {
   const { t } = useLanguage()
   const { user } = useUser()
-  const { activatePlan, refreshPremium } = usePremium()
+  const { refreshPremium } = usePremium()
   const [selectedPlanId, setSelectedPlanId] = useState<PlanId>(DEFAULT_PREMIUM_PLAN_ID)
   const [showPaymentModal, setShowPaymentModal] = useState(false)
   const [existingExpiresAt, setExistingExpiresAt] = useState<string | null>(null)
@@ -128,24 +128,15 @@ export default function PremiumPage() {
         })
       }
 
-      if (!user?.nickname) {
-        console.log("[premium] payment skipped — no nickname", freshCheckout.paymentPayload)
-        return
+      // Premium is granted by /api/pi/complete (server, service role) only after
+      // Pi confirmed the payment. Refresh the DB state instead of writing it.
+      const state = await refreshPremium()
+      if (state.isActive) {
+        setExistingExpiresAt(state.premium_expires_at)
+        existingExpiresAtRef.current = state.premium_expires_at
       }
-
-      const result = await activatePlan(freshCheckout.selectedPlan)
-
-      if (result.ok && result.payload) {
-        setExistingExpiresAt(result.payload.premiumExpiresAt)
-        existingExpiresAtRef.current = result.payload.premiumExpiresAt
-      } else if (result.ok && result.state) {
-        setExistingExpiresAt(result.state.premium_expires_at)
-        existingExpiresAtRef.current = result.state.premium_expires_at
-      }
-
-      await refreshPremium()
     },
-    [user?.nickname, activatePlan, refreshPremium]
+    [refreshPremium]
   )
 
   return (
@@ -295,6 +286,7 @@ export default function PremiumPage() {
           plan={modalData.planView}
           paymentPayload={modalData.paymentPayload}
           onPayment={handlePayment}
+          nickname={user?.nickname}
         />
       )}
     </div>

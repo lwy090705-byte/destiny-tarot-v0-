@@ -1,12 +1,16 @@
 "use client"
 
-import { useState, useMemo, useEffect } from "react"
+import { useState, useMemo, useEffect, useCallback } from "react"
 import { ArrowLeft, Coins, CreditCard, History, Gift, Play } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { usePoints } from "@/lib/points-context"
 import { useLanguage } from "@/lib/language-context"
 import { usePremium } from "@/lib/use-premium"
+import { useUser } from "@/lib/user-context"
+import { POINT_PACKAGES, formatPackagePrice } from "@/lib/points-packages"
+import { piProductIdForPoints } from "@/lib/pi-products"
+import { payWithPi, piPaymentErrorKey } from "@/lib/pi-payment-client"
 
 interface Purchase {
   id: string
@@ -17,17 +21,11 @@ interface Purchase {
   status: 'completed' | 'pending' | 'failed'
 }
 
-const POINT_PACKAGES = [
-  { id: '100', points: 100, price: '10 Pi', priceNum: 10, bonus: 0 },
-  { id: '500', points: 500, price: '40 Pi', priceNum: 40, bonus: 50 },
-  { id: '1000', points: 1000, price: '70 Pi', priceNum: 70, bonus: 200 },
-  { id: '2000', points: 2000, price: '120 Pi', priceNum: 120, bonus: 500 },
-]
-
 export default function PointsShopPage() {
-  const { addPoints } = usePoints()
+  const { addPoints, refreshPoints } = usePoints()
   const { t, language } = useLanguage()
   const { premium } = usePremium()
+  const { user } = useUser()
   const hideAds = premium.benefits.hideAds
 
   const AD_REWARDS = useMemo(
@@ -46,6 +44,8 @@ export default function PointsShopPage() {
   const [isWatchingAd, setIsWatchingAd] = useState(false)
   const [adProgress, setAdProgress] = useState(0)
   const [purchases, setPurchases] = useState<Purchase[]>([])
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false)
+  const [paymentErrorKey, setPaymentErrorKey] = useState<string | null>(null)
 
   useEffect(() => {
     setPurchases([
@@ -73,34 +73,48 @@ export default function PointsShopPage() {
 
   const handlePurchase = (packageId: string) => {
     setSelectedPackage(packageId)
+    setPaymentErrorKey(null)
     setShowPaymentModal(true)
   }
 
-  const handlePaymentConfirm = () => {
-    if (selectedPackageData) {
-      // 실제 결제 처리 후 포인트 추가
-      addPoints(selectedPackageData.points + selectedPackageData.bonus, {
-        point_type: "purchase",
-        description: `Points package purchase (+${selectedPackageData.points + selectedPackageData.bonus}P)`,
-      })
-      
-      // 구매 기록 추가
-      const newPurchase: Purchase = {
-        id: Date.now().toString(),
-        date: new Date().toISOString().split('T')[0],
-        type: 'points',
-        description: t('pointsShop.purchasePointsBonus')
-          .replace('{n}', String(selectedPackageData.points))
-          .replace('{bonus}', String(selectedPackageData.bonus)),
-        amount: selectedPackageData.priceNum,
-        status: 'completed'
-      }
-      setPurchases([newPurchase, ...purchases])
-      
-      setShowPaymentModal(false)
-      setSelectedPackage(null)
+  const handlePaymentConfirm = useCallback(async () => {
+    if (!selectedPackageData || isProcessingPayment) return
+
+    setIsProcessingPayment(true)
+    setPaymentErrorKey(null)
+
+    // Points are added by /api/pi/complete on the server after Pi confirms the
+    // payment. The client only refreshes the balance afterwards.
+    const result = await payWithPi({
+      productId: piProductIdForPoints(selectedPackageData.id),
+      nickname: user?.nickname,
+    })
+
+    setIsProcessingPayment(false)
+
+    if (!result.ok) {
+      setPaymentErrorKey(piPaymentErrorKey(result.code))
+      console.warn('[points-shop] Pi payment failed', result.code, result.detail ?? '')
+      return
     }
-  }
+
+    await refreshPoints()
+
+    const newPurchase: Purchase = {
+      id: Date.now().toString(),
+      date: new Date().toISOString().split('T')[0],
+      type: 'points',
+      description: t('pointsShop.purchasePointsBonus')
+        .replace('{n}', String(selectedPackageData.points))
+        .replace('{bonus}', String(selectedPackageData.bonus)),
+      amount: selectedPackageData.points + selectedPackageData.bonus,
+      status: 'completed'
+    }
+    setPurchases((prev) => [newPurchase, ...prev])
+
+    setShowPaymentModal(false)
+    setSelectedPackage(null)
+  }, [selectedPackageData, isProcessingPayment, user?.nickname, refreshPoints, t])
 
   const handleWatchAd = () => {
     if (selectedAdData) {
@@ -174,7 +188,7 @@ export default function PointsShopPage() {
                   <Coins className="h-4 w-4 text-amber-400 group-hover:scale-110 transition-transform" />
                   <span className="text-white font-bold text-lg">{pkg.points}</span>
                 </div>
-                <p className="text-purple-200 text-xs mb-2">{pkg.price}</p>
+                <p className="text-purple-200 text-xs mb-2">{formatPackagePrice(pkg)}</p>
                 {pkg.bonus > 0 && (
                   <p className="text-green-400 text-xs font-semibold">{t('pointsShop.bonus').replace('{n}', String(pkg.bonus))}</p>
                 )}
@@ -261,7 +275,7 @@ export default function PointsShopPage() {
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-600 text-sm">{t('pointsShop.payAmount')}</span>
-                <span className="font-bold text-gray-800 text-sm">{selectedPackageData.price}</span>
+                <span className="font-bold text-gray-800 text-sm">{formatPackagePrice(selectedPackageData)}</span>
               </div>
             </div>
             <p className="text-gray-500 text-sm text-center mb-5">
@@ -273,17 +287,24 @@ export default function PointsShopPage() {
               <Button
                 variant="outline"
                 className="flex-1"
+                disabled={isProcessingPayment}
                 onClick={() => setShowPaymentModal(false)}
               >
                 {t('announcements.cancel')}
               </Button>
               <Button
                 className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0"
-                onClick={handlePaymentConfirm}
+                disabled={isProcessingPayment}
+                onClick={() => void handlePaymentConfirm()}
               >
-                {t('pointsShop.pay')}
+                {isProcessingPayment ? t('payment.processing') : t('pointsShop.pay')}
               </Button>
             </div>
+            {paymentErrorKey && (
+              <p className="mt-3 text-xs text-amber-700 bg-amber-50 border border-amber-300 rounded-xl p-3">
+                {t(paymentErrorKey)}
+              </p>
+            )}
           </div>
         </div>
       )}

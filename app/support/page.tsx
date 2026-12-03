@@ -10,6 +10,7 @@ import { ArrowLeft, Heart, Gift, UserCircle2, CheckCircle, Star } from "lucide-r
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useLanguage } from "@/lib/language-context"
+import { usePoints } from "@/lib/points-context"
 import { PiPaymentModal } from "@/components/pi-payment-modal"
 import { getAnonymousSupporterName, getSupportSampleSupporters } from "@/lib/support-sample-supporters"
 
@@ -30,6 +31,7 @@ function maskName(name: string): string {
 
 export default function SupportPage() {
   const { t, language } = useLanguage()
+  const { refreshPoints } = usePoints()
   const pathname = usePathname()
   const [showPiModal, setShowPiModal] = useState(false)
   const [recentSupporters, setRecentSupporters] = useState<Supporter[]>(() =>
@@ -65,9 +67,12 @@ export default function SupportPage() {
     }
   }, [])
 
-  // Pi 결제 처리
+  // Pi 결제 처리 — only called after the server confirmed the payment
   const handlePiPayment = useCallback((amount: number) => {
     try {
+      // 후원 포인트 전환 반영 (서버에서 지급됨)
+      void refreshPoints()
+
       // 새로운 후원자 추가 (현재 사용자를 익명으로 표시)
       const newSupporter: Supporter = {
         id: Date.now().toString(),
@@ -95,7 +100,7 @@ export default function SupportPage() {
     } catch (error) {
       console.log("[v0] Error processing payment:", error)
     }
-  }, [recentSupporters, t, language])
+  }, [recentSupporters, t, language, refreshPoints])
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-900 via-purple-900 to-indigo-900 pb-12">
@@ -225,6 +230,7 @@ export default function SupportPage() {
         onClose={() => setShowPiModal(false)}
         onPayment={handlePiPayment}
         title={t('support.piPaymentTitle')}
+        mode="donation"
       />
     </div>
   )
