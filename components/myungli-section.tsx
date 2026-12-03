@@ -14,6 +14,7 @@ import { usePoints } from "@/lib/points-context"
 import { usePremium } from "@/lib/use-premium"
 import { shouldSkipFortunePointCharge } from "@/lib/premium-access"
 import { PointsInsufficientModal } from "./points-insufficient-modal"
+import { useResultScroll } from "@/hooks/use-result-scroll"
 
 interface MyungliSectionProps {
   profileId?: string
@@ -48,6 +49,8 @@ export function MyungliSection({
   const { premium } = usePremium()
   const ANALYSIS_COST = 10
   const skipPointCharge = shouldSkipFortunePointCharge(premium, 'myungli')
+  // 결과가 새로 렌더링된 직후에만 결과 영역으로 이동한다(최초 진입 시에는 이동하지 않음).
+  const { targetRef: resultRef, requestScroll: requestResultScroll } = useResultScroll()
   
   // 카테고리 이름을 현재 언어로 가져오기
   const getCategoryName = (category: FortuneCategory): string => {
@@ -192,17 +195,18 @@ export function MyungliSection({
       setSajuResult(saju)
       // The cached fortune will be computed and applied via useMemo + useEffect
       setShowResult(true)
+      requestResultScroll()
     } catch (error) {
       console.log('[v0] Error in handleViewFortune:', error)
       // Show error but don't crash
       setSajuResult(null)
       setShowResult(false)
     }
-  }, [year, month, day, hour, hasEnoughPoints, deductPoints, ANALYSIS_COST, skipPointCharge])
+  }, [year, month, day, hour, hasEnoughPoints, deductPoints, ANALYSIS_COST, skipPointCharge, requestResultScroll])
 
   if (showResult && sajuResult) {
     return (
-      <div className="space-y-4">
+      <div ref={resultRef} className="space-y-4 scroll-mt-4">
         <Button
           variant="ghost"
           onClick={() => setShowResult(false)}

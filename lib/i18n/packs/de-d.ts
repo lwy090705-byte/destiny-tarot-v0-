@@ -72,4 +72,5 @@ export const dePackD: Record<string, string> = {
   'copyright.section6.title': '6. Haftungsausschluss',
   'copyright.contact': 'Urheberrechtsfragen',
   'copyright.contactDesc': 'copyright@example.com für Lizenz und Urheberrecht.',
+  'home.guideShowAgain': 'Hinweis erneut anzeigen',
 }

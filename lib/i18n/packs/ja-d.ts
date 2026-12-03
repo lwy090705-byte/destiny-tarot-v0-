@@ -72,4 +72,5 @@ export const jaPackD: Record<string, string> = {
   'copyright.section6.title': '6. 免責事項',
   'copyright.contact': '著作権のお問い合わせ',
   'copyright.contactDesc': '著作権・ライセンス：copyright@example.com',
+  'home.guideShowAgain': '案内をもう一度表示',
 }

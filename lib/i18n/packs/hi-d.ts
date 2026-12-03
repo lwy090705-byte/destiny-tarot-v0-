@@ -72,4 +72,5 @@ export const hiPackD: Record<string, string> = {
   'copyright.section6.title': '6. अस्वीकरण',
   'copyright.contact': 'कॉपीराइट प्रश्न',
   'copyright.contactDesc': 'कॉपीराइट व लाइसेंस: copyright@example.com',
+  'home.guideShowAgain': 'गाइड फिर से दिखाएं',
 }

@@ -14,6 +14,7 @@ import { usePremium } from "@/lib/use-premium"
 import { shouldSkipFortunePointCharge } from "@/lib/premium-access"
 import { PointsInsufficientModal } from "./points-insufficient-modal"
 import type { Language } from "@/lib/i18n"
+import { useResultScroll } from "@/hooks/use-result-scroll"
 
 type TarotType = 'love' | 'wealth' | 'career' | 'health'
 type TarotMode = 'category' | 'mode' | 'cards'
@@ -89,6 +90,8 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
   const [showPointsModal, setShowPointsModal] = useState(false)
   const [tarotPayload, setTarotPayload] = useState<TarotCachedPayload | null>(null)
   const { points } = usePoints()
+  // 리딩 결과가 새로 렌더링된 직후에만 결과 영역으로 이동한다(최초 진입 시에는 이동하지 않음).
+  const { targetRef: resultRef, requestScroll: requestResultScroll } = useResultScroll()
 
   const profileSeed = useMemo(() => {
     if (selectedProfile) {
@@ -277,6 +280,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
 
     setTarotPayload(payload)
     setShowResult(true)
+    requestResultScroll()
   }
 
   const handleReset = () => {
@@ -299,7 +303,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
     const cardInterpretations = tarotPayload.cardInterpretations
 
     return (
-      <div className="space-y-4">
+      <div ref={resultRef} className="space-y-4 scroll-mt-4">
         <Button variant="ghost" onClick={handleReset} className="text-gray-700 hover:text-gray-800">
           {`← ${t('button.back')}`}
         </Button>

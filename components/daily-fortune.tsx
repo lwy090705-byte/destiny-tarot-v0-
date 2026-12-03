@@ -12,6 +12,7 @@ import { PointsInsufficientModal } from "./points-insufficient-modal"
 import { loadDailyFortuneBundle } from "@/lib/fortune-daily-bundle"
 import { peekFortuneResult } from "@/lib/fortune-cache"
 import { buildSajuSeedKey, formatTodayKey, userProfileToFortuneContext } from "@/lib/fortune"
+import { useResultScroll } from "@/hooks/use-result-scroll"
 
 interface DailyFortuneSectionProps {
   profileId?: string
@@ -47,6 +48,8 @@ export function DailyFortuneSection({
   const ANALYSIS_COST = 10
   const skipPointCharge = shouldSkipFortunePointCharge(premium, 'daily')
   const [showPointsModal, setShowPointsModal] = useState(false)
+  // 결과가 새로 렌더링된 직후에만 결과 영역으로 이동한다(최초 진입·캐시 자동 표시 제외).
+  const { targetRef: resultRef, requestScroll: requestResultScroll } = useResultScroll()
 
   const getCategoryName = (cat: string) => {
     const map: Record<string, string> = {
@@ -149,6 +152,7 @@ export function DailyFortuneSection({
     if (cached?.length) {
       setFortuneResults(cached)
       setShowResult(true)
+      requestResultScroll()
       return
     }
 
@@ -174,11 +178,12 @@ export function DailyFortuneSection({
     })
     setFortuneResults(results)
     setShowResult(true)
+    requestResultScroll()
   }
 
   if (showResult) {
     return (
-      <div className="space-y-4">
+      <div ref={resultRef} className="space-y-4 scroll-mt-4">
         <Button
           variant="ghost"
           onClick={() => setShowResult(false)}

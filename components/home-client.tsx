@@ -4,6 +4,7 @@
 // Server Component. Behavior, modals and layout are unchanged.
 
 import { useState, useEffect, useRef, useCallback } from "react"
+import type { ReactNode } from "react"
 import { Header } from "@/components/header"
 import { ProfileManager } from "@/components/profile-manager"
 import { CategoryTabs } from "@/components/category-tabs"
@@ -26,14 +27,29 @@ import { HomeFeatureButtons } from "@/components/home-feature-buttons"
 import { UsageGuideModal } from "@/components/usage-guide-modal"
 import { AnnouncementsViewModal } from "@/components/announcements-view-modal"
 import { useIntroFinished } from "@/components/intro-gate"
+import { useResultScroll } from "@/hooks/use-result-scroll"
 
-export function HomeClient() {
+interface HomeClientProps {
+  /**
+   * 하단 애드센스용 안내글(서버 렌더링 HTML).
+   * 최초 로드·SSR·초기 하이드레이션에서는 그대로 노출되고,
+   * 사용자가 카테고리 카드를 직접 누른 뒤에만 화면에서 숨긴다.
+   */
+  children?: ReactNode
+}
+
+export function HomeClient({ children }: HomeClientProps) {
   const [profiles, setProfiles] = useState<UserProfile[]>([])
   const [selectedProfile, setSelectedProfile] = useState<UserProfile | null>(null)
   const [activeCategory, setActiveCategory] = useState<Category>('daily')
   // 카테고리 카드를 직접 누른 횟수. 0에서 시작하므로 최초 로드 시에는 스크롤하지 않는다.
   const [categoryScrollCount, setCategoryScrollCount] = useState(0)
+  // 사용자가 카테고리 카드를 직접 누른 뒤에만 하단 안내글을 숨긴다.
+  // useState(false)로 시작하므로 SSR HTML과 초기 하이드레이션에는 안내글이 100% 그대로 존재한다.
+  const [hasClickedCategory, setHasClickedCategory] = useState(false)
   const categoryDetailRef = useRef<HTMLDivElement | null>(null)
+  // 저장된 이름을 고른 직후, 아래 입력/결과 영역으로 이동하는 데 사용한다.
+  const { targetRef: contentScrollRef, requestScroll: requestContentScroll } = useResultScroll()
   const [calendarType, setCalendarType] = useState<'solar' | 'lunar'>('solar')
   const [isHydrated, setIsHydrated] = useState(false)
   const [showAnnouncement, setShowAnnouncement] = useState(false)
@@ -86,6 +102,7 @@ export function HomeClient() {
     const newProfiles = [...profiles, { ...profile }]
     setProfiles(newProfiles)
     setSelectedProfile(profile)
+    requestContentScroll()
   }
 
   const handleDeleteProfile = (id: string) => {
@@ -100,6 +117,8 @@ export function HomeClient() {
   const handleCategoryChange = useCallback((category: Category) => {
     setActiveCategory(category)
     setCategoryScrollCount((count) => count + 1)
+    // 하단 안내글은 사용자가 카테고리를 직접 누른 뒤에만 숨긴다(AdSense 심사용 SSR 노출 유지).
+    setHasClickedCategory(true)
   }, [])
 
   // 선택된 카테고리의 기본정보/입력 영역이 화면에 자리 잡은 뒤 부드럽게 스크롤한다.
@@ -134,6 +153,8 @@ export function HomeClient() {
   const handleSelectProfile = (profile: UserProfile) => {
     setSelectedProfile(profile)
     setCalendarType(profile.calendarType)
+    // 선택한 이름으로 아래 입력/결과 영역이 갱신되므로 그쪽으로 부드럽게 이동한다.
+    requestContentScroll()
   }
 
   const handleCalendarTypeChange = (type: 'solar' | 'lunar') => {
@@ -146,6 +167,7 @@ export function HomeClient() {
   }
 
   return (
+    <>
     <div className="min-h-screen relative overflow-hidden" style={{ background: 'linear-gradient(180deg, #0f0520 0%, #1a0a35 15%, #2d1560 40%, #3d1a80 60%, #2d1560 80%, #1a0a35 100%)' }}>
       {/* Mystical celestial background effects */}
       <MysticalBackground />
@@ -211,7 +233,8 @@ export function HomeClient() {
 
           {/* 콘텐츠 섹션 */}
           <div
-            className="rounded-3xl py-5 px-3"
+            ref={contentScrollRef}
+            className="rounded-3xl py-5 px-3 scroll-mt-4"
             style={{
               background: 'linear-gradient(180deg, #fefcf8 0%, #faf5ff 50%, #fefcf8 100%)',
               boxShadow: '0 8px 40px rgba(108, 43, 217, 0.12)',
@@ -283,5 +306,23 @@ export function HomeClient() {
 
       <BottomNav />
     </div>
+
+    {/* 하단 안내글(애드센스 심사·SEO용 SSR 콘텐츠).
+        사용자가 카테고리 카드를 직접 누르기 전까지는 항상 그대로 노출된다. */}
+    {children && !hasClickedCategory ? children : null}
+
+    {/* 숨김 상태에서도 안내글을 다시 볼 수 있는 작은 토글 */}
+    {children && hasClickedCategory ? (
+      <div className="relative z-10 max-w-lg mx-auto px-4 pb-6 text-center">
+        <button
+          type="button"
+          onClick={() => setHasClickedCategory(false)}
+          className="text-[11px] text-[#c4b5e8] underline decoration-[#c4b5e8]/40 underline-offset-2 transition-colors hover:text-[#e9dcff]"
+        >
+          {t('home.guideShowAgain')}
+        </button>
+      </div>
+    ) : null}
+    </>
   )
 }

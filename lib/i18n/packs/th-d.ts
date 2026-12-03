@@ -72,4 +72,5 @@ export const thPackD: Record<string, string> = {
   'copyright.section6.title': '6. ข้อจำกัดความรับผิด',
   'copyright.contact': 'เรื่องลิขสิทธิ์',
   'copyright.contactDesc': 'copyright@example.com สำหรับลิขสิทธิ์และใบอนุญาต',
+  'home.guideShowAgain': 'แสดงคำแนะนำอีกครั้ง',
 }
