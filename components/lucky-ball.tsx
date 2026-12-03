@@ -75,6 +75,8 @@ interface LottoBallProps {
   width?: number
   /** 번호 글자 크기(px) */
   fontSize?: number
+  /** 흰 원 라벨의 지름 비율(0~1) */
+  labelScale?: number
   /** "흰 원 라벨" 대신 구 위에 번호를 직접 인쇄할지 (기본: palette.printed) */
   innerLabel?: boolean
   /** 공 위에 겹쳐 그릴 장식(반짝임 등) */
@@ -90,6 +92,7 @@ export function LottoBall({
   pill = false,
   width,
   fontSize,
+  labelScale,
   innerLabel,
   overlay,
   className,
@@ -99,6 +102,8 @@ export function LottoBall({
   const textSize = fontSize ?? (pill ? Math.max(8, Math.round(size * 0.26)) : Math.max(7, Math.round(size * 0.36)))
   // 번호가 없는 추첨기 공은 흰 원만 그려 실제 빙고공처럼 보이게 한다.
   const showCircle = innerLabel ?? (text ? !palette.printed : true)
+  // 흰 원 지름: 작은 공은 조금 작게, 추첨기 공은 더 작게(labelScale) 그려 색면을 남긴다.
+  const circleScale = labelScale ?? (size <= 17 ? 0.58 : 0.64)
 
   return (
     <span
@@ -135,8 +140,8 @@ export function LottoBall({
           <span
             className="relative flex items-center justify-center rounded-full"
             style={{
-              width: pill ? 'auto' : size <= 17 ? '58%' : '64%',
-              height: pill ? '64%' : size <= 17 ? '58%' : '64%',
+              width: pill ? 'auto' : `${circleScale * 100}%`,
+              height: pill ? '64%' : `${circleScale * 100}%`,
               maxWidth: pill ? '78%' : undefined,
               padding: pill ? '0 5px' : 0,
               background: 'radial-gradient(circle at 38% 26%, #ffffff 0%, #fdfbf4 55%, #e4dbc8 100%)',

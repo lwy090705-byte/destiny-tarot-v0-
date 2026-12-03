@@ -39,6 +39,8 @@ interface MachineBallShape {
   top: number
   size: number
   palette: BallPaletteKey
+  /** 공에 인쇄된 번호(작게 보이지만 실제 방송용 공처럼) */
+  value: number
   /** 에어 믹서 궤적(a/b/c) */
   mix: 'a' | 'b' | 'c'
   /** 섞이기 시작하는 시점을 서로 다르게(음수 지연으로 중간부터) */
@@ -48,36 +50,36 @@ interface MachineBallShape {
 
 /** 바깥 겹: 유리구 벽을 따라 도는 공들 */
 const OUTER_BALLS: MachineBallShape[] = [
-  { left: 50, top: 9, size: 22, palette: 'yellow', mix: 'a', delay: -0.15, duration: 1.1 },
-  { left: 71, top: 13, size: 18, palette: 'blue', mix: 'c', delay: -0.62, duration: 0.95 },
-  { left: 87, top: 27, size: 22, palette: 'red', mix: 'b', delay: -0.3, duration: 1.25 },
-  { left: 93, top: 50, size: 19, palette: 'white', mix: 'a', delay: -0.85, duration: 1.18 },
-  { left: 87, top: 73, size: 21, palette: 'green', mix: 'c', delay: -0.05, duration: 1.02 },
-  { left: 69, top: 88, size: 18, palette: 'violet', mix: 'b', delay: -0.5, duration: 1.34 },
-  { left: 48, top: 93, size: 20, palette: 'orange', mix: 'a', delay: -0.95, duration: 1.08 },
-  { left: 28, top: 87, size: 17, palette: 'teal', mix: 'c', delay: -0.38, duration: 0.9 },
-  { left: 12, top: 71, size: 20, palette: 'yellow', mix: 'b', delay: -0.7, duration: 1.28 },
-  { left: 6, top: 48, size: 16, palette: 'gray', mix: 'a', delay: -0.22, duration: 1.14 },
-  { left: 13, top: 26, size: 19, palette: 'crimson', mix: 'c', delay: -0.44, duration: 1.05 },
-  { left: 31, top: 12, size: 16, palette: 'navy', mix: 'b', delay: -0.78, duration: 1.22 },
-  { left: 60, top: 26, size: 17, palette: 'green', mix: 'c', delay: -0.12, duration: 0.98 },
-  { left: 36, top: 34, size: 16, palette: 'white', mix: 'a', delay: -0.58, duration: 1.16 },
+  { left: 50, top: 9, size: 22, value: 43, palette: 'yellow', mix: 'a', delay: -0.15, duration: 1.1 },
+  { left: 71, top: 13, size: 18, value: 12, palette: 'blue', mix: 'c', delay: -0.62, duration: 0.95 },
+  { left: 87, top: 27, size: 22, value: 27, palette: 'red', mix: 'b', delay: -0.3, duration: 1.25 },
+  { left: 93, top: 50, size: 19, value: 7, palette: 'white', mix: 'a', delay: -0.85, duration: 1.18 },
+  { left: 87, top: 73, size: 21, value: 41, palette: 'green', mix: 'c', delay: -0.05, duration: 1.02 },
+  { left: 69, top: 88, size: 18, value: 33, palette: 'violet', mix: 'b', delay: -0.5, duration: 1.34 },
+  { left: 48, top: 93, size: 20, value: 19, palette: 'orange', mix: 'a', delay: -0.95, duration: 1.08 },
+  { left: 28, top: 87, size: 17, value: 24, palette: 'teal', mix: 'c', delay: -0.38, duration: 0.9 },
+  { left: 12, top: 71, size: 20, value: 5, palette: 'yellow', mix: 'b', delay: -0.7, duration: 1.28 },
+  { left: 6, top: 48, size: 16, value: 38, palette: 'gray', mix: 'a', delay: -0.22, duration: 1.14 },
+  { left: 13, top: 26, size: 19, value: 22, palette: 'crimson', mix: 'c', delay: -0.44, duration: 1.05 },
+  { left: 31, top: 12, size: 16, value: 15, palette: 'navy', mix: 'b', delay: -0.78, duration: 1.22 },
+  { left: 60, top: 26, size: 17, value: 45, palette: 'green', mix: 'c', delay: -0.12, duration: 0.98 },
+  { left: 36, top: 34, size: 16, value: 9, palette: 'white', mix: 'a', delay: -0.58, duration: 1.16 },
 ]
 
 /** 안쪽 겹: 반대 방향으로 돌며 더 어지럽게 섞이는 공들 */
 const INNER_BALLS: MachineBallShape[] = [
-  { left: 50, top: 15, size: 24, palette: 'white', mix: 'b', delay: -0.22, duration: 1.02 },
-  { left: 74, top: 27, size: 19, palette: 'crimson', mix: 'a', delay: -0.66, duration: 1.16 },
-  { left: 86, top: 52, size: 17, palette: 'teal', mix: 'c', delay: -0.12, duration: 0.94 },
-  { left: 74, top: 76, size: 21, palette: 'blue', mix: 'b', delay: -0.9, duration: 1.3 },
-  { left: 50, top: 88, size: 16, palette: 'navy', mix: 'a', delay: -0.44, duration: 1.12 },
-  { left: 25, top: 77, size: 20, palette: 'gold', mix: 'c', delay: -0.75, duration: 0.88 },
-  { left: 12, top: 51, size: 17, palette: 'green', mix: 'a', delay: -0.32, duration: 1.2 },
-  { left: 25, top: 26, size: 19, palette: 'red', mix: 'b', delay: -0.52, duration: 1.06 },
-  { left: 40, top: 44, size: 22, palette: 'yellow', mix: 'c', delay: -0.18, duration: 1.24 },
-  { left: 62, top: 46, size: 18, palette: 'gray', mix: 'a', delay: -0.84, duration: 0.92 },
-  { left: 58, top: 66, size: 16, palette: 'violet', mix: 'b', delay: -0.28, duration: 1.15 },
-  { left: 36, top: 68, size: 15, palette: 'white', mix: 'a', delay: -0.62, duration: 1.0 },
+  { left: 50, top: 15, size: 24, value: 31, palette: 'white', mix: 'b', delay: -0.22, duration: 1.02 },
+  { left: 74, top: 27, size: 19, value: 16, palette: 'crimson', mix: 'a', delay: -0.66, duration: 1.16 },
+  { left: 86, top: 52, size: 17, value: 44, palette: 'teal', mix: 'c', delay: -0.12, duration: 0.94 },
+  { left: 74, top: 76, size: 21, value: 3, palette: 'blue', mix: 'b', delay: -0.9, duration: 1.3 },
+  { left: 50, top: 88, size: 16, value: 29, palette: 'navy', mix: 'a', delay: -0.44, duration: 1.12 },
+  { left: 25, top: 77, size: 20, value: 8, palette: 'gold', mix: 'c', delay: -0.75, duration: 0.88 },
+  { left: 12, top: 51, size: 17, value: 35, palette: 'green', mix: 'a', delay: -0.32, duration: 1.2 },
+  { left: 25, top: 26, size: 19, value: 21, palette: 'red', mix: 'b', delay: -0.52, duration: 1.06 },
+  { left: 40, top: 44, size: 22, value: 40, palette: 'yellow', mix: 'c', delay: -0.18, duration: 1.24 },
+  { left: 62, top: 46, size: 18, value: 11, palette: 'gray', mix: 'a', delay: -0.84, duration: 0.92 },
+  { left: 58, top: 66, size: 16, value: 26, palette: 'violet', mix: 'b', delay: -0.28, duration: 1.15 },
+  { left: 36, top: 68, size: 15, value: 18, palette: 'white', mix: 'a', delay: -0.62, duration: 1.0 },
 ]
 
 function MachineBall({ ball, spinning }: { ball: MachineBallShape; spinning: boolean }) {
@@ -96,7 +98,13 @@ function MachineBall({ ball, spinning }: { ball: MachineBallShape; spinning: boo
             : undefined
         }
       >
-        <LottoBall palette={palette} size={ball.size} />
+        <LottoBall
+          palette={palette}
+          size={ball.size}
+          text={String(ball.value)}
+          labelScale={0.56}
+          fontSize={ball.size >= 19 ? 7 : 6}
+        />
       </span>
     </span>
   )
