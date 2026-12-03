@@ -70,6 +70,7 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
   const { t } = useLanguage()
 
   const mbtiActive = activeCategory === 'mbti'
+  const lottoActive = activeCategory === 'lotto'
 
   return (
     <div className="flex flex-col gap-3">
@@ -221,6 +222,81 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
 
         {/* 활성 내부 하이라이트 */}
         {mbtiActive && (
+          <div
+            className="absolute inset-0 rounded-2xl pointer-events-none"
+            style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.3)' }}
+          />
+        )}
+      </button>
+
+      {/* 이번 주 행운번호 전체 너비 */}
+      <button
+        onClick={() => onCategoryChange('lotto')}
+        className="group relative overflow-hidden rounded-2xl transition-all duration-300 active:scale-[0.99] w-full flex items-center gap-0"
+        style={{
+          background: lottoActive
+            ? 'linear-gradient(135deg, #6d28d9 0%, #7c3aed 45%, #d4af37 100%)'
+            : '#fdf6e3',
+          border: `2px solid ${lottoActive ? 'rgba(255,255,255,0.4)' : '#e0c56a'}`,
+          boxShadow: lottoActive
+            ? '0 8px 32px rgba(109,40,217,0.45), 0 0 0 1px rgba(255,255,255,0.3)'
+            : '0 2px 12px rgba(180,140,60,0.13)',
+          transform: lottoActive ? 'scale(1.02)' : 'scale(1)',
+          height: 96,
+        }}
+      >
+        {/* 좌측 행운번호 일러스트 (유리볼 추첨기) */}
+        <div className="relative shrink-0" style={{ width: 96, height: 96 }}>
+          <Image
+            src="/icons/lotto.jpg"
+            alt="이번 주 행운번호 - 유리볼 추첨기"
+            fill
+            className="object-cover object-center transition-transform duration-300 group-hover:scale-105"
+            sizes="96px"
+          />
+          {/* 우측 페이드 */}
+          <div
+            className="absolute inset-y-0 right-0 w-8"
+            style={{
+              background: lottoActive
+                ? 'linear-gradient(to right, transparent, rgba(109,40,217,0.45))'
+                : 'linear-gradient(to right, transparent, #fdf6e3)',
+            }}
+          />
+        </div>
+
+        {/* 텍스트 */}
+        <div className="flex-1 text-left px-3">
+          <h3
+            className="text-base font-bold tracking-tight"
+            style={{ color: lottoActive ? '#ffffff' : '#4c1d95' }}
+          >
+            {t('category.lotto')}
+          </h3>
+          <p
+            className="text-sm mt-0.5 leading-snug"
+            style={{ color: lottoActive ? 'rgba(255,255,255,0.85)' : '#6b7280' }}
+          >
+            {t('category.desc.lotto')}
+          </p>
+        </div>
+
+        {/* NEW 뱃지 */}
+        <div className="shrink-0 mr-4">
+          <span
+            className="text-xs font-extrabold px-3 py-1.5 rounded-full"
+            style={
+              lottoActive
+                ? { background: 'rgba(255,255,255,0.25)', color: '#ffffff' }
+                : { background: 'linear-gradient(135deg, #d4af37 0%, #b8962e 100%)', color: '#ffffff' }
+            }
+          >
+            NEW
+          </span>
+        </div>
+
+        {/* 활성 내부 하이라이트 */}
+        {lottoActive && (
           <div
             className="absolute inset-0 rounded-2xl pointer-events-none"
             style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.3)' }}
