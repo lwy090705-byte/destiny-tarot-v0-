@@ -6,9 +6,9 @@ import { homeEditorialKo } from '@/lib/i18n/editorial/home/ko'
 const SITE_URL = 'https://www.destiny-tarot.kr'
 
 export const metadata: Metadata = {
-  title: '운명과 타로 - 사주·오늘의 운세·타로·궁합·MBTI',
+  title: '운명과 타로 - 사주·오늘의 운세·타로·궁합·MBTI·꿈해몽',
   description:
-    '생년월일로 보는 동양사주와 오늘의 운세, 78장 타로 리딩, 두 사람의 궁합, MBTI 성격 분석을 한 곳에서. 이용 방법과 자주 묻는 질문을 함께 안내합니다.',
+    '생년월일로 보는 동양사주와 오늘의 운세, 78장 타로 리딩, 두 사람의 궁합, MBTI 성격 분석, 150여 가지 꿈해몽을 한 곳에서. 이용 방법과 자주 묻는 질문을 함께 안내합니다.',
   alternates: {
     canonical: '/',
   },
@@ -16,9 +16,9 @@ export const metadata: Metadata = {
     type: 'website',
     url: SITE_URL,
     siteName: '운명과 타로 - Destiny & Tarot',
-    title: '운명과 타로 - 사주·오늘의 운세·타로·궁합·MBTI',
+    title: '운명과 타로 - 사주·오늘의 운세·타로·궁합·MBTI·꿈해몽',
     description:
-      '생년월일로 보는 동양사주와 오늘의 운세, 타로 리딩, 궁합, MBTI 분석을 한 곳에서 확인하세요.',
+      '생년월일로 보는 동양사주와 오늘의 운세, 타로 리딩, 궁합, MBTI 분석, 150여 가지 꿈해몽을 한 곳에서 확인하세요.',
     locale: 'ko_KR',
   },
 }

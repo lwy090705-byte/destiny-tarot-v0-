@@ -13,6 +13,7 @@ import { DailyFortuneSection } from "@/components/daily-fortune"
 import { TarotSection } from "@/components/tarot-section"
 import { CompatibilitySection } from "@/components/compatibility-section"
 import { MbtiSection } from "@/components/mbti-section"
+import { DreamSection } from "@/components/dream-section"
 import { BottomNav } from "@/components/bottom-nav"
 import { MysticalBackground } from "@/components/mystical-background"
 import { ErrorBoundary } from "@/components/error-boundary"
@@ -296,6 +297,10 @@ export function HomeClient({ children }: HomeClientProps) {
 
               {activeCategory === 'mbti' && (
                 <MbtiSection key={language} />
+              )}
+
+              {activeCategory === 'dream' && (
+                <DreamSection key={language} />
               )}
             </ErrorBoundary>
           </div>
