@@ -1,11 +1,11 @@
 "use client"
 
 /**
- * 복권 / 오늘의 행운 번호 섹션
+ * 이번 주 행운번호 섹션
  *
  * 재미로 즐기는 행운 번호 추천 UI입니다. 실제 당첨을 보장하지 않으며,
  * 화면 하단에 항상 안내 문구를 노출합니다(광고·스토어 정책 안전).
- * 지원 복권: 한국 로또 6/45, 연금복권 720+, 미국 파워볼, 미국 메가밀리언스.
+ * 지원 형식: 한국 로또 6/45, 연금복권 720+, 미국 파워볼, 미국 메가밀리언스.
  *
  * 추첨 연출: 투명 유리볼 머신에서 공이 섞인 뒤(약 0.7초),
  * 실제 방송처럼 공이 하나씩 톡톡 튀어나오며 결과가 채워집니다.
@@ -17,11 +17,14 @@ import type { ReactNode } from "react"
 import { Check, Copy, Dices, Loader2, Sparkles, Volume2, VolumeX } from "lucide-react"
 import { LuckyLottoMachine } from "@/components/lucky-lotto-machine"
 import type { EjectedBall } from "@/components/lucky-lotto-machine"
+import { BALL_PALETTES, LottoBall, koreaBallPalette } from "@/components/lucky-ball"
+import type { BallPalette } from "@/components/lucky-ball"
 import { getLuckyComments } from "@/lib/i18n/lucky-i18n"
 import { getKstDateString } from "@/lib/kst-date"
 import { createLottoSoundEngine } from "@/lib/lotto-audio"
 import type { LottoSoundEngine } from "@/lib/lotto-audio"
 import { useLanguage } from "@/lib/language-context"
+import { useResultScroll } from "@/hooks/use-result-scroll"
 import type { UserProfile } from "@/lib/types"
 
 type LottoKind = 'lotto645' | 'pension720' | 'powerball' | 'megamillions'
@@ -39,7 +42,7 @@ interface RevealSlot {
   text: string
   label?: string
   kind: 'ball' | 'group'
-  style: { background: string; color: string }
+  palette: BallPalette
 }
 
 const KINDS: LottoKind[] = ['lotto645', 'pension720', 'powerball', 'megamillions']
@@ -50,22 +53,65 @@ const REVEAL_STEPS = 7
 const SHAKE_MS = 700
 const SOUND_STORAGE_KEY = 'destiny-lotto-sound'
 
-/** 한국 로또 공식 볼 색상 구간 (1~10 노랑, 11~20 파랑, 21~30 빨강, 31~40 회색, 41~45 초록) */
-const KOREA_BALL_STYLES: { upTo: number; background: string; color: string }[] = [
-  { upTo: 10, background: 'linear-gradient(145deg, #ffe082 0%, #f2b300 100%)', color: '#3b2b00' },
-  { upTo: 20, background: 'linear-gradient(145deg, #7fb2ff 0%, #2f6fe0 100%)', color: '#ffffff' },
-  { upTo: 30, background: 'linear-gradient(145deg, #ff8a8a 0%, #e02b2b 100%)', color: '#ffffff' },
-  { upTo: 40, background: 'linear-gradient(145deg, #c2ccd8 0%, #7e8a99 100%)', color: '#ffffff' },
-  { upTo: 45, background: 'linear-gradient(145deg, #86d98a 0%, #1f9d3d 100%)', color: '#ffffff' },
-]
+/** 복권 종류별 테마 — 2×2 선택 버튼의 색과 미리보기 공 색을 함께 정의 */
+const KIND_THEMES: Record<
+  LottoKind,
+  {
+    /** 선택 시 진한 테마 컬러 */
+    active: string
+    activeShadow: string
+    /** 비선택 시 은은한 틴트 */
+    tint: string
+    tintBorder: string
+    title: string
+    rule: string
+    /** 버튼 왼쪽 미리보기 공 */
+    ball: BallPalette
+  }
+> = {
+  lotto645: {
+    active: 'linear-gradient(135deg, #fcd34d 0%, #f59e0b 48%, #b45309 100%)',
+    activeShadow: '0 6px 20px rgba(217,119,6,0.4)',
+    tint: 'linear-gradient(135deg, #fffbeb 0%, #fef3c6 100%)',
+    tintBorder: '#fcd34d',
+    title: '#92400e',
+    rule: '#a16207',
+    ball: BALL_PALETTES.gold,
+  },
+  pension720: {
+    active: 'linear-gradient(135deg, #c084fc 0%, #8b5cf6 48%, #5b21b6 100%)',
+    activeShadow: '0 6px 20px rgba(124,58,237,0.42)',
+    tint: 'linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%)',
+    tintBorder: '#d8b4fe',
+    title: '#6b21a8',
+    rule: '#7e22ce',
+    ball: BALL_PALETTES.violet,
+  },
+  powerball: {
+    active: 'linear-gradient(135deg, #fb7185 0%, #e11d48 48%, #881337 100%)',
+    activeShadow: '0 6px 20px rgba(190,18,60,0.42)',
+    tint: 'linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%)',
+    tintBorder: '#fda4af',
+    title: '#9f1239',
+    rule: '#be123c',
+    ball: BALL_PALETTES.crimson,
+  },
+  megamillions: {
+    active: 'linear-gradient(135deg, #60a5fa 0%, #2563eb 48%, #1e3a8a 100%)',
+    activeShadow: '0 6px 20px rgba(29,78,216,0.42)',
+    tint: 'linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%)',
+    tintBorder: '#93c5fd',
+    title: '#1e40af',
+    rule: '#1d4ed8',
+    ball: BALL_PALETTES.navy,
+  },
+}
 
-const WHITE_BALL = { background: 'linear-gradient(145deg,#ffffff,#e8e2d6)', color: '#3b2b00' }
-const POWERBALL_STYLE = { background: 'linear-gradient(145deg,#ff8a8a,#d21f1f)', color: '#ffffff' }
-const MEGABALL_STYLE = { background: 'linear-gradient(145deg,#f6d365,#c9971a)', color: '#3b2b00' }
-const PENSION_DIGIT_STYLE = { background: 'linear-gradient(145deg,#fff3c4,#e0b53c)', color: '#3b2b00' }
-const PENSION_GROUP_STYLE = { background: 'linear-gradient(145deg,#9d6bff,#4c1d95)', color: '#ffffff' }
-
-const BALL_SHADOW = '0 2px 6px rgba(60,20,10,0.22), inset 0 1px 0 rgba(255,255,255,0.5)'
+const WHITE_BALL = BALL_PALETTES.white
+const POWERBALL_STYLE = BALL_PALETTES.crimson
+const MEGABALL_STYLE = BALL_PALETTES.gold
+const PENSION_DIGIT_STYLE = BALL_PALETTES.ivory
+const PENSION_GROUP_STYLE = BALL_PALETTES.violet
 
 function pad2(value: number): string {
   return String(value).padStart(2, '0')
@@ -173,6 +219,8 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
   const engineRef = useRef<LottoSoundEngine | null>(null)
   const timersRef = useRef<number[]>([])
   const ejectTickRef = useRef(0)
+  // 복권 종류/뽑기 버튼을 직접 누른 뒤에만 추첨기·결과 영역으로 이동한다(최초 로드 시 없음).
+  const { targetRef: stageRef, requestScroll: requestStageScroll } = useResultScroll<HTMLDivElement>()
 
   const basisText = useMemo(() => {
     if (selectedProfile?.birthYear) {
@@ -258,13 +306,13 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
             key: 'group',
             kind: 'group',
             text: groupLabel(game.group ?? 1),
-            style: PENSION_GROUP_STYLE,
+            palette: PENSION_GROUP_STYLE,
           },
           ...game.main.map((digit, index) => ({
             key: `digit-${index}`,
             kind: 'ball' as const,
             text: pad2(digit),
-            style: PENSION_DIGIT_STYLE,
+            palette: PENSION_DIGIT_STYLE,
           })),
         ]
       }
@@ -275,16 +323,13 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
           ? POWERBALL_STYLE
           : game.kind === 'megamillions'
             ? MEGABALL_STYLE
-            : KOREA_BALL_STYLES.find((style) => special <= style.upTo) ?? KOREA_BALL_STYLES[0]
+            : koreaBallPalette(special)
 
       const slots: RevealSlot[] = game.main.map((value, index) => ({
         key: `main-${index}`,
         kind: 'ball' as const,
         text: pad2(value),
-        style:
-          game.kind === 'lotto645'
-            ? KOREA_BALL_STYLES.find((item) => value <= item.upTo) ?? KOREA_BALL_STYLES[0]
-            : WHITE_BALL,
+        palette: game.kind === 'lotto645' ? koreaBallPalette(value) : WHITE_BALL,
       }))
 
       slots.push({
@@ -292,7 +337,7 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
         kind: 'ball',
         text: pad2(special),
         label: specialLabel(game),
-        style: specialStyle,
+        palette: specialStyle,
       })
 
       return slots
@@ -319,8 +364,10 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
       setRevealed({})
       setEject(null)
       setCopiedKey(null)
+      // 종류를 고르면 아래 추첨기·결과 영역으로 부드럽게 이동한다.
+      requestStageScroll()
     },
-    [phase]
+    [phase, requestStageScroll]
   )
 
   const handleCountChange = useCallback(
@@ -369,6 +416,8 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
     setCopiedKey(null)
     setEject(null)
     setGames(nextGames)
+    // 뽑기/다시 뽑기를 누르면 추첨기와 결과가 보이는 곳으로 이동한다.
+    requestStageScroll()
 
     // 움직임을 줄이는 설정에서는 기다림 없이 결과를 바로 보여준다.
     if (reduceMotion) {
@@ -414,8 +463,7 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
           setEject({
             tick: ejectTickRef.current,
             text: slot.text,
-            background: slot.style.background,
-            color: slot.style.color,
+            palette: slot.palette,
           })
         }
       })
@@ -452,7 +500,7 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
       setPhase('idle')
       setEject(null)
     })
-  }, [buildSlots, clearTimers, count, getEngine, kind, phase])
+  }, [buildSlots, clearTimers, count, getEngine, kind, phase, requestStageScroll])
 
   const handleCopy = useCallback(async (text: string, key: string) => {
     const ok = await copyText(text)
@@ -470,16 +518,14 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
 
   const renderSlot = (slot: RevealSlot) => (
     <span key={slot.key} className="flex flex-col items-center gap-0.5">
-      <span
-        className={`animate-lucky-ball flex items-center justify-center rounded-full font-extrabold ${
-          slot.kind === 'group'
-            ? 'h-8 min-w-8 px-2 text-[12px] sm:h-9'
-            : 'h-8 w-8 text-[13px] sm:h-9 sm:w-9 sm:text-sm'
-        }`}
-        style={{ ...slot.style, boxShadow: BALL_SHADOW }}
-      >
-        {slot.text}
-      </span>
+      <LottoBall
+        palette={slot.palette}
+        text={slot.text}
+        size={34}
+        pill={slot.kind === 'group'}
+        fontSize={slot.kind === 'group' ? 9 : 12.5}
+        className={slot.kind === 'group' ? undefined : 'animate-lucky-ball'}
+      />
       {slot.label ? (
         <span className="text-[9px] font-semibold leading-none text-[#8a6c00]">{slot.label}</span>
       ) : null}
@@ -490,7 +536,7 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
     <span key={key} className="flex flex-col items-center gap-0.5" aria-hidden>
       <span
         className={`rounded-full border-2 border-dashed border-[#d8b4fe] bg-white/50 ${
-          slotKind === 'group' ? 'h-8 min-w-8 px-2 sm:h-9' : 'h-8 w-8 sm:h-9 sm:w-9'
+          slotKind === 'group' ? 'h-[34px] w-[46px]' : 'h-[34px] w-[34px]'
         }`}
       />
     </span>
@@ -595,10 +641,11 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
         </p>
       </div>
 
-      {/* 복권 종류 선택 */}
+      {/* 복권 종류 선택 — 복권마다 고유 테마 컬러 */}
       <div className="grid grid-cols-2 gap-2">
         {KINDS.map((item) => {
           const active = item === kind
+          const theme = KIND_THEMES[item]
           return (
             <button
               key={item}
@@ -608,27 +655,34 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
               aria-pressed={active}
               className="rounded-2xl px-2.5 py-2.5 text-left transition-all duration-200 active:scale-[0.97] disabled:cursor-not-allowed"
               style={{
-                background: active
-                  ? 'linear-gradient(135deg, #7c3aed 0%, #5b21b6 55%, #b8962e 100%)'
-                  : '#ffffff',
-                border: `1.5px solid ${active ? 'rgba(255,255,255,0.5)' : '#e6d8f7'}`,
+                background: active ? theme.active : theme.tint,
+                border: `1.5px solid ${active ? 'rgba(255,255,255,0.55)' : theme.tintBorder}`,
                 boxShadow: active
-                  ? '0 6px 20px rgba(109,40,217,0.35)'
+                  ? `${theme.activeShadow}, inset 0 1px 0 rgba(255,255,255,0.35)`
                   : '0 2px 8px rgba(108,43,217,0.07)',
                 opacity: drawing && !active ? 0.6 : 1,
               }}
             >
-              <span
-                className="block text-[12px] font-extrabold leading-tight"
-                style={{ color: active ? '#ffffff' : '#4c1d95' }}
-              >
-                {t(`lotto.type.${item}`)}
-              </span>
-              <span
-                className="mt-0.5 block text-[10px] leading-snug"
-                style={{ color: active ? 'rgba(255,255,255,0.85)' : '#7c6f8f' }}
-              >
-                {t(`lotto.rule.${item}`)}
+              <span className="flex items-start gap-1.5">
+                <LottoBall
+                  palette={theme.ball}
+                  size={18}
+                  className="mt-px"
+                />
+                <span className="min-w-0 flex-1">
+                  <span
+                    className="block text-[12px] font-extrabold leading-tight"
+                    style={{ color: active ? '#ffffff' : theme.title }}
+                  >
+                    {t(`lotto.type.${item}`)}
+                  </span>
+                  <span
+                    className="mt-0.5 block text-[10px] leading-snug"
+                    style={{ color: active ? 'rgba(255,255,255,0.88)' : theme.rule }}
+                  >
+                    {t(`lotto.rule.${item}`)}
+                  </span>
+                </span>
               </span>
             </button>
           )
@@ -660,54 +714,57 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
         })}
       </div>
 
-      {/* 유리볼 추첨기 */}
-      {drawing ? (
-        <LuckyLottoMachine
-          spinning={mainRevealed === 0}
-          revealed={mainRevealed}
-          total={mainTotal}
-          label={t('lotto.machineLabel')}
-          hint={mainRevealed === 0 ? t('lotto.machineHint') : t('lotto.revealHint')}
-          ejectedBall={eject}
-        />
-      ) : null}
+      {/* 추첨기 + 결과 영역 (이동 스크롤 대상) */}
+      <div ref={stageRef} className="space-y-4 scroll-mt-4 scroll-mb-24">
+        {/* 유리볼 추첨기 */}
+        {drawing ? (
+          <LuckyLottoMachine
+            spinning={mainRevealed === 0}
+            revealed={mainRevealed}
+            total={mainTotal}
+            label={t('lotto.machineLabel')}
+            hint={mainRevealed === 0 ? t('lotto.machineHint') : t('lotto.revealHint')}
+            ejectedBall={eject}
+          />
+        ) : null}
 
-      {/* 결과 / 빈 상태 */}
-      {games.length === 0 ? (
-        <div
-          className="rounded-2xl px-4 py-7 text-center"
-          style={{ background: 'rgba(255,255,255,0.7)', border: '1.5px dashed #d8b4fe' }}
-        >
-          <div className="mb-2 text-2xl" aria-hidden>🎰</div>
-          <p className="text-sm font-bold text-[#5b21b6]">{t('lotto.emptyTitle')}</p>
-          <p className="mt-1 text-[11px] leading-relaxed text-[#7c6f8f]">{t('lotto.emptyBody')}</p>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          {games.length > 1 && !drawing ? (
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={handleCopyAll}
-                className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold transition-colors active:scale-95"
-                style={{
-                  background: copiedKey === 'all' ? '#dcfce7' : '#fdf6e3',
-                  color: copiedKey === 'all' ? '#15803d' : '#8a6c00',
-                  border: `1px solid ${copiedKey === 'all' ? '#86efac' : 'rgba(212,175,55,0.5)'}`,
-                }}
-              >
-                {copiedKey === 'all' ? (
-                  <Check className="h-3 w-3" strokeWidth={3} />
-                ) : (
-                  <Copy className="h-3 w-3" />
-                )}
-                {copiedKey === 'all' ? t('lotto.copied') : t('lotto.copyAll')}
-              </button>
-            </div>
-          ) : null}
-          {games.map((game, index) => renderGame(game, index))}
-        </div>
-      )}
+        {/* 결과 / 빈 상태 */}
+        {games.length === 0 ? (
+          <div
+            className="rounded-2xl px-4 py-7 text-center"
+            style={{ background: 'rgba(255,255,255,0.7)', border: '1.5px dashed #d8b4fe' }}
+          >
+            <div className="mb-2 text-2xl" aria-hidden>🎰</div>
+            <p className="text-sm font-bold text-[#5b21b6]">{t('lotto.emptyTitle')}</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-[#7c6f8f]">{t('lotto.emptyBody')}</p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {games.length > 1 && !drawing ? (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={handleCopyAll}
+                  className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold transition-colors active:scale-95"
+                  style={{
+                    background: copiedKey === 'all' ? '#dcfce7' : '#fdf6e3',
+                    color: copiedKey === 'all' ? '#15803d' : '#8a6c00',
+                    border: `1px solid ${copiedKey === 'all' ? '#86efac' : 'rgba(212,175,55,0.5)'}`,
+                  }}
+                >
+                  {copiedKey === 'all' ? (
+                    <Check className="h-3 w-3" strokeWidth={3} />
+                  ) : (
+                    <Copy className="h-3 w-3" />
+                  )}
+                  {copiedKey === 'all' ? t('lotto.copied') : t('lotto.copyAll')}
+                </button>
+              </div>
+            ) : null}
+            {games.map((game, index) => renderGame(game, index))}
+          </div>
+        )}
+      </div>
 
       {/* 뽑기 버튼 */}
       <button

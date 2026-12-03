@@ -8,13 +8,13 @@ import type { Language } from '../i18n'
  */
 
 const KO: Record<string, string> = {
-  'category.lotto': '복권',
-  'category.desc.lotto': '오늘의 행운 번호',
-  'usageGuide.lottoLabel': '복권',
+  'category.lotto': '이번 주 행운번호',
+  'category.desc.lotto': '오늘의 기운으로 뽑는 행운 번호',
+  'usageGuide.lottoLabel': '이번 주 행운번호',
   'usageGuide.lottoDesc':
-    '오늘의 기운을 담아 로또·연금복권·파워볼·메가밀리언스의 행운 번호를 뽑아봅니다. 재미로 즐기는 추천입니다.',
-  'lotto.title': '오늘의 행운 번호',
-  'lotto.subtitle': '복권 종류를 고르고 행운의 번호를 뽑아보세요',
+    '오늘의 기운으로 나만의 행운 번호를 뽑아보는 곳입니다. 로또 6/45·연금복권 720+·파워볼·메가밀리언스 중 원하는 형식을 골라 즐겨보세요. 재미로 즐기는 추천입니다.',
+  'lotto.title': '이번 주 행운번호',
+  'lotto.subtitle': '오늘의 기운으로 뽑는 나만의 행운 번호',
   'lotto.notice': '실제 당첨을 보장하지 않으며, 재미로 즐기는 행운 번호 추천입니다.',
   'lotto.type.lotto645': '로또 6/45',
   'lotto.type.pension720': '연금복권 720+',
@@ -50,13 +50,13 @@ const KO: Record<string, string> = {
 }
 
 const EN: Record<string, string> = {
-  'category.lotto': 'Lottery',
-  'category.desc.lotto': 'Today’s lucky numbers',
-  'usageGuide.lottoLabel': 'Lottery',
+  'category.lotto': 'Weekly Lucky Numbers',
+  'category.desc.lotto': 'Lucky numbers from today’s energy',
+  'usageGuide.lottoLabel': 'Weekly Lucky Numbers',
   'usageGuide.lottoDesc':
-    'Draw lucky numbers for Lotto 6/45, Pension 720+, Powerball and Mega Millions with today’s energy. Just for fun.',
-  'lotto.title': 'Today’s Lucky Numbers',
-  'lotto.subtitle': 'Pick a lottery type and draw your lucky numbers',
+    'Draw your own lucky numbers with today’s energy. Pick Lotto 6/45, Pension 720+, Powerball or Mega Millions and enjoy — just for fun.',
+  'lotto.title': 'Weekly Lucky Numbers',
+  'lotto.subtitle': 'Your own lucky numbers, drawn from today’s energy',
   'lotto.notice':
     'This does not guarantee a real win. It is a lucky-number suggestion for fun only.',
   'lotto.type.lotto645': 'Lotto 6/45',
@@ -93,13 +93,13 @@ const EN: Record<string, string> = {
 }
 
 const JA: Record<string, string> = {
-  'category.lotto': '宝くじ',
-  'category.desc.lotto': '今日のラッキーナンバー',
-  'usageGuide.lottoLabel': '宝くじ',
+  'category.lotto': '今週のラッキーナンバー',
+  'category.desc.lotto': '今日の気運で引くラッキーナンバー',
+  'usageGuide.lottoLabel': '今週のラッキーナンバー',
   'usageGuide.lottoDesc':
-    '今日の気運を込めて、ロト6/45・年金くじ720+・パワーボール・メガミリオンズのラッキーナンバーを引きます。お楽しみ用のご提案です。',
-  'lotto.title': '今日のラッキーナンバー',
-  'lotto.subtitle': 'くじの種類を選んでラッキーナンバーを引いてみましょう',
+    '今日の気運で、あなただけのラッキーナンバーを引いてみましょう。ロト6/45・年金くじ720+・パワーボール・メガミリオンズから好きな形式を選べます。お楽しみ用のご提案です。',
+  'lotto.title': '今週のラッキーナンバー',
+  'lotto.subtitle': '今日の気運で引く、あなただけのラッキーナンバー',
   'lotto.notice': '実際の当選を保証するものではなく、お楽しみ用のラッキーナンバー提案です。',
   'lotto.type.lotto645': 'ロト6/45',
   'lotto.type.pension720': '年金くじ720+',
@@ -135,13 +135,13 @@ const JA: Record<string, string> = {
 }
 
 const ZH: Record<string, string> = {
-  'category.lotto': '彩票',
-  'category.desc.lotto': '今日幸运号码',
-  'usageGuide.lottoLabel': '彩票',
+  'category.lotto': '本周幸运号码',
+  'category.desc.lotto': '用今日运势抽取的幸运号码',
+  'usageGuide.lottoLabel': '本周幸运号码',
   'usageGuide.lottoDesc':
-    '结合今日气场，抽取6/45彩票、年金彩票720+、强力球和超级百万的幸运号码。仅供娱乐参考。',
-  'lotto.title': '今日幸运号码',
-  'lotto.subtitle': '选择彩票种类，抽取你的幸运号码',
+    '结合今日气场，抽取属于你的幸运号码。可选择 6/45、年金 720+、强力球或超级百万，仅供娱乐参考。',
+  'lotto.title': '本周幸运号码',
+  'lotto.subtitle': '用今日运势抽取属于你的幸运号码',
   'lotto.notice': '不保证实际中奖，仅为娱乐性的幸运号码推荐。',
   'lotto.type.lotto645': '6/45彩票',
   'lotto.type.pension720': '年金彩票720+',
@@ -177,13 +177,13 @@ const ZH: Record<string, string> = {
 }
 
 const ES: Record<string, string> = {
-  'category.lotto': 'Lotería',
-  'category.desc.lotto': 'Números de la suerte de hoy',
-  'usageGuide.lottoLabel': 'Lotería',
+  'category.lotto': 'Números de suerte semanales',
+  'category.desc.lotto': 'Números de la suerte con la energía de hoy',
+  'usageGuide.lottoLabel': 'Números de suerte semanales',
   'usageGuide.lottoDesc':
-    'Extrae números de la suerte para Lotto 6/45, Pension 720+, Powerball y Mega Millions con la energía de hoy. Solo por diversión.',
-  'lotto.title': 'Números de la suerte de hoy',
-  'lotto.subtitle': 'Elige un tipo de lotería y extrae tus números de la suerte',
+    'Extrae tus propios números de la suerte con la energía de hoy. Elige Lotto 6/45, Pension 720+, Powerball o Mega Millions y disfruta. Solo por diversión.',
+  'lotto.title': 'Números de suerte semanales',
+  'lotto.subtitle': 'Tus números de la suerte, extraídos con la energía de hoy',
   'lotto.notice':
     'No garantiza ningún premio real. Es solo una sugerencia de números de la suerte por diversión.',
   'lotto.type.lotto645': 'Lotto 6/45',
@@ -220,13 +220,13 @@ const ES: Record<string, string> = {
 }
 
 const FR: Record<string, string> = {
-  'category.lotto': 'Loterie',
-  'category.desc.lotto': 'Numéros porte-bonheur du jour',
-  'usageGuide.lottoLabel': 'Loterie',
+  'category.lotto': 'Porte-bonheur de la semaine',
+  'category.desc.lotto': 'Des numéros selon l’énergie du jour',
+  'usageGuide.lottoLabel': 'Porte-bonheur de la semaine',
   'usageGuide.lottoDesc':
-    'Tirez des numéros porte-bonheur pour le Loto 6/45, Pension 720+, Powerball et Mega Millions avec l’énergie du jour. Pour le plaisir.',
-  'lotto.title': 'Vos numéros porte-bonheur du jour',
-  'lotto.subtitle': 'Choisissez un type de loterie et tirez vos numéros porte-bonheur',
+    'Tirez vos propres numéros porte-bonheur avec l’énergie du jour. Choisissez Loto 6/45, Pension 720+, Powerball ou Mega Millions. Pour le plaisir.',
+  'lotto.title': 'Porte-bonheur de la semaine',
+  'lotto.subtitle': 'Vos numéros porte-bonheur, tirés de l’énergie du jour',
   'lotto.notice':
     'Aucune garantie de gain réel : il s’agit d’une suggestion de numéros porte-bonheur, pour le plaisir.',
   'lotto.type.lotto645': 'Loto 6/45',
@@ -263,13 +263,13 @@ const FR: Record<string, string> = {
 }
 
 const DE: Record<string, string> = {
-  'category.lotto': 'Lotterie',
-  'category.desc.lotto': 'Heutige Glückszahlen',
-  'usageGuide.lottoLabel': 'Lotterie',
+  'category.lotto': 'Glückszahlen der Woche',
+  'category.desc.lotto': 'Glückszahlen aus der Energie von heute',
+  'usageGuide.lottoLabel': 'Glückszahlen der Woche',
   'usageGuide.lottoDesc':
-    'Ziehe mit der Energie des Tages Glückszahlen für Lotto 6/45, Pension 720+, Powerball und Mega Millions. Nur zum Spaß.',
-  'lotto.title': 'Deine Glückszahlen für heute',
-  'lotto.subtitle': 'Wähle eine Lotterieart und ziehe deine Glückszahlen',
+    'Ziehe deine eigenen Glückszahlen mit der Energie des Tages. Wähle Lotto 6/45, Pension 720+, Powerball oder Mega Millions. Nur zum Spaß.',
+  'lotto.title': 'Glückszahlen der Woche',
+  'lotto.subtitle': 'Deine eigenen Glückszahlen aus der Energie von heute',
   'lotto.notice':
     'Keine Garantie auf einen echten Gewinn – nur ein Glückszahlen-Vorschlag zum Spaß.',
   'lotto.type.lotto645': 'Lotto 6/45',
@@ -306,13 +306,13 @@ const DE: Record<string, string> = {
 }
 
 const PT: Record<string, string> = {
-  'category.lotto': 'Loteria',
-  'category.desc.lotto': 'Números da sorte de hoje',
-  'usageGuide.lottoLabel': 'Loteria',
+  'category.lotto': 'Números da sorte da semana',
+  'category.desc.lotto': 'Números da sorte com a energia de hoje',
+  'usageGuide.lottoLabel': 'Números da sorte da semana',
   'usageGuide.lottoDesc':
-    'Sorteie números da sorte para o Lotto 6/45, Pension 720+, Powerball e Mega Millions com a energia de hoje. Só por diversão.',
-  'lotto.title': 'Seus números da sorte de hoje',
-  'lotto.subtitle': 'Escolha um tipo de loteria e sorteie seus números da sorte',
+    'Sorteie seus próprios números da sorte com a energia de hoje. Escolha Lotto 6/45, Pension 720+, Powerball ou Mega Millions. Só por diversão.',
+  'lotto.title': 'Números da sorte da semana',
+  'lotto.subtitle': 'Seus números da sorte, sorteados com a energia de hoje',
   'lotto.notice':
     'Não garante prêmio real. É apenas uma sugestão de números da sorte por diversão.',
   'lotto.type.lotto645': 'Lotto 6/45',
@@ -349,13 +349,13 @@ const PT: Record<string, string> = {
 }
 
 const HI: Record<string, string> = {
-  'category.lotto': 'लॉटरी',
-  'category.desc.lotto': 'आज के भाग्यशाली अंक',
-  'usageGuide.lottoLabel': 'लॉटरी',
+  'category.lotto': 'हफ़्ते के भाग्यशाली अंक',
+  'category.desc.lotto': 'आज की ऊर्जा से निकाले अंक',
+  'usageGuide.lottoLabel': 'हफ़्ते के भाग्यशाली अंक',
   'usageGuide.lottoDesc':
-    'आज की ऊर्जा के साथ लॉटरी 6/45, पेंशन 720+, पावरबॉल और मेगा मिलियंस के भाग्यशाली अंक निकालें। केवल मनोरंजन के लिए।',
-  'lotto.title': 'आज के भाग्यशाली अंक',
-  'lotto.subtitle': 'लॉटरी का प्रकार चुनें और अपने भाग्यशाली अंक निकालें',
+    'आज की ऊर्जा से अपने भाग्यशाली अंक निकालें। लॉटरी 6/45, पेंशन 720+, पावरबॉल या मेगा मिलियंस चुनें। केवल मनोरंजन के लिए।',
+  'lotto.title': 'हफ़्ते के भाग्यशाली अंक',
+  'lotto.subtitle': 'आज की ऊर्जा से निकाले अपने भाग्यशाली अंक',
   'lotto.notice': 'यह किसी वास्तविक जीत की गारंटी नहीं देता। यह केवल मनोरंजन के लिए भाग्यशाली अंकों का सुझाव है।',
   'lotto.type.lotto645': 'लॉटरी 6/45',
   'lotto.type.pension720': 'पेंशन 720+',
@@ -391,13 +391,13 @@ const HI: Record<string, string> = {
 }
 
 const VI: Record<string, string> = {
-  'category.lotto': 'Xổ số',
-  'category.desc.lotto': 'Con số may mắn hôm nay',
-  'usageGuide.lottoLabel': 'Xổ số',
+  'category.lotto': 'Con số may mắn tuần này',
+  'category.desc.lotto': 'Con số may mắn từ năng lượng hôm nay',
+  'usageGuide.lottoLabel': 'Con số may mắn tuần này',
   'usageGuide.lottoDesc':
-    'Chọn con số may mắn cho Xổ số 6/45, Hưu trí 720+, Powerball và Mega Millions theo năng lượng hôm nay. Chỉ để giải trí.',
-  'lotto.title': 'Con số may mắn hôm nay',
-  'lotto.subtitle': 'Chọn loại xổ số và chọn con số may mắn của bạn',
+    'Tự chọn con số may mắn của bạn theo năng lượng hôm nay. Chọn Xổ số 6/45, Hưu trí 720+, Powerball hoặc Mega Millions. Chỉ để giải trí.',
+  'lotto.title': 'Con số may mắn tuần này',
+  'lotto.subtitle': 'Con số may mắn của riêng bạn, chọn theo năng lượng hôm nay',
   'lotto.notice': 'Không bảo đảm trúng thưởng thật. Đây chỉ là gợi ý con số may mắn để giải trí.',
   'lotto.type.lotto645': 'Xổ số 6/45',
   'lotto.type.pension720': 'Hưu trí 720+',
@@ -433,13 +433,13 @@ const VI: Record<string, string> = {
 }
 
 const TH: Record<string, string> = {
-  'category.lotto': 'ลอตเตอรี่',
-  'category.desc.lotto': 'เลขนำโชคประจำวัน',
-  'usageGuide.lottoLabel': 'ลอตเตอรี่',
+  'category.lotto': 'เลขนำโชคประจำสัปดาห์',
+  'category.desc.lotto': 'เลขนำโชคจากพลังของวันนี้',
+  'usageGuide.lottoLabel': 'เลขนำโชคประจำสัปดาห์',
   'usageGuide.lottoDesc':
-    'สุ่มเลขนำโชคสำหรับลอตเตอรี่ 6/45, บำนาญ 720+, พาวเวอร์บอล และเมก้ามิลเลียนส์ ด้วยพลังของวันนี้ เพื่อความสนุกเท่านั้น',
-  'lotto.title': 'เลขนำโชคประจำวันนี้',
-  'lotto.subtitle': 'เลือกประเภทลอตเตอรี่แล้วสุ่มเลขนำโชคของคุณ',
+    'สุ่มเลขนำโชคของคุณเองด้วยพลังของวันนี้ เลือกลอตเตอรี่ 6/45, บำนาญ 720+, พาวเวอร์บอล หรือเมก้ามิลเลียนส์ เพื่อความสนุกเท่านั้น',
+  'lotto.title': 'เลขนำโชคประจำสัปดาห์',
+  'lotto.subtitle': 'เลขนำโชคของคุณเอง จากพลังของวันนี้',
   'lotto.notice': 'ไม่รับประกันการถูกรางวัลจริง เป็นเพียงการแนะนำเลขนำโชคเพื่อความสนุกเท่านั้น',
   'lotto.type.lotto645': 'ลอตเตอรี่ 6/45',
   'lotto.type.pension720': 'บำนาญ 720+',
@@ -475,13 +475,13 @@ const TH: Record<string, string> = {
 }
 
 const ID: Record<string, string> = {
-  'category.lotto': 'Lotre',
-  'category.desc.lotto': 'Angka keberuntungan hari ini',
-  'usageGuide.lottoLabel': 'Lotre',
+  'category.lotto': 'Angka Hoki Minggu Ini',
+  'category.desc.lotto': 'Angka hoki dari energi hari ini',
+  'usageGuide.lottoLabel': 'Angka Hoki Minggu Ini',
   'usageGuide.lottoDesc':
-    'Undi angka keberuntungan untuk Lotto 6/45, Pensiun 720+, Powerball, dan Mega Millions dengan energi hari ini. Hanya untuk hiburan.',
-  'lotto.title': 'Angka Keberuntungan Hari Ini',
-  'lotto.subtitle': 'Pilih jenis lotre dan undi angka keberuntunganmu',
+    'Undi angka hoki milikmu dengan energi hari ini. Pilih Lotto 6/45, Pensiun 720+, Powerball, atau Mega Millions. Hanya untuk hiburan.',
+  'lotto.title': 'Angka Hoki Minggu Ini',
+  'lotto.subtitle': 'Angka hoki milikmu, diundi dari energi hari ini',
   'lotto.notice': 'Tidak menjamin kemenangan nyata. Ini hanya saran angka keberuntungan untuk hiburan.',
   'lotto.type.lotto645': 'Lotto 6/45',
   'lotto.type.pension720': 'Pensiun 720+',

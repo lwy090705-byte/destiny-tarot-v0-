@@ -229,7 +229,7 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
         )}
       </button>
 
-      {/* 복권(오늘의 행운 번호) 전체 너비 */}
+      {/* 이번 주 행운번호 전체 너비 */}
       <button
         onClick={() => onCategoryChange('lotto')}
         className="group relative overflow-hidden rounded-2xl transition-all duration-300 active:scale-[0.99] w-full flex items-center gap-0"
@@ -245,11 +245,11 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
           height: 96,
         }}
       >
-        {/* 좌측 복권 일러스트 (유리볼 추첨기) */}
+        {/* 좌측 행운번호 일러스트 (유리볼 추첨기) */}
         <div className="relative shrink-0" style={{ width: 96, height: 96 }}>
           <Image
             src="/icons/lotto.jpg"
-            alt="복권 - 유리볼 추첨기"
+            alt="이번 주 행운번호 - 유리볼 추첨기"
             fill
             className="object-cover object-center transition-transform duration-300 group-hover:scale-105"
             sizes="96px"

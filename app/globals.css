@@ -248,22 +248,128 @@
   }
 }
 
+/* 슈트에서 툭 튀어나와 두 번 살짝 튕기며 착지하는 모션 */
 @keyframes lottoBallEject {
   0% {
     opacity: 0;
-    transform: translate(-50%, -6px) scale(0.45);
+    transform: translate(-50%, -12px) scale(0.4);
   }
-  22% {
+  14% {
     opacity: 1;
-    transform: translate(-50%, 6px) scale(1.12);
+    transform: translate(-50%, 5px) scale(1.16, 1.06);
   }
-  62% {
+  30% {
     opacity: 1;
-    transform: translate(-50%, 14px) scale(1);
+    transform: translate(-50%, 19px) scale(1.08, 0.9);
+  }
+  44% {
+    opacity: 1;
+    transform: translate(-50%, 8px) scale(0.97, 1.05);
+  }
+  58% {
+    opacity: 1;
+    transform: translate(-50%, 18px) scale(1.04, 0.96);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, 13px) scale(1, 1);
+  }
+  84% {
+    opacity: 1;
+    transform: translate(-50%, 17px) scale(1, 1);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, 26px) scale(0.9);
+    transform: translate(-50%, 26px) scale(0.93);
+  }
+}
+
+/* 에어 믹서: 공이 위아래·대각선으로 불규칙하게 통통 튀어 오른다 (3가지 궤적) */
+@keyframes lottoAirMixA {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  15% {
+    transform: translate(58%, -108%) rotate(70deg);
+  }
+  32% {
+    transform: translate(-66%, -34%) rotate(150deg);
+  }
+  48% {
+    transform: translate(34%, -138%) rotate(230deg);
+  }
+  64% {
+    transform: translate(-46%, -56%) rotate(300deg);
+  }
+  82% {
+    transform: translate(62%, -88%) rotate(380deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(450deg);
+  }
+}
+
+@keyframes lottoAirMixB {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  18% {
+    transform: translate(-72%, -68%) rotate(-80deg);
+  }
+  36% {
+    transform: translate(46%, -122%) rotate(-160deg);
+  }
+  54% {
+    transform: translate(-28%, 26%) rotate(-240deg);
+  }
+  72% {
+    transform: translate(70%, -52%) rotate(-320deg);
+  }
+  88% {
+    transform: translate(-18%, -96%) rotate(-390deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(-450deg);
+  }
+}
+
+@keyframes lottoAirMixC {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  12% {
+    transform: translate(26%, -72%) rotate(50deg);
+  }
+  25% {
+    transform: translate(-36%, -14%) rotate(95deg);
+  }
+  38% {
+    transform: translate(14%, -88%) rotate(150deg);
+  }
+  50% {
+    transform: translate(-24%, -38%) rotate(200deg);
+  }
+  63% {
+    transform: translate(42%, -62%) rotate(255deg);
+  }
+  76% {
+    transform: translate(-14%, -18%) rotate(300deg);
+  }
+  88% {
+    transform: translate(20%, -78%) rotate(355deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(405deg);
+  }
+}
+
+/* 유리구 표면 반사광이 천천히 흐르는 느낌 */
+@keyframes lottoSheenSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
   }
 }
 
@@ -278,12 +384,28 @@
   }
 }
 
+/* 드럼 자체는 느리게 회전하고, 공 하나하나가 위아래로 튀어 오른다 */
 .animate-lotto-bowl {
-  animation: lottoBowlSpin 0.62s linear infinite;
+  animation: lottoBowlSpin 3.6s linear infinite;
 }
 
 .animate-lotto-bowl-reverse {
-  animation: lottoBowlSpinReverse 0.46s linear infinite;
+  animation: lottoBowlSpinReverse 4.8s linear infinite;
+}
+
+.lotto-air-mix-a {
+  animation: lottoAirMixA 1.15s cubic-bezier(0.44, 0.02, 0.56, 0.98) infinite;
+  will-change: transform;
+}
+
+.lotto-air-mix-b {
+  animation: lottoAirMixB 1.32s cubic-bezier(0.4, 0.05, 0.6, 0.95) infinite;
+  will-change: transform;
+}
+
+.lotto-air-mix-c {
+  animation: lottoAirMixC 0.92s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  will-change: transform;
 }
 
 .animate-lotto-machine {
@@ -291,18 +413,26 @@
 }
 
 .animate-lotto-eject {
-  animation: lottoBallEject 0.5s cubic-bezier(0.22, 0.9, 0.35, 1) forwards;
+  animation: lottoBallEject 0.62s cubic-bezier(0.22, 0.9, 0.35, 1) forwards;
 }
 
 .animate-lotto-glow {
   animation: lottoGlowPulse 1.4s ease-in-out infinite;
 }
 
+.animate-lotto-sheen {
+  animation: lottoSheenSpin 7s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-lotto-bowl,
   .animate-lotto-bowl-reverse,
+  .lotto-air-mix-a,
+  .lotto-air-mix-b,
+  .lotto-air-mix-c,
   .animate-lotto-machine,
-  .animate-lotto-glow {
+  .animate-lotto-glow,
+  .animate-lotto-sheen {
     animation: none;
   }
   .animate-lotto-eject {

@@ -3,17 +3,23 @@
 /**
  * 복권 추첨기(투명 유리 볼 머신) 연출.
  *
- * 추첨이 시작되면 유리 공 안에서 색색의 공이 뱅글뱅글 섞이고,
- * 결과 공이 하나씩 튀어나오는(톡!) 모습을 보여줍니다.
- * 실제 공은 결과 영역에서 채워지고, 이 컴포넌트는 분위기 연출만 담당합니다.
+ * 실제 방송용 추첨기처럼:
+ *  - 유리구 안에서 공들이 한 방향으로만 도는 게 아니라, 에어 믹서처럼
+ *    위아래·대각선으로 불규칙하게 통통 튀어 오르며 섞입니다.
+ *  - 드럼은 느리게 회전하고, 유리 표면 반사광이 흐르며 회전감을 더합니다.
+ *  - 결과 공은 슈트(출구)에서 툭 튀어나와 두 번 살짝 튕기며 착지합니다.
+ *
+ * 실제 공(번호)은 결과 영역에서 채워지고, 이 컴포넌트는 분위기 연출만 담당합니다.
  */
+
+import { LottoBall, BALL_PALETTES } from '@/components/lucky-ball'
+import type { BallPalette, BallPaletteKey } from '@/components/lucky-ball'
 
 export interface EjectedBall {
   /** 값이 바뀔 때마다 공이 다시 튀어나오도록 하는 키 */
   tick: number
   text: string
-  background: string
-  color: string
+  palette: BallPalette
 }
 
 interface LuckyLottoMachineProps {
@@ -28,70 +34,60 @@ interface LuckyLottoMachineProps {
   ejectedBall: EjectedBall | null
 }
 
-const BALL_COLORS = [
-  'radial-gradient(circle at 32% 26%, #fff6c9 0%, #f2b300 60%, #bd8b12 100%)',
-  'radial-gradient(circle at 32% 26%, #cfe0ff 0%, #2f6fe0 60%, #1b48b8 100%)',
-  'radial-gradient(circle at 32% 26%, #ffb8b8 0%, #e02b2b 60%, #ad1414 100%)',
-  'radial-gradient(circle at 32% 26%, #eef2f7 0%, #97a3b2 60%, #68737f 100%)',
-  'radial-gradient(circle at 32% 26%, #c7f5cd 0%, #22a34a 60%, #137a34 100%)',
-  'radial-gradient(circle at 32% 26%, #ecd9ff 0%, #a855f7 60%, #7122c4 100%)',
-]
-
-const OUTER_BALLS = [
-  { left: 50, top: 13, size: 16, color: 0 },
-  { left: 74, top: 23, size: 13, color: 1 },
-  { left: 86, top: 49, size: 18, color: 2 },
-  { left: 72, top: 76, size: 14, color: 3 },
-  { left: 50, top: 86, size: 17, color: 4 },
-  { left: 28, top: 76, size: 13, color: 1 },
-  { left: 14, top: 49, size: 16, color: 0 },
-  { left: 28, top: 23, size: 12, color: 5 },
-]
-
-const INNER_BALLS = [
-  { left: 62, top: 37, size: 22, color: 0 },
-  { left: 40, top: 55, size: 15, color: 5 },
-  { left: 58, top: 66, size: 13, color: 4 },
-  { left: 43, top: 34, size: 12, color: 2 },
-  { left: 70, top: 57, size: 11, color: 1 },
-]
-
-function ballSurface(size: number, color: string) {
-  return {
-    width: size,
-    height: size,
-    background: color,
-    boxShadow:
-      'inset 0 1px 2px rgba(255,255,255,0.75), inset 0 -2px 4px rgba(0,0,0,0.28), 0 2px 5px rgba(0,0,0,0.35)',
-  }
-}
-
-function MachineBall({
-  left,
-  top,
-  size,
-  color,
-}: {
+interface MachineBallShape {
   left: number
   top: number
   size: number
-  color: number
-}) {
+  palette: BallPaletteKey
+  /** 에어 믹서 궤적(a/b/c) */
+  mix: 'a' | 'b' | 'c'
+  /** 섞이기 시작하는 시점을 서로 다르게(음수 지연으로 중간부터) */
+  delay: number
+  duration: number
+}
+
+/** 바깥 겹: 유리구 벽을 따라 도는 공들 */
+const OUTER_BALLS: MachineBallShape[] = [
+  { left: 50, top: 11, size: 17, palette: 'yellow', mix: 'a', delay: -0.15, duration: 1.1 },
+  { left: 72, top: 19, size: 13, palette: 'blue', mix: 'c', delay: -0.62, duration: 0.95 },
+  { left: 89, top: 41, size: 18, palette: 'red', mix: 'b', delay: -0.3, duration: 1.25 },
+  { left: 82, top: 68, size: 14, palette: 'white', mix: 'a', delay: -0.85, duration: 1.18 },
+  { left: 63, top: 87, size: 17, palette: 'green', mix: 'c', delay: -0.05, duration: 1.02 },
+  { left: 37, top: 89, size: 13, palette: 'violet', mix: 'b', delay: -0.5, duration: 1.34 },
+  { left: 15, top: 73, size: 16, palette: 'yellow', mix: 'a', delay: -0.95, duration: 1.08 },
+  { left: 9, top: 45, size: 14, palette: 'gray', mix: 'c', delay: -0.38, duration: 0.9 },
+  { left: 24, top: 21, size: 12, palette: 'orange', mix: 'b', delay: -0.7, duration: 1.28 },
+]
+
+/** 안쪽 겹: 반대 방향으로 돌며 더 어지럽게 섞이는 공들 */
+const INNER_BALLS: MachineBallShape[] = [
+  { left: 58, top: 33, size: 21, palette: 'white', mix: 'b', delay: -0.22, duration: 1.02 },
+  { left: 38, top: 47, size: 15, palette: 'crimson', mix: 'a', delay: -0.66, duration: 1.16 },
+  { left: 67, top: 58, size: 13, palette: 'teal', mix: 'c', delay: -0.12, duration: 0.94 },
+  { left: 30, top: 63, size: 16, palette: 'blue', mix: 'b', delay: -0.9, duration: 1.3 },
+  { left: 50, top: 71, size: 12, palette: 'navy', mix: 'a', delay: -0.44, duration: 1.12 },
+  { left: 71, top: 42, size: 11, palette: 'green', mix: 'c', delay: -0.75, duration: 0.88 },
+  { left: 36, top: 29, size: 12, palette: 'gold', mix: 'a', delay: -0.32, duration: 1.2 },
+]
+
+function MachineBall({ ball, spinning }: { ball: MachineBallShape; spinning: boolean }) {
+  const palette = BALL_PALETTES[ball.palette]
   return (
     <span
-      className="absolute rounded-full"
-      style={{
-        ...ballSurface(size, BALL_COLORS[color % BALL_COLORS.length]),
-        left: `${left}%`,
-        top: `${top}%`,
-        transform: 'translate(-50%, -50%)',
-      }}
+      className="absolute block"
+      style={{ left: `${ball.left}%`, top: `${ball.top}%`, transform: 'translate(-50%, -50%)' }}
       aria-hidden
     >
       <span
-        className="absolute rounded-full bg-white/80"
-        style={{ left: '18%', top: '14%', width: '28%', height: '28%', filter: 'blur(0.6px)' }}
-      />
+        className={`block ${spinning ? `lotto-air-mix-${ball.mix}` : ''}`}
+        style={
+          spinning
+            ? { animationDelay: `${ball.delay}s`, animationDuration: `${ball.duration}s` }
+            : undefined
+        }
+      >
+        <LottoBall palette={palette} size={ball.size} />
+      </span>
     </span>
   )
 }
@@ -129,7 +125,7 @@ export function LuckyLottoMachine({
       <div className="relative">
         {/* 유리볼 머신 */}
         <div
-          className="relative mx-auto flex h-[164px] w-[164px] items-center justify-center sm:h-[176px] sm:w-[176px]"
+          className="relative mx-auto flex h-[168px] w-[168px] items-center justify-center sm:h-[180px] sm:w-[180px]"
           role="img"
           aria-label={label}
         >
@@ -148,68 +144,108 @@ export function LuckyLottoMachine({
               className="absolute inset-0 overflow-hidden rounded-full"
               style={{
                 background:
-                  'radial-gradient(circle at 35% 25%, rgba(255,255,255,0.5) 0%, rgba(214,188,255,0.22) 30%, rgba(88,28,135,0.32) 70%, rgba(40,12,90,0.55) 100%)',
+                  'radial-gradient(circle at 35% 22%, rgba(255,255,255,0.55) 0%, rgba(218,196,255,0.26) 26%, rgba(92,32,140,0.34) 68%, rgba(34,8,80,0.62) 100%)',
               }}
             >
-              {/* 바깥쪽 공 무리 — 시계 방향 회전 */}
-              <div className={`absolute inset-[5%] ${spinning ? 'animate-lotto-bowl' : ''}`}>
+              {/* 바깥쪽 공 무리 — 느린 드럼 회전 + 공마다 다른 에어 믹서 궤적 */}
+              <div className={`absolute inset-[4%] ${spinning ? 'animate-lotto-bowl' : ''}`}>
                 {OUTER_BALLS.map((ball, index) => (
-                  <MachineBall key={`outer-${index}`} {...ball} />
+                  <MachineBall key={`outer-${index}`} ball={ball} spinning={spinning} />
                 ))}
               </div>
               {/* 안쪽 공 무리 — 반대 방향 회전으로 더 어지럽게 섞임 */}
-              <div className={`absolute inset-[14%] ${spinning ? 'animate-lotto-bowl-reverse' : ''}`}>
+              <div className={`absolute inset-[12%] ${spinning ? 'animate-lotto-bowl-reverse' : ''}`}>
                 {INNER_BALLS.map((ball, index) => (
-                  <MachineBall key={`inner-${index}`} {...ball} />
+                  <MachineBall key={`inner-${index}`} ball={ball} spinning={spinning} />
                 ))}
               </div>
+
+              {/* 유리 안쪽 그늘(구의 아랫면이 두껍게 보이도록) */}
+              <div
+                className="pointer-events-none absolute inset-0 rounded-full"
+                style={{
+                  background:
+                    'radial-gradient(circle at 50% 118%, rgba(24,4,58,0.55) 0%, rgba(24,4,58,0.18) 38%, rgba(24,4,58,0) 60%)',
+                }}
+                aria-hidden
+              />
             </div>
 
-            {/* 유리 표면(하이라이트 + 테두리) */}
+            {/* 유리 표면 광택: 흐르는 반사광 + 테두리 */}
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-full" aria-hidden>
+              <div
+                className={`absolute inset-0 rounded-full ${spinning ? 'animate-lotto-sheen' : ''}`}
+                style={{
+                  background:
+                    'conic-gradient(from 0deg, rgba(255,255,255,0.24) 0deg, rgba(255,255,255,0) 55deg, rgba(255,255,255,0.1) 120deg, rgba(255,255,255,0) 190deg, rgba(255,255,255,0.2) 250deg, rgba(255,255,255,0) 320deg, rgba(255,255,255,0.24) 360deg)',
+                  mixBlendMode: 'screen',
+                  opacity: 0.75,
+                }}
+              />
+            </div>
+
             <div
               className="pointer-events-none absolute inset-0 rounded-full"
               style={{
-                border: '2px solid rgba(255,255,255,0.62)',
+                border: '2px solid rgba(255,255,255,0.6)',
                 boxShadow:
-                  'inset 0 10px 22px rgba(255,255,255,0.3), inset 0 -18px 30px rgba(40,12,90,0.55), 0 12px 26px rgba(24,6,60,0.5), 0 0 20px rgba(246,211,101,0.35)',
+                  'inset 0 10px 22px rgba(255,255,255,0.32), inset 0 -20px 32px rgba(40,12,90,0.6), inset 0 0 0 5px rgba(255,255,255,0.05), 0 12px 26px rgba(24,6,60,0.5), 0 0 20px rgba(246,211,101,0.35)',
               }}
               aria-hidden
             >
+              {/* 큰 반사광 */}
               <span
                 className="absolute rounded-full"
                 style={{
-                  left: '15%',
-                  top: '9%',
-                  width: '40%',
-                  height: '27%',
-                  background: 'linear-gradient(120deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 100%)',
+                  left: '14%',
+                  top: '8%',
+                  width: '42%',
+                  height: '28%',
+                  background:
+                    'linear-gradient(120deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.25) 55%, rgba(255,255,255,0) 100%)',
                   filter: 'blur(2px)',
                   transform: 'rotate(-18deg)',
                 }}
               />
+              {/* 작은 반사광 */}
               <span
                 className="absolute rounded-full"
                 style={{
-                  right: '13%',
-                  top: '54%',
+                  right: '12%',
+                  top: '52%',
                   width: '16%',
                   height: '9%',
-                  background: 'rgba(255,255,255,0.6)',
+                  background: 'rgba(255,255,255,0.62)',
+                  filter: 'blur(2px)',
+                }}
+              />
+              {/* 아래쪽 테두리 반사(유리 두께) */}
+              <span
+                className="absolute rounded-full"
+                style={{
+                  left: '18%',
+                  bottom: '10%',
+                  width: '64%',
+                  height: '8%',
+                  background:
+                    'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,240,190,0.55) 50%, rgba(255,255,255,0) 100%)',
                   filter: 'blur(2px)',
                 }}
               />
             </div>
 
-            {/* 공이 톡! 튀어나오는 입구 */}
+            {/* 공이 톡! 튀어나오는 입구(슈트) */}
             <span
               className="absolute left-1/2 rounded-full"
               style={{
                 top: 'calc(100% - 12px)',
-                width: 34,
-                height: 10,
+                zIndex: 2,
+                width: 38,
+                height: 11,
                 transform: 'translateX(-50%)',
-                background: 'linear-gradient(180deg, rgba(24,6,60,0.85), rgba(90,34,184,0.6))',
-                boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.6), 0 0 10px rgba(246,211,101,0.3)',
+                background: 'linear-gradient(180deg, rgba(24,6,60,0.9), rgba(90,34,184,0.6))',
+                boxShadow:
+                  'inset 0 2px 4px rgba(0,0,0,0.65), 0 0 10px rgba(246,211,101,0.35), 0 1px 0 rgba(255,255,255,0.25)',
               }}
               aria-hidden
             />
@@ -218,18 +254,11 @@ export function LuckyLottoMachine({
             {ejectedBall ? (
               <span
                 key={ejectedBall.tick}
-                className="animate-lotto-eject absolute left-1/2 flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-extrabold"
-                style={{
-                  top: 'calc(100% - 18px)',
-                  zIndex: 3,
-                  background: ejectedBall.background,
-                  color: ejectedBall.color,
-                  boxShadow:
-                    '0 3px 8px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.65)',
-                }}
+                className="animate-lotto-eject absolute left-1/2 block"
+                style={{ top: 'calc(100% - 18px)', zIndex: 4 }}
                 aria-hidden
               >
-                {ejectedBall.text}
+                <LottoBall palette={ejectedBall.palette} text={ejectedBall.text} size={30} fontSize={11} />
               </span>
             ) : null}
           </div>
