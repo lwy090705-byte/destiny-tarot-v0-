@@ -3,7 +3,7 @@
 // Stage 2: moved verbatim from app/page.tsx so that app/page.tsx can be a
 // Server Component. Behavior, modals and layout are unchanged.
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
 import { Header } from "@/components/header"
 import { ProfileManager } from "@/components/profile-manager"
 import { CategoryTabs } from "@/components/category-tabs"
@@ -31,6 +31,9 @@ export function HomeClient() {
   const [profiles, setProfiles] = useState<UserProfile[]>([])
   const [selectedProfile, setSelectedProfile] = useState<UserProfile | null>(null)
   const [activeCategory, setActiveCategory] = useState<Category>('daily')
+  // 카테고리 카드를 직접 누른 횟수. 0에서 시작하므로 최초 로드 시에는 스크롤하지 않는다.
+  const [categoryScrollCount, setCategoryScrollCount] = useState(0)
+  const categoryDetailRef = useRef<HTMLDivElement | null>(null)
   const [calendarType, setCalendarType] = useState<'solar' | 'lunar'>('solar')
   const [isHydrated, setIsHydrated] = useState(false)
   const [showAnnouncement, setShowAnnouncement] = useState(false)
@@ -92,6 +95,42 @@ export function HomeClient() {
     if (selectedProfile?.id === id) setSelectedProfile(newProfiles[0] || null)
   }
 
+  // 카테고리 선택: 상태를 바꾸고, 아래 기본정보/입력 영역으로 이동 요청을 보낸다.
+  // (같은 카테고리를 다시 눌러도 이동하도록 카운터로 요청을 구분한다.)
+  const handleCategoryChange = useCallback((category: Category) => {
+    setActiveCategory(category)
+    setCategoryScrollCount((count) => count + 1)
+  }, [])
+
+  // 선택된 카테고리의 기본정보/입력 영역이 화면에 자리 잡은 뒤 부드럽게 스크롤한다.
+  // 타로·MBTI는 기본정보 영역이 숨어 있고 사주·운세·궁합은 새로 마운트되므로,
+  // 상태 변경 커밋 후 두 프레임을 기다려 실제 DOM 높이가 잡힌 시점에 이동한다.
+  useEffect(() => {
+    if (categoryScrollCount === 0) return
+    const target = categoryDetailRef.current
+    if (!target) return
+
+    const reduceMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    let secondFrame = 0
+    const firstFrame = requestAnimationFrame(() => {
+      secondFrame = requestAnimationFrame(() => {
+        target.scrollIntoView({
+          behavior: reduceMotion ? 'auto' : 'smooth',
+          block: 'start',
+        })
+      })
+    })
+
+    return () => {
+      cancelAnimationFrame(firstFrame)
+      cancelAnimationFrame(secondFrame)
+    }
+  }, [categoryScrollCount])
+
   const handleSelectProfile = (profile: UserProfile) => {
     setSelectedProfile(profile)
     setCalendarType(profile.calendarType)
@@ -149,90 +188,94 @@ export function HomeClient() {
           </h2>
           <CategoryTabs
             activeCategory={activeCategory}
-            onCategoryChange={setActiveCategory}
+            onCategoryChange={handleCategoryChange}
           />
         </div>
 
-        {/* 기본정보 + 결과 영역 - 타로/MBTI는 숨김 */}
-        {(activeCategory === 'myungli' || activeCategory === 'daily' || activeCategory === 'compatibility') && (
-          <div className="mb-4">
-            <ProfileManager
-              profiles={profiles}
-              selectedProfile={selectedProfile}
-              onAddProfile={handleAddProfile}
-              onDeleteProfile={handleDeleteProfile}
-              onSelectProfile={handleSelectProfile}
-              isHydrated={isHydrated}
-            />
-          </div>
-        )}
-
-        {/* 콘텐츠 섹션 */}
-        <div
-          className="rounded-3xl py-5 px-3"
-          style={{
-            background: 'linear-gradient(180deg, #fefcf8 0%, #faf5ff 50%, #fefcf8 100%)',
-            boxShadow: '0 8px 40px rgba(108, 43, 217, 0.12)',
-            border: '2px solid #d4af37',
-          }}
-        >
-          <ErrorBoundary>
-            {activeCategory === 'myungli' && (
-              <MyungliSection
-                key={`${language}-${selectedProfile?.id || 'default'}`}
-                profileId={selectedProfile?.id}
-                userCode={user?.referralCode}
-                nickname={user?.nickname}
-                initialYear={selectedProfile?.birthYear}
-                initialMonth={selectedProfile?.birthMonth}
-                initialDay={selectedProfile?.birthDay}
-                initialHour={selectedProfile?.birthHour}
-                initialName={selectedProfile?.name}
-                initialGender={selectedProfile?.gender}
-                calendarType={calendarType}
-                onCalendarTypeChange={handleCalendarTypeChange}
-              />
-            )}
-
-            {activeCategory === 'daily' && (
-              <DailyFortuneSection
-                key={`${language}-${selectedProfile?.id ?? 'default'}`}
-                profileId={selectedProfile?.id}
-                userCode={user?.referralCode}
-                nickname={user?.nickname}
-                initialYear={selectedProfile?.birthYear}
-                initialMonth={selectedProfile?.birthMonth}
-                initialDay={selectedProfile?.birthDay}
-                initialHour={selectedProfile?.birthHour}
-                initialGender={selectedProfile?.gender}
-                initialName={selectedProfile?.name ?? ''}
-                calendarType={calendarType}
-                onCalendarTypeChange={handleCalendarTypeChange}
-              />
-            )}
-
-            {activeCategory === 'tarot' && (
-              <TarotSection
-                key={`${language}-${selectedProfile?.id ?? 'guest'}`}
-                selectedProfile={selectedProfile}
-                userCode={user?.referralCode}
-                nickname={user?.nickname}
-              />
-            )}
-
-            {activeCategory === 'compatibility' && (
-              <CompatibilitySection
-                key={language}
+        {/* 카테고리 카드를 누르면 이 아래 기본정보/입력 영역으로 부드럽게 이동한다.
+            scroll-mt-4: 이동 후 대상 상단에 여백을 두어 제목이 화면 끝에 붙지 않게 한다. */}
+        <div ref={categoryDetailRef} id="category-detail" className="scroll-mt-4">
+          {/* 기본정보 + 결과 영역 - 타로/MBTI는 숨김 */}
+          {(activeCategory === 'myungli' || activeCategory === 'daily' || activeCategory === 'compatibility') && (
+            <div className="mb-4">
+              <ProfileManager
                 profiles={profiles}
                 selectedProfile={selectedProfile}
-                userCode={user?.referralCode}
+                onAddProfile={handleAddProfile}
+                onDeleteProfile={handleDeleteProfile}
+                onSelectProfile={handleSelectProfile}
+                isHydrated={isHydrated}
               />
-            )}
+            </div>
+          )}
 
-            {activeCategory === 'mbti' && (
-              <MbtiSection key={language} />
-            )}
-          </ErrorBoundary>
+          {/* 콘텐츠 섹션 */}
+          <div
+            className="rounded-3xl py-5 px-3"
+            style={{
+              background: 'linear-gradient(180deg, #fefcf8 0%, #faf5ff 50%, #fefcf8 100%)',
+              boxShadow: '0 8px 40px rgba(108, 43, 217, 0.12)',
+              border: '2px solid #d4af37',
+            }}
+          >
+            <ErrorBoundary>
+              {activeCategory === 'myungli' && (
+                <MyungliSection
+                  key={`${language}-${selectedProfile?.id || 'default'}`}
+                  profileId={selectedProfile?.id}
+                  userCode={user?.referralCode}
+                  nickname={user?.nickname}
+                  initialYear={selectedProfile?.birthYear}
+                  initialMonth={selectedProfile?.birthMonth}
+                  initialDay={selectedProfile?.birthDay}
+                  initialHour={selectedProfile?.birthHour}
+                  initialName={selectedProfile?.name}
+                  initialGender={selectedProfile?.gender}
+                  calendarType={calendarType}
+                  onCalendarTypeChange={handleCalendarTypeChange}
+                />
+              )}
+
+              {activeCategory === 'daily' && (
+                <DailyFortuneSection
+                  key={`${language}-${selectedProfile?.id ?? 'default'}`}
+                  profileId={selectedProfile?.id}
+                  userCode={user?.referralCode}
+                  nickname={user?.nickname}
+                  initialYear={selectedProfile?.birthYear}
+                  initialMonth={selectedProfile?.birthMonth}
+                  initialDay={selectedProfile?.birthDay}
+                  initialHour={selectedProfile?.birthHour}
+                  initialGender={selectedProfile?.gender}
+                  initialName={selectedProfile?.name ?? ''}
+                  calendarType={calendarType}
+                  onCalendarTypeChange={handleCalendarTypeChange}
+                />
+              )}
+
+              {activeCategory === 'tarot' && (
+                <TarotSection
+                  key={`${language}-${selectedProfile?.id ?? 'guest'}`}
+                  selectedProfile={selectedProfile}
+                  userCode={user?.referralCode}
+                  nickname={user?.nickname}
+                />
+              )}
+
+              {activeCategory === 'compatibility' && (
+                <CompatibilitySection
+                  key={language}
+                  profiles={profiles}
+                  selectedProfile={selectedProfile}
+                  userCode={user?.referralCode}
+                />
+              )}
+
+              {activeCategory === 'mbti' && (
+                <MbtiSection key={language} />
+              )}
+            </ErrorBoundary>
+          </div>
         </div>
 
         <div className="h-20" />
