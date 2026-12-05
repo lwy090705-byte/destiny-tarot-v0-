@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLanguage } from '@/lib/language-context'
 import { markIntroShownToday } from '@/lib/intro-storage'
 
-const INTRO_SRC = '/videos/intro.mp4'
+const INTRO_SRC = '/videos/intro.mp4?v=35'
 const FADE_OUT_MS = 400
 const LOAD_TIMEOUT_MS = 12000
 
@@ -73,7 +73,7 @@ export function IntroVideoOverlay({ onComplete }: IntroVideoOverlayProps) {
         muted
         playsInline
         preload="auto"
-        className="absolute inset-0 w-full h-full object-cover"
+        className="absolute inset-0 w-full h-full object-cover md:object-contain bg-black"
       />
 
       <button
