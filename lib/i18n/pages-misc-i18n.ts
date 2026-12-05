@@ -164,8 +164,6 @@ const EN: Record<string, string> = {
   'home.buttons.announcements': 'Notices',
   'intro.skip': 'Skip',
   'intro.videoLabel': 'App intro video',
-  'intro.soundOn': 'Sound On',
-  'intro.mute': 'Mute',
   'pi.signIn': 'Sign in with Pi',
   'pi.signingIn': 'Signing in…',
   'pi.signOut': 'Sign out of Pi',
@@ -219,8 +217,6 @@ const JA: Record<string, string> = {
   'home.buttons.announcements': 'お知らせ',
   'intro.skip': 'スキップ',
   'intro.videoLabel': 'アプリ紹介動画',
-  'intro.soundOn': '音声オン',
-  'intro.mute': 'ミュート',
   'business.title': '事業提携のお問い合わせ',
 }
 
@@ -239,10 +235,6 @@ const ZH: Record<string, string> = {
   'announcements.title': '公告',
   'home.buttons.usageGuide': '使用方法',
   'home.buttons.announcements': '公告',
-  'intro.skip': '跳过',
-  'intro.videoLabel': '应用介绍视频',
-  'intro.soundOn': '开启声音',
-  'intro.mute': '静音',
   'business.title': '商务合作咨询',
 }
 
