@@ -40,6 +40,11 @@ const GUIDE_BLOCKS = [
     descKey: 'usageGuide.dreamDesc',
   },
   {
+    icon: '🎰',
+    labelKey: 'usageGuide.lottoLabel',
+    descKey: 'usageGuide.lottoDesc',
+  },
+  {
     icon: '📢',
     labelKey: 'usageGuide.noticeLabel',
     descKey: 'usageGuide.noticeDesc',
