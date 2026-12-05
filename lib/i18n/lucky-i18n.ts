@@ -47,6 +47,9 @@ const KO: Record<string, string> = {
   'lotto.revealHint': '공이 하나씩 나오고 있어요',
   'lotto.soundOn': '효과음 켜기',
   'lotto.soundOff': '효과음 끄기',
+  'lotto.resultTitle': '당첨 번호',
+  'lotto.progressLabel': '추첨 진행 중…',
+  'lotto.goodLuck': '행운을 빕니다!',
 }
 
 const EN: Record<string, string> = {
@@ -90,6 +93,9 @@ const EN: Record<string, string> = {
   'lotto.revealHint': 'Balls are popping out one by one',
   'lotto.soundOn': 'Turn sound on',
   'lotto.soundOff': 'Turn sound off',
+  'lotto.resultTitle': 'Winning numbers',
+  'lotto.progressLabel': 'Drawing in progress…',
+  'lotto.goodLuck': 'Good luck!',
 }
 
 const JA: Record<string, string> = {
@@ -132,6 +138,9 @@ const JA: Record<string, string> = {
   'lotto.revealHint': 'ボールが1つずつ出てきます',
   'lotto.soundOn': '効果音をオン',
   'lotto.soundOff': '効果音をオフ',
+  'lotto.resultTitle': '当選番号',
+  'lotto.progressLabel': '抽選中…',
+  'lotto.goodLuck': '幸運を祈ります！',
 }
 
 const ZH: Record<string, string> = {
@@ -174,6 +183,9 @@ const ZH: Record<string, string> = {
   'lotto.revealHint': '彩球正一颗颗弹出',
   'lotto.soundOn': '开启音效',
   'lotto.soundOff': '关闭音效',
+  'lotto.resultTitle': '中奖号码',
+  'lotto.progressLabel': '抽奖进行中…',
+  'lotto.goodLuck': '祝你好运！',
 }
 
 const ES: Record<string, string> = {
@@ -217,6 +229,9 @@ const ES: Record<string, string> = {
   'lotto.revealHint': 'Las bolas van saliendo una a una',
   'lotto.soundOn': 'Activar sonido',
   'lotto.soundOff': 'Desactivar sonido',
+  'lotto.resultTitle': 'Números ganadores',
+  'lotto.progressLabel': 'Sorteo en curso…',
+  'lotto.goodLuck': '¡Mucha suerte!',
 }
 
 const FR: Record<string, string> = {
@@ -260,6 +275,9 @@ const FR: Record<string, string> = {
   'lotto.revealHint': 'Les boules sortent une à une',
   'lotto.soundOn': 'Activer le son',
   'lotto.soundOff': 'Couper le son',
+  'lotto.resultTitle': 'Numéros gagnants',
+  'lotto.progressLabel': 'Tirage en cours…',
+  'lotto.goodLuck': 'Bonne chance !',
 }
 
 const DE: Record<string, string> = {
@@ -303,6 +321,9 @@ const DE: Record<string, string> = {
   'lotto.revealHint': 'Die Kugeln kommen eine nach der anderen',
   'lotto.soundOn': 'Ton einschalten',
   'lotto.soundOff': 'Ton ausschalten',
+  'lotto.resultTitle': 'Gewinnzahlen',
+  'lotto.progressLabel': 'Ziehung läuft…',
+  'lotto.goodLuck': 'Viel Glück!',
 }
 
 const PT: Record<string, string> = {
@@ -346,6 +367,9 @@ const PT: Record<string, string> = {
   'lotto.revealHint': 'As bolas vão saindo uma a uma',
   'lotto.soundOn': 'Ativar som',
   'lotto.soundOff': 'Desativar som',
+  'lotto.resultTitle': 'Números vencedores',
+  'lotto.progressLabel': 'Sorteio em andamento…',
+  'lotto.goodLuck': 'Boa sorte!',
 }
 
 const HI: Record<string, string> = {
@@ -388,6 +412,9 @@ const HI: Record<string, string> = {
   'lotto.revealHint': 'गेंदें एक-एक करके निकल रही हैं',
   'lotto.soundOn': 'ध्वनि चालू करें',
   'lotto.soundOff': 'ध्वनि बंद करें',
+  'lotto.resultTitle': 'विजेता नंबर',
+  'lotto.progressLabel': 'ड्रॉ चल रहा है…',
+  'lotto.goodLuck': 'शुभकामनाएँ!',
 }
 
 const VI: Record<string, string> = {
@@ -430,6 +457,9 @@ const VI: Record<string, string> = {
   'lotto.revealHint': 'Các quả bóng đang lần lượt xuất hiện',
   'lotto.soundOn': 'Bật âm thanh',
   'lotto.soundOff': 'Tắt âm thanh',
+  'lotto.resultTitle': 'Con số trúng thưởng',
+  'lotto.progressLabel': 'Đang quay số…',
+  'lotto.goodLuck': 'Chúc may mắn!',
 }
 
 const TH: Record<string, string> = {
@@ -472,6 +502,9 @@ const TH: Record<string, string> = {
   'lotto.revealHint': 'ลูกบอลกำลังออกมาทีละลูก',
   'lotto.soundOn': 'เปิดเสียง',
   'lotto.soundOff': 'ปิดเสียง',
+  'lotto.resultTitle': 'เลขรางวัล',
+  'lotto.progressLabel': 'กำลังออกรางวัล…',
+  'lotto.goodLuck': 'ขอให้โชคดี!',
 }
 
 const ID: Record<string, string> = {
@@ -514,6 +547,9 @@ const ID: Record<string, string> = {
   'lotto.revealHint': 'Bola keluar satu per satu',
   'lotto.soundOn': 'Nyalakan suara',
   'lotto.soundOff': 'Matikan suara',
+  'lotto.resultTitle': 'Nomor pemenang',
+  'lotto.progressLabel': 'Pengundian berlangsung…',
+  'lotto.goodLuck': 'Semoga beruntung!',
 }
 
 const MESSAGES_BY_LANGUAGE: Record<Language, Record<string, string>> = {
