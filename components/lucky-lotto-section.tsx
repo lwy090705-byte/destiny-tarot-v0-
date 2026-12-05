@@ -9,7 +9,8 @@
  *
  * 연출: 황금 왕관·월계관 헤더 → 딥 퍼플 스포트라이트 무대의 황금 유리 드럼 →
  * 공이 하나씩 튀어나와 황금 파동과 함께 결과 트레이에 안착 → 마지막에 "행운을 빕니다!".
- * 효과음은 Web Audio로 합성하고, 번호는 앱 언어에 맞는 음성(speechSynthesis)으로 읽어 줍니다.
+ * 효과음은 Web Audio로 합성하고, 번호는 앱 언어별 내장 아나운서 클립(public/audio/lotto)으로 읽어 줍니다.
+ * (클립을 못 받은 기기에서만 Web Speech API로 폴백)
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -448,6 +449,13 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
     const voice = soundOnRef.current ? getVoice() : null
     sound?.unlock()
     voice?.cancel()
+    // 첫 공부터 지연 없이 들리도록 이번 추첨에 나올 번호 클립을 미리 받아 둔다.
+    voice?.prime(
+      nextGames.flatMap((game) => [
+        ...game.main.map((value) => String(value)),
+        String(game.special ?? 0),
+      ])
+    )
 
     setCopiedKey(null)
     setEject(null)
@@ -493,7 +501,8 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
     const mainGame = nextGames[0]
     const mainSlots = buildSlots(mainGame)
     const mainSteps = mainSlots.length
-    const stepMs = count === 1 ? 640 : 560
+    // 음성 낭독과 황금 파동이 겹치지 않도록 공 간격을 여유 있게 둔다.
+    const stepMs = count === 1 ? 900 : 780
 
     for (let step = 0; step < mainSteps; step += 1) {
       schedule(SHAKE_MS + step * stepMs, () => {
