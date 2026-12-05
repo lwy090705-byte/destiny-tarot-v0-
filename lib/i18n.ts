@@ -107,6 +107,8 @@ export const koTranslations: Record<string, string> = {
     'home.guideShowAgain': '안내글 다시 보기',
     'intro.skip': '건너뛰기',
     'intro.videoLabel': '앱 인트로 영상',
+    'intro.soundOn': '소리 켜기',
+    'intro.mute': '음소거',
     'pi.signIn': 'Pi 로그인',
     'pi.signingIn': '로그인 중…',
     'pi.signOut': 'Pi 로그아웃',

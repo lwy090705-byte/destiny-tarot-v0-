@@ -194,10 +194,60 @@ async function fetchVisitStatsViaRpc(_requesterNickname: string): Promise<VisitS
   return null
 }
 
+const VISIT_STATS_PAGE_SIZE = 1000
+const VISIT_STATS_MAX_ROWS = 50000
+
+function mapVisitRows(data: unknown[] | null): VisitLogRow[] {
+  return (data ?? []).map((row) => {
+    const r = row as Record<string, unknown>
+    return {
+      user_code: r.user_code != null ? String(r.user_code) : null,
+      nickname: r.nickname != null ? String(r.nickname) : null,
+      visit_date: String(r.visit_date ?? '').slice(0, 10),
+    }
+  })
+}
+
 /**
- * Fallback when RPC is not deployed yet.
- * IMPORTANT: never select the whole table — PostgREST caps at ~1000 rows and
- * daily counts go to 0 while older periods look fine or vice versa.
+ * Walk every visit_logs row inside an optional KST date window, PAGE_SIZE rows per request.
+ * PostgREST caps one response at 1000 rows (db-max-rows) no matter what `.limit()` asks for,
+ * so a single `.limit(10000)` query silently drops rows. Order by (visit_date, id) so that
+ * consecutive pages neither overlap nor skip rows.
+ */
+async function forEachVisitLogPage(
+  range: { fromDate: string; toDate: string } | null,
+  onPage: (rows: VisitLogRow[]) => void
+): Promise<void> {
+  let from = 0
+  for (;;) {
+    let query = supabase
+      .from('visit_logs')
+      .select('user_code, nickname, visit_date')
+      .order('visit_date', { ascending: true })
+      .order('id', { ascending: true })
+
+    if (range) {
+      query = query.gte('visit_date', range.fromDate).lte('visit_date', range.toDate)
+    }
+
+    const { data, error } = await query.range(from, from + VISIT_STATS_PAGE_SIZE - 1)
+
+    if (error) throw error
+
+    const batch = mapVisitRows(data as unknown[] | null)
+    onPage(batch)
+    if (batch.length < VISIT_STATS_PAGE_SIZE) break
+    from += VISIT_STATS_PAGE_SIZE
+    if (from >= VISIT_STATS_MAX_ROWS) break
+  }
+}
+
+/**
+ * Fallback when the server API / RPC is not available.
+ * Fetches the whole week+month window page by page (never a truncated single query),
+ * starting at whichever of week start / month start is earlier — the week often starts
+ * in the previous month (e.g. Mon 11-30 vs month start 12-01), and that earlier day
+ * used to be cut off from the weekly count.
  */
 async function fetchVisitStatsViaDateFilters(): Promise<VisitStats> {
   const now = new Date()
@@ -205,82 +255,38 @@ async function fetchVisitStatsViaDateFilters(): Promise<VisitStats> {
   const weekStartKst = getKstWeekStartDateString(now)
   const monthStartKst = getKstMonthStartDateString(now)
 
+  // A week can open before the month does (Mon 11-30 vs 12-01), so fetch from the earlier one.
+  const windowStart = weekStartKst < monthStartKst ? weekStartKst : monthStartKst
+
   if (isDev) {
     console.log('[visit_stats] fallback date filters', {
       timezone: KST_TIMEZONE,
       daily: kstRangeLabel(todayKst, todayKst),
       weekly: kstRangeLabel(weekStartKst, todayKst),
       monthly: kstRangeLabel(monthStartKst, todayKst),
+      windowStart,
     })
   }
 
-  const mapRows = (data: unknown[] | null): VisitLogRow[] =>
-    (data ?? []).map((row) => {
-      const r = row as Record<string, unknown>
-      return {
-        user_code: r.user_code != null ? String(r.user_code) : null,
-        nickname: r.nickname != null ? String(r.nickname) : null,
-        visit_date: String(r.visit_date ?? '').slice(0, 10),
-      }
-    })
+  const windowRows: VisitLogRow[] = []
+  await forEachVisitLogPage({ fromDate: windowStart, toDate: todayKst }, (rows) => {
+    windowRows.push(...rows)
+  })
 
-  // Daily: exact KST date filter (avoids PostgREST default 1000-row truncation of full table).
-  const { data: dailyData, error: dailyError } = await supabase
-    .from('visit_logs')
-    .select('user_code, nickname, visit_date')
-    .eq('visit_date', todayKst)
-    .limit(10000)
+  const inRange = (row: VisitLogRow, start: string) =>
+    row.visit_date >= start && row.visit_date <= todayKst
 
-  if (dailyError) {
-    logVisitStatsError('stats daily fetch failed', dailyError)
-    throw dailyError
-  }
-
-  const { data: monthData, error: monthError } = await supabase
-    .from('visit_logs')
-    .select('user_code, nickname, visit_date')
-    .gte('visit_date', monthStartKst)
-    .lte('visit_date', todayKst)
-    .limit(10000)
-
-  if (monthError) {
-    logVisitStatsError('stats month-window fetch failed', monthError)
-    throw monthError
-  }
-
-  const dailyRows = mapRows(dailyData as unknown[] | null)
-  const monthRows = mapRows(monthData as unknown[] | null)
-  const daily = countUniqueVisitors(dailyRows)
-  const weekly = countUniqueVisitors(
-    monthRows.filter((r) => r.visit_date >= weekStartKst && r.visit_date <= todayKst)
-  )
-  const monthly = countUniqueVisitors(monthRows)
+  const daily = countUniqueVisitors(windowRows.filter((r) => r.visit_date === todayKst))
+  const weekly = countUniqueVisitors(windowRows.filter((r) => inRange(r, weekStartKst)))
+  const monthly = countUniqueVisitors(windowRows.filter((r) => inRange(r, monthStartKst)))
 
   const identity = new Set<string>()
-  const pageSize = 1000
-  let from = 0
-  for (;;) {
-    const { data, error } = await supabase
-      .from('visit_logs')
-      .select('user_code, nickname, visit_date')
-      .order('visit_date', { ascending: true })
-      .order('id', { ascending: true })
-      .range(from, from + pageSize - 1)
-
-    if (error) {
-      logVisitStatsError('stats total pagination failed', error)
-      throw error
-    }
-
-    const batch = mapRows(data as unknown[] | null)
-    for (const row of batch) {
+  await forEachVisitLogPage(null, (rows) => {
+    for (const row of rows) {
       const key = visitorIdentityKey(row)
       if (key) identity.add(key)
     }
-    if (batch.length < pageSize) break
-    from += pageSize
-    if (from >= 50000) break
-  }
+  })
 
   return { daily, weekly, monthly, total: identity.size }
 }
