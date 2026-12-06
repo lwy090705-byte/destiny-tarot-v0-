@@ -1,8 +1,16 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Cormorant_Garamond } from 'next/font/google'
 import { useLanguage } from '@/lib/language-context'
 import { markIntroShownToday } from '@/lib/intro-storage'
+
+const brandFont = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['600'],
+  display: 'swap',
+  variable: '--font-intro-brand',
+})
 
 const INTRO_SRC = '/videos/intro.mp4?v=35'
 const FADE_OUT_MS = 400
@@ -125,8 +133,10 @@ export function IntroVideoOverlay({ onComplete }: IntroVideoOverlayProps) {
         <div
           className="pointer-events-none absolute inset-x-0 bottom-[22%] z-[5] flex justify-center px-6 md:bottom-[16%]"
         >
-          <span className="intro-brand-title">
+          <span className={`intro-brand-title ${brandFont.variable}`}>
+            <span aria-hidden="true" className="intro-brand-rule intro-brand-rule-left" />
             <span className="intro-brand-title-text">Destiny &amp; Tarot</span>
+            <span aria-hidden="true" className="intro-brand-rule intro-brand-rule-right" />
           </span>
         </div>
       ) : null}
