@@ -7,7 +7,7 @@ import { markIntroShownToday } from '@/lib/intro-storage'
 
 const brandFont = Cormorant_Garamond({
   subsets: ['latin'],
-  weight: ['600'],
+  weight: ['600', '700'],
   display: 'swap',
   variable: '--font-intro-brand',
 })
@@ -131,12 +131,12 @@ export function IntroVideoOverlay({ onComplete }: IntroVideoOverlayProps) {
       {/* 영상 마지막 구간 브랜드 타이틀 — 버튼을 가리지 않도록 클릭을 통과시킨다 */}
       {showBrandTitle ? (
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-[22%] z-[5] flex justify-center px-6 md:bottom-[16%]"
+          className="pointer-events-none absolute inset-x-0 bottom-[22%] z-[5] flex justify-center px-2 md:bottom-[16%]"
         >
           <span className={`intro-brand-title ${brandFont.variable}`}>
-            <span aria-hidden="true" className="intro-brand-rule intro-brand-rule-left" />
+            <span aria-hidden="true" className="intro-brand-ornament intro-brand-ornament-top" />
             <span className="intro-brand-title-text">Destiny &amp; Tarot</span>
-            <span aria-hidden="true" className="intro-brand-rule intro-brand-rule-right" />
+            <span aria-hidden="true" className="intro-brand-ornament intro-brand-ornament-bottom" />
           </span>
         </div>
       ) : null}
