@@ -75,6 +75,20 @@ export function getElementInfo(element: string, language: string = 'ko'): { colo
       metal: { color: 'Blanco, dorado', numbers: '4, 9', direction: 'Oeste', description: 'Decisión, justicia, dignidad' },
       water: { color: 'Negro, azul', numbers: '1, 6', direction: 'Norte', description: 'Sabiduría, emoción, comunicación, adaptabilidad' }
     },
+    pt: {
+      wood: { color: 'Verde, ciano', numbers: '3, 8', direction: 'Leste', description: 'Crescimento, criação, paciência' },
+      fire: { color: 'Vermelho, roxo', numbers: '2, 7', direction: 'Sul', description: 'Paixão, arte, atividade' },
+      earth: { color: 'Amarelo, marrom', numbers: '5, 10', direction: 'Centro', description: 'Estabilidade, confiança, mediação' },
+      metal: { color: 'Branco, dourado', numbers: '4, 9', direction: 'Oeste', description: 'Decisão, justiça, dignidade' },
+      water: { color: 'Preto, azul', numbers: '1, 6', direction: 'Norte', description: 'Sabedoria, emoção, comunicação, adaptabilidade' }
+    },
+    hi: {
+      wood: { color: 'हरा, आसमानी', numbers: '3, 8', direction: 'पूर्व', description: 'विकास, सृजन, धैर्य' },
+      fire: { color: 'लाल, बैंगनी', numbers: '2, 7', direction: 'दक्षिण', description: 'जुनून, कला, सक्रियता' },
+      earth: { color: 'पीला, भूरा', numbers: '5, 10', direction: 'मध्य', description: 'स्थिरता, विश्वास, मध्यस्थता' },
+      metal: { color: 'सफ़ेद, सुनहरा', numbers: '4, 9', direction: 'पश्चिम', description: 'निर्णय, न्याय, गरिमा' },
+      water: { color: 'काला, नीला', numbers: '1, 6', direction: 'उत्तर', description: 'ज्ञान, भावना, संवाद, अनुकूलन' }
+    },
     id: {
       wood: { color: 'Hijau, sian', numbers: '3, 8', direction: 'Timur', description: 'Pertumbuhan, kreasi, kesabaran' },
       fire: { color: 'Merah, ungu', numbers: '2, 7', direction: 'Selatan', description: 'Gairah, seni, aktivitas' },
