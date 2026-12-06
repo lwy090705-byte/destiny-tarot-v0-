@@ -14,7 +14,21 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { Check, Copy, Dices, Loader2, Sparkles, Square, Volume2, VolumeX } from "lucide-react"
+import {
+  CalendarDays,
+  Check,
+  ChevronDown,
+  Copy,
+  Dices,
+  History as HistoryIcon,
+  Loader2,
+  Sparkles,
+  Square,
+  Trash2,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react"
 import { LuckyLottoMachine } from "@/components/lucky-lotto-machine"
 import type { EjectedBall } from "@/components/lucky-lotto-machine"
 import { BALL_PALETTES, LottoBall, koreaBallPalette } from "@/components/lucky-ball"
@@ -23,6 +37,19 @@ import { LuckyResultTray } from "@/components/lucky-result-tray"
 import type { TraySlot } from "@/components/lucky-result-tray"
 import { GoldCrown, LaurelBranch, RibbonBanner } from "@/components/lucky-ornaments"
 import { getLuckyComments } from "@/lib/i18n/lucky-i18n"
+import {
+  LUCKY_HISTORY_LIMIT,
+  appendLuckyHistory,
+  clearLuckyHistory,
+  formatLuckyHistoryStamp,
+  readLuckyHistory,
+  removeLuckyHistoryEntry,
+} from "@/lib/lottery-history"
+import type {
+  LuckyGameKind,
+  LuckyHistoryEntry,
+  LuckyHistoryGame,
+} from "@/lib/lottery-history"
 import { getKstDateString } from "@/lib/kst-date"
 import { createLottoSoundEngine } from "@/lib/lotto-audio"
 import type { LottoSoundEngine } from "@/lib/lotto-audio"
@@ -32,14 +59,10 @@ import { useLanguage } from "@/lib/language-context"
 import { useResultScroll } from "@/hooks/use-result-scroll"
 import type { UserProfile } from "@/lib/types"
 
-type LottoKind = 'lotto645' | 'pension720' | 'powerball' | 'megamillions'
+type LottoKind = LuckyGameKind
 
-interface LuckyGame {
+interface LuckyGame extends LuckyHistoryGame {
   id: number
-  kind: LottoKind
-  main: number[]
-  special?: number
-  group?: number
 }
 
 interface RevealSlot {
@@ -215,6 +238,10 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
   const [burstTick, setBurstTick] = useState(0)
   const [showLuck, setShowLuck] = useState(false)
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null)
+  // 내 번호 기록(최근 10회) — 이 기기의 localStorage에만 쌓인다.
+  const [history, setHistory] = useState<LuckyHistoryEntry[]>([])
+  const [historyOpen, setHistoryOpen] = useState(true)
+  const [confirmClearHistory, setConfirmClearHistory] = useState(false)
 
   const soundOnRef = useRef(true)
   const engineRef = useRef<LottoSoundEngine | null>(null)
@@ -280,6 +307,18 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
     setComment(pool[index] ?? '')
   }, [language, selectedProfile])
 
+  // 이 기기에 저장된 지난번 기록을 불러온다(서버 호출 없음).
+  useEffect(() => {
+    setHistory(readLuckyHistory())
+  }, [])
+
+  // '기록 비우기'는 한 번 더 확인하는 2단계 — 4초가 지나면 원래대로 돌아간다.
+  useEffect(() => {
+    if (!confirmClearHistory) return
+    const timer = window.setTimeout(() => setConfirmClearHistory(false), 4000)
+    return () => window.clearTimeout(timer)
+  }, [confirmClearHistory])
+
   // 복사 완료 표시는 잠시 뒤 사라진다.
   useEffect(() => {
     if (!copiedKey) return
@@ -334,7 +373,7 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
   }, [phase])
 
   const specialLabel = useCallback(
-    (game: LuckyGame): string => {
+    (game: LuckyHistoryGame): string => {
       if (game.kind === 'powerball') return t('lotto.powerballBall')
       if (game.kind === 'megamillions') return t('lotto.megaball')
       return t('lotto.bonus')
@@ -349,7 +388,7 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
 
   /** 한 게임을 연출 순서대로 나열한 공 목록(항상 7개) */
   const buildSlots = useCallback(
-    (game: LuckyGame): RevealSlot[] => {
+    (game: LuckyHistoryGame): RevealSlot[] => {
       if (game.kind === 'pension720') {
         return [
           {
@@ -396,7 +435,7 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
   )
 
   const gameToText = useCallback(
-    (game: LuckyGame): string => {
+    (game: LuckyHistoryGame): string => {
       if (game.kind === 'pension720') {
         return `${groupLabel(game.group ?? 1)} ${game.main.join('')}`
       }
@@ -405,6 +444,59 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
     },
     [groupLabel, specialLabel]
   )
+
+  /** 추첨이 끝나면 뽑힌 번호를 이 기기에 한 건 저장한다(최근 10회만 유지). */
+  const recordHistory = useCallback((drawn: LuckyGame[]) => {
+    if (drawn.length === 0) return
+    const entries = appendLuckyHistory({
+      gameType: drawn[0].kind,
+      games: drawn.map((game) => ({
+        kind: game.kind,
+        main: [...game.main],
+        special: game.special,
+        group: game.group,
+      })),
+    })
+    setHistory(entries)
+  }, [])
+
+  /** 기록 한 건을 '게임 1: 07, 12, …' 형태의 복사용 문장으로 만든다. */
+  const historyEntryToText = useCallback(
+    (entry: LuckyHistoryEntry): string =>
+      entry.games
+        .map((game, index) => {
+          const prefix =
+            entry.games.length > 1
+              ? `${t('lotto.gameLabel').replace('{n}', String(index + 1))}: `
+              : ''
+          return `${prefix}${gameToText(game)}`
+        })
+        .join('\n'),
+    [gameToText, t]
+  )
+
+  const handleCopyHistory = useCallback(
+    async (entry: LuckyHistoryEntry) => {
+      const ok = await copyText(historyEntryToText(entry))
+      if (ok) setCopiedKey(`history-${entry.id}`)
+    },
+    [historyEntryToText]
+  )
+
+  const handleRemoveHistory = useCallback((id: string) => {
+    setHistory(removeLuckyHistoryEntry(id))
+    setConfirmClearHistory(false)
+  }, [])
+
+  const handleClearHistory = useCallback(() => {
+    if (!confirmClearHistory) {
+      setConfirmClearHistory(true)
+      return
+    }
+    clearLuckyHistory()
+    setHistory([])
+    setConfirmClearHistory(false)
+  }, [confirmClearHistory])
 
   const handleKindChange = useCallback(
     (next: LottoKind) => {
@@ -517,6 +609,8 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
       }
       setShowLuck(true)
       setBurstTick((tick) => tick + 1)
+      // 움직임을 줄인 설정에서도 추첨은 끝난 것이므로 기록을 남긴다.
+      recordHistory(nextGames)
       return
     }
 
@@ -541,6 +635,7 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
     getVoice,
     kind,
     phase,
+    recordHistory,
     requestStageScroll,
     startMixSound,
     stopMixSound,
@@ -647,12 +742,14 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
       setPhase('idle')
       setSecondsLeft(null)
       setEject(null)
+      // 연출이 끝난 순간이 추첨 완료 — 이 기기에 기록 1건을 남긴다.
+      recordHistory(nextGames)
     })
 
     // 카운트다운 뱃지는 연출이 끝나는 시각까지 센다.
     endsAtRef.current = Date.now() + lastDelay + 900
     setSecondsLeft(Math.ceil((lastDelay + 900) / 1000))
-  }, [buildSlots, clearTimers, getEngine, getVoice, t])
+  }, [buildSlots, clearTimers, getEngine, getVoice, recordHistory, t])
 
   /** STOP을 딱 한 번 누르면, 미리 섞어 둔 그 추첨의 공을 차례대로 공개한다. */
   const handleStop = useCallback(() => {
@@ -691,6 +788,53 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
       label: slot.label,
       pill: slot.kind === 'group',
     }))
+
+  /** 기록 줄에 들어가는 작은 번호 공(간결하게, 결과 트레이와 같은 색 규칙) */
+  const historyGameBalls = (game: LuckyHistoryGame) => {
+    if (game.kind === 'pension720') {
+      return (
+        <>
+          <LottoBall
+            palette={PENSION_GROUP_STYLE}
+            text={groupLabel(game.group ?? 1)}
+            size={20}
+            pill
+            fontSize={8}
+          />
+          {game.main.map((digit, index) => (
+            <LottoBall key={`d-${index}`} palette={PENSION_DIGIT_STYLE} text={pad2(digit)} size={20} />
+          ))}
+        </>
+      )
+    }
+
+    const special = game.special ?? 0
+    const specialPalette =
+      game.kind === 'powerball'
+        ? POWERBALL_STYLE
+        : game.kind === 'megamillions'
+          ? MEGABALL_STYLE
+          : koreaBallPalette(special)
+
+    return (
+      <>
+        {game.main.map((value, index) => (
+          <LottoBall
+            key={`m-${index}`}
+            palette={game.kind === 'lotto645' ? koreaBallPalette(value) : WHITE_BALL}
+            text={pad2(value)}
+            size={20}
+          />
+        ))}
+        <span className="px-[1px] text-[10px] font-bold leading-none text-[#c9b6ff]" aria-hidden>
+          +
+        </span>
+        <LottoBall palette={specialPalette} text={pad2(special)} size={20} />
+      </>
+    )
+  }
+
+  const historyKindLabel = (kind: LuckyGameKind): string => t(`lotto.type.${kind}`)
 
   return (
     <div className="space-y-3.5 px-1">
@@ -1023,6 +1167,210 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
         <p className="mb-1 text-[9.5px] font-bold tracking-wide text-[#e9d9a3]">{t('lotto.commentTitle')}</p>
         <p className="text-[12.5px] font-medium leading-relaxed text-[#efe6d2]">{comment || '\u00A0'}</p>
       </div>
+
+      {/* ── 내 번호 기록 (최근 10회 · 이 기기에만 저장) ── */}
+      <section
+        className="overflow-hidden rounded-2xl"
+        style={{
+          background: 'linear-gradient(160deg, rgba(33,19,70,0.92) 0%, rgba(12,7,30,0.95) 100%)',
+          border: '1px solid rgba(212,175,55,0.28)',
+          boxShadow: '0 10px 26px rgba(3,1,12,0.45), inset 0 1px 0 rgba(255,255,255,0.07)',
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => setHistoryOpen((open) => !open)}
+          aria-expanded={historyOpen}
+          aria-label={historyOpen ? t('lotto.history.collapse') : t('lotto.history.expand')}
+          className="flex w-full items-center gap-2.5 px-3.5 py-3 text-left transition-colors active:scale-[0.995]"
+        >
+          <span
+            aria-hidden
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+            style={{
+              background: 'linear-gradient(150deg, rgba(63,31,120,0.95), rgba(22,10,52,0.95))',
+              border: '1px solid rgba(212,175,55,0.5)',
+              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.16)',
+            }}
+          >
+            <HistoryIcon className="h-4 w-4" style={{ color: '#f6d365' }} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-1.5">
+              <span className="block truncate text-[13px] font-extrabold text-[#f7e8c2]">
+                {t('lotto.history.title')}
+              </span>
+              <span
+                className="shrink-0 rounded-full px-1.5 py-[1px] text-[9px] font-black"
+                style={{
+                  background: 'rgba(212,175,55,0.16)',
+                  color: '#f6d365',
+                  border: '1px solid rgba(212,175,55,0.4)',
+                }}
+              >
+                {history.length}/{LUCKY_HISTORY_LIMIT}
+              </span>
+            </span>
+            <span className="mt-0.5 block truncate text-[9.5px] text-[#a99ac9]">
+              {t('lotto.history.subtitle')}
+            </span>
+          </span>
+          <ChevronDown
+            aria-hidden
+            className={`h-4 w-4 shrink-0 transition-transform duration-200 ${historyOpen ? '' : '-rotate-90'}`}
+            style={{ color: '#c9b6ff' }}
+          />
+        </button>
+
+        {historyOpen ? (
+          <div className="px-2.5 pb-2.5">
+            {history.length === 0 ? (
+              <div
+                className="rounded-xl px-3 py-5 text-center"
+                style={{
+                  background: 'rgba(16,9,38,0.55)',
+                  border: '1px dashed rgba(212,175,55,0.32)',
+                }}
+              >
+                <div className="mb-1 text-base" aria-hidden>
+                  🎟️
+                </div>
+                <p className="text-[11.5px] font-bold text-[#e6dcff]">{t('lotto.history.emptyTitle')}</p>
+                <p className="mt-1 text-[9.5px] leading-relaxed text-[#a99ac9]">
+                  {t('lotto.history.emptyBody')}
+                </p>
+              </div>
+            ) : (
+              <>
+                <ul className="space-y-1.5">
+                  {history.map((entry, entryIndex) => {
+                    const stamp = formatLuckyHistoryStamp(entry.createdAt, language)
+                    const theme = KIND_THEMES[entry.gameType]
+                    const isCopied = copiedKey === `history-${entry.id}`
+                    return (
+                      <li
+                        key={entry.id}
+                        className="rounded-xl px-2.5 py-2"
+                        style={{
+                          background:
+                            entryIndex === 0
+                              ? 'linear-gradient(150deg, rgba(52,31,100,0.85) 0%, rgba(18,11,38,0.9) 100%)'
+                              : 'linear-gradient(150deg, rgba(38,23,76,0.7) 0%, rgba(14,9,30,0.86) 100%)',
+                          border: '1px solid rgba(212,175,55,0.18)',
+                          borderLeft: `2px solid ${entryIndex === 0 ? 'rgba(246,211,101,0.85)' : 'rgba(212,175,55,0.4)'}`,
+                          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05)',
+                        }}
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <CalendarDays
+                            aria-hidden
+                            className="h-3.5 w-3.5 shrink-0"
+                            style={{ color: '#f6d365' }}
+                          />
+                          <span
+                            dir="ltr"
+                            className="min-w-0 flex-1 text-[13px] font-extrabold leading-tight tracking-tight"
+                            style={{ color: '#ffe9a8', textShadow: '0 1px 6px rgba(6,2,18,0.75)' }}
+                            title={stamp}
+                          >
+                            {stamp}
+                          </span>
+                          <span
+                            className="shrink-0 rounded-full px-1.5 py-[1px] text-[8.5px] font-bold"
+                            style={{
+                              background: theme.soft,
+                              color: theme.accent,
+                              border: `1px solid ${theme.glow}`,
+                            }}
+                          >
+                            {historyKindLabel(entry.gameType)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveHistory(entry.id)}
+                            aria-label={`${t('lotto.history.delete')} — ${stamp}`}
+                            title={t('lotto.history.delete')}
+                            className="-mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors active:scale-90"
+                            style={{ color: '#c9b6ff', background: 'rgba(255,255,255,0.04)' }}
+                          >
+                            <X className="h-3.5 w-3.5" aria-hidden />
+                          </button>
+                        </div>
+
+                        <div className="mt-1.5 space-y-1">
+                          {entry.games.map((game, gameIndex) => (
+                            <div key={`${entry.id}-g${gameIndex}`} className="flex flex-wrap items-center gap-[3px]">
+                              {entry.games.length > 1 ? (
+                                <span
+                                  className="mr-0.5 flex h-[14px] w-[14px] shrink-0 items-center justify-center rounded-full text-[7px] font-black"
+                                  style={{
+                                    background: 'rgba(212,175,55,0.16)',
+                                    color: '#f6d365',
+                                    border: '1px solid rgba(212,175,55,0.35)',
+                                  }}
+                                >
+                                  {gameIndex + 1}
+                                </span>
+                              ) : null}
+                              {historyGameBalls(game)}
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="mt-1.5 flex justify-end">
+                          <button
+                            type="button"
+                            onClick={() => handleCopyHistory(entry)}
+                            aria-label={t('lotto.history.copy')}
+                            className="flex items-center gap-1 rounded-full px-2 py-[3px] text-[9.5px] font-semibold transition-colors active:scale-95"
+                            style={{
+                              background: isCopied ? 'rgba(34,197,94,0.2)' : 'rgba(60,32,110,0.72)',
+                              color: isCopied ? '#86efac' : '#e9d9a3',
+                              border: `1px solid ${isCopied ? 'rgba(134,239,172,0.5)' : 'rgba(212,175,55,0.42)'}`,
+                            }}
+                          >
+                            {isCopied ? (
+                              <Check className="h-3 w-3" strokeWidth={3} aria-hidden />
+                            ) : (
+                              <Copy className="h-3 w-3" aria-hidden />
+                            )}
+                            {isCopied ? t('lotto.history.copied') : t('lotto.history.copy')}
+                          </button>
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+
+                <div className="mt-2 flex items-center justify-between gap-2 px-0.5">
+                  <p className="min-w-0 text-[8.5px] leading-snug text-[#8f86a6]">
+                    {t('lotto.history.localOnly')}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleClearHistory}
+                    aria-label={t('lotto.history.clearAll')}
+                    className="flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[9.5px] font-bold transition-all active:scale-95"
+                    style={{
+                      background: confirmClearHistory
+                        ? 'linear-gradient(135deg, #b91c1c 0%, #dc2626 60%, #f97316 100%)'
+                        : 'rgba(28,14,58,0.9)',
+                      color: confirmClearHistory ? '#fff5f5' : '#f0a6a6',
+                      border: `1px solid ${confirmClearHistory ? 'rgba(255,205,205,0.7)' : 'rgba(244,114,114,0.38)'}`,
+                      boxShadow: confirmClearHistory
+                        ? '0 0 12px rgba(220,38,38,0.45), inset 0 1px 0 rgba(255,255,255,0.25)'
+                        : 'inset 0 1px 0 rgba(255,255,255,0.06)',
+                    }}
+                  >
+                    <Trash2 className="h-3 w-3" aria-hidden />
+                    {confirmClearHistory ? t('lotto.history.clearConfirm') : t('lotto.history.clear')}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        ) : null}
+      </section>
 
       {/* ── 정책 안내 ── */}
       <p className="px-2 text-center text-[10px] leading-relaxed text-[#8f86a6]">{t('lotto.notice')}</p>

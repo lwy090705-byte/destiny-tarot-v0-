@@ -54,6 +54,19 @@ const KO: Record<string, string> = {
   'lotto.resultTitle': '당첨 번호',
   'lotto.progressLabel': '추첨 진행 중…',
   'lotto.goodLuck': '행운을 빕니다!',
+  'lotto.history.title': '내 번호 기록',
+  'lotto.history.subtitle': '최근 10회까지 자동 저장',
+  'lotto.history.emptyTitle': '아직 저장된 기록이 없어요',
+  'lotto.history.emptyBody': '추첨이 끝나면 뽑은 번호가 이 기기에 자동으로 저장됩니다.',
+  'lotto.history.copy': '복사',
+  'lotto.history.copied': '복사됨',
+  'lotto.history.delete': '이 기록 삭제',
+  'lotto.history.clear': '기록 비우기',
+  'lotto.history.clearAll': '전체 삭제',
+  'lotto.history.clearConfirm': '정말 모두 지울까요?',
+  'lotto.history.expand': '기록 펼치기',
+  'lotto.history.collapse': '기록 접기',
+  'lotto.history.localOnly': '이 브라우저에만 저장돼요',
 }
 
 const EN: Record<string, string> = {
@@ -104,6 +117,19 @@ const EN: Record<string, string> = {
   'lotto.resultTitle': 'Winning numbers',
   'lotto.progressLabel': 'Drawing in progress…',
   'lotto.goodLuck': 'Good luck!',
+  'lotto.history.title': 'My number history',
+  'lotto.history.subtitle': 'Last 10 draws saved automatically',
+  'lotto.history.emptyTitle': 'No saved numbers yet',
+  'lotto.history.emptyBody': 'When a draw finishes, your numbers are saved on this device automatically.',
+  'lotto.history.copy': 'Copy',
+  'lotto.history.copied': 'Copied',
+  'lotto.history.delete': 'Delete this record',
+  'lotto.history.clear': 'Clear history',
+  'lotto.history.clearAll': 'Delete all',
+  'lotto.history.clearConfirm': 'Delete everything?',
+  'lotto.history.expand': 'Expand history',
+  'lotto.history.collapse': 'Collapse history',
+  'lotto.history.localOnly': 'Saved only in this browser',
 }
 
 const JA: Record<string, string> = {
@@ -153,6 +179,19 @@ const JA: Record<string, string> = {
   'lotto.resultTitle': '当選番号',
   'lotto.progressLabel': '抽選中…',
   'lotto.goodLuck': '幸運を祈ります！',
+  'lotto.history.title': 'マイ番号履歴',
+  'lotto.history.subtitle': '直近10回まで自動保存',
+  'lotto.history.emptyTitle': '保存された履歴はまだありません',
+  'lotto.history.emptyBody': '抽選が終わると、引いた番号がこの端末に自動で保存されます。',
+  'lotto.history.copy': 'コピー',
+  'lotto.history.copied': 'コピーしました',
+  'lotto.history.delete': 'この履歴を削除',
+  'lotto.history.clear': '履歴を消去',
+  'lotto.history.clearAll': 'すべて削除',
+  'lotto.history.clearConfirm': '本当にすべて消しますか？',
+  'lotto.history.expand': '履歴を開く',
+  'lotto.history.collapse': '履歴を閉じる',
+  'lotto.history.localOnly': 'このブラウザにのみ保存',
 }
 
 const ZH: Record<string, string> = {
@@ -202,6 +241,19 @@ const ZH: Record<string, string> = {
   'lotto.resultTitle': '中奖号码',
   'lotto.progressLabel': '抽奖进行中…',
   'lotto.goodLuck': '祝你好运！',
+  'lotto.history.title': '我的号码记录',
+  'lotto.history.subtitle': '自动保存最近10次',
+  'lotto.history.emptyTitle': '还没有保存的记录',
+  'lotto.history.emptyBody': '抽奖结束后，抽到的号码会自动保存在此设备上。',
+  'lotto.history.copy': '复制',
+  'lotto.history.copied': '已复制',
+  'lotto.history.delete': '删除此记录',
+  'lotto.history.clear': '清空记录',
+  'lotto.history.clearAll': '全部删除',
+  'lotto.history.clearConfirm': '确定全部删除吗？',
+  'lotto.history.expand': '展开记录',
+  'lotto.history.collapse': '收起记录',
+  'lotto.history.localOnly': '仅保存在本浏览器',
 }
 
 const ES: Record<string, string> = {
@@ -252,6 +304,19 @@ const ES: Record<string, string> = {
   'lotto.resultTitle': 'Números ganadores',
   'lotto.progressLabel': 'Sorteo en curso…',
   'lotto.goodLuck': '¡Mucha suerte!',
+  'lotto.history.title': 'Mi historial de números',
+  'lotto.history.subtitle': 'Se guardan los últimos 10 sorteos',
+  'lotto.history.emptyTitle': 'Aún no hay números guardados',
+  'lotto.history.emptyBody': 'Al terminar el sorteo, tus números se guardan automáticamente en este dispositivo.',
+  'lotto.history.copy': 'Copiar',
+  'lotto.history.copied': 'Copiado',
+  'lotto.history.delete': 'Borrar este registro',
+  'lotto.history.clear': 'Vaciar historial',
+  'lotto.history.clearAll': 'Borrar todo',
+  'lotto.history.clearConfirm': '¿Borrar todo de verdad?',
+  'lotto.history.expand': 'Abrir historial',
+  'lotto.history.collapse': 'Cerrar historial',
+  'lotto.history.localOnly': 'Solo se guarda en este navegador',
 }
 
 const FR: Record<string, string> = {
@@ -302,6 +367,19 @@ const FR: Record<string, string> = {
   'lotto.resultTitle': 'Numéros gagnants',
   'lotto.progressLabel': 'Tirage en cours…',
   'lotto.goodLuck': 'Bonne chance !',
+  'lotto.history.title': 'Mon historique de numéros',
+  'lotto.history.subtitle': 'Les 10 derniers tirages enregistrés',
+  'lotto.history.emptyTitle': 'Aucun numéro enregistré pour l’instant',
+  'lotto.history.emptyBody': 'À la fin du tirage, vos numéros sont enregistrés automatiquement sur cet appareil.',
+  'lotto.history.copy': 'Copier',
+  'lotto.history.copied': 'Copié',
+  'lotto.history.delete': 'Supprimer ce tirage',
+  'lotto.history.clear': 'Vider l’historique',
+  'lotto.history.clearAll': 'Tout supprimer',
+  'lotto.history.clearConfirm': 'Tout supprimer vraiment ?',
+  'lotto.history.expand': 'Ouvrir l’historique',
+  'lotto.history.collapse': 'Réduire l’historique',
+  'lotto.history.localOnly': 'Enregistré seulement dans ce navigateur',
 }
 
 const DE: Record<string, string> = {
@@ -352,6 +430,19 @@ const DE: Record<string, string> = {
   'lotto.resultTitle': 'Gewinnzahlen',
   'lotto.progressLabel': 'Ziehung läuft…',
   'lotto.goodLuck': 'Viel Glück!',
+  'lotto.history.title': 'Mein Nummernverlauf',
+  'lotto.history.subtitle': 'Die letzten 10 Ziehungen automatisch gespeichert',
+  'lotto.history.emptyTitle': 'Noch keine Nummern gespeichert',
+  'lotto.history.emptyBody': 'Nach der Ziehung werden deine Nummern automatisch auf diesem Gerät gespeichert.',
+  'lotto.history.copy': 'Kopieren',
+  'lotto.history.copied': 'Kopiert',
+  'lotto.history.delete': 'Diesen Eintrag löschen',
+  'lotto.history.clear': 'Verlauf leeren',
+  'lotto.history.clearAll': 'Alles löschen',
+  'lotto.history.clearConfirm': 'Wirklich alles löschen?',
+  'lotto.history.expand': 'Verlauf öffnen',
+  'lotto.history.collapse': 'Verlauf zuklappen',
+  'lotto.history.localOnly': 'Nur in diesem Browser gespeichert',
 }
 
 const PT: Record<string, string> = {
@@ -402,6 +493,19 @@ const PT: Record<string, string> = {
   'lotto.resultTitle': 'Números vencedores',
   'lotto.progressLabel': 'Sorteio em andamento…',
   'lotto.goodLuck': 'Boa sorte!',
+  'lotto.history.title': 'Meu histórico de números',
+  'lotto.history.subtitle': 'Últimos 10 sorteios salvos automaticamente',
+  'lotto.history.emptyTitle': 'Nenhum número salvo ainda',
+  'lotto.history.emptyBody': 'Quando o sorteio termina, seus números são salvos automaticamente neste dispositivo.',
+  'lotto.history.copy': 'Copiar',
+  'lotto.history.copied': 'Copiado',
+  'lotto.history.delete': 'Excluir este registro',
+  'lotto.history.clear': 'Limpar histórico',
+  'lotto.history.clearAll': 'Excluir tudo',
+  'lotto.history.clearConfirm': 'Excluir tudo mesmo?',
+  'lotto.history.expand': 'Abrir histórico',
+  'lotto.history.collapse': 'Recolher histórico',
+  'lotto.history.localOnly': 'Salvo apenas neste navegador',
 }
 
 const HI: Record<string, string> = {
@@ -451,6 +555,19 @@ const HI: Record<string, string> = {
   'lotto.resultTitle': 'विजेता नंबर',
   'lotto.progressLabel': 'ड्रॉ चल रहा है…',
   'lotto.goodLuck': 'शुभकामनाएँ!',
+  'lotto.history.title': 'मेरे नंबरों का रिकॉर्ड',
+  'lotto.history.subtitle': 'पिछले 10 ड्रॉ अपने आप सहेजे जाते हैं',
+  'lotto.history.emptyTitle': 'अभी कोई रिकॉर्ड सहेजा नहीं है',
+  'lotto.history.emptyBody': 'ड्रॉ पूरा होने पर आपके नंबर इस डिवाइस पर अपने आप सहेज दिए जाते हैं।',
+  'lotto.history.copy': 'कॉपी',
+  'lotto.history.copied': 'कॉपी हुआ',
+  'lotto.history.delete': 'यह रिकॉर्ड हटाएँ',
+  'lotto.history.clear': 'रिकॉर्ड मिटाएँ',
+  'lotto.history.clearAll': 'सब हटाएँ',
+  'lotto.history.clearConfirm': 'सचमुच सब मिटा दें?',
+  'lotto.history.expand': 'रिकॉर्ड खोलें',
+  'lotto.history.collapse': 'रिकॉर्ड बंद करें',
+  'lotto.history.localOnly': 'केवल इस ब्राउज़र में सहेजा गया',
 }
 
 const VI: Record<string, string> = {
@@ -500,6 +617,19 @@ const VI: Record<string, string> = {
   'lotto.resultTitle': 'Con số trúng thưởng',
   'lotto.progressLabel': 'Đang quay số…',
   'lotto.goodLuck': 'Chúc may mắn!',
+  'lotto.history.title': 'Lịch sử số của tôi',
+  'lotto.history.subtitle': 'Tự động lưu 10 lần quay gần nhất',
+  'lotto.history.emptyTitle': 'Chưa có số nào được lưu',
+  'lotto.history.emptyBody': 'Khi quay xong, các con số sẽ được tự động lưu trên thiết bị này.',
+  'lotto.history.copy': 'Sao chép',
+  'lotto.history.copied': 'Đã sao chép',
+  'lotto.history.delete': 'Xóa bản ghi này',
+  'lotto.history.clear': 'Xóa lịch sử',
+  'lotto.history.clearAll': 'Xóa tất cả',
+  'lotto.history.clearConfirm': 'Xóa tất cả thật chứ?',
+  'lotto.history.expand': 'Mở lịch sử',
+  'lotto.history.collapse': 'Thu gọn lịch sử',
+  'lotto.history.localOnly': 'Chỉ lưu trong trình duyệt này',
 }
 
 const TH: Record<string, string> = {
@@ -549,6 +679,19 @@ const TH: Record<string, string> = {
   'lotto.resultTitle': 'เลขรางวัล',
   'lotto.progressLabel': 'กำลังออกรางวัล…',
   'lotto.goodLuck': 'ขอให้โชคดี!',
+  'lotto.history.title': 'ประวัติเลขของฉัน',
+  'lotto.history.subtitle': 'บันทึกอัตโนมัติ 10 ครั้งล่าสุด',
+  'lotto.history.emptyTitle': 'ยังไม่มีประวัติที่บันทึกไว้',
+  'lotto.history.emptyBody': 'เมื่อออกรางวัลเสร็จ ตัวเลขจะถูกบันทึกอัตโนมัติในอุปกรณ์นี้',
+  'lotto.history.copy': 'คัดลอก',
+  'lotto.history.copied': 'คัดลอกแล้ว',
+  'lotto.history.delete': 'ลบรายการนี้',
+  'lotto.history.clear': 'ล้างประวัติ',
+  'lotto.history.clearAll': 'ลบทั้งหมด',
+  'lotto.history.clearConfirm': 'ลบทั้งหมดจริงหรือ?',
+  'lotto.history.expand': 'เปิดประวัติ',
+  'lotto.history.collapse': 'ย่อประวัติ',
+  'lotto.history.localOnly': 'บันทึกเฉพาะในเบราว์เซอร์นี้',
 }
 
 const ID: Record<string, string> = {
@@ -598,6 +741,19 @@ const ID: Record<string, string> = {
   'lotto.resultTitle': 'Nomor pemenang',
   'lotto.progressLabel': 'Pengundian berlangsung…',
   'lotto.goodLuck': 'Semoga beruntung!',
+  'lotto.history.title': 'Riwayat nomor saya',
+  'lotto.history.subtitle': '10 undian terakhir tersimpan otomatis',
+  'lotto.history.emptyTitle': 'Belum ada nomor tersimpan',
+  'lotto.history.emptyBody': 'Setelah undian selesai, nomor Anda tersimpan otomatis di perangkat ini.',
+  'lotto.history.copy': 'Salin',
+  'lotto.history.copied': 'Tersalin',
+  'lotto.history.delete': 'Hapus catatan ini',
+  'lotto.history.clear': 'Kosongkan riwayat',
+  'lotto.history.clearAll': 'Hapus semua',
+  'lotto.history.clearConfirm': 'Hapus semuanya?',
+  'lotto.history.expand': 'Buka riwayat',
+  'lotto.history.collapse': 'Tutup riwayat',
+  'lotto.history.localOnly': 'Hanya tersimpan di peramban ini',
 }
 
 const MESSAGES_BY_LANGUAGE: Record<Language, Record<string, string>> = {
