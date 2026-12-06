@@ -12,13 +12,13 @@ const brandFont = Cormorant_Garamond({
   variable: '--font-intro-brand',
 })
 
-const INTRO_SRC = '/videos/intro-orb.mp4?v=35'
+const INTRO_SRC = '/videos/intro-orb.mp4?v=36'
 const FADE_OUT_MS = 400
 const LOAD_TIMEOUT_MS = 12000
 // 인트로 마지막 구간에 영문 브랜드 타이틀을 띄운다.
-const BRAND_TITLE_WINDOW_SEC = 2.6
-// 영상 길이를 아직 모를 때(메타데이터 로딩 전) 쓰는 폴백 시작 시각
-const BRAND_TITLE_FALLBACK_START_SEC = 7.5
+const BRAND_TITLE_WINDOW_SEC = 1.8
+// 영상 길이를 아직 모를 때(메타데이터 로딩 전) 쓰는 폴백 시작 시각 (5초 영상 기준)
+const BRAND_TITLE_FALLBACK_START_SEC = 3.2
 
 interface IntroVideoOverlayProps {
   onComplete: () => void
@@ -84,8 +84,8 @@ export function IntroVideoOverlay({ onComplete }: IntroVideoOverlayProps) {
 
     video.play().catch(() => finish(false))
 
-    // 마지막 ~2.6초 구간에 브랜드 타이틀을 한 번만 띄운다.
-    // 영상 길이를 알면 그 길이 기준, 아직 모르면 7.5초 폴백 기준으로 판단한다.
+    // 마지막 ~1.8초 구간에 브랜드 타이틀을 한 번만 띄운다.
+    // 영상 길이를 알면 그 길이 기준, 아직 모르면 3.2초 폴백 기준으로 판단한다.
     let rafId = 0
     const watchBrandTitle = () => {
       if (!brandTitleShownRef.current) {
