@@ -14,7 +14,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { Check, Copy, Dices, Loader2, Sparkles, Volume2, VolumeX } from "lucide-react"
+import { Check, Copy, Dices, Loader2, Sparkles, Square, Volume2, VolumeX } from "lucide-react"
 import { LuckyLottoMachine } from "@/components/lucky-lotto-machine"
 import type { EjectedBall } from "@/components/lucky-lotto-machine"
 import { BALL_PALETTES, LottoBall, koreaBallPalette } from "@/components/lucky-ball"
@@ -56,6 +56,8 @@ const KINDS: LottoKind[] = ['lotto645', 'pension720', 'powerball', 'megamillions
 const REVEAL_STEPS = 7
 /** 유리볼 머신에서 공이 섞이는 시간 */
 const SHAKE_MS = 800
+/** START → STOP 사이, 드럼이 도는 동안 반복 재생할 섞임 소리 길이(ms) */
+const MIX_SPIN_MS = 2000
 const SOUND_STORAGE_KEY = 'destiny-lotto-sound'
 
 /** 복권 종류별 테마 — 어두운 스튜디오 위에서 각 복권의 색으로 빛난다. */
@@ -153,6 +155,14 @@ function createGame(kind: LottoKind, id: number): LuckyGame {
   }
 }
 
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
 function hashSeed(input: string): number {
   let hash = 0
   for (let i = 0; i < input.length; i += 1) {
@@ -197,7 +207,8 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
   const [games, setGames] = useState<LuckyGame[]>([])
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
   const [comment, setComment] = useState('')
-  const [phase, setPhase] = useState<'idle' | 'drawing'>('idle')
+  // idle → (START) mixing(드럼이 도는 중) → (STOP) drawing(공 순차 공개) → idle
+  const [phase, setPhase] = useState<'idle' | 'mixing' | 'drawing'>('idle')
   const [revealed, setRevealed] = useState<Record<number, number>>({})
   const [eject, setEject] = useState<EjectedBall | null>(null)
   const [soundOn, setSoundOn] = useState(true)
@@ -210,6 +221,7 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
   const voiceRef = useRef<LottoVoice | null>(null)
   const timersRef = useRef<number[]>([])
   const ejectTickRef = useRef(0)
+  const mixTimerRef = useRef<number | null>(null)
   const endsAtRef = useRef<number | null>(null)
   // 복권 종류/뽑기 버튼을 직접 누른 뒤에만 추첨기·결과 영역으로 이동한다(최초 로드 시 없음).
   const { targetRef: stageRef, requestScroll: requestStageScroll } = useResultScroll<HTMLDivElement>()
@@ -227,6 +239,14 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
   const clearTimers = useCallback(() => {
     timersRef.current.forEach((timer) => window.clearTimeout(timer))
     timersRef.current = []
+  }, [])
+
+  /** 드럼 섞임 소리 반복을 멈춘다. */
+  const stopMixSound = useCallback(() => {
+    if (mixTimerRef.current !== null) {
+      window.clearInterval(mixTimerRef.current)
+      mixTimerRef.current = null
+    }
   }, [])
 
   const getEngine = useCallback((): LottoSoundEngine => {
@@ -285,6 +305,10 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
     () => () => {
       timersRef.current.forEach((timer) => window.clearTimeout(timer))
       timersRef.current = []
+      if (mixTimerRef.current !== null) {
+        window.clearInterval(mixTimerRef.current)
+        mixTimerRef.current = null
+      }
       engineRef.current?.dispose()
       engineRef.current = null
       voiceRef.current?.dispose()
@@ -434,16 +458,98 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
     }
   }, [getEngine])
 
-  const handleDraw = useCallback(() => {
+  /** 드럼이 도는 동안 섞임 소리를 끊기지 않게 반복 재생한다. */
+  const startMixSound = useCallback(() => {
+    if (!soundOnRef.current) return
+    stopMixSound()
+    const sound = getEngine()
+    sound.unlock()
+    sound.spin(MIX_SPIN_MS)
+    mixTimerRef.current = window.setInterval(() => {
+      if (!soundOnRef.current) return
+      sound.spin(MIX_SPIN_MS)
+    }, MIX_SPIN_MS - 150)
+  }, [getEngine, stopMixSound])
+
+  /**
+   * 1단계 — START: 유리 드럼이 계속 돌며 공만 섞는다(번호는 나오지 않음).
+   * 사용자가 원하는 순간 STOP을 누를 때까지 이 상태로 기다린다.
+   */
+  const handleStart = useCallback(() => {
     if (phase !== 'idle') return
     clearTimers()
+    stopMixSound()
+    voiceRef.current?.cancel()
 
     const base = Date.now()
     const nextGames = Array.from({ length: count }, (_, index) => createGame(kind, base + index))
-    const reduceMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    setCopiedKey(null)
+    setEject(null)
+    setShowLuck(false)
+    setBurstTick(0)
+    setGames(nextGames)
+    const zeros: Record<number, number> = {}
+    nextGames.forEach((game) => {
+      zeros[game.id] = 0
+    })
+    setRevealed(zeros)
+    setSecondsLeft(null)
+    endsAtRef.current = null
+    // START/다시 뽑기를 누르면 추첨기와 결과가 보이는 곳으로 이동한다.
+    requestStageScroll()
+
+    // 움직임을 줄이는 설정에서는 드럼 연출 없이 결과를 바로 보여준다.
+    if (prefersReducedMotion()) {
+      const full: Record<number, number> = {}
+      nextGames.forEach((game) => {
+        full[game.id] = buildSlots(game).length
+      })
+      setRevealed(full)
+      setPhase('idle')
+      if (soundOnRef.current) {
+        const sound = getEngine()
+        const voice = getVoice()
+        sound.unlock()
+        voice.cancel()
+        sound.fanfare()
+        voice.speakText(t('lotto.goodLuck'))
+      }
+      setShowLuck(true)
+      setBurstTick((tick) => tick + 1)
+      return
+    }
+
+    setPhase('mixing')
+    if (soundOnRef.current) {
+      const voice = getVoice()
+      voice.cancel()
+      // 첫 공부터 지연 없이 들리도록 이번 추첨에 나올 번호 클립을 미리 받아 둔다.
+      voice.prime(
+        nextGames.flatMap((game) => [
+          ...game.main.map((value) => String(value)),
+          String(game.special ?? 0),
+        ])
+      )
+      startMixSound()
+    }
+  }, [
+    buildSlots,
+    clearTimers,
+    count,
+    getEngine,
+    getVoice,
+    kind,
+    phase,
+    requestStageScroll,
+    startMixSound,
+    stopMixSound,
+    t,
+  ])
+
+  /** 2단계 — STOP: 누른 그 순간부터 기존과 동일하게 공을 차례대로 공개한다. */
+  const beginReveal = useCallback((nextGames: LuckyGame[]) => {
+    clearTimers()
 
     const sound = soundOnRef.current ? getEngine() : null
     const voice = soundOnRef.current ? getVoice() : null
@@ -457,35 +563,14 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
       ])
     )
 
-    setCopiedKey(null)
-    setEject(null)
-    setShowLuck(false)
-    setBurstTick(0)
-    setGames(nextGames)
-    // 뽑기/다시 뽑기를 누르면 추첨기와 결과가 보이는 곳으로 이동한다.
-    requestStageScroll()
-
-    // 움직임을 줄이는 설정에서는 기다림 없이 결과를 바로 보여준다.
-    if (reduceMotion) {
-      const full: Record<number, number> = {}
-      nextGames.forEach((game) => {
-        full[game.id] = buildSlots(game).length
-      })
-      setRevealed(full)
-      setPhase('idle')
-      setSecondsLeft(null)
-      sound?.fanfare()
-      voice?.speakText(t('lotto.goodLuck'))
-      setShowLuck(true)
-      setBurstTick((tick) => tick + 1)
-      return
-    }
-
     const start: Record<number, number> = {}
     nextGames.forEach((game) => {
       start[game.id] = 0
     })
     setRevealed(start)
+    setEject(null)
+    setShowLuck(false)
+    setBurstTick(0)
     setPhase('drawing')
     sound?.spin(SHAKE_MS)
 
@@ -502,7 +587,7 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
     const mainSlots = buildSlots(mainGame)
     const mainSteps = mainSlots.length
     // 음성 낭독과 황금 파동이 겹치지 않도록 공 간격을 여유 있게 둔다.
-    const stepMs = count === 1 ? 900 : 780
+    const stepMs = nextGames.length === 1 ? 900 : 780
 
     for (let step = 0; step < mainSteps; step += 1) {
       schedule(SHAKE_MS + step * stepMs, () => {
@@ -567,17 +652,14 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
     // 카운트다운 뱃지는 연출이 끝나는 시각까지 센다.
     endsAtRef.current = Date.now() + lastDelay + 900
     setSecondsLeft(Math.ceil((lastDelay + 900) / 1000))
-  }, [
-    buildSlots,
-    clearTimers,
-    count,
-    getEngine,
-    getVoice,
-    kind,
-    phase,
-    requestStageScroll,
-    t,
-  ])
+  }, [buildSlots, clearTimers, getEngine, getVoice, t])
+
+  /** STOP을 딱 한 번 누르면, 미리 섞어 둔 그 추첨의 공을 차례대로 공개한다. */
+  const handleStop = useCallback(() => {
+    if (phase !== 'mixing') return
+    stopMixSound()
+    beginReveal(games)
+  }, [beginReveal, games, phase, stopMixSound])
 
   const handleCopy = useCallback(async (text: string, key: string) => {
     const ok = await copyText(text)
@@ -594,6 +676,9 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
   }, [games, gameToText, t])
 
   const drawing = phase === 'drawing'
+  const mixing = phase === 'mixing'
+  /** START~STOP~공개가 끝날 때까지는 종류·게임 수를 바꿀 수 없다. */
+  const busy = phase !== 'idle'
   const mainGame = games[0]
   const mainRevealed = mainGame ? revealed[mainGame.id] ?? 0 : 0
   const mainTotal = mainGame ? buildSlots(mainGame).length : REVEAL_STEPS
@@ -688,7 +773,7 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
               key={item}
               type="button"
               onClick={() => handleKindChange(item)}
-              disabled={drawing}
+              disabled={busy}
               aria-pressed={active}
               className="relative overflow-hidden rounded-2xl px-2.5 py-2.5 text-left transition-all duration-200 active:scale-[0.97] disabled:cursor-not-allowed"
               style={{
@@ -699,7 +784,7 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
                 boxShadow: active
                   ? `0 0 0 1px ${theme.glow}, 0 8px 22px rgba(4,1,16,0.6), 0 0 18px ${theme.glow}, inset 0 1px 0 rgba(255,255,255,0.18)`
                   : '0 6px 16px rgba(4,1,16,0.45), inset 0 1px 0 rgba(255,255,255,0.07)',
-                opacity: drawing && !active ? 0.5 : 1,
+                opacity: busy && !active ? 0.5 : 1,
               }}
             >
               {active ? (
@@ -750,7 +835,7 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
               key={value}
               type="button"
               onClick={() => handleCountChange(value)}
-              disabled={drawing}
+              disabled={busy}
               aria-pressed={active}
               className="rounded-full px-4 py-1.5 text-[11px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
               style={{
@@ -759,7 +844,7 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
                   : 'transparent',
                 color: active ? '#2a1b02' : '#c9b6ff',
                 boxShadow: active ? '0 2px 10px rgba(251,191,36,0.45), inset 0 1px 0 rgba(255,255,255,0.6)' : 'none',
-                opacity: drawing && !active ? 0.55 : 1,
+                opacity: busy && !active ? 0.55 : 1,
               }}
             >
               {value === 1 ? t('lotto.count.one') : t('lotto.count.five')}
@@ -770,16 +855,22 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
 
       {/* ── 추첨 무대 + 결과 (이동 스크롤 대상) ── */}
       <div ref={stageRef} className="space-y-3 scroll-mt-4 scroll-mb-24">
-        {drawing ? (
+        {busy ? (
           <LuckyLottoMachine
-            spinning={mainRevealed === 0}
+            spinning={mixing || mainRevealed === 0}
             revealed={mainRevealed}
             total={mainTotal}
             label={t('lotto.machineLabel')}
-            hint={mainRevealed === 0 ? t('lotto.machineHint') : t('lotto.revealHint')}
-            ejectedBall={eject}
-            progressLabel={t('lotto.progressLabel')}
-            secondsLeft={secondsLeft}
+            hint={
+              mixing
+                ? t('lotto.mixingHint')
+                : mainRevealed === 0
+                  ? t('lotto.machineHint')
+                  : t('lotto.revealHint')
+            }
+            ejectedBall={mixing ? null : eject}
+            progressLabel={mixing ? t('lotto.mixingLabel') : t('lotto.progressLabel')}
+            secondsLeft={mixing ? null : secondsLeft}
           />
         ) : null}
 
@@ -799,7 +890,7 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
           </div>
         ) : (
           <div className="space-y-2.5">
-            {games.length > 1 && !drawing ? (
+            {games.length > 1 && !busy ? (
               <div className="flex justify-end">
                 <button
                   type="button"
@@ -819,7 +910,7 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
 
             {games.map((game, index) => {
               const slots = buildSlots(game)
-              const shownCount = drawing ? revealed[game.id] ?? 0 : slots.length
+              const shownCount = busy ? revealed[game.id] ?? 0 : slots.length
               const complete = shownCount >= slots.length
               const isCopied = copiedKey === `game-${game.id}`
               return (
@@ -878,17 +969,20 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
         )}
       </div>
 
-      {/* ── CTA ── */}
+      {/* ── CTA: START(추첨 시작) → STOP(그 순간 추첨) ── */}
       <button
         type="button"
-        onClick={handleDraw}
+        onClick={mixing ? handleStop : handleStart}
         disabled={drawing}
         aria-busy={drawing}
-        className="lucky-cta-glow relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-full py-4 text-base font-extrabold text-white transition-all active:scale-[0.97] disabled:cursor-not-allowed"
+        className={`${
+          mixing ? 'lucky-stop-glow' : 'lucky-cta-glow'
+        } relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-full py-4 text-base font-extrabold text-white transition-all active:scale-[0.97] disabled:cursor-not-allowed`}
         style={{
-          background:
-            'linear-gradient(135deg, #6d28d9 0%, #7c3aed 40%, #a855f7 58%, #b8860b 100%)',
-          border: '1.5px solid rgba(255,236,170,0.75)',
+          background: mixing
+            ? 'linear-gradient(135deg, #b91c1c 0%, #dc2626 30%, #f97316 64%, #fbbf24 100%)'
+            : 'linear-gradient(135deg, #6d28d9 0%, #7c3aed 40%, #a855f7 58%, #b8860b 100%)',
+          border: `1.5px solid ${mixing ? 'rgba(255,232,170,0.95)' : 'rgba(255,236,170,0.75)'}`,
           opacity: drawing ? 0.9 : 1,
           textShadow: '0 1px 6px rgba(20,4,50,0.75)',
         }}
@@ -900,11 +994,19 @@ export function LuckyLottoSection({ selectedProfile }: LuckyLottoSectionProps) {
         />
         {drawing ? (
           <Loader2 className="relative h-4 w-4 animate-spin" aria-hidden />
+        ) : mixing ? (
+          <Square className="relative h-4 w-4" fill="currentColor" strokeWidth={0} aria-hidden />
         ) : (
           <Dices className="relative h-4 w-4" aria-hidden />
         )}
         <span className="relative">
-          {drawing ? t('lotto.drawing') : games.length > 0 ? t('lotto.drawAgain') : t('lotto.draw')}
+          {drawing
+            ? t('lotto.drawing')
+            : mixing
+              ? t('lotto.stop')
+              : games.length > 0
+                ? t('lotto.drawAgain')
+                : t('lotto.start')}
         </span>
       </button>
 

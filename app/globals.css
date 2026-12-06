@@ -633,11 +633,31 @@
   animation: luckyCtaGlow 2.6s ease-in-out infinite;
 }
 
+/* START를 눌러 드럼이 도는 동안, STOP 버튼이 빨갛게 숨 쉬며 누르라고 재촉한다 */
+@keyframes luckyStopGlow {
+  0%,
+  100% {
+    box-shadow: 0 8px 26px rgba(220, 38, 38, 0.55), 0 0 18px rgba(251, 191, 36, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 10px 34px rgba(239, 68, 68, 0.8), 0 0 36px rgba(251, 191, 36, 0.8),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    transform: scale(1.018);
+  }
+}
+
+.lucky-stop-glow {
+  animation: luckyStopGlow 1.1s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lucky-spotlight,
   .lucky-gold-text,
   .lucky-progress-fill,
-  .lucky-cta-glow {
+  .lucky-cta-glow,
+  .lucky-stop-glow {
     animation: none;
   }
   .lucky-ball-slam,
