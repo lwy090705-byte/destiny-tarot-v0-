@@ -433,16 +433,154 @@
   border-radius: 999px;
 }
 
-/* 인트로 영상 마지막 구간에 떠오르는 영문 브랜드 타이틀 */
-@keyframes introBrandRise {
-  0% { opacity: 0; transform: translateY(16px) scale(0.98); filter: blur(6px); }
-  55% { opacity: 1; }
-  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+/* ── 인트로 영상 마지막 2.2초: 웅장하게 확대되는 브랜드 타이틀 ── */
+
+/* 작은 상태(scale .62)에서 점점 커지며 자리 잡고, 끝으로 갈수록 살짝 더 밀고 나간다 */
+@keyframes introBrandZoom {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.62);
+    filter: blur(12px);
+  }
+  38% {
+    opacity: 1;
+  }
+  52% {
+    filter: blur(0);
+  }
+  72% {
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+    filter: blur(0);
+  }
 }
 
+/* 금빛 글자 자체의 은은한 숨쉬기 */
 @keyframes introBrandGlow {
-  0%, 100% { opacity: 0.82; }
+  0%, 100% { opacity: 0.86; }
   50% { opacity: 1; }
+}
+
+/* 흩어질 때 터지는 금빛 빛무리 */
+@keyframes introBurst {
+  0% { opacity: 0; transform: scale(0.35); }
+  22% { opacity: 0.85; }
+  100% { opacity: 0; transform: scale(1.75); }
+}
+
+/* 흩어짐: 화면 밖으로 날아가며 사라지는 금빛 입자 */
+@keyframes introSparkFly {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(0, 0) scale(0.35);
+  }
+  16% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(1.5);
+    filter: blur(2px);
+  }
+}
+
+/* 인트로 전체: 검은 바탕에서 시작해, 흩어질 때 홈으로 비켜준다 */
+.intro-overlay {
+  background-color: #000;
+  opacity: 1;
+  transition: opacity 400ms ease-out;
+}
+
+.intro-overlay.is-scattering {
+  animation: introOverlayScatter 650ms ease-out forwards;
+}
+
+.intro-overlay.is-fade-out {
+  opacity: 0;
+}
+
+/* 영상 + 타이틀 묶음: 끝 0.65초 동안 확대(1.12)·블러(10px)·감광하며 흩어진다 */
+.intro-stage {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 60%;
+  will-change: transform, filter, opacity;
+}
+
+.intro-stage.is-scattering {
+  animation: introStageScatter 650ms cubic-bezier(0.36, 0.6, 0.4, 1) forwards;
+}
+
+/* 흩어지며 사라지는 영상·타이틀 */
+@keyframes introStageScatter {
+  0% {
+    transform: scale(1);
+    filter: blur(0) brightness(1) saturate(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.12);
+    filter: blur(10px) brightness(0.55) saturate(0.85);
+    opacity: 0;
+  }
+}
+
+/* 검은 바탕이 걷혀 홈 화면이 드러난다 */
+@keyframes introOverlayScatter {
+  0% { background-color: rgba(0, 0, 0, 1); }
+  100% { background-color: rgba(0, 0, 0, 0); }
+}
+
+/* 타이틀·입자가 같은 높이에서 시작하도록 한 자리 */
+.intro-title-slot,
+.intro-spark-field {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 19%;
+  pointer-events: none;
+}
+
+.intro-spark-field {
+  height: 0;
+  display: flex;
+  justify-content: center;
+  z-index: 6;
+}
+
+/* 타이틀 자리에서 사방으로 퍼지는 금빛 빛무리 */
+.intro-burst {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 70vmin;
+  height: 70vmin;
+  margin: -35vmin 0 0 -35vmin;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 247, 209, 0.5) 0%, rgba(250, 204, 21, 0.22) 34%, rgba(245, 158, 11, 0) 70%);
+  animation: introBurst 650ms ease-out forwards;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* 바깥으로 흩어지는 금빛 별가루 */
+.intro-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--spark-size, 3px);
+  height: var(--spark-size, 3px);
+  border-radius: 999px;
+  background: radial-gradient(circle, #fffbe6 0%, #fde68a 46%, rgba(245, 158, 11, 0) 74%);
+  box-shadow:
+    0 0 6px rgba(250, 204, 21, 0.9),
+    0 0 16px rgba(245, 158, 11, 0.55);
+  opacity: 0;
+  animation: introSparkFly 640ms cubic-bezier(0.18, 0.7, 0.3, 1) var(--spark-delay, 0ms) forwards;
+  will-change: transform, opacity;
 }
 
 .intro-brand-title {
@@ -450,19 +588,20 @@
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(8px, 2.4vw, 14px);
+  gap: clamp(10px, 3vw, 18px);
   max-width: 100%;
-  animation: introBrandRise 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  transform-origin: 50% 58%;
+  animation: introBrandZoom 2.2s cubic-bezier(0.2, 0.72, 0.28, 1) both;
 }
 
-/* 영상 밝기가 달라도 글자가 묻히지 않도록 뒤에 까는 은은한 어둠 */
+/* 영상 밝기가 달라도 글자가 묻히지 않도록 뒤에 까는 은은한 어둠 (큰 타이틀에 맞춰 넓게) */
 .intro-brand-title::after {
   content: '';
   position: absolute;
-  inset: -180% -16% -170%;
+  inset: -95% -22% -90%;
   z-index: -2;
-  background: radial-gradient(62% 52% at 50% 50%, rgba(2, 5, 20, 0.8) 0%, rgba(2, 5, 20, 0.58) 48%, rgba(2, 5, 20, 0) 80%);
-  filter: blur(14px);
+  background: radial-gradient(58% 50% at 50% 50%, rgba(2, 5, 20, 0.88) 0%, rgba(2, 5, 20, 0.62) 45%, rgba(2, 5, 20, 0) 78%);
+  filter: blur(16px);
   pointer-events: none;
 }
 
@@ -470,32 +609,34 @@
 .intro-brand-title::before {
   content: '';
   position: absolute;
-  inset: -120% -10%;
+  inset: -85% -14%;
   z-index: -1;
   border-radius: 999px;
-  background: radial-gradient(58% 46% at 50% 50%, rgba(250, 204, 21, 0.26) 0%, rgba(245, 158, 11, 0.11) 54%, transparent 80%);
-  filter: blur(16px);
+  background: radial-gradient(56% 46% at 50% 50%, rgba(250, 204, 21, 0.3) 0%, rgba(245, 158, 11, 0.13) 52%, transparent 80%);
+  filter: blur(18px);
   pointer-events: none;
 }
 
-/* 타이틀 위·아래에 짧게 깔리는 금빛 장식선 (글자가 한 줄로 꽉 차도록 양옆 선은 뺐다) */
+/* 타이틀 위·아래에 깔리는 금빛 장식선 — 크게 커진 타이틀에 맞춰 길이·두께를 키웠다 */
 .intro-brand-ornament {
   display: block;
   position: relative;
   flex: 0 0 auto;
-  height: 1.5px;
+  height: 2px;
   border-radius: 999px;
   background: linear-gradient(90deg,
     rgba(247, 231, 168, 0) 0%,
-    rgba(253, 230, 138, 0.5) 20%,
-    rgba(255, 247, 209, 0.95) 50%,
-    rgba(253, 230, 138, 0.5) 80%,
+    rgba(253, 230, 138, 0.55) 18%,
+    rgba(255, 247, 209, 0.98) 50%,
+    rgba(253, 230, 138, 0.55) 82%,
     rgba(247, 231, 168, 0) 100%);
-  box-shadow: 0 0 10px rgba(250, 204, 21, 0.4);
+  box-shadow:
+    0 0 12px rgba(250, 204, 21, 0.5),
+    0 0 26px rgba(245, 158, 11, 0.22);
 }
 
 .intro-brand-ornament-top {
-  width: clamp(120px, 52vw, 260px);
+  width: clamp(190px, 66vw, 360px);
 }
 
 /* 가운데 작은 금빛 다이아몬드 */
@@ -504,46 +645,89 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 5px;
-  height: 5px;
+  width: 8px;
+  height: 8px;
   transform: translate(-50%, -50%) rotate(45deg);
   background: #fde68a;
-  box-shadow: 0 0 8px rgba(250, 204, 21, 0.9);
+  box-shadow:
+    0 0 10px rgba(250, 204, 21, 0.95),
+    0 0 22px rgba(245, 158, 11, 0.5);
 }
 
 .intro-brand-ornament-bottom {
-  width: clamp(72px, 30vw, 150px);
-  opacity: 0.75;
+  width: clamp(108px, 38vw, 200px);
+  opacity: 0.78;
 }
 
+/* 2줄 대제목: 'Destiny' / '& Tarot' — 모바일 390px에서 화면을 압도하는 크기 */
 .intro-brand-title-text {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.02em;
   font-family: var(--font-intro-brand), 'Cormorant Garamond', 'Playfair Display', Georgia, 'Times New Roman', serif;
-  /* 모바일 390px에서 화면 가로 폭의 약 85%를 채우는 대제목 크기 */
-  font-size: clamp(2.15rem, 12vw, 5rem);
+  font-size: clamp(3.1rem, 16vw, 6.2rem);
   font-weight: 700;
-  line-height: 1.04;
-  letter-spacing: 0.04em;
-  /* 세리프의 아래로 흘러내리는 획(y 꼬리)이 아래 장식선에 닿지 않게 여백을 둔다 */
-  padding-bottom: 0.14em;
-  text-indent: 0.04em; /* 자간이 마지막 글자 뒤에 남는 만큼 오른쪽으로 밀어 시각적 가운데 정렬 */
-  white-space: nowrap;
-  background-image: linear-gradient(100deg, #fff7d1 0%, #fde68a 22%, #facc15 48%, #f59e0b 66%, #fde68a 100%);
+  line-height: 0.9;
+  letter-spacing: 0.03em;
+  text-indent: 0.03em; /* 자간이 마지막 글자 뒤에 남는 만큼 오른쪽으로 밀어 시각적 가운데 정렬 */
+  padding-bottom: 0.06em;
+  text-align: center;
+  background-image: linear-gradient(100deg, #fffbe6 0%, #fde68a 20%, #facc15 46%, #f59e0b 64%, #fde68a 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
   filter:
-    drop-shadow(0 0 3px rgba(0, 0, 0, 0.92))
-    drop-shadow(0 0 16px rgba(250, 204, 21, 0.55))
-    drop-shadow(0 0 36px rgba(245, 158, 11, 0.35))
-    drop-shadow(0 3px 8px rgba(0, 0, 0, 0.8));
+    drop-shadow(0 0 3px rgba(0, 0, 0, 0.95))
+    drop-shadow(0 0 18px rgba(250, 204, 21, 0.55))
+    drop-shadow(0 0 40px rgba(245, 158, 11, 0.35))
+    drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
   animation: introBrandGlow 3.4s ease-in-out infinite;
 }
 
+.intro-brand-line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* 둘째 줄('& Tarot')은 조금 작게 눕혀 'Destiny'가 주인공이 되게 한다 */
+.intro-brand-line-amp {
+  font-size: 0.86em;
+  letter-spacing: 0.06em;
+}
+
+@media (min-width: 768px) {
+  .intro-title-slot,
+  .intro-spark-field {
+    bottom: 15%;
+  }
+}
+
+/* 움직임 최소화 설정: 줌인·흩어짐 없이 페이드아웃만 */
 @media (prefers-reduced-motion: reduce) {
-  .intro-brand-title,
+  .intro-overlay {
+    transition: opacity 300ms ease-out;
+  }
+  .intro-overlay.is-scattering {
+    animation: none;
+    background-color: #000;
+  }
+  .intro-stage.is-scattering {
+    animation: none;
+    opacity: 0;
+    transition: opacity 250ms ease-out;
+    transform: none;
+    filter: none;
+  }
+  .intro-brand-title {
+    animation: none !important;
+  }
   .intro-brand-title-text {
     animation: none !important;
+  }
+  .intro-spark-field,
+  .intro-burst {
+    display: none;
   }
 }

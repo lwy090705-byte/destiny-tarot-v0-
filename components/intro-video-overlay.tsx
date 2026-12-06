@@ -15,10 +15,35 @@ const brandFont = Cormorant_Garamond({
 const INTRO_SRC = '/videos/intro-orb.mp4?v=36'
 const FADE_OUT_MS = 400
 const LOAD_TIMEOUT_MS = 12000
-// 인트로 마지막 구간에 영문 브랜드 타이틀을 띄운다.
-const BRAND_TITLE_WINDOW_SEC = 1.8
-// 영상 길이를 아직 모를 때(메타데이터 로딩 전) 쓰는 폴백 시작 시각 (5초 영상 기준)
-const BRAND_TITLE_FALLBACK_START_SEC = 3.2
+// 인트로 마지막 2.2초: 브랜드 타이틀이 작게 시작해 점점 커지며 자리 잡는다.
+const BRAND_TITLE_WINDOW_SEC = 2.2
+// 영상 끝 0.65초: 영상과 타이틀이 흩어지며 사라진다.
+const SCATTER_WINDOW_SEC = 0.65
+// 영상 길이를 아직 모를 때(메타데이터 로딩 전) 쓰는 폴백 시각 (5.03초 영상 기준)
+const BRAND_TITLE_FALLBACK_START_SEC = 2.84
+const SCATTER_FALLBACK_START_SEC = 4.38
+
+// 흩어져 사라지는 금빛 입자 — 서버·클라이언트 렌더 결과가 같도록 고정 시드로 만든다.
+const SPARK_COUNT = 44
+function buildSparks() {
+  let seed = 20261207
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296
+    return seed / 4294967296
+  }
+  return Array.from({ length: SPARK_COUNT }, (_, i) => {
+    const angle = (i / SPARK_COUNT) * Math.PI * 2 + (rand() - 0.5) * 0.6
+    const distance = 15 + rand() * 42 // vmax
+    return {
+      id: i,
+      dx: `${(Math.cos(angle) * distance).toFixed(2)}vmax`,
+      dy: `${(Math.sin(angle) * distance).toFixed(2)}vmax`,
+      delay: `${Math.round(rand() * 170)}ms`,
+      size: `${(2.2 + rand() * 3.4).toFixed(1)}px`,
+    }
+  })
+}
+const SPARKS = buildSparks()
 
 interface IntroVideoOverlayProps {
   onComplete: () => void
@@ -29,8 +54,10 @@ export function IntroVideoOverlay({ onComplete }: IntroVideoOverlayProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const completedRef = useRef(false)
   const brandTitleShownRef = useRef(false)
+  const scatterStartedRef = useRef(false)
   const [fadeOut, setFadeOut] = useState(false)
   const [showBrandTitle, setShowBrandTitle] = useState(false)
+  const [isScattering, setIsScattering] = useState(false)
   // 모바일 자동재생 정책 때문에 처음에는 음소거로 재생을 시작한다.
   const [isMuted, setIsMuted] = useState(true)
 
@@ -84,24 +111,29 @@ export function IntroVideoOverlay({ onComplete }: IntroVideoOverlayProps) {
 
     video.play().catch(() => finish(false))
 
-    // 마지막 ~1.8초 구간에 브랜드 타이틀을 한 번만 띄운다.
-    // 영상 길이를 알면 그 길이 기준, 아직 모르면 3.2초 폴백 기준으로 판단한다.
+    // 마지막 2.2초에 타이틀을 띄우고, 끝 0.65초에 흩어짐을 시작한다.
+    // 영상 길이를 알면 그 길이 기준, 아직 모르면 폴백 시각 기준으로 판단한다.
     let rafId = 0
-    const watchBrandTitle = () => {
-      if (!brandTitleShownRef.current) {
-        const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : null
-        const startAt = duration
-          ? Math.max(0, duration - BRAND_TITLE_WINDOW_SEC)
-          : BRAND_TITLE_FALLBACK_START_SEC
+    const watchTimeline = () => {
+      const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : null
+      const titleStartAt = duration
+        ? Math.max(0, duration - BRAND_TITLE_WINDOW_SEC)
+        : BRAND_TITLE_FALLBACK_START_SEC
+      const scatterStartAt = duration
+        ? Math.max(0, duration - SCATTER_WINDOW_SEC)
+        : SCATTER_FALLBACK_START_SEC
 
-        if (video.currentTime >= startAt) {
-          brandTitleShownRef.current = true
-          setShowBrandTitle(true)
-        }
+      if (!brandTitleShownRef.current && video.currentTime >= titleStartAt) {
+        brandTitleShownRef.current = true
+        setShowBrandTitle(true)
       }
-      rafId = window.requestAnimationFrame(watchBrandTitle)
+      if (!scatterStartedRef.current && video.currentTime >= scatterStartAt) {
+        scatterStartedRef.current = true
+        setIsScattering(true)
+      }
+      rafId = window.requestAnimationFrame(watchTimeline)
     }
-    rafId = window.requestAnimationFrame(watchBrandTitle)
+    rafId = window.requestAnimationFrame(watchTimeline)
 
     return () => {
       video.removeEventListener('error', handleError)
@@ -113,35 +145,67 @@ export function IntroVideoOverlay({ onComplete }: IntroVideoOverlayProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[9999] bg-black flex items-center justify-center transition-opacity duration-[400ms] ease-out"
-      style={{ opacity: fadeOut ? 0 : 1 }}
+      className={`intro-overlay fixed inset-0 z-[9999] flex items-center justify-center ${
+        isScattering ? 'is-scattering' : ''
+      } ${fadeOut ? 'is-fade-out' : ''}`}
       role="dialog"
       aria-label={t('intro.videoLabel')}
     >
-      <video
-        ref={videoRef}
-        src={INTRO_SRC}
-        autoPlay
-        muted={isMuted}
-        playsInline
-        preload="auto"
-        className="absolute inset-0 w-full h-full object-cover md:object-contain bg-black"
-      />
+      {/* 영상 + 타이틀은 함께 확대·블러되며 흩어진다 */}
+      <div className={`intro-stage ${isScattering ? 'is-scattering' : ''}`}>
+        <video
+          ref={videoRef}
+          src={INTRO_SRC}
+          autoPlay
+          muted={isMuted}
+          playsInline
+          preload="auto"
+          className="absolute inset-0 w-full h-full object-cover md:object-contain bg-black"
+        />
 
-      {/* 영상 마지막 구간 브랜드 타이틀 — 버튼을 가리지 않도록 클릭을 통과시킨다 */}
-      {showBrandTitle ? (
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-[22%] z-[5] flex justify-center px-2 md:bottom-[16%]"
-        >
-          <span className={`intro-brand-title ${brandFont.variable}`}>
-            <span aria-hidden="true" className="intro-brand-ornament intro-brand-ornament-top" />
-            <span className="intro-brand-title-text">Destiny &amp; Tarot</span>
-            <span aria-hidden="true" className="intro-brand-ornament intro-brand-ornament-bottom" />
-          </span>
-        </div>
+        {/* 영상 마지막 구간 브랜드 타이틀 — 버튼을 가리지 않도록 클릭을 통과시킨다 */}
+        {showBrandTitle ? (
+          <div className="intro-title-slot z-[5] flex justify-center px-3">
+            <span className={`intro-brand-title ${brandFont.variable}`}>
+              <span aria-hidden="true" className="intro-brand-ornament intro-brand-ornament-top" />
+              <span className="intro-brand-title-text">
+                <span className="intro-brand-line">Destiny</span>
+                <span className="intro-brand-line intro-brand-line-amp">&amp; Tarot</span>
+              </span>
+              <span aria-hidden="true" className="intro-brand-ornament intro-brand-ornament-bottom" />
+            </span>
+          </div>
+        ) : null}
+      </div>
+
+      {/* 영상이 흩어질 때 바깥으로 날아가는 금빛 입자 */}
+      {isScattering ? (
+        <>
+          <div className="intro-burst" aria-hidden="true" />
+          <div className="intro-spark-field" aria-hidden="true">
+            {SPARKS.map((spark) => (
+              <span
+                key={spark.id}
+                className="intro-spark"
+                style={
+                  {
+                    '--dx': spark.dx,
+                    '--dy': spark.dy,
+                    '--spark-delay': spark.delay,
+                    '--spark-size': spark.size,
+                  } as React.CSSProperties
+                }
+              />
+            ))}
+          </div>
+        </>
       ) : null}
 
-      <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+      <div
+        className={`absolute top-4 right-4 z-10 flex items-center gap-2 transition-opacity duration-300 ${
+          isScattering ? 'opacity-0 pointer-events-none' : 'opacity-100'
+        }`}
+      >
         <button
           type="button"
           onClick={toggleMuted}
