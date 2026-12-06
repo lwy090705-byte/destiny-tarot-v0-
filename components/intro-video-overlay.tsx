@@ -7,6 +7,10 @@ import { markIntroShownToday } from '@/lib/intro-storage'
 const INTRO_SRC = '/videos/intro.mp4?v=35'
 const FADE_OUT_MS = 400
 const LOAD_TIMEOUT_MS = 12000
+// 인트로 마지막 구간에 영문 브랜드 타이틀을 띄운다.
+const BRAND_TITLE_WINDOW_SEC = 2.6
+// 영상 길이를 아직 모를 때(메타데이터 로딩 전) 쓰는 폴백 시작 시각
+const BRAND_TITLE_FALLBACK_START_SEC = 7.5
 
 interface IntroVideoOverlayProps {
   onComplete: () => void
@@ -16,7 +20,9 @@ export function IntroVideoOverlay({ onComplete }: IntroVideoOverlayProps) {
   const { t } = useLanguage()
   const videoRef = useRef<HTMLVideoElement>(null)
   const completedRef = useRef(false)
+  const brandTitleShownRef = useRef(false)
   const [fadeOut, setFadeOut] = useState(false)
+  const [showBrandTitle, setShowBrandTitle] = useState(false)
   // 모바일 자동재생 정책 때문에 처음에는 음소거로 재생을 시작한다.
   const [isMuted, setIsMuted] = useState(true)
 
@@ -70,10 +76,30 @@ export function IntroVideoOverlay({ onComplete }: IntroVideoOverlayProps) {
 
     video.play().catch(() => finish(false))
 
+    // 마지막 ~2.6초 구간에 브랜드 타이틀을 한 번만 띄운다.
+    // 영상 길이를 알면 그 길이 기준, 아직 모르면 7.5초 폴백 기준으로 판단한다.
+    let rafId = 0
+    const watchBrandTitle = () => {
+      if (!brandTitleShownRef.current) {
+        const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : null
+        const startAt = duration
+          ? Math.max(0, duration - BRAND_TITLE_WINDOW_SEC)
+          : BRAND_TITLE_FALLBACK_START_SEC
+
+        if (video.currentTime >= startAt) {
+          brandTitleShownRef.current = true
+          setShowBrandTitle(true)
+        }
+      }
+      rafId = window.requestAnimationFrame(watchBrandTitle)
+    }
+    rafId = window.requestAnimationFrame(watchBrandTitle)
+
     return () => {
       video.removeEventListener('error', handleError)
       video.removeEventListener('ended', handleEnded)
       window.clearTimeout(loadTimeout)
+      window.cancelAnimationFrame(rafId)
     }
   }, [finish])
 
@@ -93,6 +119,17 @@ export function IntroVideoOverlay({ onComplete }: IntroVideoOverlayProps) {
         preload="auto"
         className="absolute inset-0 w-full h-full object-cover md:object-contain bg-black"
       />
+
+      {/* 영상 마지막 구간 브랜드 타이틀 — 버튼을 가리지 않도록 클릭을 통과시킨다 */}
+      {showBrandTitle ? (
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-[22%] z-[5] flex justify-center px-6 md:bottom-[16%]"
+        >
+          <span className="intro-brand-title">
+            <span className="intro-brand-title-text">Destiny &amp; Tarot</span>
+          </span>
+        </div>
+      ) : null}
 
       <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
         <button
