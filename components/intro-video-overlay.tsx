@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLanguage } from '@/lib/language-context'
 import { markIntroShownToday } from '@/lib/intro-storage'
 
-const INTRO_SRC = '/videos/intro.mp4?v=35'
+const INTRO_SRC = '/videos/intro-orb.mp4?v=35'
 const FADE_OUT_MS = 400
 const LOAD_TIMEOUT_MS = 12000
 
