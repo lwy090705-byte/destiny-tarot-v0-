@@ -185,6 +185,489 @@
   animation: slideIn 0.3s ease-out forwards;
 }
 
+/* 복권 행운 번호 공 등장 애니메이션 */
+@keyframes luckyBallPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55) translateY(6px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.08) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-lucky-ball {
+  animation: luckyBallPop 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.25) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-lucky-ball {
+    animation: none;
+  }
+}
+
+/* 복권 유리볼 추첨기 연출 */
+@keyframes lottoBowlSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes lottoBowlSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes lottoMachineShake {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  20% {
+    transform: translate3d(-1.5px, 1px, 0) rotate(-0.5deg);
+  }
+  40% {
+    transform: translate3d(1.5px, -1px, 0) rotate(0.5deg);
+  }
+  60% {
+    transform: translate3d(-1px, -1.5px, 0) rotate(-0.4deg);
+  }
+  80% {
+    transform: translate3d(1px, 1.5px, 0) rotate(0.4deg);
+  }
+}
+
+/* 슈트에서 툭 튀어나와 두 번 살짝 튕기며 착지하는 모션 */
+@keyframes lottoBallEject {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -12px) scale(0.4);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(-50%, 5px) scale(1.16, 1.06);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(-50%, 19px) scale(1.08, 0.9);
+  }
+  44% {
+    opacity: 1;
+    transform: translate(-50%, 8px) scale(0.97, 1.05);
+  }
+  58% {
+    opacity: 1;
+    transform: translate(-50%, 18px) scale(1.04, 0.96);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, 13px) scale(1, 1);
+  }
+  84% {
+    opacity: 1;
+    transform: translate(-50%, 17px) scale(1, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 26px) scale(0.93);
+  }
+}
+
+/* 에어 믹서: 공이 위아래·대각선으로 불규칙하게 통통 튀어 오른다 (3가지 궤적) */
+@keyframes lottoAirMixA {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  15% {
+    transform: translate(58%, -108%) rotate(70deg);
+  }
+  32% {
+    transform: translate(-66%, -34%) rotate(150deg);
+  }
+  48% {
+    transform: translate(34%, -138%) rotate(230deg);
+  }
+  64% {
+    transform: translate(-46%, -56%) rotate(300deg);
+  }
+  82% {
+    transform: translate(62%, -88%) rotate(380deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(450deg);
+  }
+}
+
+@keyframes lottoAirMixB {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  18% {
+    transform: translate(-72%, -68%) rotate(-80deg);
+  }
+  36% {
+    transform: translate(46%, -122%) rotate(-160deg);
+  }
+  54% {
+    transform: translate(-28%, 26%) rotate(-240deg);
+  }
+  72% {
+    transform: translate(70%, -52%) rotate(-320deg);
+  }
+  88% {
+    transform: translate(-18%, -96%) rotate(-390deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(-450deg);
+  }
+}
+
+@keyframes lottoAirMixC {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  12% {
+    transform: translate(26%, -72%) rotate(50deg);
+  }
+  25% {
+    transform: translate(-36%, -14%) rotate(95deg);
+  }
+  38% {
+    transform: translate(14%, -88%) rotate(150deg);
+  }
+  50% {
+    transform: translate(-24%, -38%) rotate(200deg);
+  }
+  63% {
+    transform: translate(42%, -62%) rotate(255deg);
+  }
+  76% {
+    transform: translate(-14%, -18%) rotate(300deg);
+  }
+  88% {
+    transform: translate(20%, -78%) rotate(355deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(405deg);
+  }
+}
+
+/* 유리구 표면 반사광이 천천히 흐르는 느낌 */
+@keyframes lottoSheenSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes lottoGlowPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.06);
+  }
+}
+
+/* 드럼 자체는 느리게 회전하고, 공 하나하나가 위아래로 튀어 오른다 */
+.animate-lotto-bowl {
+  animation: lottoBowlSpin 3.6s linear infinite;
+}
+
+.animate-lotto-bowl-reverse {
+  animation: lottoBowlSpinReverse 4.8s linear infinite;
+}
+
+.lotto-air-mix-a {
+  animation: lottoAirMixA 1.15s cubic-bezier(0.44, 0.02, 0.56, 0.98) infinite;
+  will-change: transform;
+}
+
+.lotto-air-mix-b {
+  animation: lottoAirMixB 1.32s cubic-bezier(0.4, 0.05, 0.6, 0.95) infinite;
+  will-change: transform;
+}
+
+.lotto-air-mix-c {
+  animation: lottoAirMixC 0.92s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  will-change: transform;
+}
+
+.animate-lotto-machine {
+  animation: lottoMachineShake 0.24s ease-in-out infinite;
+}
+
+.animate-lotto-eject {
+  animation: lottoBallEject 0.62s cubic-bezier(0.22, 0.9, 0.35, 1) forwards;
+}
+
+.animate-lotto-glow {
+  animation: lottoGlowPulse 1.4s ease-in-out infinite;
+}
+
+.animate-lotto-sheen {
+  animation: lottoSheenSpin 7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-lotto-bowl,
+  .animate-lotto-bowl-reverse,
+  .lotto-air-mix-a,
+  .lotto-air-mix-b,
+  .lotto-air-mix-c,
+  .animate-lotto-machine,
+  .animate-lotto-glow,
+  .animate-lotto-sheen {
+    animation: none;
+  }
+  .animate-lotto-eject {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* ===== 『이번 주 행운번호』 고급 방송 스튜디오 연출 ===== */
+@keyframes luckySpotSweep {
+  0% {
+    transform: rotate(-17deg) scaleY(1);
+    opacity: 0.3;
+  }
+  50% {
+    transform: rotate(9deg) scaleY(1.07);
+    opacity: 0.68;
+  }
+  100% {
+    transform: rotate(-8deg) scaleY(1.02);
+    opacity: 0.42;
+  }
+}
+
+.lucky-spotlight {
+  position: absolute;
+  top: -48%;
+  width: 32%;
+  height: 175%;
+  transform-origin: top center;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 244, 206, 0.34) 0%,
+    rgba(255, 236, 170, 0.13) 40%,
+    rgba(168, 85, 247, 0) 78%
+  );
+  filter: blur(9px);
+  animation: luckySpotSweep 9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes luckyGoldTextShine {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.lucky-gold-text {
+  background: linear-gradient(
+    100deg,
+    #fffdf0 0%,
+    #ffe9a8 18%,
+    #f0c14b 36%,
+    #fff6cf 54%,
+    #f7d977 72%,
+    #fffbe6 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: luckyGoldTextShine 6s linear infinite;
+}
+
+@keyframes luckyBallSlam {
+  0% {
+    transform: scale(2.15) rotate(-14deg);
+    opacity: 0;
+    filter: brightness(2.6);
+  }
+  36% {
+    transform: scale(0.84) rotate(5deg);
+    opacity: 1;
+    filter: brightness(1.45);
+  }
+  60% {
+    transform: scale(1.13) rotate(-2deg);
+  }
+  82% {
+    transform: scale(0.96) rotate(1deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+    filter: brightness(1);
+  }
+}
+
+.lucky-ball-slam {
+  animation: luckyBallSlam 0.62s cubic-bezier(0.22, 1.2, 0.3, 1) both;
+}
+
+@keyframes luckyBurstRing {
+  0% {
+    transform: scale(0.45);
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: scale(2.7);
+    opacity: 0;
+  }
+}
+
+.lucky-burst-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  border: 3px solid rgba(255, 240, 190, 0.95);
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.95), 0 0 34px rgba(246, 211, 101, 0.7),
+    inset 0 0 14px rgba(255, 255, 255, 0.8);
+  animation: luckyBurstRing 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes luckyTrayFlash {
+  0% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.lucky-tray-flash {
+  background: radial-gradient(
+    ellipse at 50% 64%,
+    rgba(255, 244, 210, 0.6) 0%,
+    rgba(251, 191, 36, 0.3) 30%,
+    rgba(168, 85, 247, 0.14) 54%,
+    rgba(0, 0, 0, 0) 76%
+  );
+  animation: luckyTrayFlash 0.55s ease-out forwards;
+  z-index: 1;
+}
+
+@keyframes luckyLuckBanner {
+  0% {
+    transform: translateY(10px) scale(0.7);
+    opacity: 0;
+  }
+  55% {
+    transform: translateY(0) scale(1.09);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.lucky-luck-banner {
+  animation: luckyLuckBanner 0.7s cubic-bezier(0.2, 1.3, 0.35, 1) both;
+}
+
+@keyframes luckyProgressShimmer {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 44px 0;
+  }
+}
+
+.lucky-progress-fill {
+  background-image: linear-gradient(
+    100deg,
+    #7c3aed 0%,
+    #a855f7 20%,
+    #f6d365 46%,
+    #fff6cf 56%,
+    #f6d365 68%,
+    #a855f7 100%
+  );
+  background-size: 44px 100%;
+  box-shadow: 0 0 12px rgba(246, 211, 101, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  animation: luckyProgressShimmer 0.9s linear infinite;
+}
+
+@keyframes luckyCtaGlow {
+  0%,
+  100% {
+    box-shadow: 0 8px 26px rgba(124, 58, 237, 0.45), 0 0 18px rgba(251, 191, 36, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  50% {
+    box-shadow: 0 10px 34px rgba(168, 85, 247, 0.62), 0 0 32px rgba(251, 191, 36, 0.62),
+      inset 0 1px 0 rgba(255, 255, 255, 0.48);
+  }
+}
+
+.lucky-cta-glow {
+  animation: luckyCtaGlow 2.6s ease-in-out infinite;
+}
+
+/* START를 눌러 드럼이 도는 동안, STOP 버튼이 빨갛게 숨 쉬며 누르라고 재촉한다 */
+@keyframes luckyStopGlow {
+  0%,
+  100% {
+    box-shadow: 0 8px 26px rgba(220, 38, 38, 0.55), 0 0 18px rgba(251, 191, 36, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+  50% {
+    box-shadow: 0 10px 34px rgba(239, 68, 68, 0.8), 0 0 36px rgba(251, 191, 36, 0.8),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+}
+
+.lucky-stop-glow {
+  animation: luckyStopGlow 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lucky-spotlight,
+  .lucky-gold-text,
+  .lucky-progress-fill,
+  .lucky-cta-glow,
+  .lucky-stop-glow {
+    animation: none;
+  }
+  .lucky-ball-slam,
+  .lucky-luck-banner {
+    animation: none;
+  }
+  .lucky-burst-ring,
+  .lucky-tray-flash {
+    display: none;
+  }
+}
+
 .animate-fade-in {
   animation: fadeIn 0.3s ease-out forwards;
 }

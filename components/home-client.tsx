@@ -14,6 +14,7 @@ import { TarotSection } from "@/components/tarot-section"
 import { CompatibilitySection } from "@/components/compatibility-section"
 import { MbtiSection } from "@/components/mbti-section"
 import { DreamSection } from "@/components/dream-section"
+import { LuckyLottoSection } from "@/components/lucky-lotto-section"
 import { BottomNav } from "@/components/bottom-nav"
 import { CosmicBackground } from "@/components/cosmic-background"
 import { ErrorBoundary } from "@/components/error-boundary"
@@ -237,7 +238,7 @@ export function HomeClient({ children }: HomeClientProps) {
         {/* 카테고리 카드를 누르면 이 아래 기본정보/입력 영역으로 부드럽게 이동한다.
             scroll-mt-4: 이동 후 대상 상단에 여백을 두어 제목이 화면 끝에 붙지 않게 한다. */}
         <div ref={categoryDetailRef} id="category-detail" className="scroll-mt-4">
-          {/* 기본정보 + 결과 영역 - 타로/MBTI는 숨김 */}
+          {/* 기본정보 + 결과 영역 - 타로/MBTI/복권는 숨김 */}
           {(activeCategory === 'myungli' || activeCategory === 'daily' || activeCategory === 'compatibility') && (
             <div className="mb-4">
               <ProfileManager
@@ -323,6 +324,13 @@ export function HomeClient({ children }: HomeClientProps) {
 
               {activeCategory === 'dream' && (
                 <DreamSection key={language} />
+              )}
+
+              {activeCategory === 'lotto' && (
+                <LuckyLottoSection
+                  key={language}
+                  selectedProfile={selectedProfile}
+                />
               )}
             </ErrorBoundary>
           </div>
