@@ -39,6 +39,8 @@ const ko: Record<string, string> = {
   'ny2027.band.careful': '주의',
   'ny2027.noProfile.title': '생년월일을 먼저 저장해 주세요',
   'ny2027.noProfile.body': '위에서 생년월일과 태어난 시각을 저장하면 사주를 바탕으로 2027 신년운세를 풀어 드립니다.',
+  'ny2027.banner.title': '2027 정미년 신년운세 보러가기',
+  'ny2027.banner.subtitle': '연간 총운 · 재물·직업·애정·건강 · 1~12월',
 }
 
 const en: Record<string, string> = {
@@ -74,6 +76,8 @@ const en: Record<string, string> = {
   'ny2027.band.careful': 'Careful',
   'ny2027.noProfile.title': 'Save your birth date first',
   'ny2027.noProfile.body': 'Save your birth date and time above, and your 2027 fortune will be read from your own saju chart.',
+  'ny2027.banner.title': 'See your 2027 New Year Fortune',
+  'ny2027.banner.subtitle': 'Yearly outlook · Wealth · Career · Love · Health · Jan–Dec',
 }
 
 const ja: Record<string, string> = {
@@ -109,6 +113,8 @@ const ja: Record<string, string> = {
   'ny2027.band.careful': '注意',
   'ny2027.noProfile.title': '先に生年月日を保存してください',
   'ny2027.noProfile.body': '上で生年月日と出生時刻を保存すると、あなたの四柱推命をもとに2027年の運勢を鑑定します。',
+  'ny2027.banner.title': '2027 丁未年の新年運勢を見る',
+  'ny2027.banner.subtitle': '年間総運・金運・仕事・恋愛・健康・1〜12月',
 }
 
 const zh: Record<string, string> = {
@@ -144,6 +150,8 @@ const zh: Record<string, string> = {
   'ny2027.band.careful': '谨慎',
   'ny2027.noProfile.title': '请先保存出生日期',
   'ny2027.noProfile.body': '在上方保存出生日期与出生时刻，即可依据您的八字解读 2027 年运势。',
+  'ny2027.banner.title': '查看 2027 丁未年新年运势',
+  'ny2027.banner.subtitle': '全年总运 · 财运 · 事业 · 爱情 · 健康 · 1～12月',
 }
 
 const es: Record<string, string> = {
@@ -179,6 +187,8 @@ const es: Record<string, string> = {
   'ny2027.band.careful': 'Cautela',
   'ny2027.noProfile.title': 'Guarda primero tu fecha de nacimiento',
   'ny2027.noProfile.body': 'Guarda arriba tu fecha y hora de nacimiento y leeremos tu fortuna de 2027 a partir de tu propia carta saju.',
+  'ny2027.banner.title': 'Ver tu fortuna de Año Nuevo 2027',
+  'ny2027.banner.subtitle': 'Panorama anual · Dinero · Trabajo · Amor · Salud · Ene–Dic',
 }
 
 const fr: Record<string, string> = {
@@ -214,6 +224,8 @@ const fr: Record<string, string> = {
   'ny2027.band.careful': 'Vigilance',
   'ny2027.noProfile.title': 'Enregistrez d’abord votre date de naissance',
   'ny2027.noProfile.body': 'Enregistrez votre date et heure de naissance ci-dessus : nous lirons votre fortune 2027 à partir de votre propre carte saju.',
+  'ny2027.banner.title': 'Voir votre fortune du Nouvel An 2027',
+  'ny2027.banner.subtitle': 'Bilan annuel · Argent · Travail · Amour · Santé · Janv–Déc',
 }
 
 const de: Record<string, string> = {
@@ -249,6 +261,8 @@ const de: Record<string, string> = {
   'ny2027.band.careful': 'Vorsicht',
   'ny2027.noProfile.title': 'Speichere zuerst dein Geburtsdatum',
   'ny2027.noProfile.body': 'Speichere oben Geburtsdatum und Geburtszeit — dann lesen wir dein Glück für 2027 aus deiner eigenen Saju-Karte.',
+  'ny2027.banner.title': 'Dein Neujahrsglück 2027 ansehen',
+  'ny2027.banner.subtitle': 'Jahresausblick · Geld · Beruf · Liebe · Gesundheit · Jan–Dez',
 }
 
 const pt: Record<string, string> = {
@@ -284,6 +298,8 @@ const pt: Record<string, string> = {
   'ny2027.band.careful': 'Atenção',
   'ny2027.noProfile.title': 'Salve primeiro sua data de nascimento',
   'ny2027.noProfile.body': 'Salve acima a data e a hora de nascimento e leremos sua sorte de 2027 a partir da sua própria carta saju.',
+  'ny2027.banner.title': 'Ver sua fortuna de Ano Novo 2027',
+  'ny2027.banner.subtitle': 'Panorama anual · Dinheiro · Trabalho · Amor · Saúde · Jan–Dez',
 }
 
 const hi: Record<string, string> = {
@@ -319,6 +335,8 @@ const hi: Record<string, string> = {
   'ny2027.band.careful': 'सावधानी',
   'ny2027.noProfile.title': 'पहले अपनी जन्म तिथि सहेजें',
   'ny2027.noProfile.body': 'ऊपर जन्म तिथि और जन्म समय सहेजें, फिर हम आपकी साजू कुंडली से 2027 का भाग्य बताएँगे।',
+  'ny2027.banner.title': '2027 नववर्ष राशिफल देखें',
+  'ny2027.banner.subtitle': 'वार्षिक फल · धन · करियर · प्रेम · स्वास्थ्य · जनवरी–दिसंबर',
 }
 
 const vi: Record<string, string> = {
@@ -354,6 +372,8 @@ const vi: Record<string, string> = {
   'ny2027.band.careful': 'Thận trọng',
   'ny2027.noProfile.title': 'Hãy lưu ngày sinh trước',
   'ny2027.noProfile.body': 'Lưu ngày và giờ sinh ở trên, chúng tôi sẽ luận vận 2027 từ chính lá số saju của bạn.',
+  'ny2027.banner.title': 'Xem vận hạn năm mới 2027',
+  'ny2027.banner.subtitle': 'Tổng quan năm · Tài lộc · Sự nghiệp · Tình duyên · Sức khỏe · Tháng 1–12',
 }
 
 const th: Record<string, string> = {
@@ -389,6 +409,8 @@ const th: Record<string, string> = {
   'ny2027.band.careful': 'ระวัง',
   'ny2027.noProfile.title': 'กรุณาบันทึกวันเกิดก่อน',
   'ny2027.noProfile.body': 'บันทึกวันและเวลาเกิดด้านบน แล้วเราจะทำนายดวงปี 2027 จากผังซาจูของคุณเอง',
+  'ny2027.banner.title': 'ดูดวงปีใหม่ 2027',
+  'ny2027.banner.subtitle': 'ภาพรวมทั้งปี · การเงิน · การงาน · ความรัก · สุขภาพ · ม.ค.–ธ.ค.',
 }
 
 const id: Record<string, string> = {
@@ -424,6 +446,8 @@ const id: Record<string, string> = {
   'ny2027.band.careful': 'Waspada',
   'ny2027.noProfile.title': 'Simpan tanggal lahir dulu',
   'ny2027.noProfile.body': 'Simpan tanggal dan jam lahir di atas, lalu kami bacakan ramalan 2027 dari carta saju Anda sendiri.',
+  'ny2027.banner.title': 'Lihat ramalan Tahun Baru 2027',
+  'ny2027.banner.subtitle': 'Gambaran setahun · Rezeki · Karier · Cinta · Kesehatan · Jan–Des',
 }
 
 const NEW_YEAR_2027: Record<Language, Record<string, string>> = {

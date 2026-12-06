@@ -14,8 +14,11 @@ import { peekFortuneResult } from "@/lib/fortune-cache"
 import { buildSajuSeedKey, formatTodayKey, userProfileToFortuneContext } from "@/lib/fortune"
 import { useResultScroll } from "@/hooks/use-result-scroll"
 import { NewYearFortuneSection } from "./new-year-fortune-section"
+import type { FortuneView } from "./fortune-view-toggle"
 
 interface DailyFortuneSectionProps {
+  /** '오늘 운세' ↔ '2027 신년운세' 전환 상태 — 화면 맨 위 탭이 부모(home-client)에 있다. */
+  view: FortuneView
   profileId?: string
   userCode?: string
   nickname?: string
@@ -31,6 +34,7 @@ interface DailyFortuneSectionProps {
 
 // v3 - uses useLanguage() context, no language prop
 export function DailyFortuneSection({
+  view,
   profileId,
   userCode,
   nickname,
@@ -68,8 +72,6 @@ export function DailyFortuneSection({
   const [name, setName] = useState(initialName)
   const [showResult, setShowResult] = useState(false)
   const [fortuneResults, setFortuneResults] = useState<FortuneResult[]>([])
-  // '오늘 운세' ↔ '2027 신년운세' 전환 (카테고리는 늘리지 않는다)
-  const [view, setView] = useState<'today' | 'year2027'>('today')
 
   // 프로필 미선택 상태 처리 (화면 분기보다 먼저 필요하다)
   const hasProfile =
@@ -188,50 +190,9 @@ export function DailyFortuneSection({
     requestResultScroll()
   }
 
-  // '오늘 운세' | '2027 신년운세' 전환 탭 — 사주·운세 화면 안에서만 움직인다.
-  const viewToggle = (
-    <div
-      role="tablist"
-      aria-label={t('ny2027.title')}
-      className="flex gap-1 rounded-2xl p-1"
-      style={{
-        background: 'rgba(15,23,52,0.55)',
-        border: '1.5px solid rgba(212,175,55,0.42)',
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.06)',
-        backdropFilter: 'blur(8px)',
-      }}
-    >
-      {(['today', 'year2027'] as const).map((id) => {
-        const active = view === id
-        return (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={active}
-            onClick={() => setView(id)}
-            className="flex-1 rounded-xl py-2 text-[12.5px] font-bold transition-all active:scale-[0.98]"
-            style={{
-              background: active
-                ? 'linear-gradient(135deg, rgba(251,191,36,0.96) 0%, rgba(217,119,6,0.96) 100%)'
-                : 'transparent',
-              color: active ? '#1a1206' : '#e6ddf6',
-              boxShadow: active ? '0 4px 14px rgba(251,191,36,0.35), inset 0 1px 0 rgba(255,255,255,0.35)' : 'none',
-              border: active ? '1px solid rgba(255,255,255,0.35)' : '1px solid transparent',
-              transition: 'background 0.18s, color 0.18s, box-shadow 0.18s',
-            }}
-          >
-            {id === 'today' ? t('ny2027.tab.today') : t('ny2027.tab.year')}
-          </button>
-        )
-      })}
-    </div>
-  )
-
   if (view === 'year2027') {
     return (
       <div className="space-y-3">
-        {viewToggle}
         <NewYearFortuneSection
           profileId={profileId}
           userCode={userCode}
@@ -252,7 +213,6 @@ export function DailyFortuneSection({
   if (showResult) {
     return (
       <div ref={resultRef} className="space-y-4 scroll-mt-4">
-        {viewToggle}
         <Button
           variant="ghost"
           onClick={() => setShowResult(false)}
@@ -321,7 +281,6 @@ export function DailyFortuneSection({
   if (!hasProfile) {
     return (
       <div className="space-y-3">
-        {viewToggle}
         <div className="space-y-4 rounded-3xl p-4 pb-3" style={{
           background: 'linear-gradient(180deg, #fefcf8 0%, #faf5ff 50%, #fefcf8 100%)',
         }}>
@@ -338,7 +297,6 @@ export function DailyFortuneSection({
     <div className="space-y-4 rounded-3xl p-6" style={{
       background: 'linear-gradient(180deg, #fefcf8 0%, #faf5ff 50%, #fefcf8 100%)',
     }}>
-      {viewToggle}
       {/* 이름 표시 — DateSelector 박스와 동일 스타일 */}
       <div className="bg-white rounded-xl p-4 shadow-sm border-l-4 border-purple-400">
         <h3 className="font-semibold text-purple-700 mb-1 text-sm">{t('profile.name')}</h3>
