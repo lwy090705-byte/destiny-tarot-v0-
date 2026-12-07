@@ -60,7 +60,7 @@ function weakestElement(chart: SajuChart): Element {
 }
 
 /** 월운 점수: 용신·희신이 오는 달, 원국과 합하는 달을 높게, 충하는 달을 낮게 */
-function monthScore(chart: SajuChart, year: number, month: number): number {
+export function monthScore(chart: SajuChart, year: number, month: number): number {
   const pillar = wolwoonPillar(year, month)
   const stemElement = STEM_ELEMENTS[pillar.stemIndex]
   const branchElement = BRANCH_ELEMENTS[pillar.branchIndex]
@@ -300,6 +300,64 @@ export function buildLifetimeSajuTexts(params: {
   ])
 
   return { early, mid, late }
+}
+
+export type NewYearDomainKey = 'wealth' | 'career' | 'love' | 'health'
+
+/**
+ * 신년운세(연간 4영역) 해설 — 영역별로 짧은 문단을 만든다.
+ * 총평과 달리 원국 소개 문장은 넣지 않아, 네 영역을 나란히 읽어도 군더더기가 없다.
+ * `seed`는 호출부 호환을 위해 받아 두되 문장 선택에는 쓰지 않는다(영역 간 중복 방지).
+ */
+export function buildNewYearDomainTexts(params: {
+  chart: SajuChart
+  year: number
+  language: Language
+  seed: number
+}): Record<NewYearDomainKey, string> {
+  const { chart, language } = params
+  const pack = packFor(language)
+  const categoryOf: Record<NewYearDomainKey, FortuneCategory> = {
+    wealth: 'wealth',
+    career: 'business',
+    love: 'love',
+    health: 'health',
+  }
+
+  const textFor = (key: NewYearDomainKey): string => {
+    const category = categoryOf[key]
+    const element = categoryElement(chart, category)
+    if (key === 'health') {
+      // 건강운은 생활 리듬을 먼저 말하고, 과다한 오행을 달래는 개운 문장을 붙인다.
+      return joinParagraph([
+        pack.category.health,
+        pack.advice[chart.dominantElement] ?? '',
+      ])
+    }
+    const percentLine =
+      element && pack.templates.categoryElementLine
+        ? fill(pack.templates.categoryElementLine, {
+            element: pack.elements[element],
+            percent: chart.elementPercent[element],
+            category: pack.categoryLabels[category],
+          })
+        : ''
+    if (key === 'love') {
+      return joinParagraph([
+        pack.category.love,
+        percentLine,
+        pack.category.relationships,
+      ])
+    }
+    return joinParagraph([pack.category[category], percentLine])
+  }
+
+  return {
+    wealth: textFor('wealth'),
+    career: textFor('career'),
+    love: textFor('love'),
+    health: textFor('health'),
+  }
 }
 
 /** 진단/디버그용 요약 (PR 문서·검증 스크립트에서 사용) */

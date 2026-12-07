@@ -13,8 +13,12 @@ import { loadDailyFortuneBundle } from "@/lib/fortune-daily-bundle"
 import { peekFortuneResult } from "@/lib/fortune-cache"
 import { buildSajuSeedKey, formatTodayKey, userProfileToFortuneContext } from "@/lib/fortune"
 import { useResultScroll } from "@/hooks/use-result-scroll"
+import { NewYearFortuneSection } from "./new-year-fortune-section"
+import type { FortuneView } from "./fortune-view-toggle"
 
 interface DailyFortuneSectionProps {
+  /** '오늘 운세' ↔ '2027 신년운세' 전환 상태 — 화면 맨 위 탭이 부모(home-client)에 있다. */
+  view: FortuneView
   profileId?: string
   userCode?: string
   nickname?: string
@@ -30,6 +34,7 @@ interface DailyFortuneSectionProps {
 
 // v3 - uses useLanguage() context, no language prop
 export function DailyFortuneSection({
+  view,
   profileId,
   userCode,
   nickname,
@@ -67,6 +72,10 @@ export function DailyFortuneSection({
   const [name, setName] = useState(initialName)
   const [showResult, setShowResult] = useState(false)
   const [fortuneResults, setFortuneResults] = useState<FortuneResult[]>([])
+
+  // 프로필 미선택 상태 처리 (화면 분기보다 먼저 필요하다)
+  const hasProfile =
+    !!profileId || initialYear !== 2000 || initialMonth !== 1 || initialDay !== 1 || initialName !== ''
 
   // 프로필 선택 시 날짜 및 시간, 성별, 이름 동기화
   useEffect(() => {
@@ -181,6 +190,26 @@ export function DailyFortuneSection({
     requestResultScroll()
   }
 
+  if (view === 'year2027') {
+    return (
+      <div className="space-y-3">
+        <NewYearFortuneSection
+          profileId={profileId}
+          userCode={userCode}
+          nickname={nickname}
+          hasProfile={hasProfile}
+          birthYear={year}
+          birthMonth={month}
+          birthDay={day}
+          birthHour={hour}
+          gender={gender}
+          name={name}
+          calendarType={calendarType}
+        />
+      </div>
+    )
+  }
+
   if (showResult) {
     return (
       <div ref={resultRef} className="space-y-4 scroll-mt-4">
@@ -249,17 +278,16 @@ export function DailyFortuneSection({
     )
   }
 
-  // 프로필 미선택 상태 처리
-  const hasProfile = initialYear !== 2000 || initialMonth !== 1 || initialDay !== 1 || initialName !== ''
-
   if (!hasProfile) {
     return (
-      <div className="space-y-4 rounded-3xl p-4 pb-3" style={{
-        background: 'linear-gradient(180deg, #fefcf8 0%, #faf5ff 50%, #fefcf8 100%)',
-      }}>
-        <div className="bg-white rounded-xl p-4 shadow-sm border-l-4 border-purple-400 text-center py-8">
-          <p className="text-purple-500 font-semibold mb-1">{t('profile.title')}</p>
-          <p className="text-gray-400 text-sm">{t('profile.emptyList')}</p>
+      <div className="space-y-3">
+        <div className="space-y-4 rounded-3xl p-4 pb-3" style={{
+          background: 'linear-gradient(180deg, #fefcf8 0%, #faf5ff 50%, #fefcf8 100%)',
+        }}>
+          <div className="bg-white rounded-xl p-4 shadow-sm border-l-4 border-purple-400 text-center py-8">
+            <p className="text-purple-500 font-semibold mb-1">{t('profile.title')}</p>
+            <p className="text-gray-400 text-sm">{t('profile.emptyList')}</p>
+          </div>
         </div>
       </div>
     )

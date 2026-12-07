@@ -10,6 +10,8 @@ import { ProfileManager } from "@/components/profile-manager"
 import { CategoryTabs } from "@/components/category-tabs"
 import { MyungliSection } from "@/components/myungli-section"
 import { DailyFortuneSection } from "@/components/daily-fortune"
+import { FortuneViewToggle, type FortuneView } from "@/components/fortune-view-toggle"
+import { NewYear2027Banner } from "@/components/new-year-2027-banner"
 import { TarotSection } from "@/components/tarot-section"
 import { CompatibilitySection } from "@/components/compatibility-section"
 import { MbtiSection } from "@/components/mbti-section"
@@ -43,6 +45,9 @@ export function HomeClient({ children }: HomeClientProps) {
   const [profiles, setProfiles] = useState<UserProfile[]>([])
   const [selectedProfile, setSelectedProfile] = useState<UserProfile | null>(null)
   const [activeCategory, setActiveCategory] = useState<Category>('daily')
+  // 사주·운세 화면 안의 '오늘 운세' ↔ '2027 신년운세' 전환.
+  // 전환 탭이 생년월일 입력/저장 영역보다 위에 있어야 해서 상태를 여기서 들고 있다.
+  const [fortuneView, setFortuneView] = useState<FortuneView>('today')
   // 카테고리 카드를 직접 누른 횟수. 0에서 시작하므로 최초 로드 시에는 스크롤하지 않는다.
   const [categoryScrollCount, setCategoryScrollCount] = useState(0)
   // 사용자가 카테고리 카드를 직접 누른 뒤에만 하단 안내글을 숨긴다.
@@ -151,6 +156,14 @@ export function HomeClient({ children }: HomeClientProps) {
     }
   }, [categoryScrollCount])
 
+  // 홈 상단 신년운세 배너 → 사주·운세 화면의 '2027 신년운세' 탭을 열린 상태로 이동.
+  const handleOpenNewYear2027 = useCallback(() => {
+    setFortuneView('year2027')
+    setActiveCategory('daily')
+    setCategoryScrollCount((count) => count + 1)
+    setHasClickedCategory(true)
+  }, [])
+
   const handleSelectProfile = (profile: UserProfile) => {
     setSelectedProfile(profile)
     setCalendarType(profile.calendarType)
@@ -203,6 +216,11 @@ export function HomeClient({ children }: HomeClientProps) {
           onAnnouncementsClick={() => setShowAnnouncementsView(true)}
         />
 
+        {/* 2027 정미년 신년운세 — 2×3 카테고리 카드 바로 위 황금 배너.
+            누르면 사주·운세 화면의 '2027 신년운세' 탭이 열린 상태로 이동한다.
+            지정일(KST) 이후에는 배너 컴포넌트가 스스로 렌더링을 멈춘다. */}
+        <NewYear2027Banner onOpen={handleOpenNewYear2027} />
+
         {/* 카테고리 선택 — 바깥 흰 박스 대신 은은한 다크 유리 */}
         <div
           className="rounded-3xl p-4 mb-2"
@@ -237,6 +255,13 @@ export function HomeClient({ children }: HomeClientProps) {
         {/* 카테고리 카드를 누르면 이 아래 기본정보/입력 영역으로 부드럽게 이동한다.
             scroll-mt-4: 이동 후 대상 상단에 여백을 두어 제목이 화면 끝에 붙지 않게 한다. */}
         <div ref={categoryDetailRef} id="category-detail" className="scroll-mt-4">
+          {/* 사주·운세 화면 맨 꼭대기의 전환 탭 — 생년월일 입력카드·저장 목록보다 위. */}
+          {activeCategory === 'daily' && (
+            <div className="mb-3">
+              <FortuneViewToggle view={fortuneView} onChange={setFortuneView} />
+            </div>
+          )}
+
           {/* 기본정보 + 결과 영역 - 타로/MBTI는 숨김 */}
           {(activeCategory === 'myungli' || activeCategory === 'daily' || activeCategory === 'compatibility') && (
             <div className="mb-4">
@@ -285,6 +310,7 @@ export function HomeClient({ children }: HomeClientProps) {
               {activeCategory === 'daily' && (
                 <DailyFortuneSection
                   key={`${language}-${selectedProfile?.id ?? 'default'}`}
+                  view={fortuneView}
                   profileId={selectedProfile?.id}
                   userCode={user?.referralCode}
                   nickname={user?.nickname}

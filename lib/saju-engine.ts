@@ -507,8 +507,9 @@ export function wolwoonPillar(
 ): { stemIndex: number; branchIndex: number; hanja: string; korean: string } {
   const safeMonth = Math.min(12, Math.max(1, month))
   const day = 20
-  const { monthIndex } = resolveSajuYearMonth({ year, month: safeMonth, day }, 12)
-  const yearStemIndex = sewoonPillar(year).stemIndex
+  const { monthIndex, sajuYear } = resolveSajuYearMonth({ year, month: safeMonth, day }, 12)
+  // 1~2월의 자/축월은 입춘 전이라 전년도 세운의 천간에서 월간을 끌어낸다(오호둔).
+  const yearStemIndex = sewoonPillar(sajuYear).stemIndex
   const stemIndex = (yearStemIndex * 2 + monthIndex + 2) % 10
   const branchIndex = (monthIndex + 2) % 12
   return {

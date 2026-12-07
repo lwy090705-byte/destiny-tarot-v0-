@@ -415,6 +415,82 @@
   }
 }
 
+/* ── 2027 신년운세 황금 배너: 금빛 쉬머·테두리 글로우·화살표 반짝임 ── */
+@keyframes nyBannerSheen {
+  0%, 14% { background-position: 100% 0; opacity: 0; }
+  26% { opacity: 1; }
+  62% { opacity: 0.85; }
+  82%, 100% { background-position: 0% 0; opacity: 0; }
+}
+
+@keyframes nyBannerRimPulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+@keyframes nyBannerArrowGlow {
+  0%, 100% { box-shadow: 0 3px 10px rgba(251, 191, 36, 0.4), 0 0 0 rgba(251, 191, 36, 0), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+  50% { box-shadow: 0 3px 16px rgba(251, 191, 36, 0.8), 0 0 20px rgba(251, 191, 36, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+}
+
+@keyframes nyBannerGlint {
+  0%, 100% { opacity: 0.15; transform: scale(0.7); }
+  45% { opacity: 1; transform: scale(1.2); }
+}
+
+/* 배너 표면을 대각선으로 지나가는 금빛 빛줄기 (3.9s 주기) */
+.ny-banner-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(108deg, rgba(255, 247, 214, 0) 30%, rgba(255, 247, 214, 0.25) 44%, rgba(255, 255, 255, 0.8) 50%, rgba(255, 247, 214, 0.25) 56%, rgba(255, 247, 214, 0) 70%);
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  animation: nyBannerSheen 3.9s ease-in-out infinite;
+  will-change: background-position, opacity;
+}
+
+/* 테두리 안쪽의 은은한 금빛 글로우 펄스 (4.8s 호흡) */
+.ny-banner-rim-pulse {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 234, 168, 0.5), inset 0 0 16px rgba(251, 191, 36, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  animation: nyBannerRimPulse 4.8s ease-in-out infinite;
+}
+
+/* 우측 › 화살표의 부드러운 발광 */
+.ny-banner-arrow-glow {
+  animation: nyBannerArrowGlow 3s ease-in-out infinite;
+}
+
+/* 화살표 안쪽의 작은 금빛 글린트 */
+.ny-banner-glint {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  font-size: 6.5px;
+  line-height: 1;
+  color: #fffbe8;
+  pointer-events: none;
+  text-shadow: 0 0 5px rgba(255, 255, 255, 0.95);
+  animation: nyBannerGlint 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-banner-sheen,
+  .ny-banner-rim-pulse,
+  .ny-banner-arrow-glow,
+  .ny-banner-glint {
+    animation: none !important;
+  }
+  .ny-banner-sheen { opacity: 0; }
+  .ny-banner-rim-pulse { opacity: 0.5; }
+  .ny-banner-glint { opacity: 0.6; }
+}
+
 /* 가로 스크롤(카드 덱·선택 카드) 금빛 스크롤바 */
 .lux-scroll {
   scrollbar-width: thin;
