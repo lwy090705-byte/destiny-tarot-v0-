@@ -1,5 +1,5 @@
 "use client"
-// v-rebuild-5-fix-import
+// v-rebuild-6-deep-detail
 
 import { useState, useEffect, useMemo, useCallback } from "react"
 import { Button } from "@/components/ui/button"
@@ -9,7 +9,7 @@ import { usePoints } from "@/lib/points-context"
 import { usePremium } from "@/lib/use-premium"
 import { shouldSkipFortunePointCharge } from "@/lib/premium-access"
 import { PointsInsufficientModal } from "./points-insufficient-modal"
-import { loadDailyFortuneBundle } from "@/lib/fortune-daily-bundle"
+import { loadDailyFortuneBundle, type DailyFortuneBundle } from "@/lib/fortune-daily-bundle"
 import { peekFortuneResult } from "@/lib/fortune-cache"
 import { buildSajuSeedKey, formatTodayKey, userProfileToFortuneContext } from "@/lib/fortune"
 import { useResultScroll } from "@/hooks/use-result-scroll"
@@ -30,6 +30,24 @@ interface DailyFortuneSectionProps {
   initialName?: string
   calendarType: 'solar' | 'lunar'
   onCalendarTypeChange: (type: 'solar' | 'lunar') => void
+}
+
+const CARD_STYLE = {
+  background: 'linear-gradient(135deg, #fef3c7 0%, #fef9e7 100%)',
+  border: '1px solid rgba(212, 175, 55, 0.3)',
+  boxShadow: '0 4px 15px rgba(212, 175, 55, 0.1)',
+} as const
+
+const SECTION_STYLE = {
+  background: 'linear-gradient(160deg, #fffdf6 0%, #fef7e4 100%)',
+  border: '1px solid rgba(212, 175, 55, 0.32)',
+  boxShadow: '0 6px 20px rgba(212, 175, 55, 0.12)',
+} as const
+
+const TIME_SLOT_ICON: Record<'morning' | 'afternoon' | 'night', string> = {
+  morning: '🌅',
+  afternoon: '☀️',
+  night: '🌙',
 }
 
 // v3 - uses useLanguage() context, no language prop
@@ -58,7 +76,7 @@ export function DailyFortuneSection({
 
   const getCategoryName = (cat: string) => {
     const map: Record<string, string> = {
-      total: 'fortune.total', wealth: 'fortune.wealth', business: 'fortune.business',
+      total: 'fortune.total', wealth: 'fortune.wealth', business: 'fortune.deep.work',
       love: 'fortune.love', relationships: 'fortune.relationships', health: 'fortune.health',
     }
     return t(map[cat] ?? cat)
@@ -71,7 +89,8 @@ export function DailyFortuneSection({
   const [gender, setGender] = useState(initialGender)
   const [name, setName] = useState(initialName)
   const [showResult, setShowResult] = useState(false)
-  const [fortuneResults, setFortuneResults] = useState<FortuneResult[]>([])
+  const [bundle, setBundle] = useState<DailyFortuneBundle | null>(null)
+  const fortuneResults: FortuneResult[] = bundle?.results ?? []
 
   // 프로필 미선택 상태 처리 (화면 분기보다 먼저 필요하다)
   const hasProfile =
@@ -86,13 +105,13 @@ export function DailyFortuneSection({
     setGender(initialGender)
     setName(initialName)
     setShowResult(false)
-    setFortuneResults([])
+    setBundle(null)
   }, [initialYear, initialMonth, initialDay, initialHour, initialGender, initialName])
   
   // 언어 변경 시 결과 리셋
   useEffect(() => {
     setShowResult(false)
-    setFortuneResults([])
+    setBundle(null)
   }, [language])
 
   const profileSeedInput = useMemo(
@@ -121,8 +140,8 @@ export function DailyFortuneSection({
       profile: profileSeedInput,
       language,
       userCode: userCode ?? null,
-    }).then((results) => {
-      if (!cancelled) setFortuneResults(results)
+    }).then((next) => {
+      if (!cancelled) setBundle(next)
     })
     return () => {
       cancelled = true
@@ -141,10 +160,11 @@ export function DailyFortuneSection({
 
   useEffect(() => {
     let cancelled = false
-    peekFortuneResult<FortuneResult[]>({ seedKey: dailySeedKey, language }).then(
+    // 캐시 키는 번들 로더와 같은 버전 접미사를 쓴다(예전 4영역 캐시 제외).
+    peekFortuneResult<DailyFortuneBundle>({ seedKey: `${dailySeedKey}|deep2`, language }).then(
       (cached) => {
-        if (cancelled || !cached?.length) return
-        setFortuneResults(cached)
+        if (cancelled || !cached?.results?.length) return
+        setBundle(cached)
         setShowResult(true)
       }
     )
@@ -154,12 +174,12 @@ export function DailyFortuneSection({
   }, [dailySeedKey, language])
 
   const handleGetFortune = async () => {
-    const cached = await peekFortuneResult<FortuneResult[]>({
-      seedKey: dailySeedKey,
+    const cached = await peekFortuneResult<DailyFortuneBundle>({
+      seedKey: `${dailySeedKey}|deep2`,
       language,
     })
-    if (cached?.length) {
-      setFortuneResults(cached)
+    if (cached?.results?.length) {
+      setBundle(cached)
       setShowResult(true)
       requestResultScroll()
       return
@@ -180,12 +200,12 @@ export function DailyFortuneSection({
       }
     }
 
-    const results = await loadDailyFortuneBundle({
+    const next = await loadDailyFortuneBundle({
       profile: profileSeedInput,
       language,
       userCode: userCode ?? null,
     })
-    setFortuneResults(results)
+    setBundle(next)
     setShowResult(true)
     requestResultScroll()
   }
@@ -211,8 +231,11 @@ export function DailyFortuneSection({
   }
 
   if (showResult) {
+    const detail = bundle?.detail
+    const totalResult = fortuneResults.find((r) => r.category === 'total') ?? fortuneResults[0]
+
     return (
-      <div ref={resultRef} className="space-y-4 scroll-mt-4">
+      <div ref={resultRef} data-daily-result className="space-y-4 scroll-mt-4">
         <Button
           variant="ghost"
           onClick={() => setShowResult(false)}
@@ -221,51 +244,177 @@ export function DailyFortuneSection({
           {`← ${t('button.back')}`}
         </Button>
 
-        <div className="premium-card rounded-3xl p-7 shadow-xl">
-          <h3 className="text-2xl font-bold text-[#5b21b6] mb-4 text-center">{t('fortune.daily')}</h3>
-          <p className="text-center text-[#7c5cbf] mb-6 text-sm font-medium">
-            {name && <span className="font-bold text-[#5b21b6]">{name} · </span>}
-            {year}{t('date.year')} {month}{t('date.month')} {day}{t('date.day')} ({calendarType === 'lunar' ? t('profile.lunar') : t('profile.solar')})
-          </p>
+        <div className="premium-card space-y-5 rounded-3xl p-5 shadow-xl">
+          <div className="text-center">
+            <h3 className="mb-1 text-2xl font-bold text-[#5b21b6]">{t('fortune.daily')}</h3>
+            <p className="text-sm font-medium text-[#7c5cbf]">
+              {name && <span className="font-bold text-[#5b21b6]">{name} · </span>}
+              {year}{t('date.year')} {month}{t('date.month')} {day}{t('date.day')} ({calendarType === 'lunar' ? t('profile.lunar') : t('profile.solar')})
+            </p>
+          </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {/* 오늘의 기운 — 총운 점수 한눈에 */}
+          {detail && (
+            <div className="rounded-2xl p-4 text-center" style={SECTION_STYLE}>
+              <p className="text-xs font-bold tracking-wide text-[#a16207]">
+                {t('fortune.deep.overallScore')}
+              </p>
+              <p className="mt-1 text-3xl font-extrabold text-[#b45309]">
+                {detail.overallScore}
+                <span className="text-base font-bold text-[#a16207]"> / 10</span>
+              </p>
+              <div className="mt-2 flex items-center justify-center gap-1.5">
+                {Array.from({ length: 10 }).map((_, i) => (
+                  <span
+                    key={i}
+                    className="h-1.5 w-4 rounded-full"
+                    style={{
+                      background: i < detail.overallScore
+                        ? 'linear-gradient(90deg,#f59e0b,#ea580c)'
+                        : 'rgba(180,140,60,0.18)',
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 영역별 풀이 — 총운·재물·직장·애정·대인·건강 */}
+          <div className="space-y-3">
             {fortuneResults.map((result, index) => (
-              <div 
-                key={index} 
-                className="rounded-2xl p-5 transition-all hover:shadow-lg"
-                style={{
-                  background: 'linear-gradient(135deg, #fef3c7 0%, #fef9e7 100%)',
-                  border: '1px solid rgba(212, 175, 55, 0.3)',
-                  boxShadow: '0 4px 15px rgba(212, 175, 55, 0.1)'
-                }}
-              >
-                <div className="mb-3">
-                  <h4 className="font-bold text-[#b8860b] text-sm mb-2">{getCategoryName(result.category)}</h4>
+              <div key={`${result.category}-${index}`} className="rounded-2xl p-4" style={CARD_STYLE}>
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <h4 className="text-sm font-bold text-[#b8860b]">{getCategoryName(result.category)}</h4>
                   <div className="flex items-center gap-1.5">
                     {Array.from({ length: 5 }).map((_, i) => (
                       <div
                         key={i}
-                        className={`w-2 h-2 rounded-full transition-all ${
+                        className={`h-2 w-2 rounded-full transition-all ${
                           i < Math.ceil(result.score / 2) ? 'bg-gradient-to-r from-amber-400 to-orange-500' : 'bg-gray-300'
                         }`}
                       />
                     ))}
-                    <span className="ml-2 text-xs font-semibold text-[#8a6c00]">{result.score}/10</span>
+                    <span className="ml-1 text-xs font-semibold text-[#8a6c00]">{result.score}/10</span>
                   </div>
                 </div>
-                <p className="text-[#6c5a33] leading-relaxed text-sm mb-3 font-medium">{result.description}</p>
-                <div className="flex flex-col gap-1.5 text-xs border-t border-[#d4af37]/20 pt-2">
-                  <span className="text-[#8a6c00]"><strong>{t('fortune.dailyColorStrong')}</strong> {result.luckyColor}</span>
-                  <span className="text-[#8a6c00]"><strong>{t('fortune.dailyNumberStrong')}</strong> {result.luckyNumber}</span>
+                <p className="text-sm font-medium leading-relaxed text-[#6c5a33]">{result.description}</p>
+                {detail?.deep?.[result.category] && (
+                  <div className="mt-2 border-t border-[#d4af37]/25 pt-2">
+                    <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-[#a16207]">
+                      {t('fortune.deep.deep')}
+                    </p>
+                    <p className="text-[13px] leading-relaxed text-[#7a6535]">
+                      {detail.deep[result.category]}
+                    </p>
+                  </div>
+                )}
+                <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#8a6c00]">
+                  <span><strong>{t('fortune.dailyColorStrong')}</strong> {result.luckyColor}</span>
+                  <span><strong>{t('fortune.dailyNumberStrong')}</strong> {result.luckyNumber}</span>
                 </div>
               </div>
             ))}
           </div>
+
+          {/* 시간대별 흐름 */}
+          {detail && (
+            <div className="rounded-2xl p-4" style={SECTION_STYLE}>
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <h4 className="flex items-center gap-1.5 text-sm font-bold text-[#b45309]">
+                  <span aria-hidden>🕰️</span>
+                  {t('fortune.deep.timeFlow')}
+                </h4>
+              </div>
+              <p className="mb-3 text-[11px] text-[#a16207]">{t('fortune.deep.flowHint')}</p>
+              <div className="space-y-3">
+                {detail.timeFlow.map((slot) => (
+                  <div key={slot.id} className="rounded-xl bg-white/70 p-3" style={{ border: '1px solid rgba(212,175,55,0.22)' }}>
+                    <div className="mb-1 flex items-center justify-between">
+                      <span className="flex items-center gap-1.5 text-xs font-bold text-[#8a6c00]">
+                        <span aria-hidden>{TIME_SLOT_ICON[slot.id]}</span>
+                        {t(`fortune.deep.${slot.id}`)}
+                      </span>
+                      <span className="rounded-full bg-[#fde68a] px-2 py-0.5 text-[10px] font-bold text-[#92400e]">
+                        {slot.score}/10
+                      </span>
+                    </div>
+                    <p className="text-[13px] leading-relaxed text-[#6c5a33]">{slot.text}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 핵심 조언 & 피해야 할 행동 */}
+          {detail && (
+            <div className="grid grid-cols-1 gap-3">
+              <div
+                className="rounded-2xl p-4"
+                style={{
+                  background: 'linear-gradient(160deg, #f0fdf4 0%, #ecfdf5 100%)',
+                  border: '1px solid rgba(16, 185, 129, 0.28)',
+                  boxShadow: '0 4px 15px rgba(16, 185, 129, 0.08)',
+                }}
+              >
+                <h4 className="mb-2 flex items-center gap-1.5 text-sm font-bold text-[#047857]">
+                  <span aria-hidden>✅</span>
+                  {t('fortune.deep.advice')}
+                </h4>
+                <p className="text-[13px] leading-relaxed text-[#065f46]">{detail.advice}</p>
+              </div>
+              <div
+                className="rounded-2xl p-4"
+                style={{
+                  background: 'linear-gradient(160deg, #fff1f2 0%, #fef2f2 100%)',
+                  border: '1px solid rgba(244, 63, 94, 0.25)',
+                  boxShadow: '0 4px 15px rgba(244, 63, 94, 0.08)',
+                }}
+              >
+                <h4 className="mb-2 flex items-center gap-1.5 text-sm font-bold text-[#be123c]">
+                  <span aria-hidden>⚠️</span>
+                  {t('fortune.deep.avoid')}
+                </h4>
+                <p className="text-[13px] leading-relaxed text-[#881337]">{detail.avoid}</p>
+              </div>
+            </div>
+          )}
+
+          {/* 오늘의 행운 포인트 */}
+          {detail && totalResult && (
+            <div className="rounded-2xl p-4" style={SECTION_STYLE}>
+              <h4 className="mb-3 flex items-center gap-1.5 text-sm font-bold text-[#b45309]">
+                <span aria-hidden>🍀</span>
+                {t('fortune.deep.lucky')}
+              </h4>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { label: t('fortune.deep.color'), value: totalResult.luckyColor, icon: '🎨' },
+                  { label: t('fortune.deep.number'), value: String(totalResult.luckyNumber), icon: '🔢' },
+                  { label: t('fortune.deep.item'), value: detail.lucky.item, icon: '🎁' },
+                  { label: t('fortune.deep.direction'), value: detail.lucky.direction, icon: '🧭' },
+                ].map((lucky) => (
+                  <div
+                    key={lucky.label}
+                    className="rounded-xl bg-white/75 px-3 py-2.5"
+                    style={{ border: '1px solid rgba(212,175,55,0.24)' }}
+                  >
+                    <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-[#a16207]">
+                      <span aria-hidden>{lucky.icon}</span>
+                      {lucky.label}
+                    </p>
+                    <p className="mt-0.5 text-[13px] font-bold leading-snug text-[#6c5a33] break-words">
+                      {lucky.value}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         <Button
           onClick={handleGetFortune}
-          className="w-full text-white py-6 rounded-2xl text-lg font-bold shadow-lg transition-all hover:shadow-xl active:scale-95"
+          className="w-full rounded-2xl py-6 text-lg font-bold text-white shadow-lg transition-all hover:shadow-xl active:scale-95"
           style={{
             background: 'linear-gradient(135deg, #f59e0b 0%, #f97316 50%, #ea580c 100%)',
             boxShadow: '0 6px 25px rgba(245, 158, 11, 0.4), inset 0 1px 0 rgba(255,255,255,0.2)',
@@ -284,9 +433,9 @@ export function DailyFortuneSection({
         <div className="space-y-4 rounded-3xl p-4 pb-3" style={{
           background: 'linear-gradient(180deg, #fefcf8 0%, #faf5ff 50%, #fefcf8 100%)',
         }}>
-          <div className="bg-white rounded-xl p-4 shadow-sm border-l-4 border-purple-400 text-center py-8">
-            <p className="text-purple-500 font-semibold mb-1">{t('profile.title')}</p>
-            <p className="text-gray-400 text-sm">{t('profile.emptyList')}</p>
+          <div className="rounded-xl border-l-4 border-purple-400 bg-white p-4 py-8 text-center shadow-sm">
+            <p className="mb-1 font-semibold text-purple-500">{t('profile.title')}</p>
+            <p className="text-sm text-gray-400">{t('profile.emptyList')}</p>
           </div>
         </div>
       </div>
@@ -298,55 +447,56 @@ export function DailyFortuneSection({
       background: 'linear-gradient(180deg, #fefcf8 0%, #faf5ff 50%, #fefcf8 100%)',
     }}>
       {/* 이름 표시 — DateSelector 박스와 동일 스타일 */}
-      <div className="bg-white rounded-xl p-4 shadow-sm border-l-4 border-purple-400">
-        <h3 className="font-semibold text-purple-700 mb-1 text-sm">{t('profile.name')}</h3>
-        <p className="text-[#2d1b4e] font-bold text-base">{name || t('profile.emptyList')}</p>
+      <div className="rounded-xl border-l-4 border-purple-400 bg-white p-4 shadow-sm">
+        <h3 className="mb-1 text-sm font-semibold text-purple-700">{t('profile.name')}</h3>
+        <p className="text-base font-bold text-[#2d1b4e]">{name || t('profile.emptyList')}</p>
       </div>
 
       {/* 생년월일 읽기 전용 표시 — DateSelector 박스와 동일 스타일 */}
-      <div className="bg-white rounded-xl p-4 shadow-sm border-l-4 border-purple-400">
-        <h3 className="font-semibold text-purple-700 mb-3 text-sm">{t('date.select')}</h3>
+      <div className="rounded-xl border-l-4 border-purple-400 bg-white p-4 shadow-sm">
+        <h3 className="mb-3 text-sm font-semibold text-purple-700">{t('date.select')}</h3>
         <div className="grid grid-cols-3 gap-3">
           <div>
-            <p className="text-gray-500 text-xs mb-1">{t('date.year')}</p>
-            <div className="h-10 bg-gray-50 rounded-xl flex items-center px-3 text-[#2d1b4e] font-semibold text-sm"
+            <p className="mb-1 text-xs text-gray-500">{t('date.year')}</p>
+            <div className="flex h-10 items-center rounded-xl bg-gray-50 px-3 text-sm font-semibold text-[#2d1b4e]"
               style={{ border: '1.5px solid #e5d4b8' }}>
               {year}
             </div>
           </div>
           <div>
-            <p className="text-gray-500 text-xs mb-1">{t('date.month')}</p>
-            <div className="h-10 bg-gray-50 rounded-xl flex items-center px-3 text-[#2d1b4e] font-semibold text-sm"
+            <p className="mb-1 text-xs text-gray-500">{t('date.month')}</p>
+            <div className="flex h-10 items-center rounded-xl bg-gray-50 px-3 text-sm font-semibold text-[#2d1b4e]"
               style={{ border: '1.5px solid #e5d4b8' }}>
               {String(month).padStart(2, '0')}
             </div>
           </div>
           <div>
-            <p className="text-gray-500 text-xs mb-1">{t('date.day')}</p>
-            <div className="h-10 bg-gray-50 rounded-xl flex items-center px-3 text-[#2d1b4e] font-semibold text-sm"
+            <p className="mb-1 text-xs text-gray-500">{t('date.day')}</p>
+            <div className="flex h-10 items-center rounded-xl bg-gray-50 px-3 text-sm font-semibold text-[#2d1b4e]"
               style={{ border: '1.5px solid #e5d4b8' }}>
               {String(day).padStart(2, '0')}
             </div>
           </div>
         </div>
         <div className="mt-2 flex items-center gap-2">
-          <span className="text-xs text-purple-500 font-medium px-2 py-0.5 rounded-full"
+          <span className="rounded-full px-2 py-0.5 text-xs font-medium text-purple-500"
             style={{ background: '#f3e8ff', border: '1px solid #d8b4fe' }}>
             {calendarType === 'lunar' ? t('profile.lunar') : t('profile.solar')}
           </span>
           {hour !== undefined && (
-            <span className="text-xs text-purple-500 font-medium px-2 py-0.5 rounded-full"
+            <span className="rounded-full px-2 py-0.5 text-xs font-medium text-purple-500"
               style={{ background: '#f3e8ff', border: '1px solid #d8b4fe' }}>
               {String(hour).padStart(2, '0')}:00
             </span>
           )}
-          <span className="text-xs text-gray-400 ml-auto">{t('profile.readOnly')}</span>
+          <span className="ml-auto text-xs text-gray-400">{t('profile.readOnly')}</span>
         </div>
       </div>
 
       <Button
+        data-daily-cta
         onClick={handleGetFortune}
-        className="w-full text-white py-6 rounded-2xl text-lg font-bold shadow-lg transition-all hover:shadow-xl active:scale-95"
+        className="w-full rounded-2xl py-6 text-lg font-bold text-white shadow-lg transition-all hover:shadow-xl active:scale-95"
         style={{
           background: 'linear-gradient(135deg, #f59e0b 0%, #f97316 50%, #ea580c 100%)',
           boxShadow: '0 6px 25px rgba(245, 158, 11, 0.4), inset 0 1px 0 rgba(255,255,255,0.2)',

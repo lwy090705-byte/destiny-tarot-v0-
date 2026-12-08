@@ -11,13 +11,30 @@ import {
   generateTarotReading,
   tarotMessageIndex,
   getTarotMessage,
+  getCardName,
 } from '@/lib/tarot'
+import { buildCardDetail, buildSpreadDetail, type TarotDetailBlock, type TarotSpreadDetail } from '@/lib/tarot-deep'
 import type { TarotReading } from '@/lib/types'
+
+export type TarotCardInterpretation = {
+  position: string
+  message: string
+  detail: TarotDetailBlock
+}
 
 export type TarotCachedPayload = {
   reading: TarotReading
-  cardInterpretations: { position: string; message: string }[]
+  cardInterpretations: TarotCardInterpretation[]
+  /** 1장 뽑기: 그 카드의 심층 리딩 / 3장 뽑기: 세 장을 묶은 종합 리딩 */
+  overall: TarotDetailBlock
+  /** 3장 뽑기에서만 채워진다(과거→현재→미래 흐름 포함). */
+  spread?: TarotSpreadDetail
 }
+
+/**
+ * 심층 리딩 필드가 없는 예전 캐시를 재사용하지 않도록 캐시 키에 버전을 붙인다.
+ */
+const TAROT_CACHE_VERSION = '|deep2'
 
 export function resolveTarotPeriod(
   mode: 'one' | 'three',
@@ -62,9 +79,9 @@ export async function loadTarotReading(params: {
     wishText: params.wishText,
   })
 
-  return getOrCreateFortuneResult(
+  return getOrCreateFortuneResult<TarotCachedPayload>(
     {
-      seedKey,
+      seedKey: `${seedKey}${TAROT_CACHE_VERSION}`,
       userCode: params.userCode,
       profileId: params.profile.profileId ?? null,
       fortuneType: 'tarot',
@@ -81,26 +98,62 @@ export async function loadTarotReading(params: {
         seedNumber
       )
 
-      const cardInterpretations =
-        params.mode === 'three'
-          ? params.cardIds.map((cardId, idx) => {
-              const msgIndex = tarotMessageIndex(
-                cardId,
-                idx,
-                seedNumber
-              )
-              return {
-                position: params.positionLabels?.[idx] ?? String(idx + 1),
-                message: getTarotMessage(
-                  params.language,
-                  params.tarotKind,
-                  msgIndex
-                ),
-              }
-            })
-          : []
+      // 세 장의 문장이 서로 겹치면 리딩이 반복되어 보이므로, 이미 쓴 문장 인덱스는 피해서 고른다.
+      const usedMessageIndexes = new Set<number>()
+      const cardInterpretations: TarotCardInterpretation[] = params.cardIds.map((cardId, idx) => {
+        let msgIndex = tarotMessageIndex(cardId, idx, seedNumber)
+        let guard = 0
+        while (usedMessageIndexes.has(msgIndex) && guard < 8) {
+          msgIndex = (msgIndex + 1) % 8
+          guard += 1
+        }
+        usedMessageIndexes.add(msgIndex)
+        return {
+          position: params.positionLabels?.[idx] ?? String(idx + 1),
+          message: getTarotMessage(params.language, params.tarotKind, msgIndex),
+          detail: buildCardDetail({
+            language: params.language,
+            cardName: getCardName(cardId, params.language),
+            seed: seedNumber,
+            offset: idx + 1,
+          }),
+        }
+      })
 
-      return { reading, cardInterpretations }
+      if (params.mode === 'three') {
+        const spread = buildSpreadDetail({
+          language: params.language,
+          seed: seedNumber,
+          cardNames: [
+            getCardName(params.cardIds[0], params.language),
+            getCardName(params.cardIds[1], params.language),
+            getCardName(params.cardIds[2], params.language),
+          ],
+          positionLabels: [
+            params.positionLabels?.[0] ?? '1',
+            params.positionLabels?.[1] ?? '2',
+            params.positionLabels?.[2] ?? '3',
+          ],
+        })
+
+        return {
+          reading,
+          cardInterpretations,
+          overall: {
+            core: spread.core,
+            advice: spread.advice,
+            caution: spread.caution,
+            keywords: spread.keywords,
+          },
+          spread,
+        }
+      }
+
+      return {
+        reading,
+        cardInterpretations,
+        overall: cardInterpretations[0].detail,
+      }
     }
   )
 }

@@ -84,6 +84,7 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
         return (
           <button
             key={cat.id}
+            data-category={cat.id}
             onClick={() => onCategoryChange(cat.id)}
             className="group relative h-full w-full overflow-hidden rounded-[20px] transition-all duration-300 active:scale-[0.97]"
             aria-pressed={isActive}

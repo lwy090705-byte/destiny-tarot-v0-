@@ -1,12 +1,15 @@
 
 "use client"
 
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, useRef, useCallback } from "react"
 import type { CSSProperties } from "react"
+import { createPortal } from "react-dom"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
+import { Volume2, VolumeX } from "lucide-react"
 import { tarotCards } from "@/lib/tarot"
 import { loadTarotReading, type TarotCachedPayload } from "@/lib/fortune-tarot-bundle"
+import type { TarotDetailBlock, TarotSpreadDetail } from "@/lib/tarot-deep"
 import { userProfileToFortuneContext } from "@/lib/fortune"
 import type { UserProfile } from "@/lib/types"
 import { useLanguage } from "@/lib/language-context"
@@ -26,7 +29,103 @@ interface TarotSectionProps {
   nickname?: string
 }
 
-// v10-rebuild-trigger
+/** 카드 한 장이 중앙에서 열리는 연출 단계 */
+type RevealPhase = 'from-deck' | 'center' | 'flip' | 'settle'
+
+type RevealState = {
+  cardId: number
+  slotIndex: number
+  phase: RevealPhase
+  from: { cx: number; cy: number; w: number }
+  to?: { cx: number; cy: number; w: number }
+}
+
+/** 중앙에 크게 서는 카드의 기준 크기(px) — 화면 폭이 좁아도 넘치지 않게 106px */
+const REVEAL_CARD_W = 106
+const REVEAL_CARD_H = 159
+
+/** 보너스 룰렛과 같은 효과음 설정 키를 공유해 앱의 소리 ON/OFF를 그대로 존중한다. */
+const SOUND_MUTE_KEY = 'destiny-bonus-roulette-muted'
+
+const GOLD_TEXT = '#f7e7a8'
+const GLASS_PANEL: CSSProperties = {
+  background: 'linear-gradient(160deg, rgba(19,28,74,0.78) 0%, rgba(8,12,38,0.86) 100%)',
+  border: '1.5px solid rgba(212,175,55,0.5)',
+  boxShadow: '0 12px 34px rgba(2,6,24,0.55), inset 0 1px 0 rgba(255,255,255,0.12)',
+  backdropFilter: 'blur(12px)',
+}
+
+function DeepRow({ icon, label, text, tone = 'gold' }: { icon: string; label: string; text: string; tone?: 'gold' | 'warn' | 'calm' }) {
+  const accent = tone === 'warn' ? 'rgba(248,113,113,0.85)' : tone === 'calm' ? 'rgba(125,211,252,0.8)' : 'rgba(212,175,55,0.75)'
+  return (
+    <div
+      className="rounded-xl p-3"
+      style={{ background: 'rgba(255,255,255,0.05)', borderLeft: `3px solid ${accent}` }}
+    >
+      <p className="mb-1 flex items-center gap-1.5 text-[11px] font-bold tracking-wide" style={{ color: GOLD_TEXT }}>
+        <span aria-hidden>{icon}</span>
+        {label}
+      </p>
+      <p className="text-[13px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.88)' }}>
+        {text}
+      </p>
+    </div>
+  )
+}
+
+function KeywordChips({ keywords, label }: { keywords: string[]; label: string }) {
+  if (!keywords?.length) return null
+  return (
+    <div className="mt-3">
+      <p className="mb-1.5 text-[11px] font-bold tracking-wide" style={{ color: GOLD_TEXT }}>
+        {label}
+      </p>
+      <div className="flex flex-wrap gap-1.5">
+        {keywords.map((keyword) => (
+          <span
+            key={keyword}
+            className="rounded-full px-2.5 py-1 text-[11px] font-semibold"
+            style={{
+              background: 'rgba(212,175,55,0.16)',
+              border: '1px solid rgba(212,175,55,0.45)',
+              color: '#ffe9a8',
+            }}
+          >
+            {keyword}
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** 카드 한 장의 심층 리딩 블록 (핵심 메시지 · 조언 · 주의 · 키워드) */
+function DeepDetailBlock({ detail }: { detail: TarotDetailBlock }) {
+  const { t } = useLanguage()
+  return (
+    <div className="space-y-2.5">
+      <div
+        className="rounded-xl p-4"
+        style={{
+          background: 'linear-gradient(160deg, rgba(212,175,55,0.16) 0%, rgba(212,175,55,0.05) 100%)',
+          border: '1px solid rgba(212,175,55,0.45)',
+        }}
+      >
+        <p className="mb-1 flex items-center gap-1.5 text-[11px] font-bold tracking-wide" style={{ color: GOLD_TEXT }}>
+          <span aria-hidden>✨</span>
+          {t('tarot.deep.core')}
+        </p>
+        <p className="text-[13.5px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.92)' }}>
+          {detail.core}
+        </p>
+      </div>
+      <DeepRow icon="🧭" label={t('tarot.deep.advice')} text={detail.advice} />
+      <DeepRow icon="⚠️" label={t('tarot.deep.caution')} text={detail.caution} tone="warn" />
+      <KeywordChips keywords={detail.keywords} label={t('tarot.deep.keywords')} />
+    </div>
+  )
+}
+
 export function TarotSection({ selectedProfile, userCode, nickname }: TarotSectionProps) {
   const { language, t } = useLanguage()
   const { deductPoints, hasEnoughPoints } = usePoints()
@@ -40,6 +139,12 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
   const [showResult, setShowResult] = useState(false)
   const [showPointsModal, setShowPointsModal] = useState(false)
   const [tarotPayload, setTarotPayload] = useState<TarotCachedPayload | null>(null)
+  const [reveal, setReveal] = useState<RevealState | null>(null)
+  const [allOpen, setAllOpen] = useState(false)
+  const [muted, setMuted] = useState(false)
+  const [loading, setLoading] = useState(false)
+  // 연출 오버레이는 화면 전체를 덮어야 하므로 body로 포털 렌더링한다.
+  const [portalReady, setPortalReady] = useState(false)
   const { points } = usePoints()
   // 리딩 결과가 새로 렌더링된 직후에만 결과 영역으로 이동한다(최초 진입 시에는 이동하지 않음).
   const { targetRef: resultRef, requestScroll: requestResultScroll } = useResultScroll()
@@ -50,10 +155,14 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
     useResultScroll<HTMLDivElement>()
   const { targetRef: cardGridRef, requestScroll: requestCardGridScroll } =
     useResultScroll<HTMLDivElement>()
-  // 결과 보기 버튼은 하단 네비게이션 바에 가리지 않도록 화면 중앙 부근에 맞춰 준다.
-  // (scroll-mb-28 여백만큼 버튼이 중앙보다 살짝 위에 놓여 하단바와 겹치지 않는다.)
-  const { targetRef: revealRef, requestScroll: requestRevealScroll } =
-    useResultScroll<HTMLDivElement>({ block: "center" })
+
+  // 카드가 안착할 슬롯(결과 영역)의 위치를 재기 위한 참조
+  const slotRefs = useRef<Array<HTMLDivElement | null>>([])
+  const overlayCardRef = useRef<HTMLDivElement | null>(null)
+  const timersRef = useRef<number[]>([])
+  const audioCtxRef = useRef<AudioContext | null>(null)
+  const mutedRef = useRef(false)
+  const revealLockRef = useRef(false)
 
   const profileSeed = useMemo(() => {
     if (selectedProfile) {
@@ -80,11 +189,133 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
     setTarotMode(null)
     setTarotType(null)
     setTarotPayload(null)
+    setReveal(null)
+    setAllOpen(false)
   }, [language])
+
+  useEffect(() => {
+    setPortalReady(true)
+  }, [])
+
+  useEffect(() => {
+    mutedRef.current = muted
+  }, [muted])
+
+  // 저장된 효과음 설정을 읽어 온다.
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(SOUND_MUTE_KEY) === '1') setMuted(true)
+    } catch {
+      /* localStorage 미지원 환경 무시 */
+    }
+  }, [])
+
+  // 화면을 떠날 때 남은 타이머와 오디오 컨텍스트 정리
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((id) => window.clearTimeout(id))
+      timersRef.current = []
+      const ctx = audioCtxRef.current
+      if (ctx) {
+        void ctx.close().catch(() => undefined)
+        audioCtxRef.current = null
+      }
+    }
+  }, [])
+
+  const ensureAudio = useCallback((): AudioContext | null => {
+    if (typeof window === 'undefined') return null
+    if (!audioCtxRef.current) {
+      const Ctor =
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+      if (!Ctor) return null
+      try {
+        audioCtxRef.current = new Ctor()
+      } catch {
+        return null
+      }
+    }
+    const ctx = audioCtxRef.current
+    if (ctx && ctx.state === 'suspended') {
+      void ctx.resume().catch(() => undefined)
+    }
+    return ctx
+  }, [])
+
+  /** 웅장한 카드 오픈 효과음 — 낮은 공명 + 상승하는 종소리 + 반짝임 (외부 파일 없이 Web Audio만 사용) */
+  const playCardOpen = useCallback(() => {
+    if (mutedRef.current) return
+    const ctx = ensureAudio()
+    if (!ctx || ctx.state !== 'running') return
+    const now = ctx.currentTime
+
+    // 1) 낮은 공명: 카드가 열리며 울리는 바닥 울림
+    const drone = ctx.createOscillator()
+    const droneGain = ctx.createGain()
+    drone.type = 'sine'
+    drone.frequency.setValueAtTime(110, now)
+    drone.frequency.exponentialRampToValueAtTime(220, now + 0.9)
+    droneGain.gain.setValueAtTime(0.0001, now)
+    droneGain.gain.exponentialRampToValueAtTime(0.07, now + 0.22)
+    droneGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.5)
+    drone.connect(droneGain)
+    droneGain.connect(ctx.destination)
+    drone.start(now)
+    drone.stop(now + 1.6)
+
+    // 2) 상승하는 종소리 아르페지오: 금빛이 퍼지는 느낌
+    const notes = [392, 523.25, 659.25, 987.77, 1318.51]
+    notes.forEach((freq, i) => {
+      const at = now + 0.42 + i * 0.075
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = 'triangle'
+      osc.frequency.setValueAtTime(freq, at)
+      gain.gain.setValueAtTime(0.0001, at)
+      gain.gain.exponentialRampToValueAtTime(0.062, at + 0.02)
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + (i === notes.length - 1 ? 1.1 : 0.55))
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.start(at)
+      osc.stop(at + 1.2)
+    })
+
+    // 3) 반짝임: 아주 높은 짧은 빛가루
+    for (let i = 0; i < 3; i++) {
+      const at = now + 0.75 + i * 0.13
+      const shimmer = ctx.createOscillator()
+      const shimmerGain = ctx.createGain()
+      shimmer.type = 'sine'
+      shimmer.frequency.setValueAtTime(2093 + i * 220, at)
+      shimmerGain.gain.setValueAtTime(0.0001, at)
+      shimmerGain.gain.exponentialRampToValueAtTime(0.025, at + 0.02)
+      shimmerGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.45)
+      shimmer.connect(shimmerGain)
+      shimmerGain.connect(ctx.destination)
+      shimmer.start(at)
+      shimmer.stop(at + 0.5)
+    }
+  }, [ensureAudio])
+
+  const toggleMuted = () => {
+    const next = !muted
+    setMuted(next)
+    mutedRef.current = next
+    try {
+      window.localStorage.setItem(SOUND_MUTE_KEY, next ? '1' : '0')
+    } catch {
+      /* 저장 실패는 무시 */
+    }
+    if (!next) {
+      ensureAudio()
+      playCardOpen()
+    }
+  }
 
   const requiredCount = tarotMode === 'one' ? 1 : tarotMode === 'three' ? 3 : 0
 
-  const cards = [...tarotCards].sort(() => Math.random() - 0.5)
+  const cards = useMemo(() => [...tarotCards].sort(() => Math.random() - 0.5), [tarotType, tarotMode])
 
   const tarotCategoryButtons = useMemo(() => {
     const ids: TarotType[] = ['love', 'wealth', 'career', 'health']
@@ -202,6 +433,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
     setTarotType(type)
     setTarotMode(null)
     setSelectedCards([])
+    setAllOpen(false)
     requestTarotModeScroll()
   }
 
@@ -209,25 +441,21 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
   const handleModeSelect = (mode: 'one' | 'three') => {
     setTarotMode(mode)
     setSelectedCards([])
+    setAllOpen(false)
     requestCardGridScroll()
   }
 
-  const handleCardClick = (card: typeof tarotCards[0]) => {
-    const already = selectedCards.find(c => c.id === card.id)
-    if (already) {
-      setSelectedCards(selectedCards.filter(c => c.id !== card.id))
-    } else if (selectedCards.length < requiredCount) {
-      const nextCards = [...selectedCards, card]
-      setSelectedCards(nextCards)
-      // 카드 선택이 모두 끝나면 아래 결과 보기 버튼이 보이도록 이동한다.
-      if (nextCards.length === requiredCount) {
-        requestRevealScroll()
-      }
+  const getPositionLabel = (index: number): string => {
+    if (tarotMode === 'three') {
+      const labels = [t('tarot.past'), t('tarot.present'), t('tarot.future')]
+      return labels[index] || String(index + 1)
     }
+    return t('tarot.card')
   }
 
-  const handleReveal = async () => {
-    if (!tarotType || !tarotMode || selectedCards.length < requiredCount) return
+  /** 리딩을 열어 결과 화면으로 넘어간다(포인트 차감은 이 시점). */
+  const openReading = useCallback(async (cardsForReading: typeof tarotCards) => {
+    if (!tarotType || !tarotMode || cardsForReading.length < requiredCount) return
 
     if (!skipPointCharge) {
       if (!hasEnoughPoints(ANALYSIS_COST)) {
@@ -244,47 +472,159 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
       }
     }
 
+    setLoading(true)
     const positionLabels =
       tarotMode === 'three'
         ? [t('tarot.past'), t('tarot.present'), t('tarot.future')]
         : []
 
-    const payload = await loadTarotReading({
-      profile: profileSeed,
-      tarotKind: tarotType,
-      cardIds: selectedCards.map((c) => c.id),
-      mode: tarotMode,
-      language,
-      userCode: userCode ?? null,
-      positionLabels,
+    try {
+      const payload = await loadTarotReading({
+        profile: profileSeed,
+        tarotKind: tarotType,
+        cardIds: cardsForReading.map((c) => c.id),
+        mode: tarotMode,
+        language,
+        userCode: userCode ?? null,
+        positionLabels,
+      })
+
+      setTarotPayload(payload)
+      setShowResult(true)
+      requestResultScroll()
+    } finally {
+      setLoading(false)
+    }
+  }, [
+    tarotType,
+    tarotMode,
+    requiredCount,
+    skipPointCharge,
+    hasEnoughPoints,
+    deductPoints,
+    ANALYSIS_COST,
+    profileSeed,
+    language,
+    userCode,
+    t,
+    requestResultScroll,
+  ])
+
+  /** 카드가 슬롯에 안착한 뒤 처리: 마지막 장이면 리딩을 열거나 황금빛 하이라이트를 켠다. */
+  const finishReveal = useCallback((card: typeof tarotCards[0]) => {
+    const next = [...selectedCards, card]
+    setSelectedCards(next)
+    setReveal(null)
+    revealLockRef.current = false
+
+    if (tarotMode && next.length === requiredCount) {
+      setAllOpen(true)
+      // 세 장이 모두 열리면 황금빛 하이라이트를 잠깐 보여 준 뒤 종합 리딩이 열린다.
+      const openTimer = window.setTimeout(() => {
+        void openReading(next)
+      }, tarotMode === 'three' ? 950 : 280)
+      timersRef.current.push(openTimer)
+    }
+  }, [selectedCards, tarotMode, requiredCount, openReading])
+
+  /** 카드 선택 → 중앙 확대 · 3D 뒤집기 · 슬롯 안착 연출 */
+  const startReveal = (card: typeof tarotCards[0], deckEl: HTMLElement) => {
+    if (revealLockRef.current) return
+    if (!tarotMode) return
+    const already = selectedCards.find((c) => c.id === card.id)
+    if (already) return
+    if (selectedCards.length >= requiredCount) return
+
+    const reduceMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+
+    const slotIndex = selectedCards.length
+    const rect = deckEl.getBoundingClientRect()
+    const viewportH = typeof window !== 'undefined' ? window.innerHeight : 844
+    const speed = reduceMotion ? 0.45 : 1
+
+    revealLockRef.current = true
+    ensureAudio()
+    setReveal({
+      cardId: card.id,
+      slotIndex,
+      phase: 'from-deck',
+      from: {
+        cx: rect.left + rect.width / 2,
+        cy: rect.top + rect.height / 2,
+        w: rect.width,
+      },
     })
 
-    setTarotPayload(payload)
-    setShowResult(true)
-    requestResultScroll()
+    const push = (fn: () => void, ms: number) => {
+      timersRef.current.push(window.setTimeout(fn, ms))
+    }
+
+    // 1) 덱에서 중앙으로 솟아오르기
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        setReveal((prev) => (prev ? { ...prev, phase: 'center' } : prev))
+      })
+    })
+
+    // 2) 3D Y축 뒤집기 + 효과음
+    push(() => {
+      setReveal((prev) => (prev ? { ...prev, phase: 'flip' } : prev))
+      playCardOpen()
+    }, 500 * speed)
+
+    // 3) 결과 영역 슬롯으로 축소되어 안착
+    push(() => {
+      const target = slotRefs.current[slotIndex]?.getBoundingClientRect()
+      setReveal((prev) => {
+        if (!prev) return prev
+        if (!target || target.width === 0) return { ...prev, phase: 'settle' }
+        return {
+          ...prev,
+          phase: 'settle',
+          to: {
+            cx: target.left + target.width / 2,
+            // 슬롯이 화면 밖으로 밀려 있으면 보이는 영역 안으로 목적지를 당긴다.
+            cy: Math.min(Math.max(target.top + target.height / 2, 120), viewportH - 120),
+            w: target.width,
+          },
+        }
+      })
+    }, 1750 * speed)
+
+    // 4) 슬롯에 카드 두기
+    push(() => finishReveal(card), 2450 * speed)
+  }
+
+  const handleCardClick = (card: typeof tarotCards[0], deckEl: HTMLElement) => {
+    startReveal(card, deckEl)
   }
 
   const handleReset = () => {
     setSelectedCards([])
     setShowResult(false)
     setTarotPayload(null)
+    setAllOpen(false)
+    setReveal(null)
   }
 
-  const getPositionLabel = (index: number): string => {
-    if (tarotMode === 'three') {
-      const labels = [t('tarot.past'), t('tarot.present'), t('tarot.future')]
-      return labels[index] || String(index + 1)
-    }
-    return t('tarot.card')
+  /** 뽑은 카드를 지우고 덱으로 돌아간다(연출 도중에는 무시). */
+  const handleRepick = () => {
+    if (revealLockRef.current) return
+    setSelectedCards([])
+    setAllOpen(false)
   }
 
   // 리딩 결과 화면
   if (showResult && tarotPayload) {
     const reading = tarotPayload.reading
     const cardInterpretations = tarotPayload.cardInterpretations
+    const spread: TarotSpreadDetail | undefined = tarotPayload.spread
+    const isThree = tarotMode === 'three'
 
     return (
-      <div ref={resultRef} className="space-y-4 scroll-mt-4">
+      <div ref={resultRef} data-tarot-result className="space-y-4 scroll-mt-4">
         <Button
           variant="ghost"
           onClick={handleReset}
@@ -293,88 +633,148 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
           {`← ${t('button.back')}`}
         </Button>
 
-        <div
-          className="space-y-5 rounded-2xl p-5"
-          style={{
-            background: 'linear-gradient(160deg, rgba(19,28,74,0.78) 0%, rgba(8,12,38,0.86) 100%)',
-            border: '1.5px solid rgba(212,175,55,0.55)',
-            boxShadow: '0 12px 34px rgba(2,6,24,0.55), inset 0 1px 0 rgba(255,255,255,0.12)',
-            backdropFilter: 'blur(12px)',
-          }}
-        >
+        <div className="space-y-5 rounded-2xl p-5" style={GLASS_PANEL}>
           <h3 className="lux-gold-text text-center text-xl font-extrabold">
             {t('tarot.yourReading')}
           </h3>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className={`grid gap-3 ${isThree ? 'grid-cols-3' : 'mx-auto max-w-[140px] grid-cols-1'}`}>
             {selectedCards.map((card, index) => (
               <div
                 key={`${card.id}-${index}`}
-                className="rounded-xl p-3 text-center"
+                className="rounded-xl p-2.5 text-center"
                 style={{
                   background: 'rgba(255,255,255,0.05)',
                   border: '1px solid rgba(212,175,55,0.28)',
                 }}
               >
                 <div
-                  className="relative mx-auto mb-2 h-24 w-16 overflow-hidden rounded-lg"
-                  style={{ boxShadow: '0 4px 16px rgba(2,6,24,0.6), 0 0 0 1px rgba(212,175,55,0.45)' }}
+                  className="relative mx-auto mb-2 overflow-hidden rounded-lg"
+                  style={{
+                    width: isThree ? 56 : 84,
+                    height: isThree ? 84 : 126,
+                    boxShadow: '0 4px 16px rgba(2,6,24,0.6), 0 0 0 1px rgba(212,175,55,0.45)',
+                  }}
                 >
                   <Image
                     src={getCardImagePath(card.id)}
                     alt={getCardName(card.id, language)}
                     fill
                     className="object-cover"
-                    sizes="64px"
+                    sizes={isThree ? '56px' : '84px'}
                   />
                 </div>
-                <p className="mb-1 text-xs font-bold" style={{ color: '#f7e7a8' }}>
+                <p className="mb-0.5 text-[11px] font-bold" style={{ color: GOLD_TEXT }}>
                   {getPositionLabel(index)}
                 </p>
-                <p className="text-xs font-medium" style={{ color: 'rgba(255,255,255,0.9)' }}>
+                <p className="text-[11px] font-medium leading-tight" style={{ color: 'rgba(255,255,255,0.9)' }}>
                   {getCardName(card.id, language)}
                 </p>
               </div>
             ))}
           </div>
 
-          {/* 세 장 뽑기일 때: 각 카드별 해석 */}
-          {tarotMode === 'three' && cardInterpretations.length > 0 ? (
-            <div className="space-y-3">
-              {cardInterpretations.map((interp, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-xl p-4"
-                  style={{
-                    background: 'rgba(255,255,255,0.05)',
-                    borderLeft: '3px solid rgba(212,175,55,0.7)',
-                  }}
-                >
-                  <h4 className="mb-1 text-sm font-bold" style={{ color: '#f7e7a8' }}>
-                    {interp.position}
-                  </h4>
-                  <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.88)' }}>
-                    {interp.message}
+          {isThree && spread ? (
+            <>
+              {/* 종합 리딩 — 세 장이 모두 열린 뒤 황금빛으로 강조 */}
+              <div
+                className="space-y-3 rounded-xl p-4"
+                style={{
+                  background: 'linear-gradient(160deg, rgba(212,175,55,0.20) 0%, rgba(212,175,55,0.06) 100%)',
+                  border: '1px solid rgba(251,191,36,0.6)',
+                  boxShadow: '0 0 22px rgba(212,175,55,0.22), inset 0 1px 0 rgba(255,255,255,0.14)',
+                }}
+              >
+                <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wide" style={{ color: GOLD_TEXT }}>
+                  <span aria-hidden>👑</span>
+                  {t('tarot.deep.synthesis')}
+                </p>
+                <p className="text-[13.5px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.92)' }}>
+                  {spread.core}
+                </p>
+                <div className="rounded-lg p-2.5" style={{ background: 'rgba(2,6,24,0.35)' }}>
+                  <p className="mb-1 text-[10px] font-bold tracking-wide" style={{ color: GOLD_TEXT }}>
+                    {t('tarot.deep.flow')}
+                  </p>
+                  <p className="text-[12.5px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.82)' }}>
+                    {spread.flow}
                   </p>
                 </div>
-              ))}
-            </div>
+              </div>
+
+              <DeepRow icon="🧭" label={t('tarot.deep.advice')} text={spread.advice} />
+              <DeepRow icon="⚠️" label={t('tarot.deep.caution')} text={spread.caution} tone="warn" />
+              <KeywordChips keywords={spread.keywords} label={t('tarot.deep.keywords')} />
+
+              {/* 카드별 해석 + 카드별 심층 한 줄 */}
+              <div className="space-y-3">
+                <h4 className="text-sm font-bold" style={{ color: GOLD_TEXT }}>
+                  {t('tarot.deep.cardByCard')}
+                </h4>
+                {cardInterpretations.map((interp, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-xl p-4"
+                    style={{
+                      background: 'rgba(255,255,255,0.05)',
+                      borderLeft: '3px solid rgba(212,175,55,0.7)',
+                    }}
+                  >
+                    <h5 className="mb-1 flex flex-wrap items-center gap-1.5 text-sm font-bold" style={{ color: GOLD_TEXT }}>
+                      <span>{interp.position}</span>
+                      <span className="text-[11px] font-medium" style={{ color: 'rgba(255,255,255,0.6)' }}>
+                        · {getCardName(selectedCards[idx]?.id ?? 0, language)}
+                      </span>
+                    </h5>
+                    <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.88)' }}>
+                      {interp.message}
+                    </p>
+                    {interp.detail?.core && (
+                      <p className="mt-2 border-t pt-2 text-[12.5px] leading-relaxed" style={{ borderColor: 'rgba(212,175,55,0.22)', color: 'rgba(255,255,255,0.78)' }}>
+                        {interp.detail.core}
+                      </p>
+                    )}
+                    {interp.detail?.keywords?.length ? (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {interp.detail.keywords.map((keyword) => (
+                          <span
+                            key={keyword}
+                            className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                            style={{
+                              background: 'rgba(212,175,55,0.14)',
+                              border: '1px solid rgba(212,175,55,0.35)',
+                              color: '#ffe9a8',
+                            }}
+                          >
+                            {keyword}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            </>
           ) : (
-            // 한 장 뽑기일 때: 전체 해석
-            <div
-              className="rounded-xl p-4"
-              style={{
-                background: 'rgba(255,255,255,0.05)',
-                borderLeft: '3px solid rgba(212,175,55,0.7)',
-              }}
-            >
-              <h4 className="mb-1 font-bold" style={{ color: '#f7e7a8' }}>
-                {t('tarot.reading')}
-              </h4>
-              <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.88)' }}>
-                {reading.message}
-              </p>
-            </div>
+            <>
+              {/* 한 장 뽑기: 카드의 메시지 + 심층 리딩 */}
+              <div
+                className="rounded-xl p-4"
+                style={{
+                  background: 'rgba(255,255,255,0.05)',
+                  borderLeft: '3px solid rgba(212,175,55,0.7)',
+                }}
+              >
+                <h4 className="mb-1 flex items-center gap-1.5 text-sm font-bold" style={{ color: GOLD_TEXT }}>
+                  <span aria-hidden>🔮</span>
+                  {t('tarot.deep.whisper')}
+                </h4>
+                <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.88)' }}>
+                  {reading.message}
+                </p>
+              </div>
+              <DeepDetailBlock detail={tarotPayload.overall} />
+            </>
           )}
         </div>
 
@@ -411,6 +811,36 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
     textShadow: '0 1px 4px rgba(0,0,0,0.55)',
   }
 
+  // 연출용 카드의 화면상 위치/크기 계산
+  const revealCardStyle: CSSProperties | undefined = reveal
+    ? (() => {
+        const vw = typeof window !== 'undefined' ? window.innerWidth : 390
+        const vh = typeof window !== 'undefined' ? window.innerHeight : 844
+        const anchor = reveal.phase === 'from-deck' ? reveal.from : reveal.to ?? { cx: vw / 2, cy: vh / 2, w: REVEAL_CARD_W * 2 }
+        const centerOffsetY = reveal.phase === 'center' || reveal.phase === 'flip' ? -28 : 0
+        const dx = reveal.phase === 'from-deck' ? reveal.from.cx - vw / 2 : anchor.cx - vw / 2
+        const dy = reveal.phase === 'from-deck' ? reveal.from.cy - vh / 2 : anchor.cy - vh / 2 + centerOffsetY
+        const scale =
+          reveal.phase === 'from-deck'
+            ? reveal.from.w / REVEAL_CARD_W
+            : reveal.phase === 'center' || reveal.phase === 'flip'
+            ? 2.02
+            : (reveal.to?.w ?? REVEAL_CARD_W) / REVEAL_CARD_W
+        return {
+          transform: `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`,
+          transition:
+            reveal.phase === 'from-deck'
+              ? 'none'
+              : reveal.phase === 'center' || reveal.phase === 'flip'
+              ? 'transform 470ms cubic-bezier(0.22, 0.9, 0.24, 1)'
+              : 'transform 640ms cubic-bezier(0.34, 0.06, 0.2, 1), opacity 380ms ease',
+        }
+      })()
+    : undefined
+
+  const revealCard = reveal ? tarotCards.find((c) => c.id === reveal.cardId) : null
+  const isFlipped = reveal?.phase === 'flip' || reveal?.phase === 'settle'
+
   // 타로 타입 선택 + 카드 선택 화면
   return (
     <div className="space-y-4">
@@ -422,6 +852,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
           return (
             <button
               key={type}
+              data-tarot-type={type}
               onClick={() => handleCategorySelect(type)}
               className="group relative overflow-hidden rounded-2xl text-left transition-all duration-200 active:scale-[0.97]"
               style={{
@@ -520,6 +951,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
       {tarotType && !tarotMode && (
         <div ref={tarotModeRef} className="grid grid-cols-2 gap-3 scroll-mt-4 pt-1">
           <button
+            data-tarot-mode="one"
             onClick={() => handleModeSelect('one')}
             className="rounded-2xl px-4 py-3.5 text-center text-sm font-semibold transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
             style={modeButtonStyle}
@@ -527,6 +959,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
             {t('tarot.pickOne')}
           </button>
           <button
+            data-tarot-mode="three"
             onClick={() => handleModeSelect('three')}
             className="rounded-2xl px-4 py-3.5 text-center text-sm font-semibold transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
             style={modeButtonStyle}
@@ -539,15 +972,145 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
       {/* 카드 선택 영역 (모드 선택 후에만 표시) */}
       {tarotMode && (
         <>
+          {/* 당신의 리딩 슬롯 — 카드가 중앙에서 열린 뒤 이 자리로 안착한다 */}
+          <div
+            className="relative overflow-hidden rounded-2xl p-4"
+            style={
+              allOpen
+                ? {
+                    ...GLASS_PANEL,
+                    border: '1.5px solid rgba(251,191,36,0.9)',
+                    animation: 'tarotGoldPulse 1.9s ease-in-out infinite',
+                  }
+                : GLASS_PANEL
+            }
+          >
+            {allOpen && (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(105deg, transparent 22%, rgba(255,248,220,0.20) 50%, transparent 78%)',
+                  animation: 'luxShimmer 2.4s ease-in-out infinite',
+                }}
+              />
+            )}
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <p className="text-sm font-bold" style={{ color: GOLD_TEXT }}>
+                {t('tarot.deep.spreadTitle')}
+              </p>
+              <div className="flex items-center gap-2">
+                {selectedCards.length > 0 && !reveal && (
+                  <button
+                    onClick={handleRepick}
+                    className="rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors"
+                    style={{
+                      background: 'rgba(255,255,255,0.07)',
+                      border: '1px solid rgba(212,175,55,0.35)',
+                      color: '#e9d9a3',
+                    }}
+                  >
+                    {t('tarot.deep.repick')}
+                  </button>
+                )}
+                <button
+                  onClick={toggleMuted}
+                  aria-pressed={muted}
+                  aria-label={muted ? t('tarot.sound.on') : t('tarot.sound.off')}
+                  title={muted ? t('tarot.sound.on') : t('tarot.sound.off')}
+                  className="flex h-7 w-7 items-center justify-center rounded-full transition-colors"
+                  style={{
+                    background: 'rgba(255,255,255,0.07)',
+                    border: '1px solid rgba(212,175,55,0.35)',
+                    color: '#e9d9a3',
+                  }}
+                >
+                  {muted ? <VolumeX size={14} strokeWidth={2.2} /> : <Volume2 size={14} strokeWidth={2.2} />}
+                </button>
+              </div>
+            </div>
+
+            <div className={requiredCount === 1 ? 'flex justify-center' : 'grid grid-cols-3 gap-2'}>
+              {Array.from({ length: requiredCount }).map((_, index) => {
+                const card = selectedCards[index]
+                const isLanding = reveal?.slotIndex === index && reveal.phase === 'settle'
+                return (
+                  <div
+                    key={index}
+                    ref={(el) => { slotRefs.current[index] = el }}
+                    data-tarot-slot={index}
+                    className="relative flex flex-col items-center justify-center rounded-xl"
+                    style={{
+                      height: requiredCount === 1 ? 148 : 118,
+                      background: card ? 'rgba(255,255,255,0.05)' : 'rgba(2,6,24,0.28)',
+                      border: card
+                        ? '1px solid rgba(251,191,36,0.75)'
+                        : isLanding
+                        ? '1.5px solid rgba(251,191,36,0.9)'
+                        : '1.5px dashed rgba(212,175,55,0.42)',
+                      boxShadow: card
+                        ? allOpen
+                          ? '0 0 22px rgba(251,191,36,0.6), inset 0 1px 0 rgba(255,255,255,0.2)'
+                          : '0 0 16px rgba(212,175,55,0.28), inset 0 1px 0 rgba(255,255,255,0.12)'
+                        : isLanding
+                        ? '0 0 18px rgba(251,191,36,0.45)'
+                        : 'none',
+                      opacity: isLanding ? 0.7 : 1,
+                    }}
+                  >
+                    {card ? (
+                      <>
+                        <div
+                          className="relative overflow-hidden rounded-lg"
+                          style={{
+                            width: requiredCount === 1 ? 78 : 54,
+                            height: requiredCount === 1 ? 117 : 81,
+                            boxShadow: '0 4px 14px rgba(2,6,24,0.6), 0 0 0 1px rgba(212,175,55,0.55)',
+                          }}
+                        >
+                          <Image
+                            src={getCardImagePath(card.id)}
+                            alt={getCardName(card.id, language)}
+                            fill
+                            className="object-cover"
+                            sizes={requiredCount === 1 ? '78px' : '54px'}
+                          />
+                        </div>
+                        <p className="mt-1.5 text-[10px] font-bold" style={{ color: GOLD_TEXT }}>
+                          {getPositionLabel(index)}
+                        </p>
+                        <p className="text-[9px] leading-tight" style={{ color: 'rgba(255,255,255,0.72)' }}>
+                          {getCardName(card.id, language)}
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <span className="text-lg" style={{ color: 'rgba(212,175,55,0.55)' }}>✦</span>
+                        <p className="mt-1 text-[10px] font-bold" style={{ color: 'rgba(233,217,163,0.75)' }}>
+                          {getPositionLabel(index)}
+                        </p>
+                      </>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+
+            {allOpen && (
+              <p
+                className="mt-2 text-center text-[11px] font-semibold"
+                style={{ color: '#ffe9a8', textShadow: '0 0 10px rgba(251,191,36,0.65)' }}
+              >
+                ✨ {tarotMode === 'three' ? t('tarot.deep.allOpen') : t('tarot.deep.spreadTitle')} ✨
+              </p>
+            )}
+          </div>
+
           <div
             ref={cardGridRef}
             className="scroll-mt-4 rounded-2xl p-4"
-            style={{
-              background: 'linear-gradient(160deg, rgba(19,28,74,0.78) 0%, rgba(8,12,38,0.86) 100%)',
-              border: '1.5px solid rgba(212,175,55,0.5)',
-              boxShadow: '0 12px 34px rgba(2,6,24,0.55), inset 0 1px 0 rgba(255,255,255,0.12)',
-              backdropFilter: 'blur(12px)',
-            }}
+            style={GLASS_PANEL}
           >
             <div className="mb-3 flex items-center justify-between">
               <p className="text-sm" style={{ color: 'rgba(255,255,255,0.75)' }}>
@@ -565,35 +1128,6 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
               </span>
             </div>
 
-            {/* 선택된 카드 미리보기 */}
-            {selectedCards.length > 0 && (
-              <div className="lux-scroll mb-4 flex gap-3 overflow-x-auto pb-1">
-                {selectedCards.map((card, idx) => (
-                  <div key={`${card.id}-${idx}`} className="relative flex-shrink-0">
-                    <div
-                      className="relative overflow-hidden rounded-lg"
-                      style={{
-                        width: 52,
-                        height: 78,
-                        boxShadow: '0 4px 16px rgba(212,175,55,0.4), 0 0 0 2px #fbbf24',
-                      }}
-                    >
-                      <Image
-                        src={getCardImagePath(card.id)}
-                        alt={getCardName(card.id, language)}
-                        fill
-                        className="object-cover"
-                        sizes="52px"
-                      />
-                    </div>
-                    <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-yellow-500 text-xs font-bold text-white shadow-lg">
-                      {idx + 1}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-
             {/* 카드 덱 */}
             <div
               className="lux-scroll select-none overflow-x-auto pb-3"
@@ -608,8 +1142,9 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                   return (
                     <button
                       key={card.id}
-                      onClick={() => handleCardClick(card)}
-                      disabled={isDisabled}
+                      data-tarot-card={card.id}
+                      onClick={(event) => handleCardClick(card, event.currentTarget)}
+                      disabled={isDisabled || !!reveal}
                       className="relative flex-shrink-0 transition-all duration-200 focus:outline-none"
                       style={{
                         width: 72,
@@ -662,9 +1197,9 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
             </p>
           </div>
 
-          {/* 하단 버튼 */}
+          {/* 하단 버튼 — 포인트가 모자라 리딩이 열리지 않았을 때 다시 시도하는 자리 */}
           {selectedCards.length === requiredCount ? (
-            <div ref={revealRef} className="flex gap-3 scroll-mb-28 scroll-mt-4">
+            <div className="flex gap-3 scroll-mb-28 scroll-mt-4">
               <Button
                 onClick={handleReset}
                 className="flex-1 rounded-xl py-6 text-base font-semibold"
@@ -678,7 +1213,8 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                 {t('button.back')}
               </Button>
               <Button
-                onClick={handleReveal}
+                onClick={() => void openReading(selectedCards)}
+                disabled={loading}
                 className="flex-1 rounded-xl py-6 text-base font-extrabold"
                 style={{
                   background: 'linear-gradient(135deg, #fff3c4 0%, #f7d774 42%, #d4af37 100%)',
@@ -693,6 +1229,136 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
           ) : null}
         </>
       )}
+
+      {/* 중앙 확대 · 3D 뒤집기 연출 */}
+      {portalReady && reveal && revealCard && createPortal((
+        <div
+          data-tarot-reveal={reveal.phase}
+          className="fixed inset-0 z-[80] flex items-center justify-center"
+          style={{ pointerEvents: 'none' }}
+          aria-hidden
+        >
+          {/* 배경 어둡게 */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background: 'radial-gradient(ellipse at 50% 45%, rgba(4,8,28,0.82) 0%, rgba(2,4,16,0.94) 70%)',
+              backdropFilter: 'blur(3px)',
+              opacity: reveal.phase === 'settle' ? 0.55 : 1,
+              transition: 'opacity 620ms ease',
+            }}
+          />
+
+          {/* 금빛 후광 */}
+          <div
+            className="pointer-events-none absolute"
+            style={{
+              width: 320,
+              height: 320,
+              borderRadius: '50%',
+              background:
+                'radial-gradient(circle, rgba(251,191,36,0.42) 0%, rgba(212,175,55,0.20) 38%, rgba(212,175,55,0.05) 62%, transparent 72%)',
+              opacity: isFlipped ? 0.95 : 0.35,
+              transform: `scale(${isFlipped ? 1.06 : 0.72})`,
+              transition: 'opacity 700ms ease, transform 900ms cubic-bezier(0.22,0.9,0.24,1)',
+            }}
+          />
+
+          {/* 스파크 입자 */}
+          {(reveal.phase === 'flip' || reveal.phase === 'settle') && (
+            <div className="pointer-events-none absolute" style={{ width: 0, height: 0 }}>
+              {Array.from({ length: 16 }).map((_, i) => (
+                <span
+                  key={i}
+                  className="tarot-spark"
+                  style={{
+                    ['--a' as string]: `${i * 22.5}deg`,
+                    ['--d' as string]: `${96 + (i % 4) * 26}px`,
+                    animationDelay: `${(i % 5) * 60}ms`,
+                    background: i % 3 === 0 ? '#fff8dc' : i % 3 === 1 ? '#fbbf24' : '#f7e7a8',
+                    width: i % 4 === 0 ? 5 : 3,
+                    height: i % 4 === 0 ? 5 : 3,
+                  }}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* 카드 본체 — 덱 위치에서 중앙으로, 뒤집힌 뒤 슬롯으로 이동 */}
+          <div
+            ref={overlayCardRef}
+            className="absolute"
+            style={{
+              width: REVEAL_CARD_W,
+              height: REVEAL_CARD_H,
+              marginLeft: -REVEAL_CARD_W / 2,
+              marginTop: -REVEAL_CARD_H / 2,
+              left: '50%',
+              top: '50%',
+              willChange: 'transform',
+              opacity: reveal.phase === 'settle' ? 0.98 : 1,
+              ...revealCardStyle,
+            }}
+          >
+            {/* perspective는 회전 요소의 부모에 둬야 실제 3D 뒤집기로 보인다.
+                (filter/drop-shadow를 회전 요소에 주면 3D가 평면으로 눌려 앞면이 드러나지 않는다.) */}
+            <div className="h-full w-full" style={{ perspective: '900px' }}>
+              <div
+                className="relative h-full w-full"
+                style={{
+                  transformStyle: 'preserve-3d',
+                  transform: `rotateY(${isFlipped ? 180 : 0}deg)`,
+                  transition: 'transform 860ms cubic-bezier(0.3, 0.02, 0.2, 1)',
+                }}
+              >
+              {/* 뒷면 */}
+              <div
+                className="absolute inset-0 overflow-hidden rounded-xl"
+                style={{
+                  backfaceVisibility: 'hidden',
+                  WebkitBackfaceVisibility: 'hidden',
+                  boxShadow: '0 0 0 1.5px rgba(212,175,55,0.75), 0 0 22px rgba(212,175,55,0.35)',
+                }}
+              >
+                <Image src="/tarot/card-back.jpg" alt="Card back" fill className="object-cover" sizes="220px" priority />
+              </div>
+              {/* 앞면 */}
+              <div
+                className="absolute inset-0 overflow-hidden rounded-xl"
+                style={{
+                  backfaceVisibility: 'hidden',
+                  WebkitBackfaceVisibility: 'hidden',
+                  transform: 'rotateY(180deg)',
+                  boxShadow: '0 0 0 1.5px rgba(251,191,36,0.9), 0 0 26px rgba(251,191,36,0.45)',
+                }}
+              >
+                <Image
+                  src={getCardImagePath(reveal.cardId)}
+                  alt={getCardName(reveal.cardId, language)}
+                  fill
+                  className="object-cover"
+                  sizes="220px"
+                  priority
+                />
+              </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 열린 카드 이름 — 뒤집힌 뒤 금빛 글씨로 떠오른다 */}
+          <p
+            className="lux-gold-text pointer-events-none absolute text-base font-extrabold"
+            style={{
+              bottom: '22%',
+              opacity: isFlipped ? 1 : 0,
+              transform: isFlipped ? 'translateY(0)' : 'translateY(10px)',
+              transition: 'opacity 420ms ease 180ms, transform 420ms ease 180ms',
+            }}
+          >
+            {getCardName(reveal.cardId, language)}
+          </p>
+        </div>
+      ), document.body)}
 
       {/* Points Insufficient Modal */}
       <PointsInsufficientModal
