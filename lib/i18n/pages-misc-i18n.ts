@@ -100,6 +100,10 @@ const KO: Record<string, string> = {
   'business.type.invest': '투자 문의',
   'business.type.pi': 'Pi Network 관련',
   'business.type.other': '기타',
+  // 프리미엄 구독 등급 (동·은·금)
+  'premium.tierBronze': '동',
+  'premium.tierSilver': '은',
+  'premium.tierGold': '금',
 }
 
 const EN: Record<string, string> = {
@@ -198,6 +202,9 @@ const EN: Record<string, string> = {
   'business.type.invest': 'Investment',
   'business.type.pi': 'Pi Network',
   'business.type.other': 'Other',
+  'premium.tierBronze': 'Bronze',
+  'premium.tierSilver': 'Silver',
+  'premium.tierGold': 'Gold',
 }
 
 const JA: Record<string, string> = {
@@ -222,6 +229,9 @@ const JA: Record<string, string> = {
   'intro.soundOn': '音声オン',
   'intro.mute': 'ミュート',
   'business.title': '事業提携のお問い合わせ',
+  'premium.tierBronze': 'ブロンズ',
+  'premium.tierSilver': 'シルバー',
+  'premium.tierGold': 'ゴールド',
 }
 
 const ZH: Record<string, string> = {
@@ -244,6 +254,9 @@ const ZH: Record<string, string> = {
   'intro.soundOn': '开启声音',
   'intro.mute': '静音',
   'business.title': '商务合作咨询',
+  'premium.tierBronze': '青铜',
+  'premium.tierSilver': '白银',
+  'premium.tierGold': '黄金',
 }
 
 const ES: Record<string, string> = {
@@ -261,6 +274,9 @@ const ES: Record<string, string> = {
   'home.buttons.usageGuide': 'Guía de uso',
   'home.buttons.announcements': 'Avisos',
   'business.title': 'Consulta comercial',
+  'premium.tierBronze': 'Bronce',
+  'premium.tierSilver': 'Plata',
+  'premium.tierGold': 'Oro',
 }
 
 const ID: Record<string, string> = {
@@ -276,6 +292,9 @@ const ID: Record<string, string> = {
   'home.buttons.usageGuide': 'Panduan Penggunaan',
   'home.buttons.announcements': 'Pengumuman',
   'business.title': 'Kemitraan bisnis',
+  'premium.tierBronze': 'Perunggu',
+  'premium.tierSilver': 'Perak',
+  'premium.tierGold': 'Emas',
 }
 
 const FR: Record<string, string> = {
@@ -293,6 +312,9 @@ const FR: Record<string, string> = {
   'home.buttons.usageGuide': "Guide d'utilisation",
   'home.buttons.announcements': 'Annonces',
   'business.title': 'Contact professionnel',
+  'premium.tierBronze': 'Bronze',
+  'premium.tierSilver': 'Argent',
+  'premium.tierGold': 'Or',
 }
 
 const DE: Record<string, string> = {
@@ -310,6 +332,9 @@ const DE: Record<string, string> = {
   'home.buttons.usageGuide': 'Anleitung',
   'home.buttons.announcements': 'Hinweise',
   'business.title': 'Geschäftsanfrage',
+  'premium.tierBronze': 'Bronze',
+  'premium.tierSilver': 'Silber',
+  'premium.tierGold': 'Gold',
 }
 
 const PT: Record<string, string> = {
@@ -327,6 +352,9 @@ const PT: Record<string, string> = {
   'home.buttons.usageGuide': 'Guia de Uso',
   'home.buttons.announcements': 'Avisos',
   'business.title': 'Contato comercial',
+  'premium.tierBronze': 'Bronze',
+  'premium.tierSilver': 'Prata',
+  'premium.tierGold': 'Ouro',
 }
 
 const HI: Record<string, string> = {
@@ -343,6 +371,9 @@ const HI: Record<string, string> = {
   'home.buttons.usageGuide': 'उपयोग विधि',
   'home.buttons.announcements': 'सूचना',
   'business.title': 'व्यापार पूछताछ',
+  'premium.tierBronze': 'कांस्य',
+  'premium.tierSilver': 'रजत',
+  'premium.tierGold': 'स्वर्ण',
 }
 
 const VI: Record<string, string> = {
@@ -359,6 +390,9 @@ const VI: Record<string, string> = {
   'home.buttons.usageGuide': 'Hướng dẫn sử dụng',
   'home.buttons.announcements': 'Thông báo',
   'business.title': 'Hợp tác kinh doanh',
+  'premium.tierBronze': 'Đồng',
+  'premium.tierSilver': 'Bạc',
+  'premium.tierGold': 'Vàng',
 }
 
 const TH: Record<string, string> = {
@@ -375,6 +409,9 @@ const TH: Record<string, string> = {
   'home.buttons.usageGuide': 'วิธีใช้งาน',
   'home.buttons.announcements': 'ประกาศ',
   'business.title': 'ติดต่อธุรกิจ',
+  'premium.tierBronze': 'บรอนซ์',
+  'premium.tierSilver': 'เงิน',
+  'premium.tierGold': 'ทอง',
 }
 
 const BY_LANG: Record<Language, Record<string, string>> = {

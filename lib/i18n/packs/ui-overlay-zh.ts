@@ -78,6 +78,8 @@ export const uiOverlayZh: Record<string, string> = {
   'premium.featuresYearly':
     '• 全部高级运势\n• 无广告\n• 塔罗不限次\n• 合盘不限次\n• MBTI 高级报告\n• MBTI 恋爱风格分析\n• MBTI 合盘高级结果\n• 优先客服\n• 独家内容\n• 双倍积分',
   'premium.selectPlan': '选择此方案',
+  'premium.checkoutDueLabel': '应付金额',
+  'premium.checkoutCta': '支付 {amount} Pi',
   'premium.paymentInfoTitle': '支付说明',
   'premium.notePi': '• 使用 Pi 加密货币支付。',
   'premium.noteNoRenew': '• 到期后不会自动续订。',

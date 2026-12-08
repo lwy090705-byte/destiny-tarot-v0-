@@ -81,6 +81,8 @@ export const uiOverlayJa: Record<string, string> = {
   'premium.featuresYearly':
     '• 全プレミアム運勢\n• 広告なし\n• タロット無制限\n• 相性無制限\n• MBTIプレミアムレポート\n• MBTI恋愛スタイル分析\n• MBTI相性プレミアム\n• 優先サポート\n• 独占コンテンツ\n• ポイント2倍',
   'premium.selectPlan': 'このプランを選ぶ',
+  'premium.checkoutDueLabel': 'お支払い予定金額',
+  'premium.checkoutCta': '{amount} Pi で支払う',
   'premium.paymentInfoTitle': 'お支払いについて',
   'premium.notePi': '• 決済はPi（暗号資産）で行われます。',
   'premium.noteNoRenew': '• 期間終了後の自動更新はありません。',

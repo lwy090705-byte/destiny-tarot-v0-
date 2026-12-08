@@ -77,6 +77,8 @@ export const uiOverlayFrExtra: Record<string, string> = {
   'premium.featuresYearly':
     '• Toutes les fortunes premium\n• Sans publicité\n• Tarot illimité\n• Compatibilité illimitée\n• Rapport MBTI premium\n• Analyse amoureuse MBTI\n• Compatibilité MBTI premium\n• Support prioritaire\n• Contenu exclusif\n• Points doublés',
   'premium.selectPlan': 'Choisir ce forfait',
+  'premium.checkoutDueLabel': 'Montant à payer',
+  'premium.checkoutCta': 'Payer {amount} Pi',
   'premium.paymentInfoTitle': 'Informations de paiement',
   'premium.notePi': '• Les paiements se font en cryptomonnaie Pi.',
   'premium.noteNoRenew': '• Pas de renouvellement automatique après expiration.',

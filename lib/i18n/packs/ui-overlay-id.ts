@@ -75,6 +75,8 @@ export const uiOverlayId: Record<string, string> = {
   'premium.featuresYearly':
     '• Semua ramalan premium\n• Tanpa iklan\n• Tarot tanpa batas\n• Kecocokan tanpa batas\n• Laporan MBTI premium\n• Analisis gaya cinta MBTI\n• Kecocokan MBTI premium\n• Dukungan prioritas\n• Konten eksklusif\n• Poin ganda',
   'premium.selectPlan': 'Pilih paket ini',
+  'premium.checkoutDueLabel': 'Jumlah yang harus dibayar',
+  'premium.checkoutCta': 'Bayar {amount} Pi',
   'premium.paymentInfoTitle': 'Info pembayaran',
   'premium.notePi': '• Pembayaran menggunakan mata uang kripto Pi.',
   'premium.noteNoRenew': '• Langganan tidak diperpanjang otomatis setelah berakhir.',

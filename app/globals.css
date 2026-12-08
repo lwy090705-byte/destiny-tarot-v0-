@@ -783,3 +783,41 @@
     animation: none !important;
   }
 }
+
+/* ════════════════════════════════════════════════════════════════
+   프리미엄 구독 등급 카드(동·은·금)용 금속 광택
+   배너용 ny-banner-sheen보다 좁고 은은하게, 카드 위를 느리게 훑는다.
+   ════════════════════════════════════════════════════════════════ */
+@keyframes metalCardSheen {
+  0% { transform: translateX(-130%) skewX(-10deg); opacity: 0; }
+  18% { opacity: 0.55; }
+  55% { opacity: 0.28; }
+  100% { transform: translateX(230%) skewX(-10deg); opacity: 0; }
+}
+
+.metal-card-sheen {
+  position: absolute;
+  top: -25%;
+  left: 0;
+  width: 46%;
+  height: 150%;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.06) 38%,
+    rgba(255, 255, 255, 0.15) 50%,
+    rgba(255, 255, 255, 0.06) 62%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  filter: blur(3px);
+  animation: metalCardSheen 7.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metal-card-sheen {
+    animation: none !important;
+    opacity: 0;
+  }
+}

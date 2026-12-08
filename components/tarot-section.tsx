@@ -1035,37 +1035,75 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
               {Array.from({ length: requiredCount }).map((_, index) => {
                 const card = selectedCards[index]
                 const isLanding = reveal?.slotIndex === index && reveal.phase === 'settle'
+                const slotStyle: CSSProperties = {
+                  background: card ? 'rgba(255,255,255,0.05)' : 'rgba(2,6,24,0.28)',
+                  border: card
+                    ? '1px solid rgba(251,191,36,0.75)'
+                    : isLanding
+                    ? '1.5px solid rgba(251,191,36,0.9)'
+                    : '1.5px dashed rgba(212,175,55,0.42)',
+                  boxShadow: card
+                    ? allOpen
+                      ? '0 0 22px rgba(251,191,36,0.6), inset 0 1px 0 rgba(255,255,255,0.2)'
+                      : '0 0 16px rgba(212,175,55,0.28), inset 0 1px 0 rgba(255,255,255,0.12)'
+                    : isLanding
+                    ? '0 0 18px rgba(251,191,36,0.45)'
+                    : 'none',
+                  opacity: isLanding ? 0.7 : 1,
+                }
+
+                // 한 장 뽑기: 슬롯이 글자 폭만큼 줄어들지 않도록 타로 카드 비율(2:3)의
+                // 카드 슬롯을 고정 폭으로 세우고, 이름표는 슬롯 아래에 둔다.
+                if (requiredCount === 1) {
+                  return (
+                    <div key={index} className="flex w-[118px] flex-col items-center gap-2 sm:w-[132px]">
+                      <div
+                        ref={(el) => { slotRefs.current[index] = el }}
+                        data-tarot-slot={index}
+                        className="relative flex aspect-[2/3] w-full items-center justify-center overflow-hidden rounded-xl"
+                        style={slotStyle}
+                      >
+                        {card ? (
+                          <Image
+                            src={getCardImagePath(card.id)}
+                            alt={getCardName(card.id, language)}
+                            fill
+                            className="object-cover"
+                            sizes="132px"
+                          />
+                        ) : (
+                          <span className="text-xl" style={{ color: 'rgba(212,175,55,0.55)' }}>✦</span>
+                        )}
+                      </div>
+                      <div className="text-center">
+                        <p className="text-[11px] font-bold" style={{ color: GOLD_TEXT }}>
+                          {getPositionLabel(index)}
+                        </p>
+                        {card && (
+                          <p className="mt-0.5 text-[10.5px] leading-tight" style={{ color: 'rgba(255,255,255,0.82)' }}>
+                            {getCardName(card.id, language)}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )
+                }
+
                 return (
                   <div
                     key={index}
                     ref={(el) => { slotRefs.current[index] = el }}
                     data-tarot-slot={index}
-                    className="relative flex flex-col items-center justify-center rounded-xl"
-                    style={{
-                      height: requiredCount === 1 ? 148 : 118,
-                      background: card ? 'rgba(255,255,255,0.05)' : 'rgba(2,6,24,0.28)',
-                      border: card
-                        ? '1px solid rgba(251,191,36,0.75)'
-                        : isLanding
-                        ? '1.5px solid rgba(251,191,36,0.9)'
-                        : '1.5px dashed rgba(212,175,55,0.42)',
-                      boxShadow: card
-                        ? allOpen
-                          ? '0 0 22px rgba(251,191,36,0.6), inset 0 1px 0 rgba(255,255,255,0.2)'
-                          : '0 0 16px rgba(212,175,55,0.28), inset 0 1px 0 rgba(255,255,255,0.12)'
-                        : isLanding
-                        ? '0 0 18px rgba(251,191,36,0.45)'
-                        : 'none',
-                      opacity: isLanding ? 0.7 : 1,
-                    }}
+                    className="relative flex h-[118px] flex-col items-center justify-center rounded-xl"
+                    style={slotStyle}
                   >
                     {card ? (
                       <>
                         <div
                           className="relative overflow-hidden rounded-lg"
                           style={{
-                            width: requiredCount === 1 ? 78 : 54,
-                            height: requiredCount === 1 ? 117 : 81,
+                            width: 54,
+                            height: 81,
                             boxShadow: '0 4px 14px rgba(2,6,24,0.6), 0 0 0 1px rgba(212,175,55,0.55)',
                           }}
                         >
@@ -1074,7 +1112,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                             alt={getCardName(card.id, language)}
                             fill
                             className="object-cover"
-                            sizes={requiredCount === 1 ? '78px' : '54px'}
+                            sizes="54px"
                           />
                         </div>
                         <p className="mt-1.5 text-[10px] font-bold" style={{ color: GOLD_TEXT }}>

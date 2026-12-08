@@ -69,6 +69,8 @@ const pagesBaseEs: Record<string, string> = {
   'premium.featuresYearly':
     '• Todas las fortunas premium\n• Sin anuncios\n• Tarot ilimitado\n• Compatibilidad ilimitada\n• Informe MBTI premium\n• Análisis de amor MBTI\n• Compatibilidad MBTI premium\n• Soporte prioritario\n• Contenido exclusivo\n• Puntos dobles',
   'premium.selectPlan': 'Elegir este plan',
+  'premium.checkoutDueLabel': 'Importe a pagar',
+  'premium.checkoutCta': 'Pagar {amount} Pi',
   'premium.paymentInfoTitle': 'Información de pago',
   'premium.notePi': '• Los pagos se realizan en criptomoneda Pi.',
   'premium.noteNoRenew': '• La suscripción no se renueva automáticamente al terminar.',
@@ -163,6 +165,8 @@ const pagesBaseDe: Record<string, string> = {
   'premium.featuresYearly':
     '• Alle Premium-Glücksanalysen\n• Keine Werbung\n• Unbegrenztes Tarot\n• Unbegrenzte Kompatibilität\n• MBTI-Premiumbericht\n• MBTI-Liebesstil-Analyse\n• MBTI-Kompatibilität Premium\n• Prioritäts-Support\n• Exklusive Inhalte\n• Doppelte Punkte',
   'premium.selectPlan': 'Diesen Plan wählen',
+  'premium.checkoutDueLabel': 'Zu zahlender Betrag',
+  'premium.checkoutCta': 'Mit {amount} Pi bezahlen',
   'premium.paymentInfoTitle': 'Zahlungsinformationen',
   'premium.notePi': '• Zahlungen erfolgen in der Kryptowährung Pi.',
   'premium.noteNoRenew': '• Das Abo verlängert sich nach Ablauf nicht automatisch.',
@@ -257,6 +261,8 @@ const pagesBasePt: Record<string, string> = {
   'premium.featuresYearly':
     '• Todas as sortes premium\n• Sem anúncios\n• Tarô ilimitado\n• Compatibilidade ilimitada\n• Relatório MBTI premium\n• Análise de amor MBTI\n• Compatibilidade MBTI premium\n• Suporte prioritário\n• Conteúdo exclusivo\n• Pontos em dobro',
   'premium.selectPlan': 'Escolher este plano',
+  'premium.checkoutDueLabel': 'Valor a pagar',
+  'premium.checkoutCta': 'Pagar {amount} Pi',
   'premium.paymentInfoTitle': 'Informações de pagamento',
   'premium.notePi': '• Pagamentos são feitos na criptomoeda Pi.',
   'premium.noteNoRenew': '• A assinatura não renova automaticamente ao terminar.',
@@ -351,6 +357,8 @@ const pagesBaseHi: Record<string, string> = {
   'premium.featuresYearly':
     '• सभी प्रीमियम भाग्य\n• कोई विज्ञापन नहीं\n• असीमित टैरो\n• असीमित मिलान\n• MBTI प्रीमियम रिपोर्ट\n• MBTI प्रेम शैली विश्लेषण\n• MBTI मिलान प्रीमियम\n• प्राथमिकता सहायता\n• विशेष सामग्री\n• दोगुने अंक',
   'premium.selectPlan': 'यह योजना चुनें',
+  'premium.checkoutDueLabel': 'देय राशि',
+  'premium.checkoutCta': '{amount} Pi का भुगतान करें',
   'premium.paymentInfoTitle': 'भुगतान जानकारी',
   'premium.notePi': '• भुगतान Pi क्रिप्टोकरेंसी में होते हैं।',
   'premium.noteNoRenew': '• समाप्ति के बाद सदस्यता स्वतः नवीनीकृत नहीं होती।',

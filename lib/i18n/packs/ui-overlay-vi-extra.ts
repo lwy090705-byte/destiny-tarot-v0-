@@ -68,6 +68,8 @@ export const uiOverlayViExtra: Record<string, string> = {
   'premium.featuresYearly':
     '• Mọi vận may premium\n• Không quảng cáo\n• Tarot không giới hạn\n• Hợp tuổi không giới hạn\n• Báo cáo MBTI premium\n• Phân tích phong cách yêu MBTI\n• Hợp MBTI premium\n• Hỗ trợ ưu tiên\n• Nội dung độc quyền\n• Điểm gấp đôi',
   'premium.selectPlan': 'Chọn gói này',
+  'premium.checkoutDueLabel': 'Số tiền thanh toán',
+  'premium.checkoutCta': 'Thanh toán {amount} Pi',
   'premium.paymentInfoTitle': 'Thông tin thanh toán',
   'premium.notePi': '• Thanh toán bằng tiền mã hóa Pi.',
   'premium.noteNoRenew': '• Gói không tự gia hạn sau khi hết hạn.',

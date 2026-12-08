@@ -77,6 +77,8 @@ export const uiOverlayThExtra: Record<string, string> = {
   'premium.featuresYearly':
     '• ดวงพรีเมียมทั้งหมด\n• ไม่มีโฆษณา\n• ทาโรต์ไม่จำกัด\n• ความเข้ากันไม่จำกัด\n• รายงาน MBTI พรีเมียม\n• วิเคราะห์สไตล์ความรัก MBTI\n• ความเข้ากัน MBTI พรีเมียม\n• การสนับสนุนลำดับความสำคัญ\n• เนื้อหาพิเศษเฉพาะ\n• พอยต์สองเท่า',
   'premium.selectPlan': 'เลือกแพ็กเกจนี้',
+  'premium.checkoutDueLabel': 'ยอดที่ต้องชำระ',
+  'premium.checkoutCta': 'ชำระ {amount} Pi',
   'premium.paymentInfoTitle': 'ข้อมูลการชำระเงิน',
   'premium.notePi': '• ชำระเงินด้วยสกุลเงินดิจิทัล Pi',
   'premium.noteNoRenew': '• ไม่ต่ออายุอัตโนมัติหลังหมดอายุ',
