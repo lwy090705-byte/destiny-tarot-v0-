@@ -670,11 +670,11 @@
   animation: introBrandZoom 2.2s cubic-bezier(0.2, 0.72, 0.28, 1) both;
 }
 
-/* 영상 밝기가 달라도 글자가 묻히지 않도록 뒤에 까는 은은한 어둠 (큰 타이틀에 맞춰 넓게) */
+/* 영상 밝기가 달라도 글자가 묻히지 않도록 뒤에 까는 은은한 어둠 */
 .intro-brand-title::after {
   content: '';
   position: absolute;
-  inset: -95% -22% -90%;
+  inset: -55% -12% -50%;
   z-index: -2;
   background: radial-gradient(58% 50% at 50% 50%, rgba(2, 5, 20, 0.88) 0%, rgba(2, 5, 20, 0.62) 45%, rgba(2, 5, 20, 0) 78%);
   filter: blur(16px);
@@ -685,7 +685,7 @@
 .intro-brand-title::before {
   content: '';
   position: absolute;
-  inset: -85% -14%;
+  inset: -50% -10%;
   z-index: -1;
   border-radius: 999px;
   background: radial-gradient(56% 46% at 50% 50%, rgba(250, 204, 21, 0.3) 0%, rgba(245, 158, 11, 0.13) 52%, transparent 80%);
@@ -693,84 +693,15 @@
   pointer-events: none;
 }
 
-/* 타이틀 위·아래에 깔리는 금빛 장식선 — 크게 커진 타이틀에 맞춰 길이·두께를 키웠다 */
-.intro-brand-ornament {
+/* 시안 그대로의 금빛 3D 타이틀 이미지 — 화면 폭을 꽉 채운다 */
+.intro-brand-image {
   display: block;
-  position: relative;
-  flex: 0 0 auto;
-  height: 2px;
-  border-radius: 999px;
-  background: linear-gradient(90deg,
-    rgba(247, 231, 168, 0) 0%,
-    rgba(253, 230, 138, 0.55) 18%,
-    rgba(255, 247, 209, 0.98) 50%,
-    rgba(253, 230, 138, 0.55) 82%,
-    rgba(247, 231, 168, 0) 100%);
-  box-shadow:
-    0 0 12px rgba(250, 204, 21, 0.5),
-    0 0 26px rgba(245, 158, 11, 0.22);
-}
-
-.intro-brand-ornament-top {
-  width: clamp(190px, 66vw, 360px);
-}
-
-/* 가운데 작은 금빛 다이아몬드 */
-.intro-brand-ornament-top::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 8px;
-  height: 8px;
-  transform: translate(-50%, -50%) rotate(45deg);
-  background: #fde68a;
-  box-shadow:
-    0 0 10px rgba(250, 204, 21, 0.95),
-    0 0 22px rgba(245, 158, 11, 0.5);
-}
-
-.intro-brand-ornament-bottom {
-  width: clamp(108px, 38vw, 200px);
-  opacity: 0.78;
-}
-
-/* 2줄 대제목: 'Destiny' / '& Tarot' — 모바일 390px에서 화면을 압도하는 크기 */
-.intro-brand-title-text {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.02em;
-  font-family: var(--font-intro-brand), 'Cormorant Garamond', 'Playfair Display', Georgia, 'Times New Roman', serif;
-  font-size: clamp(3.1rem, 16vw, 6.2rem);
-  font-weight: 700;
-  line-height: 0.9;
-  letter-spacing: 0.03em;
-  text-indent: 0.03em; /* 자간이 마지막 글자 뒤에 남는 만큼 오른쪽으로 밀어 시각적 가운데 정렬 */
-  padding-bottom: 0.06em;
-  text-align: center;
-  background-image: linear-gradient(100deg, #fffbe6 0%, #fde68a 20%, #facc15 46%, #f59e0b 64%, #fde68a 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
+  width: 92vw;
+  max-width: 420px;
+  height: auto;
   filter:
-    drop-shadow(0 0 3px rgba(0, 0, 0, 0.95))
-    drop-shadow(0 0 18px rgba(250, 204, 21, 0.55))
-    drop-shadow(0 0 40px rgba(245, 158, 11, 0.35))
-    drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
-  animation: introBrandGlow 3.4s ease-in-out infinite;
-}
-
-.intro-brand-line {
-  display: block;
-  white-space: nowrap;
-}
-
-/* 둘째 줄('& Tarot')은 조금 작게 눕혀 'Destiny'가 주인공이 되게 한다 */
-.intro-brand-line-amp {
-  font-size: 0.86em;
-  letter-spacing: 0.06em;
+    drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75))
+    drop-shadow(0 0 22px rgba(250, 204, 21, 0.35));
 }
 
 @media (min-width: 768px) {
@@ -797,9 +728,6 @@
     filter: none;
   }
   .intro-brand-title {
-    animation: none !important;
-  }
-  .intro-brand-title-text {
     animation: none !important;
   }
   .intro-spark-field,

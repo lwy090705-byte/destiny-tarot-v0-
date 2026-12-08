@@ -1,16 +1,15 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Cormorant_Garamond } from 'next/font/google'
+import Image from 'next/image'
 import { useLanguage } from '@/lib/language-context'
 import { markIntroShownToday } from '@/lib/intro-storage'
 
-const brandFont = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['600', '700'],
-  display: 'swap',
-  variable: '--font-intro-brand',
-})
+// 승인 시안(tarot-intro-oleo-3d-mockup.png)을 그대로 옮긴 금빛 3D 타이틀 이미지.
+// 웹폰트 로딩·CSS 명암 차이 없이 어느 폰에서나 시안과 같게 보이도록 투명 PNG/WebP를 쓴다.
+const BRAND_TITLE_SRC = '/images/intro-title-gold.webp'
+const BRAND_TITLE_W = 900
+const BRAND_TITLE_H = 514
 
 const INTRO_SRC = '/videos/intro-orb.mp4?v=36'
 const FADE_OUT_MS = 400
@@ -165,14 +164,16 @@ export function IntroVideoOverlay({ onComplete }: IntroVideoOverlayProps) {
 
         {/* 영상 마지막 구간 브랜드 타이틀 — 버튼을 가리지 않도록 클릭을 통과시킨다 */}
         {showBrandTitle ? (
-          <div className="intro-title-slot z-[5] flex justify-center px-3">
-            <span className={`intro-brand-title ${brandFont.variable}`}>
-              <span aria-hidden="true" className="intro-brand-ornament intro-brand-ornament-top" />
-              <span className="intro-brand-title-text">
-                <span className="intro-brand-line">Destiny</span>
-                <span className="intro-brand-line intro-brand-line-amp">&amp; Tarot</span>
-              </span>
-              <span aria-hidden="true" className="intro-brand-ornament intro-brand-ornament-bottom" />
+          <div className="intro-title-slot z-[5] flex justify-center px-0">
+            <span className="intro-brand-title">
+              <Image
+                src={BRAND_TITLE_SRC}
+                alt="Destiny & Tarot"
+                width={BRAND_TITLE_W}
+                height={BRAND_TITLE_H}
+                priority
+                className="intro-brand-image"
+              />
             </span>
           </div>
         ) : null}
