@@ -34,7 +34,7 @@ export type TarotCachedPayload = {
 /**
  * 심층 리딩 필드가 없는 예전 캐시를 재사용하지 않도록 캐시 키에 버전을 붙인다.
  */
-const TAROT_CACHE_VERSION = '|deep2'
+const TAROT_CACHE_VERSION = '|deep3'
 
 export function resolveTarotPeriod(
   mode: 'one' | 'three',

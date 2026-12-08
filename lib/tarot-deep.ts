@@ -62,7 +62,7 @@ const koContent: TarotDeepContent = {
     '과거 카드가 남긴 것은 후회가 아니라 경험입니다. 현재 카드는 그 경험을 어떻게 쓸지 묻고, 미래 카드는 이미 움직이기 시작한 흐름을 보여 줍니다. 오늘의 작은 결심이 세 장을 하나로 잇습니다.',
     '세 장을 나란히 놓으면 막힌 곳과 열린 곳이 분명해집니다. 잃은 것이 아니라 자리를 옮긴 것이며, 지금 손에 쥔 것을 정리하면 다음 문이 열립니다. 흐름은 이미 당신 편입니다.',
   ],
-  flow: '과거의 {past}가 남긴 경험 위에 현재의 {present}가 서 있고, 그 흐름은 {future} 쪽으로 열려 있습니다.',
+  flow: '‘{past}’ 카드가 남긴 경험 위에 ‘{present}’ 카드가 서 있고, 그 흐름은 ‘{future}’ 카드 쪽으로 열려 있습니다.',
 }
 
 const enContent: TarotDeepContent = {
@@ -97,7 +97,7 @@ const enContent: TarotDeepContent = {
     'What the past card left behind is experience, not regret. The present card asks how you will use it, and the future card shows a current that has already begun to move. A small decision today links all three.',
     'Side by side, the three cards make the blocked and the open plain. Nothing was lost; it changed places. Tidy what is in your hands and the next door opens — the current is already on your side.',
   ],
-  flow: 'The experience {past} left in the past is what {present} stands on now, and that current opens toward {future}.',
+  flow: '‘{past}’ left its experience behind; ‘{present}’ stands on it now, and the current opens toward ‘{future}’.',
 }
 
 const jaContent: TarotDeepContent = {
@@ -132,7 +132,7 @@ const jaContent: TarotDeepContent = {
     '過去のカードが残したのは後悔ではなく経験です。現在のカードはその経験をどう使うかを問い、未来のカードはすでに動き出した流れを示しています。今日の小さな決意が三枚をつなぎます。',
     '三枚を並べると、詰まった場所と開いた場所がはっきりします。失ったのではなく場所が変わっただけです。手元にあるものを整えれば次の扉が開きます。流れはすでにあなたの味方です。',
   ],
-  flow: '過去の {past} が残した経験の上に今の {present} が立ち、その流れは {future} へと開いています。',
+  flow: '「{past}」が残した経験の上に「{present}」が立ち、その流れは「{future}」へと開いています。',
 }
 
 const zhContent: TarotDeepContent = {
@@ -167,7 +167,7 @@ const zhContent: TarotDeepContent = {
     '过去那张牌留下的是经验，不是后悔。现在那张牌问你要如何使用它，未来那张牌显示已经动起来的流向。今天的一个小决定，会把三张牌连在一起。',
     '把三张并排看，堵住的地方和敞开的地方都很清楚。并没有失去，只是换了位置。整理好手中的东西，下一扇门就会打开——流向已经站在你这边。',
   ],
-  flow: '过去 {past} 留下的经验托着此刻的 {present}，而这股流向正朝 {future} 敞开。',
+  flow: '「{past}」留下的经验托着此刻的「{present}」，而这股流向正朝「{future}」敞开。',
 }
 
 const esContent: TarotDeepContent = {
@@ -202,7 +202,7 @@ const esContent: TarotDeepContent = {
     'Lo que dejó la carta del pasado es experiencia, no arrepentimiento. La del presente pregunta cómo la vas a usar y la del futuro muestra una corriente que ya se ha puesto en marcha. Una pequeña decisión de hoy une las tres.',
     'Puestas en fila, las tres cartas muestran con claridad lo bloqueado y lo abierto. Nada se perdió: cambió de lugar. Ordena lo que tienes en las manos y la siguiente puerta se abre; la corriente ya está de tu lado.',
   ],
-  flow: 'La experiencia que {past} dejó en el pasado sostiene el {present} de ahora, y esa corriente se abre hacia {future}.',
+  flow: '«{past}» dejó su experiencia atrás; «{present}» se apoya en ella ahora y la corriente se abre hacia «{future}».',
 }
 
 const frContent: TarotDeepContent = {
@@ -237,7 +237,7 @@ const frContent: TarotDeepContent = {
     'Ce que la carte du passé laisse derrière elle est une expérience, non un regret. Celle du présent demande comment l’utiliser, celle du futur montre un courant déjà en mouvement. Une petite décision aujourd’hui relie les trois.',
     'Côte à côte, les trois cartes rendent nets le bloqué et l’ouvert. Rien n’est perdu : quelque chose a changé de place. Rangez ce que vous tenez et la porte suivante s’ouvre ; le courant est déjà de votre côté.',
   ],
-  flow: 'L’expérience laissée par {past} dans le passé porte le {present} d’aujourd’hui, et ce courant s’ouvre vers {future}.',
+  flow: '« {past} » a laissé son expérience ; « {present} » s’appuie dessus et le courant s’ouvre vers « {future} ».',
 }
 
 const deContent: TarotDeepContent = {
@@ -272,7 +272,7 @@ const deContent: TarotDeepContent = {
     'Was die Karte der Vergangenheit hinterlässt, ist Erfahrung, kein Bedauern. Die Karte der Gegenwart fragt, wie du sie nutzt, die der Zukunft zeigt einen Fluss, der schon in Bewegung ist. Eine kleine Entscheidung heute verbindet alle drei.',
     'Nebeneinander zeigen die drei Karten klar, was blockiert und was offen ist. Nichts ist verloren, es hat den Platz gewechselt. Ordne, was in deinen Händen liegt, und die nächste Tür öffnet sich – der Fluss ist längst auf deiner Seite.',
   ],
-  flow: 'Die Erfahrung, die {past} in der Vergangenheit hinterlassen hat, trägt das heutige {present}, und dieser Fluss öffnet sich in Richtung {future}.',
+  flow: '„{past}“ hat seine Erfahrung hinterlassen; „{present}“ steht heute darauf, und der Fluss öffnet sich in Richtung „{future}“.',
 }
 
 const ptContent: TarotDeepContent = {
@@ -307,7 +307,7 @@ const ptContent: TarotDeepContent = {
     'O que a carta do passado deixa é experiência, não arrependimento. A do presente pergunta como vai usá-la e a do futuro mostra uma corrente que já se pôs em marcha. Uma pequena decisão hoje liga as três.',
     'Lado a lado, as três cartas mostram com clareza o que está travado e o que está aberto. Nada se perdeu: mudou de lugar. Organize o que tem nas mãos e a próxima porta abre; a corrente já está do seu lado.',
   ],
-  flow: 'A experiência que {past} deixou no passado sustenta o {present} de agora, e essa corrente abre-se para {future}.',
+  flow: '«{past}» deixou a sua experiência; «{present}» apoia-se nela agora e a corrente abre-se para «{future}».',
 }
 
 const hiContent: TarotDeepContent = {
@@ -342,7 +342,7 @@ const hiContent: TarotDeepContent = {
     'अतीत का कार्ड पछतावा नहीं, अनुभव छोड़ता है। वर्तमान कार्ड पूछता है कि उसका उपयोग कैसे करेंगे, और भविष्य का कार्ड वह धारा दिखाता है जो चल पड़ी है। आज का छोटा निर्णय तीनों को जोड़ता है।',
     'तीनों को साथ रखने पर साफ दिखता है कि कहाँ रुकावट है और कहाँ रास्ता। कुछ खोया नहीं, जगह बदली है। हाथ में जो है उसे सँभालें और अगला द्वार खुल जाएगा — धारा पहले से आपके पक्ष में है।',
   ],
-  flow: 'अतीत में {past} ने जो अनुभव छोड़ा, उस पर आज का {present} खड़ा है, और यह धारा {future} की ओर खुलती है।',
+  flow: '‘{past}’ ने जो अनुभव छोड़ा, उस पर आज ‘{present}’ खड़ा है और यह धारा ‘{future}’ की ओर खुलती है।',
 }
 
 const viContent: TarotDeepContent = {
@@ -377,7 +377,7 @@ const viContent: TarotDeepContent = {
     'Lá bài quá khứ để lại kinh nghiệm, không phải hối tiếc. Lá hiện tại hỏi bạn sẽ dùng nó thế nào, còn lá tương lai cho thấy dòng chảy đã bắt đầu chuyển động. Một quyết định nhỏ hôm nay nối cả ba.',
     'Đặt cạnh nhau, ba lá cho thấy rõ chỗ tắc và chỗ mở. Không mất đi, chỉ đổi chỗ. Hãy sắp xếp điều đang trong tay và cánh cửa tiếp theo sẽ mở — dòng chảy đã đứng về phía bạn.',
   ],
-  flow: 'Kinh nghiệm mà {past} để lại trong quá khứ đang nâng đỡ {present} của hiện tại, và dòng chảy ấy mở về phía {future}.',
+  flow: '‘{past}’ để lại kinh nghiệm phía sau; ‘{present}’ đang đứng trên đó và dòng chảy mở về phía ‘{future}’.',
 }
 
 const thContent: TarotDeepContent = {
@@ -412,7 +412,7 @@ const thContent: TarotDeepContent = {
     'สิ่งที่ไพ่ใบอดีตทิ้งไว้คือประสบการณ์ ไม่ใช่ความเสียใจ ไพ่ใบปัจจุบันถามว่าจะใช้มันอย่างไร และไพ่ใบอนาคตแสดงกระแสที่เริ่มเคลื่อนแล้ว การตัดสินใจเล็ก ๆ วันนี้จะเชื่อมทั้งสามใบ',
     'เมื่อวางเรียงกัน ทั้งสามใบทำให้เห็นชัดว่าตรงไหนติดและตรงไหนเปิด ไม่มีอะไรหายไป แค่ย้ายที่ จัดสิ่งที่อยู่ในมือให้ลงตัว ประตูบานถัดไปจะเปิด และกระแสก็อยู่ข้างคุณแล้ว',
   ],
-  flow: 'ประสบการณ์ที่ {past} ทิ้งไว้ในอดีตค้ำอยู่ใต้ {present} ของปัจจุบัน และกระแสนั้นเปิดไปสู่ {future}',
+  flow: 'ไพ่ ‘{past}’ ทิ้งประสบการณ์ไว้ และ ‘{present}’ ยืนอยู่บนนั้น กระแสจึงเปิดไปสู่ ‘{future}’',
 }
 
 const idContent: TarotDeepContent = {
@@ -447,7 +447,7 @@ const idContent: TarotDeepContent = {
     'Yang ditinggalkan kartu masa lalu adalah pengalaman, bukan penyesalan. Kartu masa kini bertanya bagaimana Anda memakainya, dan kartu masa depan menunjukkan arus yang sudah mulai bergerak. Satu keputusan kecil hari ini menyatukan ketiganya.',
     'Bila diletakkan berdampingan, ketiga kartu membuat jelas mana yang tersendat dan mana yang terbuka. Tidak ada yang hilang, hanya berpindah tempat. Rapikan yang ada di tangan dan pintu berikutnya terbuka — arusnya sudah di pihak Anda.',
   ],
-  flow: 'Pengalaman yang ditinggalkan {past} di masa lalu menopang {present} saat ini, dan arus itu terbuka menuju {future}.',
+  flow: '‘{past}’ meninggalkan pengalamannya; ‘{present}’ berdiri di atasnya sekarang, dan arus itu terbuka menuju ‘{future}’.',
 }
 
 const contents: Record<Language, TarotDeepContent> = {
@@ -499,7 +499,8 @@ export function buildSpreadDetail(params: {
   language: Language
   seed: number
   cardNames: [string, string, string]
-  positionLabels: [string, string, string]
+  /** 위치 이름은 화면에서 따로 보여 주므로 흐름 문장에는 카드 이름만 넣는다. */
+  positionLabels?: [string, string, string]
 }): TarotSpreadDetail {
   const content = contents[params.language] ?? contents.en
   const base = params.seed
@@ -509,9 +510,9 @@ export function buildSpreadDetail(params: {
     caution: pick(content.caution, base + 4),
     keywords: pick(content.keywords, base + 5),
     flow: fill(content.flow, {
-      past: `${params.positionLabels[0]} · ${params.cardNames[0]}`,
-      present: `${params.positionLabels[1]} · ${params.cardNames[1]}`,
-      future: `${params.positionLabels[2]} · ${params.cardNames[2]}`,
+      past: params.cardNames[0],
+      present: params.cardNames[1],
+      future: params.cardNames[2],
     }),
   }
 }
