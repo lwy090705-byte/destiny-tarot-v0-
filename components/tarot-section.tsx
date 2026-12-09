@@ -8,7 +8,7 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Volume2, VolumeX } from "lucide-react"
 import { tarotCards } from "@/lib/tarot"
-import { loadTarotReading, type TarotCachedPayload } from "@/lib/fortune-tarot-bundle"
+import { loadTarotReading, type TarotCachedPayload, type TarotReadingPeriod } from "@/lib/fortune-tarot-bundle"
 import type { TarotDetailBlock, TarotSpreadDetail } from "@/lib/tarot-deep"
 import { userProfileToFortuneContext } from "@/lib/fortune"
 import type { UserProfile } from "@/lib/types"
@@ -48,6 +48,50 @@ const REVEAL_CARD_H = 159
 const SOUND_MUTE_KEY = 'destiny-bonus-roulette-muted'
 
 const GOLD_TEXT = '#f7e7a8'
+
+/** 기간 선택 탭(오늘 · 이번 달 · 올해)의 보석빛 그라데이션 */
+type PeriodTabStyle = {
+  from: string
+  to: string
+  rim: string
+  glow: string
+  text: string
+}
+
+const PERIOD_TAB_STYLE: Record<TarotReadingPeriod, PeriodTabStyle> = {
+  // 사파이어 블루
+  daily: {
+    from: '#2d60c6',
+    to: '#102456',
+    rim: 'rgba(158,202,255,0.95)',
+    glow: 'rgba(74,144,255,0.55)',
+    text: '#eef5ff',
+  },
+  // 미스틱 아메시스트
+  monthly: {
+    from: '#703ab2',
+    to: '#2c1452',
+    rim: 'rgba(203,169,255,0.95)',
+    glow: 'rgba(148,88,236,0.55)',
+    text: '#f6edff',
+  },
+  // 로열 골드
+  yearly: {
+    from: '#a87c2a',
+    to: '#3e2c0e',
+    rim: 'rgba(246,213,134,0.95)',
+    glow: 'rgba(212,175,55,0.55)',
+    text: '#fff7e0',
+  },
+}
+
+const PERIOD_TAB_ORDER: TarotReadingPeriod[] = ['daily', 'monthly', 'yearly']
+
+/** 긴 라벨 언어는 탭 폭(360px 화면 3등분)에 맞춰 글자를 조금 줄인다. */
+const PERIOD_TAB_FONT: Partial<Record<Language, number>> = {
+  de: 13,
+  fr: 14,
+}
 const GLASS_PANEL: CSSProperties = {
   background: 'linear-gradient(160deg, rgba(19,28,74,0.78) 0%, rgba(8,12,38,0.86) 100%)',
   border: '1.5px solid rgba(212,175,55,0.5)',
@@ -100,7 +144,7 @@ function KeywordChips({ keywords, label }: { keywords: string[]; label: string }
 }
 
 /** 카드 한 장의 심층 리딩 블록 (핵심 메시지 · 조언 · 주의 · 키워드) */
-function DeepDetailBlock({ detail }: { detail: TarotDetailBlock }) {
+function DeepDetailBlock({ detail, period = 'daily' }: { detail: TarotDetailBlock; period?: TarotReadingPeriod }) {
   const { t } = useLanguage()
   return (
     <div className="space-y-2.5">
@@ -121,7 +165,7 @@ function DeepDetailBlock({ detail }: { detail: TarotDetailBlock }) {
       </div>
       <DeepRow icon="🧭" label={t('tarot.deep.advice')} text={detail.advice} />
       <DeepRow icon="⚠️" label={t('tarot.deep.caution')} text={detail.caution} tone="warn" />
-      <KeywordChips keywords={detail.keywords} label={t('tarot.deep.keywords')} />
+      <KeywordChips keywords={detail.keywords} label={t(`tarot.deep.keywords.${period}`)} />
     </div>
   )
 }
@@ -134,6 +178,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
   const skipPointCharge = shouldSkipFortunePointCharge(premium, 'tarot')
 
   const [tarotType, setTarotType] = useState<TarotType | null>(null)
+  const [tarotPeriod, setTarotPeriod] = useState<TarotReadingPeriod>('daily')
   const [tarotMode, setTarotMode] = useState<'one' | 'three' | null>(null)
   const [selectedCards, setSelectedCards] = useState<typeof tarotCards>([])
   const [showResult, setShowResult] = useState(false)
@@ -437,6 +482,19 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
     requestTarotModeScroll()
   }
 
+  // 기간(오늘/이번 달/올해) 변경 → 뽑기 방식 선택 단계로 돌아가 새 기간으로 뽑게 한다.
+  const handlePeriodSelect = (period: TarotReadingPeriod) => {
+    if (period === tarotPeriod) return
+    setTarotPeriod(period)
+    setTarotMode(null)
+    setSelectedCards([])
+    setAllOpen(false)
+    setReveal(null)
+    setShowResult(false)
+    setTarotPayload(null)
+    requestTarotModeScroll()
+  }
+
   // 뽑기 방식 선택 → 카드 뽑기(카드 덱) 화면으로 이동
   const handleModeSelect = (mode: 'one' | 'three') => {
     setTarotMode(mode)
@@ -484,6 +542,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
         tarotKind: tarotType,
         cardIds: cardsForReading.map((c) => c.id),
         mode: tarotMode,
+        period: tarotPeriod,
         language,
         userCode: userCode ?? null,
         positionLabels,
@@ -498,6 +557,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
   }, [
     tarotType,
     tarotMode,
+    tarotPeriod,
     requiredCount,
     skipPointCharge,
     hasEnoughPoints,
@@ -634,9 +694,30 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
         </Button>
 
         <div className="space-y-5 rounded-2xl p-5" style={GLASS_PANEL}>
-          <h3 className="lux-gold-text text-center text-xl font-extrabold">
-            {t('tarot.yourReading')}
-          </h3>
+          <div className="flex flex-col items-center gap-2">
+            {(() => {
+              const tab = PERIOD_TAB_STYLE[tarotPeriod]
+              return (
+                <span
+                  data-tarot-period-badge={tarotPeriod}
+                  aria-label={t(`tarot.period.reading.${tarotPeriod}`)}
+                  className="inline-flex items-center justify-center rounded-full px-3 py-1 text-[11.5px] font-extrabold tracking-wide"
+                  style={{
+                    background: `linear-gradient(180deg, ${tab.from} 0%, ${tab.from} 45%, ${tab.to} 100%)`,
+                    border: `1px solid ${tab.rim}`,
+                    color: tab.text,
+                    boxShadow: `inset 0 1px 0 rgba(255,255,255,0.35), 0 0 14px ${tab.glow}`,
+                    textShadow: '0 1px 3px rgba(0,0,0,0.5)',
+                  }}
+                >
+                  {t(`tarot.period.${tarotPeriod}`)}
+                </span>
+              )
+            })()}
+            <h3 className="lux-gold-text text-center text-xl font-extrabold">
+              {t('tarot.yourReading')}
+            </h3>
+          </div>
 
           <div className={`grid gap-3 ${isThree ? 'grid-cols-3' : 'mx-auto max-w-[140px] grid-cols-1'}`}>
             {selectedCards.map((card, index) => (
@@ -704,7 +785,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
 
               <DeepRow icon="🧭" label={t('tarot.deep.advice')} text={spread.advice} />
               <DeepRow icon="⚠️" label={t('tarot.deep.caution')} text={spread.caution} tone="warn" />
-              <KeywordChips keywords={spread.keywords} label={t('tarot.deep.keywords')} />
+              <KeywordChips keywords={spread.keywords} label={t(`tarot.deep.keywords.${tarotPeriod}`)} />
 
               {/* 카드별 해석 + 카드별 심층 한 줄 */}
               <div className="space-y-3">
@@ -773,7 +854,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                   {reading.message}
                 </p>
               </div>
-              <DeepDetailBlock detail={tarotPayload.overall} />
+              <DeepDetailBlock detail={tarotPayload.overall} period={tarotPeriod} />
             </>
           )}
         </div>
@@ -947,25 +1028,81 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
         })}
       </div>
 
-      {/* 한 장/세 장 선택 (카테고리 선택 후에만 표시) */}
+      {/* 기간(오늘·이번 달·올해) + 한 장/세 장 선택 (카테고리 선택 후에만 표시) */}
       {tarotType && !tarotMode && (
-        <div ref={tarotModeRef} className="grid grid-cols-2 gap-3 scroll-mt-4 pt-1">
-          <button
-            data-tarot-mode="one"
-            onClick={() => handleModeSelect('one')}
-            className="rounded-2xl px-4 py-3.5 text-center text-sm font-semibold transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
-            style={modeButtonStyle}
+        <div ref={tarotModeRef} className="scroll-mt-4 rounded-2xl p-3 pt-3" style={GLASS_PANEL}>
+          <div
+            role="tablist"
+            aria-label={t('tarot.period.selectorLabel')}
+            className="grid grid-cols-3 gap-2"
           >
-            {t('tarot.pickOne')}
-          </button>
-          <button
-            data-tarot-mode="three"
-            onClick={() => handleModeSelect('three')}
-            className="rounded-2xl px-4 py-3.5 text-center text-sm font-semibold transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
-            style={modeButtonStyle}
-          >
-            {t('tarot.pickThree')}
-          </button>
+            {PERIOD_TAB_ORDER.map((period) => {
+              const tab = PERIOD_TAB_STYLE[period]
+              const isActive = tarotPeriod === period
+              return (
+                <button
+                  key={period}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  data-tarot-period={period}
+                  onClick={() => handlePeriodSelect(period)}
+                  className="relative flex items-center justify-center overflow-hidden rounded-[10px] px-1 transition-all duration-200 active:scale-[0.98]"
+                  style={{
+                    height: 50,
+                    background: `linear-gradient(180deg, ${tab.from} 0%, ${tab.from} 45%, ${tab.to} 100%)`,
+                    border: isActive ? `1.5px solid ${tab.rim}` : `1px solid ${tab.rim.replace('0.95', '0.45')}`,
+                    boxShadow: isActive
+                      ? `0 0 0 1px ${tab.rim.replace('0.95', '0.35')}, 0 6px 18px rgba(2,6,24,0.55), 0 0 18px ${tab.glow}, inset 0 1px 0 rgba(255,255,255,0.4)`
+                      : '0 4px 12px rgba(2,6,24,0.45), inset 0 1px 0 rgba(255,255,255,0.18)',
+                    opacity: isActive ? 1 : 0.89,
+                    filter: isActive ? 'saturate(1.08) brightness(1.04)' : 'saturate(1) brightness(0.96)',
+                    transform: isActive ? 'scale(1.03)' : 'scale(1)',
+                  }}
+                >
+                  {/* 위쪽 유리 반사광 */}
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-x-0 top-0"
+                    style={{
+                      height: '45%',
+                      background:
+                        'linear-gradient(180deg, rgba(255,255,255,0.30) 0%, rgba(255,255,255,0.06) 60%, rgba(255,255,255,0) 100%)',
+                    }}
+                  />
+                  <span
+                    className="relative z-10 whitespace-nowrap font-extrabold leading-none tracking-tight"
+                    style={{
+                      fontSize: PERIOD_TAB_FONT[language] ?? 15,
+                      color: tab.text,
+                      textShadow: '0 1px 3px rgba(0,0,0,0.6)',
+                    }}
+                  >
+                    {t(`tarot.period.${period}`)}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <button
+              data-tarot-mode="one"
+              onClick={() => handleModeSelect('one')}
+              className="rounded-2xl px-4 py-3.5 text-center text-sm font-semibold transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
+              style={modeButtonStyle}
+            >
+              {t('tarot.pickOne')}
+            </button>
+            <button
+              data-tarot-mode="three"
+              onClick={() => handleModeSelect('three')}
+              className="rounded-2xl px-4 py-3.5 text-center text-sm font-semibold transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
+              style={modeButtonStyle}
+            >
+              {t('tarot.pickThree')}
+            </button>
+          </div>
         </div>
       )}
 
@@ -997,9 +1134,28 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
               />
             )}
             <div className="mb-3 flex items-center justify-between gap-2">
-              <p className="text-sm font-bold" style={{ color: GOLD_TEXT }}>
-                {t('tarot.deep.spreadTitle')}
-              </p>
+              <div className="flex items-center gap-2">
+                <p className="text-sm font-bold" style={{ color: GOLD_TEXT }}>
+                  {t('tarot.deep.spreadTitle')}
+                </p>
+                {(() => {
+                  const tab = PERIOD_TAB_STYLE[tarotPeriod]
+                  return (
+                    <span
+                      data-tarot-period-chip={tarotPeriod}
+                      className="rounded-full px-2 py-0.5 text-[10.5px] font-bold leading-tight"
+                      style={{
+                        background: `linear-gradient(180deg, ${tab.from} 0%, ${tab.from} 45%, ${tab.to} 100%)`,
+                        border: `1px solid ${tab.rim}`,
+                        color: tab.text,
+                        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.25)',
+                      }}
+                    >
+                      {t(`tarot.period.${tarotPeriod}`)}
+                    </span>
+                  )
+                })()}
+              </div>
               <div className="flex items-center gap-2">
                 {selectedCards.length > 0 && !reveal && (
                   <button

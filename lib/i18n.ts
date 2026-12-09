@@ -17,6 +17,7 @@ import { getDreamMessages } from './i18n/dream-i18n'
 import { getV35Messages } from './i18n/v35-i18n'
 import { getNewYear2027Messages } from './i18n/new-year-2027-i18n'
 import { getDeepReadingMessages } from './i18n/deep-reading-i18n'
+import { getTarotPeriodMessages } from './i18n/tarot-period-i18n'
 
 export { resolveTranslation } from './i18n/resolve-translation'
 
@@ -720,6 +721,7 @@ function buildLangPack(language: Language, pack: Record<string, string>): Record
     ...getV35Messages(language),
     ...getNewYear2027Messages(language),
     ...getDeepReadingMessages(language),
+    ...getTarotPeriodMessages(language),
   }
 }
 
@@ -733,6 +735,7 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getV35Messages('ko'),
     ...getNewYear2027Messages('ko'),
     ...getDeepReadingMessages('ko'),
+    ...getTarotPeriodMessages('ko'),
   },
   en: buildLangPack('en', enMessages),
   ja: buildLangPack('ja', jaMessages),

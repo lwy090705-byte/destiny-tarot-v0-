@@ -2,7 +2,9 @@ import type { Language } from '@/lib/i18n'
 import { getOrCreateFortuneResult } from '@/lib/fortune-cache'
 import {
   buildTarotSeedKey,
+  formatMonthPeriodKey,
   formatTodayKey,
+  formatYearPeriodKey,
   hashSeedKeyToNumber,
   type FortuneProfileSeedInput,
   type TarotPeriodKind,
@@ -36,17 +38,33 @@ export type TarotCachedPayload = {
  */
 const TAROT_CACHE_VERSION = '|deep3'
 
+/** 기간 선택 탭에서 고를 수 있는 리딩 주기 — 오늘 / 이번 달 / 올해 */
+export type TarotReadingPeriod = 'daily' | 'monthly' | 'yearly'
+
+/**
+ * 고른 기간에 알맞은 periodKind와 periodKey를 돌려준다.
+ * - daily: 날짜 키(YYYY-MM-DD) — 오늘 하루 동안 같은 리딩
+ * - monthly: 월 키(YYYY-MM) — 이번 달 동안 같은 리딩
+ * - yearly: 연 키(YYYY) — 올해 동안 같은 리딩
+ * 소원 타로(wishText)는 기간과 무관하게 날짜 키를 쓴다.
+ */
 export function resolveTarotPeriod(
   mode: 'one' | 'three',
-  wishText?: string
+  wishText?: string,
+  period: TarotReadingPeriod = 'daily'
 ): { periodKind: TarotPeriodKind; periodKey: string } {
   const now = new Date()
   if (wishText?.trim()) {
     return { periodKind: 'wish', periodKey: formatTodayKey(now) }
   }
-  if (mode === 'three') {
-    return { periodKind: 'daily', periodKey: formatTodayKey(now) }
+  if (period === 'monthly') {
+    return { periodKind: 'monthly', periodKey: formatMonthPeriodKey(now) }
   }
+  if (period === 'yearly') {
+    return { periodKind: 'yearly', periodKey: formatYearPeriodKey(now) }
+  }
+  // mode(1장/3장)는 기간과 무관하게 daily를 기본으로 둔다.
+  void mode
   return { periodKind: 'daily', periodKey: formatTodayKey(now) }
 }
 
@@ -59,8 +77,13 @@ export async function loadTarotReading(params: {
   userCode?: string | null
   wishText?: string
   positionLabels?: string[]
+  period?: TarotReadingPeriod
 }): Promise<TarotCachedPayload> {
-  const { periodKind, periodKey } = resolveTarotPeriod(params.mode, params.wishText)
+  const { periodKind, periodKey } = resolveTarotPeriod(
+    params.mode,
+    params.wishText,
+    params.period ?? 'daily'
+  )
   const seedKey = buildTarotSeedKey({
     profileId: params.profile.profileId ?? 'anonymous',
     userCode: params.profile.userCode,
