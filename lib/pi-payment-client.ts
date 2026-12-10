@@ -64,7 +64,10 @@ export function piPaymentErrorKey(code: string): string {
     case 'UID_MISMATCH':
       return 'payment.authRequired'
     case 'PROFILE_NOT_LINKED':
+    case 'PROFILE_LINK_FAILED':
       return 'payment.profileRequired'
+    case 'PROFILE_LINK_CONFLICT':
+      return 'payment.profileConflict'
     case 'PI_BROWSER_REQUIRED':
     case 'PI_SDK_UNAVAILABLE':
       return 'payment.piBrowserRequired'
@@ -264,7 +267,21 @@ export async function payWithPi(params: StartPiPaymentParams): Promise<PiPayment
   await ensurePaymentSession()
 
   if (params.nickname?.trim()) {
-    await linkPiToAppNickname(params.nickname.trim())
+    const link = await linkPiToAppNickname(params.nickname.trim())
+    if (!link.ok) {
+      // /api/pi/approve refuses a payment whose Pi uid is not linked to a
+      // profile (409 PROFILE_NOT_LINKED), and that refusal reaches us only
+      // after the Pi Wallet has already opened — where it sits on the payment
+      // countdown until it expires. Stop before opening the wallet and say why.
+      const conflict =
+        link.code === 'NICKNAME_ALREADY_LINKED' || link.code === 'UID_ALREADY_LINKED'
+      return {
+        ok: false,
+        code: conflict ? 'PROFILE_LINK_CONFLICT' : 'PROFILE_LINK_FAILED',
+        status: link.status,
+        detail: link.error,
+      }
+    }
   }
 
   let Pi: PiSDK

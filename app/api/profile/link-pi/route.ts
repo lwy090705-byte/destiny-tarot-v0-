@@ -130,6 +130,11 @@ export async function POST(request: NextRequest) {
       const linkedNickname = String(linkedProfile.nickname)
 
       if (linkedNickname.trim().toLowerCase() !== nickname.toLowerCase()) {
+        console.warn('[link-pi] uid already linked to a different nickname', {
+          nickname,
+          linked_nickname: linkedNickname,
+          uid_prefix: `${session.uid.slice(0, 6)}…`,
+        })
         return NextResponse.json(
           {
             error: 'Pi account is already linked to another profile',
@@ -221,6 +226,10 @@ export async function POST(request: NextRequest) {
     const profileUid = profile.pi_uid != null ? String(profile.pi_uid).trim() : ''
 
     if (profileUid && profileUid !== session.uid) {
+      console.warn('[link-pi] nickname already linked to a different Pi uid', {
+        nickname: dbNickname,
+        uid_prefix: `${session.uid.slice(0, 6)}…`,
+      })
       return NextResponse.json(
         {
           error: 'Nickname is already linked to a different Pi account',

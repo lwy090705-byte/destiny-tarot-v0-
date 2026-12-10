@@ -50,6 +50,17 @@ function isTrustedHost(host: string): boolean {
   return TRUSTED_HOST_SUFFIXES.some((suffix) => host.endsWith(suffix))
 }
 
+/**
+ * `destiny-tarot.kr` and `www.destiny-tarot.kr` are one site: the apex answers
+ * with a 307 to www, and a page loaded on the apex therefore posts its
+ * `Origin: https://destiny-tarot.kr` to the www host. Both are ours, so that
+ * hop must not be read as a cross-origin mutation.
+ */
+function sameSiteHost(a: string, b: string): boolean {
+  const stripWww = (host: string) => host.replace(/^www\./, '')
+  return Boolean(a) && Boolean(b) && stripWww(a) === stripWww(b)
+}
+
 export function assertTrustedMutationRequest(
   request: NextRequest
 ): OriginGuardResult {
@@ -78,7 +89,9 @@ export function assertTrustedMutationRequest(
 
   if (sourceHost) {
     const matchesRequestHost =
-      sourceHost === trustedHost || requestHosts.includes(sourceHost)
+      sourceHost === trustedHost ||
+      requestHosts.includes(sourceHost) ||
+      sameSiteHost(sourceHost, trustedHost)
     if (!matchesRequestHost || !isTrustedHost(sourceHost)) {
       console.warn('[csrf] blocked cross-origin mutation', {
         requestHosts,
