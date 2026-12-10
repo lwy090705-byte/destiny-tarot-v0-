@@ -45,7 +45,7 @@ export const PREMIUM_PLANS_BY_ID: Record<PlanId, PremiumPlanDef> = {
   },
   yearly: {
     id: 'yearly',
-    pricePi: 300,
+    pricePi: 100,
     premiumType: 'yearly',
     durationMonths: 12,
     badge: 'best',
