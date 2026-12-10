@@ -25,7 +25,7 @@ const nextConfig = {
         source: '/appstudio-data/:path*',
         headers: [
           ...allowOriginGet,
-          { key: 'Cache-Control', value: 'public, max-age=600, s-maxage=3600' },
+          { key: 'Cache-Control', value: 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800' },
         ],
       },
       { source: '/tarot/:path*', headers: allowOriginOnly },
