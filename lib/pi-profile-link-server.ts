@@ -324,11 +324,16 @@ async function createProfileForUid(
     if (!error) {
       const created = toProfile(data as Record<string, unknown> | null)
       if (created) return created
-    } else if ((error as { code?: string }).code !== '23505') {
+    } else if ((error as { code?: string }).code === '23505') {
+      // Either the nickname is taken (try the next candidate) or this uid was
+      // linked concurrently — in that case adopt what the other call created.
+      const existing = await findProfileByUid(admin, uid, columns)
+      if (existing) return existing
+      continue
+    } else {
       console.error('[pi-link] profile create failed', error.message)
       return null
     }
-    // 23505: nickname taken — try the next candidate.
   }
   return null
 }
