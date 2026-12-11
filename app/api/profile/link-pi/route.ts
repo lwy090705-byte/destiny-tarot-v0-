@@ -130,19 +130,23 @@ export async function POST(request: NextRequest) {
       const linkedNickname = String(linkedProfile.nickname)
 
       if (linkedNickname.trim().toLowerCase() !== nickname.toLowerCase()) {
-        console.warn('[link-pi] uid already linked to a different nickname', {
+        // The Pi uid already owns a profile. That profile — not the nickname a
+        // client kept in its own storage — is what payments credit, so hand it
+        // back instead of blocking the checkout with a 409. (A visitor moving
+        // between the App Studio app and the main site can easily carry a
+        // different local nickname.)
+        console.warn('[link-pi] uid linked to a different nickname — returning linked profile', {
           nickname,
           linked_nickname: linkedNickname,
           uid_prefix: `${session.uid.slice(0, 6)}…`,
         })
-        return NextResponse.json(
-          {
-            error: 'Pi account is already linked to another profile',
-            code: 'UID_ALREADY_LINKED',
-            linked_nickname: linkedNickname,
-          },
-          { status: 409 }
-        )
+        return linkResponse(linkedProfile, {
+          pi_uid: session.uid,
+          already_linked: true,
+          created: false,
+          operator_approved: uidApprovedAsOperator,
+          requested_nickname_ignored: true,
+        })
       }
 
       return linkResponse(linkedProfile, {

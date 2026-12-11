@@ -154,3 +154,48 @@ export async function insertPointTransaction(row: PointInsert): Promise<boolean>
     return false
   }
 }
+
+export type PointLedgerEntry = {
+  id: string
+  point_type: string
+  amount: number
+  description: string | null
+  created_at: string
+}
+
+/**
+ * Latest ledger rows for a nickname — the points shop shows these as its real
+ * purchase/top-up history instead of sample entries.
+ */
+export async function fetchRecentPointTransactions(
+  nickname: string,
+  limit = 10
+): Promise<PointLedgerEntry[]> {
+  const nick = nickname.trim()
+  if (!nick) return []
+
+  try {
+    const { data, error } = await supabase
+      .from('points')
+      .select('id,point_type,amount,description,created_at')
+      .eq('nickname', nick)
+      .order('created_at', { ascending: false })
+      .limit(limit)
+
+    if (error) {
+      console.warn('[points] history fetch failed', error.message)
+      return []
+    }
+
+    return ((data ?? []) as PointLedgerEntry[]).map((row) => ({
+      id: String(row.id),
+      point_type: String(row.point_type ?? ''),
+      amount: Number(row.amount) || 0,
+      description: row.description != null ? String(row.description) : null,
+      created_at: String(row.created_at ?? ''),
+    }))
+  } catch (err) {
+    console.warn('[points] history fetch error', err)
+    return []
+  }
+}

@@ -1,6 +1,7 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { usePathname } from 'next/navigation'
 import { IntroVideoOverlay } from '@/components/intro-video-overlay'
 import { shouldShowIntroToday } from '@/lib/intro-storage'
 
@@ -10,24 +11,69 @@ type IntroGateContextValue = {
 
 const IntroGateContext = createContext<IntroGateContextValue>({ introFinished: false })
 
+/** Screens that are reached straight from another app's payment button. */
+const PAYMENT_PATHS = ['/points-shop', '/support', '/premium']
+
+/**
+ * True when this load must not play the wizard intro again:
+ *  - `?skipIntro=1` (also `true`/`yes`) — set by the App Studio app's payment links
+ *    so the main site opens directly on the payment screen,
+ *  - `?from=appstudio` / `?autoPay=1` — same intent from older links,
+ *  - or the visitor is standing on a payment path itself.
+ * Read from `window.location` inside the effect so the intro decision stays a
+ * client-only one (no Suspense requirement from useSearchParams).
+ */
+function shouldSkipIntro(pathname: string | null): boolean {
+  if (typeof window === 'undefined') return false
+  if (pathname && PAYMENT_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+    return true
+  }
+  try {
+    const params = new URLSearchParams(window.location.search)
+    const skip = (params.get('skipIntro') ?? '').trim().toLowerCase()
+    if (['1', 'true', 'yes', 'on'].includes(skip)) return true
+    if (params.get('from') === 'appstudio') return true
+    if (params.get('autoPay') === '1') return true
+  } catch {
+    /* ignore malformed query */
+  }
+  return false
+}
+
 export function useIntroFinished(): boolean {
   return useContext(IntroGateContext).introFinished
 }
 
 export function IntroGate({ children }: { children: ReactNode }) {
+  const pathname = usePathname()
   const [mounted, setMounted] = useState(false)
   const [showIntro, setShowIntro] = useState(false)
   const [introFinished, setIntroFinished] = useState(false)
+  // Once the intro has played (or was skipped) in this tab, a later route
+  // change must not replay it.
+  const decidedRef = useRef(false)
 
   useEffect(() => {
     setMounted(true)
+    if (decidedRef.current) {
+      setShowIntro(false)
+      setIntroFinished(true)
+      return
+    }
+    if (shouldSkipIntro(pathname)) {
+      decidedRef.current = true
+      setShowIntro(false)
+      setIntroFinished(true)
+      return
+    }
     if (shouldShowIntroToday()) {
+      decidedRef.current = true
       setShowIntro(true)
       setIntroFinished(false)
     } else {
       setIntroFinished(true)
     }
-  }, [])
+  }, [pathname])
 
   return (
     <IntroGateContext.Provider value={{ introFinished }}>

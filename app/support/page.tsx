@@ -6,8 +6,8 @@ export const dynamic = 'force-dynamic'
 import { useState, useEffect, useCallback } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { ArrowLeft, Heart, Gift, UserCircle2, CheckCircle, Star } from "lucide-react"
-import Link from "next/link"
+import { Heart, Gift, UserCircle2, CheckCircle, Star } from "lucide-react"
+import { BackButton } from "@/components/back-button"
 import { usePathname } from "next/navigation"
 import { useLanguage } from "@/lib/language-context"
 import { usePoints } from "@/lib/points-context"
@@ -107,9 +107,7 @@ export default function SupportPage() {
       {/* 헤더 */}
       <header className="sticky top-0 bg-white/10 backdrop-blur-md border-b border-white/20 z-40">
         <div className="max-w-lg mx-auto px-4 py-4 flex items-center gap-3">
-          <Link href="/" className="text-white hover:text-pink-200 transition">
-            <ArrowLeft className="h-6 w-6" />
-          </Link>
+          <BackButton label={t('button.back')} color="#ffffff" />
           <h1 className="text-lg font-bold text-white">{t('support.title')}</h1>
         </div>
       </header>

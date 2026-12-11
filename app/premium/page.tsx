@@ -1,8 +1,8 @@
 "use client"
 
 import { useState, useMemo, useCallback, useRef } from "react"
-import { ArrowLeft, Star, Crown, Zap, Check, Sparkles } from "lucide-react"
-import Link from "next/link"
+import { Star, Crown, Zap, Check, Sparkles } from "lucide-react"
+import { BackButton } from "@/components/back-button"
 import { useLanguage } from "@/lib/language-context"
 import { useUser } from "@/lib/user-context"
 import { PremiumPaymentModal, type PremiumPlanModalView } from "@/components/premium-payment-modal"
@@ -331,9 +331,7 @@ export default function PremiumPage() {
         }}
       >
         <div className="max-w-lg mx-auto px-4 h-14 flex items-center gap-3">
-          <Link href="/user-profile" aria-label={t('button.back')} className="shrink-0">
-            <ArrowLeft className="h-6 w-6" style={{ color: '#f7e7a8' }} />
-          </Link>
+          <BackButton label={t('button.back')} color="#f7e7a8" />
           <h1 className="lux-gold-text text-lg font-extrabold leading-tight">{t("premium.titlePage")}</h1>
         </div>
       </div>

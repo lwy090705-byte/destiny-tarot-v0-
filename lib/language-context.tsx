@@ -38,6 +38,25 @@ function readSavedLanguage(): Language | null {
   return saved && (ALL_LANGUAGES as readonly string[]).includes(saved) ? saved : null
 }
 
+/**
+ * `?lang=ko` — the App Studio app hands its chosen language over when it sends
+ * the visitor to the main site, because localStorage is per origin and would
+ * otherwise fall back to Korean/English on destiny-tarot.kr.
+ */
+function readLanguageFromQuery(): Language | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = new URLSearchParams(window.location.search).get('lang')
+    const value = (raw ?? '').trim().toLowerCase().replace('_', '-')
+    if (!value) return null
+    const base = value.split('-')[0]
+    if ((ALL_LANGUAGES as readonly string[]).includes(base)) return base as Language
+  } catch {
+    /* ignore malformed query */
+  }
+  return null
+}
+
 function migrateLanguageOnboardingIfReturningUser(): boolean {
   if (isLanguageOnboardingComplete()) return true
   try {
@@ -73,10 +92,18 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setIsMounted(true)
     const onboardingDone = migrateLanguageOnboardingIfReturningUser()
+    const fromQuery = readLanguageFromQuery()
     const saved = readSavedLanguage()
-    const langToUse = onboardingDone && saved ? saved : 'ko'
+    const langToUse = fromQuery ?? (onboardingDone && saved ? saved : 'ko')
 
-    setHasCompletedLanguageOnboarding(onboardingDone)
+    // A language handed over in the URL wins and sticks for this origin, so the
+    // payment screen keeps the language the visitor already chose in the app.
+    if (fromQuery) {
+      localStorage.setItem('language', fromQuery)
+      markLanguageOnboardingComplete()
+    }
+
+    setHasCompletedLanguageOnboarding(onboardingDone || Boolean(fromQuery))
     setLanguageState(langToUse)
     applyLanguageStyles(langToUse)
   }, [applyLanguageStyles])

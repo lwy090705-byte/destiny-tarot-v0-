@@ -11,6 +11,7 @@ import { viMessages } from './i18n/packs/vi'
 import { zhMessages } from './i18n/packs/zh'
 import { getCopyrightBodies } from './i18n/copyright-bodies'
 import { getPagesMisc } from './i18n/pages-misc-i18n'
+import { getPointsShop } from './i18n/points-shop-i18n'
 import { resolveTranslation } from './i18n/resolve-translation'
 import { getModalOverlay } from './i18n/packs/modal-overlay'
 import { getDreamMessages } from './i18n/dream-i18n'
@@ -716,6 +717,7 @@ function buildLangPack(language: Language, pack: Record<string, string>): Record
     ...pack,
     ...getCopyrightBodies(language),
     ...getPagesMisc(language),
+    ...getPointsShop(language),
     ...getModalOverlay(language),
     ...getDreamMessages(language),
     ...getV35Messages(language),
@@ -730,6 +732,7 @@ export const translations: Record<Language, Record<string, string>> = {
     ...koTranslations,
     ...getCopyrightBodies('ko'),
     ...getPagesMisc('ko'),
+    ...getPointsShop('ko'),
     ...getModalOverlay('ko'),
     ...getDreamMessages('ko'),
     ...getV35Messages('ko'),

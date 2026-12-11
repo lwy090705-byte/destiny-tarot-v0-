@@ -1,28 +1,38 @@
 "use client"
 
 import { useState, useMemo, useEffect, useCallback } from "react"
-import { ArrowLeft, Coins, CreditCard, History, Gift, Play } from "lucide-react"
+import { Coins, Gift, History, Play, Sparkles, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import Link from "next/link"
+import { Input } from "@/components/ui/input"
+import { CosmicBackground } from "@/components/cosmic-background"
+import { BackButton } from "@/components/back-button"
 import { usePoints } from "@/lib/points-context"
 import { useLanguage } from "@/lib/language-context"
 import { usePremium } from "@/lib/use-premium"
 import { useUser } from "@/lib/user-context"
-import { POINT_PACKAGES, formatPackagePrice } from "@/lib/points-packages"
-import { piProductIdForPoints } from "@/lib/pi-products"
+import { POINT_PACKAGES, POINTS_PER_PI, totalPointsOfPackage } from "@/lib/points-packages"
+import { piProductIdForPoints, CUSTOM_POINTS_PRODUCT_ID, RANGED_MIN_PI } from "@/lib/pi-products"
 import { payWithPi, piPaymentErrorKey } from "@/lib/pi-payment-client"
+import { fetchRecentPointTransactions, type PointLedgerEntry } from "@/lib/supabase-points"
 
-interface Purchase {
-  id: string
-  date: string
-  type: 'premium' | 'points'
-  description: string
-  amount: number
-  status: 'completed' | 'pending' | 'failed'
+/**
+ * 포인트 충전 — 럭셔리 다크 글래스.
+ *
+ * 2026-12-11 개편: 보라색 10/40/70/120 Pi 패키지 화면을 없애고
+ * `1 Pi · 5 Pi · 10 Pi · 20 Pi` + 직접 입력(0.1 Pi부터, 1 Pi = 10P)만 남겼다.
+ * App Studio 앱의 결제 버튼이 `?skipIntro=1&lang=ko&amount=5`로 같은 창에서
+ * 넘어오면 인트로 없이 이 화면이 바로 뜨고, 넘겨받은 금액이 선택돼 있다.
+ */
+
+type Selection = { kind: "package"; id: string } | { kind: "custom" } | null
+
+function formatEntryAmount(entry: PointLedgerEntry): string {
+  const sign = entry.amount >= 0 ? "+" : "−"
+  return `${sign}${Math.abs(entry.amount)}P`
 }
 
 export default function PointsShopPage() {
-  const { addPoints, refreshPoints } = usePoints()
+  const { points, addPoints, refreshPoints, isUnlimitedPoints } = usePoints()
   const { t, language } = useLanguage()
   const { premium } = usePremium()
   const { user } = useUser()
@@ -36,61 +46,112 @@ export default function PointsShopPage() {
     ],
     [t]
   )
-  
-  const [selectedPackage, setSelectedPackage] = useState<string | null>(null)
-  const [showPaymentModal, setShowPaymentModal] = useState(false)
+
+  const [selection, setSelection] = useState<Selection>(null)
+  const [customAmount, setCustomAmount] = useState("")
+  const [hasAutoFocus, setHasAutoFocus] = useState(false)
+  const [isProcessing, setIsProcessing] = useState(false)
+  const [paymentErrorKey, setPaymentErrorKey] = useState<string | null>(null)
+  const [paidPoints, setPaidPoints] = useState<number | null>(null)
+  const [history, setHistory] = useState<PointLedgerEntry[]>([])
   const [showAdReward, setShowAdReward] = useState(false)
   const [selectedAd, setSelectedAd] = useState<string | null>(null)
   const [isWatchingAd, setIsWatchingAd] = useState(false)
   const [adProgress, setAdProgress] = useState(0)
-  const [purchases, setPurchases] = useState<Purchase[]>([])
-  const [isProcessingPayment, setIsProcessingPayment] = useState(false)
-  const [paymentErrorKey, setPaymentErrorKey] = useState<string | null>(null)
+
+  const nickname = user?.nickname?.trim() ?? ""
+
+  // 같은 창으로 넘어온 링크에서 금액을 미리 선택해 둔다 (?amount=5 또는 ?points=50).
+  useEffect(() => {
+    if (hasAutoFocus) return
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const amountRaw = params.get('amount')
+      const pointsRaw = params.get('points')
+      const pointsToPi = pointsRaw && Number(pointsRaw) > 0 ? Number(pointsRaw) / POINTS_PER_PI : null
+      const wanted = Number(amountRaw) > 0 ? Number(amountRaw) : pointsToPi
+      if (!wanted || !Number.isFinite(wanted)) return
+
+      const asPackage = POINT_PACKAGES.find(
+        (pkg) => Math.abs(pkg.pricePi - wanted) < 0.001
+      )
+      if (asPackage) {
+        setSelection({ kind: 'package', id: asPackage.id })
+      } else if (wanted >= RANGED_MIN_PI) {
+        setSelection({ kind: 'custom' })
+        setCustomAmount(String(Math.round(wanted * 100) / 100))
+      }
+    } catch {
+      /* ignore malformed query */
+    }
+    setHasAutoFocus(true)
+  }, [hasAutoFocus])
+
+  const loadHistory = useCallback(async () => {
+    if (!nickname) {
+      setHistory([])
+      return
+    }
+    const rows = await fetchRecentPointTransactions(nickname, 8)
+    setHistory(rows)
+  }, [nickname])
 
   useEffect(() => {
-    setPurchases([
-      {
-        id: '1',
-        date: '2026-01-15',
-        type: 'points',
-        description: t('pointsShop.purchasePoints').replace('{n}', '500'),
-        amount: 500,
-        status: 'completed',
-      },
-      {
-        id: '2',
-        date: '2026-01-10',
-        type: 'premium',
-        description: t('pointsShop.premiumMonth'),
-        amount: 20,
-        status: 'completed',
-      },
-    ])
-  }, [t, language])
+    void loadHistory()
+  }, [loadHistory])
 
-  const selectedPackageData = POINT_PACKAGES.find(p => p.id === selectedPackage)
-  const selectedAdData = AD_REWARDS.find(a => a.id === selectedAd)
+  const selectedPackage = selection?.kind === 'package'
+    ? POINT_PACKAGES.find((pkg) => pkg.id === selection.id) ?? null
+    : null
 
-  const handlePurchase = (packageId: string) => {
-    setSelectedPackage(packageId)
+  const finalAmountPi = useMemo(() => {
+    if (selection?.kind === 'package') return selectedPackage?.pricePi ?? null
+    if (selection?.kind === 'custom') {
+      const value = parseFloat(customAmount)
+      if (!Number.isFinite(value) || value <= 0) return null
+      return Math.round(value * 100) / 100
+    }
+    return null
+  }, [selection, selectedPackage, customAmount])
+
+  const pointsPreview = finalAmountPi
+    ? (selectedPackage
+        ? totalPointsOfPackage(selectedPackage)
+        : Math.floor(finalAmountPi * POINTS_PER_PI + 1e-9))
+    : 0
+
+  const handleSelectPackage = useCallback((id: string) => {
     setPaymentErrorKey(null)
-    setShowPaymentModal(true)
-  }
+    setPaidPoints(null)
+    setSelection({ kind: 'package', id })
+    setCustomAmount("")
+  }, [])
 
-  const handlePaymentConfirm = useCallback(async () => {
-    if (!selectedPackageData || isProcessingPayment) return
-
-    setIsProcessingPayment(true)
+  const handleCustomInput = useCallback((value: string) => {
     setPaymentErrorKey(null)
+    setPaidPoints(null)
+    const filtered = value.replace(/[^\d.]/g, '')
+    const parts = filtered.split('.')
+    const normalized = parts.length > 2 ? `${parts[0]}.${parts[1].slice(0, 2)}` : filtered
+    setCustomAmount(normalized)
+    setSelection({ kind: 'custom' })
+  }, [])
 
-    // Points are added by /api/pi/complete on the server after Pi confirms the
-    // payment. The client only refreshes the balance afterwards.
+  const handlePayment = useCallback(async () => {
+    if (!finalAmountPi || isProcessing) return
+    setPaymentErrorKey(null)
+    setIsProcessing(true)
+
+    // 포인트는 /api/pi/complete 가 서버에서 지급한다 — 여기서는 결과만 받는다.
     const result = await payWithPi({
-      productId: piProductIdForPoints(selectedPackageData.id),
-      nickname: user?.nickname,
+      productId: selectedPackage
+        ? piProductIdForPoints(selectedPackage.id)
+        : CUSTOM_POINTS_PRODUCT_ID,
+      amountPi: selectedPackage ? undefined : finalAmountPi,
+      nickname: nickname || undefined,
     })
 
-    setIsProcessingPayment(false)
+    setIsProcessing(false)
 
     if (!result.ok) {
       setPaymentErrorKey(piPaymentErrorKey(result.code))
@@ -98,239 +159,369 @@ export default function PointsShopPage() {
       return
     }
 
+    setPaidPoints(
+      typeof result.pointsAdded === 'number' ? result.pointsAdded : pointsPreview
+    )
     await refreshPoints()
-
-    const newPurchase: Purchase = {
-      id: Date.now().toString(),
-      date: new Date().toISOString().split('T')[0],
-      type: 'points',
-      description: t('pointsShop.purchasePointsBonus')
-        .replace('{n}', String(selectedPackageData.points))
-        .replace('{bonus}', String(selectedPackageData.bonus)),
-      amount: selectedPackageData.points + selectedPackageData.bonus,
-      status: 'completed'
-    }
-    setPurchases((prev) => [newPurchase, ...prev])
-
-    setShowPaymentModal(false)
-    setSelectedPackage(null)
-  }, [selectedPackageData, isProcessingPayment, user?.nickname, refreshPoints, t])
+    void loadHistory()
+  }, [finalAmountPi, isProcessing, nickname, pointsPreview, refreshPoints, loadHistory, selectedPackage])
 
   const handleWatchAd = () => {
-    if (selectedAdData) {
-      setIsWatchingAd(true)
-      setAdProgress(0)
-      
-      // 광고 시청 시뮬레이션
-      const adDuration = selectedAdData.durationSec * 1000
-      const interval = setInterval(() => {
-        setAdProgress(prev => {
-          if (prev >= 100) {
-            clearInterval(interval)
-            return 100
-          }
-          return prev + (100 / (adDuration / 100))
-        })
-      }, 100)
-      
-      setTimeout(() => {
-        setIsWatchingAd(false)
-        addPoints(selectedAdData.reward, {
-          point_type: "ad_shop",
-          description: `Points shop ad reward (+${selectedAdData.reward}P)`,
-        })
-        
-        // 구매 기록 추가
-        const newPurchase: Purchase = {
-          id: Date.now().toString(),
-          date: new Date().toISOString().split('T')[0],
-          type: 'points',
-          description: t('pointsShop.adRewardDesc').replace('{duration}', selectedAdData.duration),
-          amount: 0,
-          status: 'completed'
+    const ad = AD_REWARDS.find((item) => item.id === selectedAd)
+    if (!ad) return
+
+    setIsWatchingAd(true)
+    setAdProgress(0)
+
+    const adDuration = ad.durationSec * 1000
+    const interval = setInterval(() => {
+      setAdProgress((prev) => {
+        if (prev >= 100) {
+          clearInterval(interval)
+          return 100
         }
-        setPurchases([newPurchase, ...purchases])
-        
-        setShowAdReward(false)
-        setSelectedAd(null)
-      }, adDuration)
-    }
+        return prev + 100 / (adDuration / 100)
+      })
+    }, 100)
+
+    setTimeout(() => {
+      setIsWatchingAd(false)
+      addPoints(ad.reward, {
+        point_type: "ad_shop",
+        description: `Points shop ad reward (+${ad.reward}P)`,
+      })
+      setShowAdReward(false)
+      setSelectedAd(null)
+      void loadHistory()
+    }, adDuration)
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-indigo-900 to-purple-800 pb-16">
-      {/* 헤더 */}
-      <div className="sticky top-0 bg-purple-900/90 backdrop-blur-sm border-b border-purple-700/50 z-10">
-        <div className="max-w-lg mx-auto px-4 h-14 flex items-center gap-3">
-          <Link href="/user-profile">
-            <ArrowLeft className="h-6 w-6 text-white" />
-          </Link>
-          <h1 className="text-lg font-bold text-white">{t('pointsShop.title')}</h1>
-        </div>
-      </div>
+    <div className="relative min-h-screen overflow-hidden bg-[#04081e] pb-16 text-white">
+      <CosmicBackground />
 
-      <div className="max-w-lg mx-auto px-4 py-6 space-y-6">
-        {/* 포인트 구매 섹션 */}
-        <div className="space-y-3">
-          <h2 className="text-white font-bold text-base flex items-center gap-2">
-            <Coins className="h-5 w-5 text-amber-400" />
-            {t('pointsShop.packages')}
-          </h2>
-          
-          <div className="grid grid-cols-2 gap-3">
-            {POINT_PACKAGES.map((pkg) => (
-              <button
-                key={pkg.id}
-                onClick={() => handlePurchase(pkg.id)}
-                className="bg-white/10 backdrop-blur-sm border-2 border-white/20 hover:border-white/40 rounded-xl p-4 text-left transition-all group"
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <Coins className="h-4 w-4 text-amber-400 group-hover:scale-110 transition-transform" />
-                  <span className="text-white font-bold text-lg">{pkg.points}</span>
-                </div>
-                <p className="text-purple-200 text-xs mb-2">{formatPackagePrice(pkg)}</p>
-                {pkg.bonus > 0 && (
-                  <p className="text-green-400 text-xs font-semibold">{t('pointsShop.bonus').replace('{n}', String(pkg.bonus))}</p>
-                )}
-              </button>
-            ))}
+      <div className="relative z-10">
+        {/* 헤더 */}
+        <div
+          className="sticky top-0 z-20"
+          style={{
+            background: 'linear-gradient(180deg, rgba(5,9,28,0.94) 0%, rgba(5,9,28,0.72) 100%)',
+            backdropFilter: 'blur(16px) saturate(125%)',
+            borderBottom: '1px solid rgba(212,175,55,0.38)',
+            boxShadow: '0 6px 20px rgba(2,6,24,0.45)',
+          }}
+        >
+          <div className="max-w-lg mx-auto px-4 h-14 flex items-center gap-3">
+            <BackButton label={t('button.back')} />
+            <h1 className="lux-gold-text text-lg font-extrabold leading-tight">
+              {t('pointsShop.title')}
+            </h1>
           </div>
         </div>
 
-        {!hideAds && (
-        <div className="space-y-3">
-          <h2 className="text-white font-bold text-base flex items-center gap-2">
-            <Play className="h-5 w-5 text-blue-400" />
-            {t('pointsShop.adRewards')}
-          </h2>
-          
-          <button
-            onClick={() => setShowAdReward(true)}
-            className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 rounded-xl p-4 text-white transition-all"
+        <div className="max-w-lg mx-auto px-4 py-5 space-y-5">
+          {/* 보유 포인트 */}
+          <div
+            className="relative overflow-hidden rounded-[22px] px-5 py-4"
+            style={{
+              background:
+                'linear-gradient(150deg, rgba(27,42,107,0.60) 0%, rgba(11,18,68,0.88) 52%, rgba(4,8,30,0.95) 100%)',
+              border: '1.5px solid rgba(212,175,55,0.55)',
+              boxShadow:
+                '0 16px 40px rgba(2,6,24,0.55), inset 0 1px 0 rgba(255,255,255,0.14)',
+            }}
           >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Gift className="h-5 w-5" />
-                <span className="font-semibold">{t('pointsShop.watchAdCta')}</span>
+            <span
+              aria-hidden
+              className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full"
+              style={{ background: 'radial-gradient(circle, rgba(251,191,36,0.26) 0%, transparent 70%)' }}
+            />
+            <div className="relative flex items-center justify-between gap-3">
+              <div>
+                <p className="text-[12px] font-semibold tracking-wide" style={{ color: 'rgba(247,231,168,0.85)' }}>
+                  {t('pointsShop.balance')}
+                </p>
+                <p className="mt-1 text-[30px] font-black leading-none lux-gold-text">
+                  {isUnlimitedPoints ? '∞' : `${points.toLocaleString()}P`}
+                </p>
+              </div>
+              <div
+                className="flex h-12 w-12 items-center justify-center rounded-full"
+                style={{
+                  background: 'linear-gradient(160deg, rgba(251,191,36,0.28) 0%, rgba(160,110,20,0.22) 100%)',
+                  border: '1px solid rgba(251,191,36,0.6)',
+                  boxShadow: '0 0 18px rgba(251,191,36,0.35)',
+                }}
+              >
+                <Coins className="h-6 w-6" style={{ color: '#f7e7a8' }} />
               </div>
             </div>
-          </button>
-        </div>
-        )}
-
-        {/* 거래 내역 섹션 */}
-        <div className="space-y-3">
-          <h2 className="text-white font-bold text-base flex items-center gap-2">
-            <History className="h-5 w-5 text-purple-300" />
-            {t('pointsShop.history')}
-          </h2>
-          
-          <div className="space-y-2">
-            {purchases.length > 0 ? (
-              purchases.map((purchase) => (
-                <div
-                  key={purchase.id}
-                  className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg p-3 flex items-center justify-between"
-                >
-                  <div className="flex-1">
-                    <p className="text-white text-sm font-medium">{purchase.description}</p>
-                    <p className="text-purple-300 text-xs">{purchase.date}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-amber-400 font-bold text-sm">
-                      {purchase.type === 'points' ? `+${purchase.amount} P` : `-${purchase.amount} Pi`}
-                    </p>
-                    <span className="text-xs text-green-400">{t('pointsShop.statusDone')}</span>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="text-purple-300 text-sm text-center py-4">{t('pointsShop.noHistory')}</p>
-            )}
           </div>
-        </div>
-      </div>
 
-      {/* 결제 모달 */}
-      {showPaymentModal && selectedPackageData && (
-        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-sm w-full">
-            <h3 className="text-xl font-bold text-center text-gray-800 mb-4">{t('pointsShop.buyTitle')}</h3>
-            <div className="bg-gray-50 rounded-xl p-4 mb-4 space-y-2">
-              <div className="flex justify-between">
-                <span className="text-gray-600">{t('pointsShop.packageLabel')}</span>
-                <span className="font-bold text-gray-800">{selectedPackageData.points}P</span>
-              </div>
-              {selectedPackageData.bonus > 0 && (
-                <div className="flex justify-between text-green-600">
-                  <span>{t('pointsShop.bonusLabel')}</span>
-                  <span className="font-bold">+{selectedPackageData.bonus}P</span>
-                </div>
-              )}
-              <div className="border-t border-gray-200 pt-2 flex justify-between">
-                <span className="font-semibold text-gray-800">{t('pointsShop.totalPoints')}</span>
-                <span className="font-bold text-lg text-purple-600">
-                  {selectedPackageData.points + selectedPackageData.bonus}P
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600 text-sm">{t('pointsShop.payAmount')}</span>
-                <span className="font-bold text-gray-800 text-sm">{formatPackagePrice(selectedPackageData)}</span>
-              </div>
+          {/* 충전 금액 */}
+          <div className="space-y-3">
+            <div className="flex items-end justify-between">
+              <h2 className="flex items-center gap-2 text-[15px] font-bold" style={{ color: '#f7e7a8' }}>
+                <Sparkles className="h-4 w-4" />
+                {t('pointsShop.selectAmount')}
+              </h2>
+              <span className="text-[11px]" style={{ color: 'rgba(255,255,255,0.6)' }}>
+                1 Pi = {POINTS_PER_PI}P
+              </span>
             </div>
-            <p className="text-gray-500 text-sm text-center mb-5">
-              {t('pointsShop.payConfirm').split('\n').map((line, i, arr) => (
-                <span key={i}>{line}{i < arr.length - 1 ? <br /> : null}</span>
-              ))}
-            </p>
-            <div className="flex gap-3">
-              <Button
-                variant="outline"
-                className="flex-1"
-                disabled={isProcessingPayment}
-                onClick={() => setShowPaymentModal(false)}
-              >
-                {t('announcements.cancel')}
-              </Button>
-              <Button
-                className="flex-1 bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0"
-                disabled={isProcessingPayment}
-                onClick={() => void handlePaymentConfirm()}
-              >
-                {isProcessingPayment ? t('payment.processing') : t('pointsShop.pay')}
-              </Button>
+
+            <div className="grid grid-cols-2 gap-3">
+              {POINT_PACKAGES.map((pkg) => {
+                const active = selection?.kind === 'package' && selection.id === pkg.id
+                return (
+                  <button
+                    key={pkg.id}
+                    type="button"
+                    onClick={() => handleSelectPackage(pkg.id)}
+                    disabled={isProcessing}
+                    className="relative overflow-hidden rounded-2xl px-4 py-4 text-left transition-all active:scale-[0.99] disabled:opacity-60"
+                    style={{
+                      background: active
+                        ? 'linear-gradient(160deg, rgba(251,191,36,0.20) 0%, rgba(11,18,68,0.92) 70%)'
+                        : 'rgba(15,23,52,0.66)',
+                      border: active
+                        ? '1.5px solid rgba(251,191,36,0.9)'
+                        : '1px solid rgba(212,175,55,0.32)',
+                      boxShadow: active
+                        ? '0 0 22px rgba(251,191,36,0.28), inset 0 1px 0 rgba(255,255,255,0.14)'
+                        : 'inset 0 1px 0 rgba(255,255,255,0.08)',
+                      backdropFilter: 'blur(12px) saturate(120%)',
+                    }}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[20px] font-black" style={{ color: active ? '#fff8dc' : '#f6f1e3' }}>
+                        {totalPointsOfPackage(pkg)}P
+                      </span>
+                      {active && (
+                        <CheckCircle2 className="h-4 w-4" style={{ color: '#f7e7a8' }} />
+                      )}
+                    </div>
+                    <p className="mt-1 text-[13px] font-semibold" style={{ color: 'rgba(247,231,168,0.92)' }}>
+                      {pkg.pricePi} Pi
+                    </p>
+                  </button>
+                )
+              })}
             </div>
+
+            {/* 직접 입력 */}
+            <div
+              className="rounded-2xl px-4 py-4"
+              style={{
+                background: 'rgba(15,23,52,0.66)',
+                border:
+                  selection?.kind === 'custom'
+                    ? '1.5px solid rgba(251,191,36,0.9)'
+                    : '1px solid rgba(212,175,55,0.32)',
+                boxShadow:
+                  selection?.kind === 'custom'
+                    ? '0 0 22px rgba(251,191,36,0.22), inset 0 1px 0 rgba(255,255,255,0.1)'
+                    : 'inset 0 1px 0 rgba(255,255,255,0.08)',
+                backdropFilter: 'blur(12px) saturate(120%)',
+              }}
+            >
+              <label
+                htmlFor="custom-pi"
+                className="mb-2 block text-[12.5px] font-semibold"
+                style={{ color: 'rgba(247,231,168,0.9)' }}
+              >
+                {t('pointsShop.customLabel')}
+              </label>
+              <div className="flex items-center gap-2">
+                <Input
+                  id="custom-pi"
+                  type="text"
+                  inputMode="decimal"
+                  placeholder={t('pointsShop.customPlaceholder')}
+                  value={customAmount}
+                  onChange={(event) => handleCustomInput(event.target.value)}
+                  disabled={isProcessing}
+                  className="h-11 flex-1 border-white/15 bg-black/30 text-[16px] font-bold text-white placeholder:text-white/35"
+                />
+                <span className="text-[15px] font-bold" style={{ color: '#f7e7a8' }}>π</span>
+              </div>
+              <p className="mt-2 text-[11px]" style={{ color: 'rgba(255,255,255,0.55)' }}>
+                {t('pointsShop.customHint')}
+              </p>
+            </div>
+          </div>
+
+          {/* 결제 요약 */}
+          <div
+            className="rounded-[22px] px-5 py-4"
+            style={{
+              background:
+                'linear-gradient(160deg, rgba(16,26,79,0.62) 0%, rgba(6,10,30,0.9) 100%)',
+              border: '1px solid rgba(212,175,55,0.42)',
+              boxShadow: '0 12px 32px rgba(2,6,24,0.5), inset 0 1px 0 rgba(255,255,255,0.1)',
+            }}
+          >
+            <div className="flex items-center justify-between text-[13px]">
+              <span style={{ color: 'rgba(255,255,255,0.72)' }}>{t('pointsShop.youGet')}</span>
+              <span className="font-bold" style={{ color: '#f7e7a8' }}>
+                {pointsPreview > 0 ? `${pointsPreview.toLocaleString()}P` : '—'}
+              </span>
+            </div>
+            <div className="my-3 h-px w-full lux-gold-line" />
+            <div className="flex items-center justify-between">
+              <span className="text-[13px]" style={{ color: 'rgba(255,255,255,0.72)' }}>
+                {t('pointsShop.payAmount')}
+              </span>
+              <span className="text-[22px] font-black lux-gold-text">
+                {finalAmountPi ? `${finalAmountPi} Pi` : '0 Pi'}
+              </span>
+            </div>
+
+            <Button
+              type="button"
+              onClick={() => void handlePayment()}
+              disabled={!finalAmountPi || isProcessing}
+              className="mt-4 w-full rounded-xl border-0 py-3 text-[15px] font-black text-[#2a1d04] transition-all hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+              style={{
+                background: 'linear-gradient(180deg, #fbe7a1 0%, #f4cf6a 38%, #d9a93c 72%, #b8862a 100%)',
+                boxShadow: '0 10px 26px rgba(212,175,55,0.35), inset 0 1px 0 rgba(255,255,255,0.6)',
+              }}
+            >
+              {isProcessing
+                ? t('payment.processing')
+                : finalAmountPi
+                  ? t('pointsShop.payNow').replace('{amount}', String(finalAmountPi))
+                  : t('pointsShop.pay')}
+            </Button>
+
             {paymentErrorKey && (
-              <p className="mt-3 text-xs text-amber-700 bg-amber-50 border border-amber-300 rounded-xl p-3">
+              <p className="mt-3 rounded-xl border border-amber-300/60 bg-amber-300/10 px-3 py-2.5 text-[12px] leading-relaxed text-amber-100">
                 {t(paymentErrorKey)}
               </p>
             )}
+
+            {paidPoints !== null && (
+              <div className="mt-3 flex items-start gap-2 rounded-xl border border-emerald-300/50 bg-emerald-400/10 px-3 py-2.5">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+                <div>
+                  <p className="text-[12.5px] font-bold text-emerald-200">{t('payment.success')}</p>
+                  <p className="mt-0.5 text-[11.5px] text-emerald-100/85">
+                    {t('payment.pointsAdded').replace('{n}', String(paidPoints))}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 광고 시청 보상 */}
+          {!hideAds && (
+            <div className="space-y-3">
+              <h2 className="flex items-center gap-2 text-[15px] font-bold" style={{ color: '#f7e7a8' }}>
+                <Play className="h-4 w-4" />
+                {t('pointsShop.adRewards')}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowAdReward(true)}
+                className="w-full rounded-2xl px-4 py-4 text-left transition-all active:scale-[0.99]"
+                style={{
+                  background: 'rgba(15,23,52,0.66)',
+                  border: '1px solid rgba(212,175,55,0.32)',
+                  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.08)',
+                  backdropFilter: 'blur(12px) saturate(120%)',
+                }}
+              >
+                <div className="flex items-center gap-3">
+                  <Gift className="h-5 w-5" style={{ color: '#f7e7a8' }} />
+                  <span className="text-[13.5px] font-semibold text-white/90">
+                    {t('pointsShop.watchAdCta')}
+                  </span>
+                </div>
+              </button>
+            </div>
+          )}
+
+          {/* 구매 내역 */}
+          <div className="space-y-3">
+            <h2 className="flex items-center gap-2 text-[15px] font-bold" style={{ color: '#f7e7a8' }}>
+              <History className="h-4 w-4" />
+              {t('pointsShop.history')}
+            </h2>
+
+            <div className="space-y-2">
+              {history.length > 0 ? (
+                history.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className="flex items-center justify-between rounded-xl px-3.5 py-3"
+                    style={{
+                      background: 'rgba(13,20,48,0.55)',
+                      border: '1px solid rgba(212,175,55,0.22)',
+                    }}
+                  >
+                    <div className="min-w-0 flex-1 pr-3">
+                      <p className="truncate text-[12.5px] font-medium text-white/90">
+                        {entry.description || entry.point_type}
+                      </p>
+                      <p className="mt-0.5 text-[11px]" style={{ color: 'rgba(255,255,255,0.5)' }}>
+                        {entry.created_at
+                          ? new Date(entry.created_at).toLocaleDateString(language)
+                          : ''}
+                      </p>
+                    </div>
+                    <p
+                      className="text-[13px] font-bold"
+                      style={{ color: entry.amount >= 0 ? '#f7e7a8' : '#f0a7a7' }}
+                    >
+                      {formatEntryAmount(entry)}
+                    </p>
+                  </div>
+                ))
+              ) : (
+                <p className="py-4 text-center text-[12.5px]" style={{ color: 'rgba(255,255,255,0.5)' }}>
+                  {t('pointsShop.noHistory')}
+                </p>
+              )}
+            </div>
           </div>
         </div>
-      )}
+      </div>
 
       {/* 광고 선택 모달 */}
       {showAdReward && !isWatchingAd && (
-        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-sm w-full">
-            <h3 className="text-xl font-bold text-center text-gray-800 mb-4">{t('pointsShop.selectAd')}</h3>
-            <div className="space-y-2 mb-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div
+            className="w-full max-w-sm rounded-2xl p-5"
+            style={{
+              background: 'linear-gradient(160deg, rgba(16,26,79,0.96) 0%, rgba(6,10,30,0.98) 100%)',
+              border: '1px solid rgba(212,175,55,0.55)',
+              boxShadow: '0 20px 50px rgba(0,0,0,0.6)',
+            }}
+          >
+            <h3 className="mb-4 text-center text-[16px] font-bold" style={{ color: '#f7e7a8' }}>
+              {t('pointsShop.selectAd')}
+            </h3>
+            <div className="mb-4 space-y-2">
               {AD_REWARDS.map((ad) => (
                 <button
                   key={ad.id}
+                  type="button"
                   onClick={() => setSelectedAd(ad.id)}
-                  className={`w-full p-3 rounded-lg border-2 text-left transition-all ${
-                    selectedAd === ad.id
-                      ? 'border-purple-500 bg-purple-50'
-                      : 'border-gray-200 hover:border-gray-300'
-                  }`}
+                  className="w-full rounded-xl px-3 py-3 text-left transition-all"
+                  style={{
+                    background: selectedAd === ad.id ? 'rgba(251,191,36,0.16)' : 'rgba(255,255,255,0.05)',
+                    border:
+                      selectedAd === ad.id
+                        ? '1.5px solid rgba(251,191,36,0.8)'
+                        : '1px solid rgba(255,255,255,0.14)',
+                  }}
                 >
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="font-semibold text-gray-800">{ad.description}</p>
-                      <p className="text-sm text-gray-500">{ad.duration}</p>
+                      <p className="text-[13px] font-semibold text-white/90">{ad.description}</p>
+                      <p className="text-[11px]" style={{ color: 'rgba(255,255,255,0.55)' }}>{ad.duration}</p>
                     </div>
-                    <p className="font-bold text-green-600">+{ad.reward}P</p>
+                    <p className="text-[13px] font-bold" style={{ color: '#f7e7a8' }}>+{ad.reward}P</p>
                   </div>
                 </button>
               ))}
@@ -338,13 +529,14 @@ export default function PointsShopPage() {
             <div className="flex gap-3">
               <Button
                 variant="outline"
-                className="flex-1"
+                className="flex-1 border-white/25 bg-transparent text-white/85 hover:bg-white/10"
                 onClick={() => { setShowAdReward(false); setSelectedAd(null) }}
               >
                 {t('pointsShop.close')}
               </Button>
               <Button
-                className="flex-1 bg-gradient-to-r from-blue-500 to-indigo-600 text-white border-0"
+                className="flex-1 border-0 font-bold text-[#2a1d04]"
+                style={{ background: 'linear-gradient(180deg, #fbe7a1 0%, #d9a93c 100%)' }}
                 onClick={handleWatchAd}
                 disabled={!selectedAd}
               >
@@ -356,23 +548,33 @@ export default function PointsShopPage() {
       )}
 
       {/* 광고 시청 중 */}
-      {isWatchingAd && selectedAdData && (
-        <div className="fixed inset-0 bg-black flex items-center justify-center z-50 p-4">
-          <div className="bg-gray-900 rounded-2xl p-6 max-w-sm w-full text-center">
-            <p className="text-white text-lg font-bold mb-4">{t('pointsShop.watchingAd')}</p>
-            <div className="bg-black rounded-lg p-8 mb-4 aspect-video flex items-center justify-center">
-              <div className="text-center">
-                <Play className="h-12 w-12 text-white/30 mx-auto mb-2" />
-                <p className="text-white/60 text-sm">{selectedAdData.duration} 광고</p>
-              </div>
+      {isWatchingAd && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4">
+          <div
+            className="w-full max-w-sm rounded-2xl p-6 text-center"
+            style={{
+              background: 'linear-gradient(160deg, rgba(16,26,79,0.96) 0%, rgba(6,10,30,0.98) 100%)',
+              border: '1px solid rgba(212,175,55,0.5)',
+            }}
+          >
+            <p className="mb-4 text-[15px] font-bold" style={{ color: '#f7e7a8' }}>
+              {t('pointsShop.watchingAd')}
+            </p>
+            <div className="mb-4 flex aspect-video items-center justify-center rounded-xl bg-black">
+              <Play className="h-12 w-12 text-white/25" />
             </div>
-            <div className="w-full bg-gray-700 rounded-full h-2 overflow-hidden mb-2">
+            <div className="mb-2 h-2 w-full overflow-hidden rounded-full bg-white/15">
               <div
-                className="h-full bg-gradient-to-r from-blue-400 to-indigo-500 transition-all"
-                style={{ width: `${adProgress}%` }}
+                className="h-full rounded-full"
+                style={{
+                  width: `${adProgress}%`,
+                  background: 'linear-gradient(90deg, #fbe7a1 0%, #d9a93c 100%)',
+                }}
               />
             </div>
-            <p className="text-white/60 text-xs">{t('pointsShop.completed')} {Math.round(adProgress)}%</p>
+            <p className="text-[11px]" style={{ color: 'rgba(255,255,255,0.6)' }}>
+              {t('pointsShop.completed')} {Math.round(adProgress)}%
+            </p>
           </div>
         </div>
       )}
