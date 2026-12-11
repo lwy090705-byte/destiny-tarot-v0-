@@ -292,6 +292,19 @@ export function buildYearlySajuText(params: SajuTextParams): string {
 }
 
 /**
+ * 같은 달 6개 카테고리가 서로 다른 문장을 갖게 하는 카테고리별 시드 소금값.
+ * accent 문장 배열은 6개이므로 salt를 0~5로 두면 카테고리마다 다른 문장이 선택된다.
+ */
+const CATEGORY_SEED_SALT: Record<FortuneCategory, number> = {
+  total: 0,
+  wealth: 1,
+  business: 2,
+  love: 3,
+  relationships: 4,
+  health: 5,
+}
+
+/**
  * 월별 운세 — 그 달의 월운 십신을 카테고리 관점으로 읽는다.
  * 같은 달이라도 재물운은 재물의 언어로, 애정운은 감정의 언어로 해석된다.
  */
@@ -302,6 +315,8 @@ export function buildMonthlySajuText(params: SajuTextParams & { month: number })
   const tenGod = tenGodOf(chart.dayMaster.stemIndex, monthPillar.stemIndex)
   const branch = monthPillar.branchIndex
   const deep = deepFor(pack, category)
+  // 카테고리마다 accent·advice가 같은 문장으로 겹치지 않도록 시드에 카테고리 값을 더한다.
+  const categorySalt = CATEGORY_SEED_SALT[category] ?? 0
 
   const sentences: string[] = [
     fill(pack.templates.monthHead, {
@@ -314,6 +329,10 @@ export function buildMonthlySajuText(params: SajuTextParams & { month: number })
   if (category === 'total' || !deep) {
     sentences.push(pack.tenGod[tenGod] ?? '', pack.category[category] ?? '')
   } else {
+    // 카테고리마다 보는 기준 오행이 다르므로, 무엇을 기준으로 읽는지(lens)와
+    // 그 오행이 두터운지 얇은지(tone)를 먼저 말해 문단 자체를 분리한다.
+    sentences.push(fill(deep.lens, deepVars(chart, pack, categoryElement(chart, category))))
+    sentences.push(categoryToneSentence(chart, pack, category))
     sentences.push(categoryTenGod(pack, category, tenGod))
   }
 
@@ -322,8 +341,13 @@ export function buildMonthlySajuText(params: SajuTextParams & { month: number })
   }
 
   sentences.push(
-    pack.accent[Math.abs(Math.floor(seed / 7) + month * 13) % pack.accent.length] ?? '',
-    adviceSentence(chart, pack, seed + month * 29)
+    pack.accent[
+      // accent 문장은 6개이고 salt*131의 나머지가 카테고리마다 달라져 같은 달이라도 다른 문장이 온다.
+      Math.abs(Math.floor(seed / 7) + month * 13 + categorySalt * 131) % pack.accent.length
+    ] ?? '',
+    // adviceSentence는 seed를 11로 나눠 용신/희신을 고르므로, salt*11이면 카테고리마다
+    // 보완 오행이 달라져 개운 조언도 같은 문장으로 끝나지 않는다.
+    adviceSentence(chart, pack, seed + month * 29 + categorySalt * 11)
   )
   return joinParagraph(sentences)
 }

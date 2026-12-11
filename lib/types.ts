@@ -9,6 +9,16 @@ export interface UserProfile {
   gender?: 'male' | 'female'
 }
 
+/**
+ * 기본정보 입력칸의 현재 값.
+ * 사용자가 날짜·시간·성별을 고친 뒤 저장(추가)을 누르지 않아도
+ * '운세 보기'는 이 값으로 계산한다.
+ */
+export type ProfileDraft = Pick<
+  UserProfile,
+  'birthYear' | 'birthMonth' | 'birthDay' | 'birthHour' | 'calendarType' | 'gender'
+>
+
 export type Category = 'myungli' | 'daily' | 'tarot' | 'compatibility' | 'mbti' | 'dream'
 
 export type FortuneType = 'lifetime' | 'yearly' | 'monthly' | 'daily'

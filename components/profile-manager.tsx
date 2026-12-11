@@ -1,7 +1,7 @@
 // Profile Manager Component - v58 (cache-bust)
 "use client"
 
-import { useState, useMemo, useEffect } from "react"
+import { useState, useMemo, useEffect, useRef } from "react"
 import { Plus, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import type { UserProfile } from "@/lib/types"
+import type { ProfileDraft, UserProfile } from "@/lib/types"
 import { useLanguage } from "@/lib/language-context"
 import { formatBirthHourDisplay, getBirthHourOptions } from "@/lib/i18n/birth-hour-labels"
 
@@ -25,6 +25,12 @@ interface ProfileManagerProps {
   onDeleteProfile: (id: string) => void
   onSelectProfile: (profile: UserProfile) => void
   isHydrated?: boolean
+  /**
+   * 입력칸의 현재 값(저장 전)을 부모에 알린다.
+   * 저장을 누르지 않고 '운세 보기'를 눌러도 방금 고른 생년월일·시간·성별로 계산되게 하기 위함이다.
+   * 프로필을 고르거나 새로 추가하면 null(입력칸 값 무시)로 되돌린다.
+   */
+  onDraftChange?: (draft: ProfileDraft | null) => void
 }
 
 export function ProfileManager({
@@ -33,7 +39,8 @@ export function ProfileManager({
   onAddProfile,
   onDeleteProfile,
   onSelectProfile,
-  isHydrated = false
+  isHydrated = false,
+  onDraftChange,
 }: ProfileManagerProps) {
   const { t, language } = useLanguage()
   
@@ -45,6 +52,10 @@ export function ProfileManager({
   const [hourUnknown, setHourUnknown] = useState(false)
   const [calendarType, setCalendarType] = useState<'solar' | 'lunar'>('solar')
   const [gender, setGender] = useState<'male' | 'female'>('male')
+  // 사용자가 입력칸을 직접 고쳤는지. false면 저장된 프로필 값으로 계산한다.
+  const [isDraftDirty, setIsDraftDirty] = useState(false)
+  // 저장된 프로필이 바뀌었을 때 입력칸을 그 프로필 값으로 맞추기 위한 기억(같은 id면 건너뜀)
+  const lastSyncedProfileId = useRef<string | null>(null)
 
   // Use fixed year to avoid hydration mismatch
   const years = useMemo(() => Array.from({ length: 100 }, (_, i) => 2026 - i), [])
@@ -56,6 +67,7 @@ export function ProfileManager({
   // 시간 Select 값: 'unknown' | 숫자 문자열
   const hourSelectValue = hourUnknown ? 'unknown' : (birthHour !== undefined ? birthHour.toString() : '')
   const handleHourSelect = (val: string) => {
+    setIsDraftDirty(true)
     if (val === 'unknown') {
       setHourUnknown(true)
       setBirthHour(undefined)
@@ -67,6 +79,10 @@ export function ProfileManager({
 
   // 프로필 선택 시 입력 폼 날짜 동기화
   const handleSelectProfileWithSync = (profile: UserProfile) => {
+    // 저장된 프로필을 고르면 입력칸은 그 프로필을 따라가고, 저장 전 값은 쓰지 않는다.
+    lastSyncedProfileId.current = profile.id
+    setIsDraftDirty(false)
+    onDraftChange?.(null)
     setBirthYear(profile.birthYear)
     setBirthMonth(profile.birthMonth)
     setBirthDay(profile.birthDay)
@@ -97,6 +113,10 @@ export function ProfileManager({
     }
     
     onAddProfile(newProfile)
+    // 방금 저장한 프로필이 선택되므로 입력칸 값은 더 이상 '저장 전 값'이 아니다.
+    lastSyncedProfileId.current = newProfile.id
+    setIsDraftDirty(false)
+    onDraftChange?.(null)
     setName("")
     setBirthYear(2000)
     setBirthMonth(1)
@@ -106,6 +126,52 @@ export function ProfileManager({
     setCalendarType('solar')
     setGender('male')
   }
+
+  // 입력칸을 고친 뒤에는 그 값을 부모에 올려 보낸다.
+  // ('운세 보기'가 저장된 프로필이 아니라 지금 입력된 값으로 계산하도록)
+  useEffect(() => {
+    if (!isDraftDirty) return
+    onDraftChange?.({
+      birthYear,
+      birthMonth,
+      birthDay,
+      birthHour: hourUnknown ? undefined : birthHour,
+      calendarType,
+      gender,
+    })
+  }, [
+    isDraftDirty,
+    birthYear,
+    birthMonth,
+    birthDay,
+    birthHour,
+    hourUnknown,
+    calendarType,
+    gender,
+    onDraftChange,
+  ])
+
+  // 저장된 프로필이 바뀌면(최초 로드·새로 추가·선택 변경) 입력칸도 그 값으로 맞춘다.
+  // 화면에 보이는 생년월일과 실제 계산에 쓰는 값이 어긋나지 않게 한다.
+  useEffect(() => {
+    const id = selectedProfile?.id ?? null
+    if (id === lastSyncedProfileId.current) return
+    lastSyncedProfileId.current = id
+    if (!selectedProfile) return
+    setBirthYear(selectedProfile.birthYear)
+    setBirthMonth(selectedProfile.birthMonth)
+    setBirthDay(selectedProfile.birthDay)
+    setCalendarType(selectedProfile.calendarType)
+    setGender(selectedProfile.gender || 'male')
+    if (selectedProfile.birthHour !== undefined) {
+      setBirthHour(selectedProfile.birthHour)
+      setHourUnknown(false)
+    } else {
+      setBirthHour(undefined)
+      setHourUnknown(false)
+    }
+    setIsDraftDirty(false)
+  }, [selectedProfile])
 
   // Premium card styling matching reference image exactly
   return (
@@ -178,7 +244,10 @@ export function ProfileManager({
         <Label className="text-[#2d1b4e] text-sm font-bold mb-2 block">{t('date.calendar')}</Label>
         <RadioGroup
           value={calendarType}
-          onValueChange={(value) => setCalendarType(value as 'solar' | 'lunar')}
+          onValueChange={(value) => {
+            setCalendarType(value as 'solar' | 'lunar')
+            setIsDraftDirty(true)
+          }}
           className="flex gap-3"
         >
           <label 
@@ -237,7 +306,10 @@ export function ProfileManager({
         <Label className="text-[#2d1b4e] text-sm font-bold mb-2 block">{t('profile.gender')}</Label>
         <RadioGroup
           value={gender}
-          onValueChange={(value) => setGender(value as 'male' | 'female')}
+          onValueChange={(value) => {
+            setGender(value as 'male' | 'female')
+            setIsDraftDirty(true)
+          }}
           className="flex gap-3"
         >
           <label 
@@ -295,7 +367,10 @@ export function ProfileManager({
         <div className="grid grid-cols-3 gap-3 mb-3">
           <div>
             <Label className="text-[#7c5cbf] text-xs font-medium mb-1 block">{t('date.year')}</Label>
-            <Select value={birthYear.toString()} onValueChange={(v) => setBirthYear(parseInt(v))}>
+            <Select value={birthYear.toString()} onValueChange={(v) => {
+              setBirthYear(parseInt(v))
+              setIsDraftDirty(true)
+            }}>
               <SelectTrigger 
                 className="h-12 bg-white rounded-xl text-[#2d1b4e] font-medium"
                 style={{ border: '1.5px solid #c9b896' }}
@@ -311,7 +386,10 @@ export function ProfileManager({
           </div>
           <div>
             <Label className="text-[#7c5cbf] text-xs font-medium mb-1 block">{t('date.month')}</Label>
-            <Select value={birthMonth.toString()} onValueChange={(v) => setBirthMonth(parseInt(v))}>
+            <Select value={birthMonth.toString()} onValueChange={(v) => {
+              setBirthMonth(parseInt(v))
+              setIsDraftDirty(true)
+            }}>
               <SelectTrigger 
                 className="h-12 bg-white rounded-xl text-[#2d1b4e] font-medium"
                 style={{ border: '1.5px solid #c9b896' }}
@@ -327,7 +405,10 @@ export function ProfileManager({
           </div>
           <div>
             <Label className="text-[#7c5cbf] text-xs font-medium mb-1 block">{t('date.day')}</Label>
-            <Select value={birthDay.toString()} onValueChange={(v) => setBirthDay(parseInt(v))}>
+            <Select value={birthDay.toString()} onValueChange={(v) => {
+              setBirthDay(parseInt(v))
+              setIsDraftDirty(true)
+            }}>
               <SelectTrigger 
                 className="h-12 bg-white rounded-xl text-[#2d1b4e] font-medium"
                 style={{ border: '1.5px solid #c9b896' }}

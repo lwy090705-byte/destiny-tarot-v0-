@@ -76,7 +76,9 @@ export function MyungliSection({
     return t(typeKeys[type])
   }
   
-  const [hour, setHour] = useState<number | undefined>(initialHour)
+  // 시간은 입력칸(기본정보)에서 바로 바뀔 수 있으므로 props를 그대로 쓴다.
+  // (useState로 처음 값만 잡으면 바뀐 시간이 계산에 반영되지 않는다.)
+  const hour = initialHour
 
   const year = initialYear
   const month = initialMonth
@@ -107,12 +109,15 @@ export function MyungliSection({
   const [lifetimeFortune, setLifetimeFortune] = useState<LifetimeFortune | null>(null)
   const [showPointsModal, setShowPointsModal] = useState(false)
   // Reset result-related state when language changes (Very Important)
+  // 생년월일·시간·성별·달력이 바뀌어도 같은 이유로 결과를 거둔다.
+  // 입력칸을 고치고 저장하지 않은 채 '운세 보기'를 눌러도 그 값으로 새로 계산되도록,
+  // 이전 값으로 만든 결과를 화면에 남겨두지 않는다.
   useEffect(() => {
     setShowResult(false)
     setSajuResult(null)
     setFortuneResults([])
     setLifetimeFortune(null)
-  }, [language])
+  }, [language, year, month, day, hour, gender, calendarType])
 
   useEffect(() => {
     if (!showResult || !sajuResult) return

@@ -27,7 +27,7 @@ import { safeStorage } from "@/lib/safe-storage"
 import { insertProfileToSupabase, userProfileToSupabaseRow } from "@/lib/save-profile-supabase"
 import { useAnnouncement } from "@/lib/announcement-context"
 import { useUser } from "@/lib/user-context"
-import type { UserProfile, Category } from "@/lib/types"
+import type { UserProfile, Category, ProfileDraft } from "@/lib/types"
 import { useLanguage } from "@/lib/language-context"
 import { HomeFeatureButtons } from "@/components/home-feature-buttons"
 import { UsageGuideModal } from "@/components/usage-guide-modal"
@@ -60,6 +60,13 @@ export function HomeClient({ children }: HomeClientProps) {
   // 저장된 이름을 고른 직후, 아래 입력/결과 영역으로 이동하는 데 사용한다.
   const { targetRef: contentScrollRef, requestScroll: requestContentScroll } = useResultScroll()
   const [calendarType, setCalendarType] = useState<'solar' | 'lunar'>('solar')
+  // 기본정보 입력칸의 현재 값. 사용자가 날짜·시간·성별을 고치고 저장을 누르지 않아도
+  // '운세 보기'가 이 값으로 계산하도록, 저장된 프로필보다 이 값을 우선한다.
+  // (프로필을 고르거나 새로 저장하면 ProfileManager가 null로 돌려보낸다.)
+  const [draftProfile, setDraftProfile] = useState<ProfileDraft | null>(null)
+  const handleDraftProfileChange = useCallback((draft: ProfileDraft | null) => {
+    setDraftProfile(draft)
+  }, [])
   const [isHydrated, setIsHydrated] = useState(false)
   const [showAnnouncement, setShowAnnouncement] = useState(false)
   const [showUsageGuide, setShowUsageGuide] = useState(false)
@@ -196,6 +203,17 @@ export function HomeClient({ children }: HomeClientProps) {
       setSelectedProfile(updated)
       setProfiles(profiles.map(p => p.id === updated.id ? updated : p))
     }
+  }
+
+  // 사주·운세 계산에 쓸 생년월일·시간·성별·달력.
+  // 입력칸을 고친 값(draft)이 있으면 그 값, 없으면 선택된 프로필 값을 쓴다.
+  const fortuneBirth = {
+    year: draftProfile?.birthYear ?? selectedProfile?.birthYear,
+    month: draftProfile?.birthMonth ?? selectedProfile?.birthMonth,
+    day: draftProfile?.birthDay ?? selectedProfile?.birthDay,
+    hour: draftProfile ? draftProfile.birthHour : selectedProfile?.birthHour,
+    gender: draftProfile?.gender ?? selectedProfile?.gender,
+    calendar: draftProfile?.calendarType ?? calendarType,
   }
 
   return (
@@ -379,6 +397,7 @@ export function HomeClient({ children }: HomeClientProps) {
                 onAddProfile={handleAddProfile}
                 onDeleteProfile={handleDeleteProfile}
                 onSelectProfile={handleSelectProfile}
+                onDraftChange={handleDraftProfileChange}
                 isHydrated={isHydrated}
               />
             </div>
@@ -404,13 +423,13 @@ export function HomeClient({ children }: HomeClientProps) {
                   profileId={selectedProfile?.id}
                   userCode={user?.referralCode}
                   nickname={user?.nickname}
-                  initialYear={selectedProfile?.birthYear}
-                  initialMonth={selectedProfile?.birthMonth}
-                  initialDay={selectedProfile?.birthDay}
-                  initialHour={selectedProfile?.birthHour}
+                  initialYear={fortuneBirth.year}
+                  initialMonth={fortuneBirth.month}
+                  initialDay={fortuneBirth.day}
+                  initialHour={fortuneBirth.hour}
                   initialName={selectedProfile?.name}
-                  initialGender={selectedProfile?.gender}
-                  calendarType={calendarType}
+                  initialGender={fortuneBirth.gender}
+                  calendarType={fortuneBirth.calendar}
                   onCalendarTypeChange={handleCalendarTypeChange}
                 />
               )}
@@ -422,13 +441,13 @@ export function HomeClient({ children }: HomeClientProps) {
                   profileId={selectedProfile?.id}
                   userCode={user?.referralCode}
                   nickname={user?.nickname}
-                  initialYear={selectedProfile?.birthYear}
-                  initialMonth={selectedProfile?.birthMonth}
-                  initialDay={selectedProfile?.birthDay}
-                  initialHour={selectedProfile?.birthHour}
-                  initialGender={selectedProfile?.gender}
+                  initialYear={fortuneBirth.year}
+                  initialMonth={fortuneBirth.month}
+                  initialDay={fortuneBirth.day}
+                  initialHour={fortuneBirth.hour}
+                  initialGender={fortuneBirth.gender}
                   initialName={selectedProfile?.name ?? ''}
-                  calendarType={calendarType}
+                  calendarType={fortuneBirth.calendar}
                   onCalendarTypeChange={handleCalendarTypeChange}
                 />
               )}
