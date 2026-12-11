@@ -532,21 +532,35 @@ export async function resolveProfileForPiSession(
       }
     }
 
-    // 5) The verified Pi username itself.
+    // 5) The verified Pi username itself. An *unclaimed* row with this name is
+    //    only taken when it carries no activity (or by an approved operator):
+    //    the same rule as any other nickname claim, no shortcut.
     const ownName = username || `Pi-${uid.slice(0, 6)}`
     const byOwnName = await findProfileByNickname(admin, ownName, columns)
     if (byOwnName && (!byOwnName.pi_uid || byOwnName.pi_uid === uid)) {
       if (!byOwnName.pi_uid) {
-        const claimed = await bindProfileToUid(admin, byOwnName, uid, username, null)
-        if (claimed.ok) {
-          return {
-            ok: true,
-            profile: claimed.profile,
-            source: 'username_claim',
-            requestedNickname,
-            requestedNicknameIgnored: Boolean(requestedNickname),
+        const protectedProfile =
+          isOperatorProfile(byOwnName) || isMasterNickname(byOwnName.nickname)
+        const history = protectedProfile
+          ? true
+          : ((await hasPointHistory(admin, byOwnName.nickname)) ?? true)
+        if (operator || (!protectedProfile && !history)) {
+          const claimed = await bindProfileToUid(admin, byOwnName, uid, username, null)
+          if (claimed.ok) {
+            return {
+              ok: true,
+              profile: claimed.profile,
+              source: 'username_claim',
+              requestedNickname,
+              requestedNicknameIgnored: Boolean(requestedNickname),
+            }
           }
         }
+        console.warn('[pi-link] unclaimed username row left untouched', {
+          nickname: byOwnName.nickname,
+          protected: protectedProfile,
+          history,
+        })
       } else {
         return {
           ok: true,
