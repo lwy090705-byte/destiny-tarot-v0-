@@ -12,11 +12,13 @@ import { usePathname } from "next/navigation"
 import { useLanguage } from "@/lib/language-context"
 import { usePoints } from "@/lib/points-context"
 import { PiPaymentModal } from "@/components/pi-payment-modal"
+import { useUser } from "@/lib/user-context"
 import {
   appStudioReturnUrl,
   isAppStudioEntry,
   returnToAppStudio,
 } from "@/lib/appstudio-bridge"
+import { AppStudioBackGuard } from "@/components/appstudio-back-guard"
 import { getAnonymousSupporterName, getSupportSampleSupporters } from "@/lib/support-sample-supporters"
 
 interface Supporter {
@@ -38,6 +40,7 @@ export default function SupportPage() {
   const { t, language } = useLanguage()
   const { refreshPoints } = usePoints()
   const pathname = usePathname()
+  const { user } = useUser()
   const [showPiModal, setShowPiModal] = useState(false)
   const [recentSupporters, setRecentSupporters] = useState<Supporter[]>(() =>
     getSupportSampleSupporters(language)
@@ -118,13 +121,14 @@ export default function SupportPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-900 via-purple-900 to-indigo-900 pb-12">
+      <AppStudioBackGuard />
       {/* 헤더 */}
       <header className="sticky top-0 bg-white/10 backdrop-blur-md border-b border-white/20 z-40">
         <div className="max-w-lg mx-auto px-4 py-4 flex items-center gap-3">
           <BackButton
             label={t('button.back')}
             color="#ffffff"
-            href={fromAppStudio ? appStudioReturnUrl({ nick: paidNickname }) : undefined}
+            href={fromAppStudio ? appStudioReturnUrl({ nick: paidNickname ?? user?.nickname }) : undefined}
           />
           <h1 className="text-lg font-bold text-white">{t('support.title')}</h1>
         </div>

@@ -19,6 +19,7 @@ import {
   isAppStudioEntry,
   returnToAppStudio,
 } from "@/lib/appstudio-bridge"
+import { AppStudioBackGuard } from "@/components/appstudio-back-guard"
 
 /**
  * 포인트 충전 — 럭셔리 다크 글래스.
@@ -227,6 +228,7 @@ export default function PointsShopPage() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#04081e] pb-16 text-white">
+      <AppStudioBackGuard />
       <CosmicBackground />
 
       <div className="relative z-10">

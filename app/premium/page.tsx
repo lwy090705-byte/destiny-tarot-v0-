@@ -18,6 +18,7 @@ import {
 import { fetchProfilePremium } from "@/lib/supabase-premium"
 import { usePremium } from "@/lib/use-premium"
 import { appStudioReturnUrl, isAppStudioEntry } from "@/lib/appstudio-bridge"
+import { AppStudioBackGuard } from "@/components/appstudio-back-guard"
 
 type PremiumPlanView = ReturnType<typeof buildPlanViews>[number]
 
@@ -318,6 +319,7 @@ export default function PremiumPage() {
           'radial-gradient(125% 85% at 50% -18%, #1b2a6b 0%, #121c55 26%, #0b1244 48%, #070d2c 74%, #04081e 100%)',
       }}
     >
+      <AppStudioBackGuard />
       {/* 별이 흩어진 밤하늘 (장식) */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         {STARS.map((star, i) => (
