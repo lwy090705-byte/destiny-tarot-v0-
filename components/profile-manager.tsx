@@ -114,7 +114,7 @@ export function ProfileManager({
     
     onAddProfile(newProfile)
     // 방금 저장한 프로필이 선택되므로 입력칸 값은 더 이상 '저장 전 값'이 아니다.
-    lastSyncedProfileId.current = newProfile.id
+    // 입력칸은 저장된 프로필을 따라간다(아래 selectedProfile 동기화 효과).
     setIsDraftDirty(false)
     onDraftChange?.(null)
     setName("")
