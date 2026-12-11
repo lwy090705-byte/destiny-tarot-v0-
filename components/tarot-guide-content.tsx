@@ -32,7 +32,7 @@ export function TarotGuideContent({ cardDictionary }: { cardDictionary?: React.R
         <section className="mb-4">
           <div className="rounded-3xl p-5" style={CARD_STYLE}>
             <p className="text-xs font-semibold tracking-widest text-[#8a6c00] text-center mb-1">
-              TAROT BEGINNER&apos;S GUIDE
+              TAROT 78 CARD DICTIONARY
             </p>
             <h1 className="text-2xl font-bold text-[#4c1d95] text-center leading-snug mb-3">
               {content.hero.title}
