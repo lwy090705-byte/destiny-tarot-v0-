@@ -122,6 +122,9 @@ export function HomeClient({ children }: HomeClientProps) {
   // (같은 카테고리를 다시 눌러도 이동하도록 카운터로 요청을 구분한다.)
   const handleCategoryChange = useCallback((category: Category) => {
     setActiveCategory(category)
+    // 카테고리를 직접 고르면 사주·운세 화면은 그 카테고리의 기본 보기로 돌린다.
+    // ('2027 신년운세' 배너로 열어 둔 상태에서 '오늘의 운세' 카드를 눌러도 신년운세가 남던 문제)
+    if (category === 'daily') setFortuneView('today')
     setCategoryScrollCount((count) => count + 1)
     // 하단 안내글은 사용자가 카테고리를 직접 누른 뒤에만 숨긴다(AdSense 심사용 SSR 노출 유지).
     setHasClickedCategory(true)
