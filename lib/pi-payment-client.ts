@@ -7,11 +7,22 @@
  *
  * Nothing is delivered on the client: the server re-reads the payment from Pi
  * and grants premium/points with the service role.
+ *
+ * 2026-12-11 (v14): every step now has a deadline. Before this, a payment that
+ * the Pi SDK refused to start (typically because an earlier payment had been
+ * paid on-chain but never completed) left the button on "결제를 처리하는 중…"
+ * with no wallet and no error. Each await is capped now, and an unfinished
+ * payment that the SDK reports is completed/cancelled before we retry once.
  */
-import { authenticateWithPi, ensurePiInitialized } from '@/lib/pi-client'
+import {
+  authenticateWithPi,
+  ensurePiInitialized,
+  getIncompletePaymentCount,
+  settlePendingIncompletePayments,
+} from '@/lib/pi-client'
 import { isPiBrowserEnvironment } from '@/lib/pi-browser'
-import { linkPiToAppNickname, fetchLinkPiStatus } from '@/lib/link-pi-client'
-import { piAuthFetch, setPiSessionToken } from '@/lib/pi-session-client'
+import { linkPiToAppNickname } from '@/lib/link-pi-client'
+import { piAuthHeaders, setPiSessionToken } from '@/lib/pi-session-client'
 import {
   normalizePiAmount,
   piProductMemo,
@@ -58,6 +69,17 @@ const FATAL_APPROVAL_CODES = new Set([
   'ORIGIN_REJECTED',
 ])
 
+/** How long one server call may take before we stop waiting for it. */
+const SERVER_STEP_MS = 10_000
+/** Pi.authenticate may wait for the Pi Browser consent sheet. */
+const AUTH_STEP_MS = 15_000
+/** Whole checkout, from tap to outcome. */
+const TOTAL_MS = 120_000
+/** How long the wallet may take to open before we call it unresponsive. */
+const WALLET_OPEN_MS = 20_000
+/** If the wallet has not opened by then, check whether an old payment blocked it. */
+const FIRST_CALLBACK_MS = 8_000
+
 export function piPaymentErrorKey(code: string): string {
   switch (code) {
     case 'PI_SESSION_REQUIRED':
@@ -82,54 +104,59 @@ export function piPaymentErrorKey(code: string): string {
     case 'AMOUNT_MISMATCH':
     case 'UNKNOWN_PRODUCT':
       return 'payment.amountMismatch'
+    case 'STALLED':
+      return 'payment.stalled'
+    case 'TIMEOUT':
+      return 'payment.failed'
     default:
       return 'payment.failed'
   }
 }
 
-/**
- * Make sure the current Pi authentication includes the `payments` scope and
- * that the server session (cookie / bearer token) matches it. Older sessions
- * were created with the `username` scope only, so this is refreshed before
- * every checkout. Failure is not fatal: the approve route decides.
- */
-async function ensurePaymentSession(): Promise<boolean> {
-  try {
-    const auth = await authenticateWithPi()
-    const accessToken = auth.accessToken?.trim()
-    if (!accessToken) return false
-
-    const response = await fetch('/api/pi/auth', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({ accessToken }),
-    })
-    if (!response.ok) return false
-
-    const data = (await response.json().catch(() => null)) as
-      | { sessionToken?: string }
-      | null
-    if (data?.sessionToken) setPiSessionToken(data.sessionToken)
-    return true
-  } catch (error) {
-    console.warn(
-      '[pi-payment] payment session refresh failed',
-      error instanceof Error ? error.message : 'error'
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise<T>((resolve) => {
+    let done = false
+    const timer = window.setTimeout(() => {
+      if (done) return
+      done = true
+      resolve(fallback)
+    }, ms)
+    promise.then(
+      (value) => {
+        if (done) return
+        done = true
+        window.clearTimeout(timer)
+        resolve(value)
+      },
+      () => {
+        if (done) return
+        done = true
+        window.clearTimeout(timer)
+        resolve(fallback)
+      }
     )
-    return false
-  }
+  })
 }
 
-async function cancelOnServer(paymentId: string): Promise<void> {
+/** fetch() with the Pi session headers and a hard deadline (null when it fails). */
+async function fetchWithTimeout(
+  input: RequestInfo | URL,
+  init: RequestInit,
+  ms: number
+): Promise<Response | null> {
+  const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), ms)
   try {
-    await piAuthFetch('/api/pi/cancel', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ paymentId }),
+    return await fetch(input, {
+      ...init,
+      credentials: 'include',
+      headers: piAuthHeaders(init.headers),
+      signal: controller.signal,
     })
   } catch {
-    /* best effort */
+    return null
+  } finally {
+    window.clearTimeout(timer)
   }
 }
 
@@ -143,16 +170,93 @@ async function readJson(response: Response): Promise<Record<string, unknown> | n
   return null
 }
 
+/**
+ * Make sure the current Pi authentication includes the `payments` scope and
+ * that the server session (cookie / bearer token) matches it. Older sessions
+ * were created with the `username` scope only, so this is refreshed before
+ * every checkout. Failure is not fatal: the approve route decides.
+ */
+async function ensurePaymentSession(): Promise<boolean> {
+  // A session that already exists needs no new consent sheet. Asking the SDK
+  // again would open the Pi Browser dialog on top of the checkout for nothing.
+  try {
+    const existing = await fetchWithTimeout(
+      '/api/pi/auth',
+      { method: 'GET', cache: 'no-store' },
+      SERVER_STEP_MS
+    )
+    if (existing?.ok) {
+      const data = (await readJson(existing)) as { authenticated?: boolean } | null
+      if (data?.authenticated === true) return true
+    }
+  } catch {
+    /* fall through to a fresh sign-in */
+  }
+
+  try {
+    const auth = await withTimeout(authenticateWithPi(), AUTH_STEP_MS, null)
+    const accessToken = auth?.accessToken?.trim()
+    if (!accessToken) return false
+
+    const response = await fetchWithTimeout(
+      '/api/pi/auth',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accessToken }),
+      },
+      SERVER_STEP_MS
+    )
+    if (!response?.ok) return false
+
+    const data = (await readJson(response)) as { sessionToken?: string } | null
+    if (data?.sessionToken) setPiSessionToken(data.sessionToken)
+    return true
+  } catch (error) {
+    console.warn(
+      '[pi-payment] payment session refresh failed',
+      error instanceof Error ? error.message : 'error'
+    )
+    return false
+  }
+}
+
+async function cancelOnServer(paymentId: string): Promise<void> {
+  try {
+    await fetchWithTimeout(
+      '/api/pi/cancel',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentId }),
+      },
+      6_000
+    )
+  } catch {
+    /* best effort */
+  }
+}
+
 async function requestApproval(
   paymentId: string,
   finish: (outcome: PiPaymentOutcome) => void
 ): Promise<void> {
   try {
-    const response = await piAuthFetch('/api/pi/approve', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ paymentId }),
-    })
+    const response = await fetchWithTimeout(
+      '/api/pi/approve',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentId }),
+      },
+      SERVER_STEP_MS
+    )
+    if (!response) {
+      // Unreachable server: the SDK retries this callback ~every 10s. Keep the
+      // wallet open instead of cancelling a payment the user can still pay.
+      console.warn('[pi-payment] approval request timed out, SDK will retry')
+      return
+    }
     if (response.ok) return
 
     const data = await readJson(response)
@@ -181,11 +285,20 @@ async function requestCompletion(
   finish: (outcome: PiPaymentOutcome) => void
 ): Promise<void> {
   try {
-    const response = await piAuthFetch('/api/pi/complete', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ paymentId, txid }),
-    })
+    const response = await fetchWithTimeout(
+      '/api/pi/complete',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentId, txid }),
+      },
+      SERVER_STEP_MS
+    )
+    if (!response) {
+      console.warn('[pi-payment] completion request timed out, SDK will retry')
+      return
+    }
+
     const data = await readJson(response)
 
     if (response.ok && data?.ok === true) {
@@ -271,9 +384,19 @@ export async function payWithPi(params: StartPiPaymentParams): Promise<PiPayment
   // App Studio app and the main site keep separate storage).
   let nickname = params.nickname?.trim() ?? ''
   try {
-    const status = await fetchLinkPiStatus()
-    const linked = status.authenticated ? (status.linked_nickname ?? '').trim() : ''
-    if (linked) nickname = linked
+    const status = await fetchWithTimeout(
+      '/api/profile/link-pi',
+      { method: 'GET', cache: 'no-store' },
+      SERVER_STEP_MS
+    )
+    if (status?.ok) {
+      const data = (await readJson(status)) as {
+        authenticated?: boolean
+        linked_nickname?: string | null
+      } | null
+      const linked = data?.authenticated ? (data.linked_nickname ?? '').trim() : ''
+      if (linked) nickname = linked
+    }
   } catch {
     /* fall back to the nickname handed in */
   }
@@ -282,7 +405,12 @@ export async function payWithPi(params: StartPiPaymentParams): Promise<PiPayment
     return { ok: false, code: 'PROFILE_NOT_LINKED', status: 409 }
   }
 
-  const link = await linkPiToAppNickname(nickname)
+  const link = await withTimeout(linkPiToAppNickname(nickname), SERVER_STEP_MS + 2_000, {
+    ok: false,
+    status: 0,
+    code: 'PROFILE_LINK_TIMEOUT',
+    error: 'Profile link timed out',
+  })
   if (!link.ok) {
     // /api/pi/approve refuses a payment whose Pi uid is not linked to a
     // profile (409 PROFILE_NOT_LINKED), and that refusal reaches us only
@@ -304,9 +432,16 @@ export async function payWithPi(params: StartPiPaymentParams): Promise<PiPayment
     }
   }
 
+  // Anything the SDK already reported as paid-but-not-completed has to be
+  // closed first: while it is open the SDK will not start a new payment.
+  await withTimeout(settlePendingIncompletePayments(8_000), 9_000, undefined)
+
   let Pi: PiSDK
   try {
-    Pi = await ensurePiInitialized()
+    Pi = await withTimeout(ensurePiInitialized(), AUTH_STEP_MS, null as unknown as PiSDK)
+    if (!Pi) {
+      return { ok: false, code: 'PI_SDK_UNAVAILABLE', status: 0 }
+    }
   } catch (error) {
     console.warn('[pi-payment] SDK unavailable', error)
     return { ok: false, code: 'PI_SDK_UNAVAILABLE', status: 0 }
@@ -315,52 +450,96 @@ export async function payWithPi(params: StartPiPaymentParams): Promise<PiPayment
   return new Promise<PiPaymentOutcome>((resolve) => {
     let settled = false
     let timeoutId = 0
+    let firstCallbackTimer = 0
+    let retriedAfterIncomplete = false
+
     const finish = (outcome: PiPaymentOutcome) => {
       if (settled) return
       settled = true
       window.clearTimeout(timeoutId)
+      window.clearTimeout(firstCallbackTimer)
       resolve(outcome)
     }
 
-    // Safety net: never leave the modal on "processing" forever.
-    timeoutId = window.setTimeout(() => {
-      finish({ ok: false, code: 'TIMEOUT', status: 0 })
-    }, 120_000)
-
-    try {
-      Pi.createPayment(
-        {
-          amount,
-          memo: piProductMemo(product),
-          metadata: { productId: product.id },
-        },
-        {
-          onReadyForServerApproval: (paymentId) => {
-            void requestApproval(paymentId, finish)
-          },
-          onReadyForServerCompletion: (paymentId, txid) => {
-            void requestCompletion(paymentId, txid, finish)
-          },
-          onCancel: () => {
-            finish({ ok: false, code: 'CANCELLED', status: 0 })
-          },
-          onError: (error) => {
-            finish({
-              ok: false,
-              code: 'PI_ERROR',
-              status: 0,
-              detail: error instanceof Error ? error.message : undefined,
-            })
-          },
-        }
-      )
-    } catch (error) {
-      finish({
-        ok: false,
-        code: 'PI_ERROR',
-        status: 0,
-        detail: error instanceof Error ? error.message : undefined,
-      })
+    // Safety nets: the wallet has 20s to open (a payment that never opens is
+    // the hang the operator reported), then the user gets 2 minutes to pay.
+    // Either way the button never stays on "처리하는 중" without a reason.
+    const arm = (ms: number, code: string) => {
+      window.clearTimeout(timeoutId)
+      timeoutId = window.setTimeout(() => {
+        finish({ ok: false, code, status: 0 })
+      }, ms)
     }
+    arm(WALLET_OPEN_MS, 'STALLED')
+
+    const startPayment = () => {
+      const incompleteBefore = getIncompletePaymentCount()
+      let walletOpened = false
+
+      const markWalletOpened = () => {
+        if (walletOpened) return
+        walletOpened = true
+        window.clearTimeout(firstCallbackTimer)
+        arm(TOTAL_MS, 'TIMEOUT')
+      }
+
+      try {
+        Pi.createPayment(
+          {
+            amount,
+            memo: piProductMemo(product),
+            metadata: { productId: product.id },
+          },
+          {
+            onReadyForServerApproval: (paymentId) => {
+              markWalletOpened()
+              void requestApproval(paymentId, finish)
+            },
+            onReadyForServerCompletion: (paymentId, txid) => {
+              markWalletOpened()
+              void requestCompletion(paymentId, txid, finish)
+            },
+            onCancel: () => {
+              markWalletOpened()
+              finish({ ok: false, code: 'CANCELLED', status: 0 })
+            },
+            onError: (error) => {
+              markWalletOpened()
+              finish({
+                ok: false,
+                code: 'PI_ERROR',
+                status: 0,
+                detail: error instanceof Error ? error.message : undefined,
+              })
+            },
+          }
+        )
+      } catch (error) {
+        finish({
+          ok: false,
+          code: 'PI_ERROR',
+          status: 0,
+          detail: error instanceof Error ? error.message : undefined,
+        })
+        return
+      }
+
+      // The SDK opens the wallet through the second callback at the latest, so
+      // silence here means the payment never started. If an unfinished payment
+      // showed up in the meantime, settle it and try exactly once more.
+      firstCallbackTimer = window.setTimeout(() => {
+        if (settled || walletOpened) return
+        const blockedByIncomplete =
+          getIncompletePaymentCount() > incompleteBefore && !retriedAfterIncomplete
+        if (!blockedByIncomplete) return
+        retriedAfterIncomplete = true
+        void (async () => {
+          await settlePendingIncompletePayments(8_000)
+          if (!settled) startPayment()
+        })()
+      }, FIRST_CALLBACK_MS)
+    }
+
+    startPayment()
   })
 }

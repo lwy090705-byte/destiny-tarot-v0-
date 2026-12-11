@@ -22,6 +22,8 @@ const KO: Record<string, string> = {
   'payment.premiumActivated': '프리미엄이 활성화되었습니다.',
   'payment.pointsAdded': '포인트 {n}P가 충전되었습니다.',
   'payment.supportThanks': '후원해 주셔서 감사합니다!',
+  'payment.stalled': 'Pi 지갑이 응답하지 않았어요. 다시 한 번 눌러 주세요. 계속 안 되면 Pi Browser를 완전히 닫았다가 다시 열어 주세요.',
+  'payment.retry': '다시 시도',
 }
 
 const EN: Record<string, string> = {
@@ -39,6 +41,8 @@ const EN: Record<string, string> = {
   'payment.premiumActivated': 'Premium is now active.',
   'payment.pointsAdded': '{n}P has been added to your balance.',
   'payment.supportThanks': 'Thank you for your support!',
+  'payment.stalled': 'The Pi Wallet did not respond. Please tap again. If it keeps happening, close Pi Browser completely and reopen it.',
+  'payment.retry': 'Try again',
 }
 
 const JA: Record<string, string> = {
@@ -56,6 +60,8 @@ const JA: Record<string, string> = {
   'payment.premiumActivated': 'プレミアムが有効になりました。',
   'payment.pointsAdded': '{n}P をチャージしました。',
   'payment.supportThanks': 'ご支援ありがとうございます！',
+  'payment.stalled': 'Piウォレットが応答しませんでした。もう一度タップしてください。続く場合はPi Browserを完全に閉じてから開き直してください。',
+  'payment.retry': 'もう一度',
 }
 
 const ZH: Record<string, string> = {
@@ -73,6 +79,8 @@ const ZH: Record<string, string> = {
   'payment.premiumActivated': '高级会员已开通。',
   'payment.pointsAdded': '已充值 {n}P。',
   'payment.supportThanks': '感谢您的支持！',
+  'payment.stalled': 'Pi 钱包没有响应。请再点一次。如果仍然不行，请完全关闭 Pi Browser 后重新打开。',
+  'payment.retry': '重试',
 }
 
 const ES: Record<string, string> = {
@@ -90,6 +98,8 @@ const ES: Record<string, string> = {
   'payment.premiumActivated': 'Premium está activo.',
   'payment.pointsAdded': 'Se han añadido {n}P.',
   'payment.supportThanks': '¡Gracias por tu apoyo!',
+  'payment.stalled': 'La billetera Pi no respondió. Vuelve a intentarlo. Si sigue pasando, cierra Pi Browser por completo y vuelve a abrirlo.',
+  'payment.retry': 'Reintentar',
 }
 
 const FR: Record<string, string> = {
@@ -107,6 +117,8 @@ const FR: Record<string, string> = {
   'payment.premiumActivated': 'Premium est activé.',
   'payment.pointsAdded': '{n}P ont été ajoutés.',
   'payment.supportThanks': 'Merci pour votre soutien !',
+  'payment.stalled': 'Le portefeuille Pi n’a pas répondu. Appuyez à nouveau. Si cela persiste, fermez complètement Pi Browser puis rouvrez-le.',
+  'payment.retry': 'Réessayer',
 }
 
 const DE: Record<string, string> = {
@@ -124,6 +136,8 @@ const DE: Record<string, string> = {
   'payment.premiumActivated': 'Premium ist jetzt aktiv.',
   'payment.pointsAdded': '{n}P wurden gutgeschrieben.',
   'payment.supportThanks': 'Danke für deine Unterstützung!',
+  'payment.stalled': 'Die Pi-Wallet hat nicht geantwortet. Bitte erneut tippen. Wenn es weiterhin passiert, schließe Pi Browser vollständig und öffne ihn neu.',
+  'payment.retry': 'Erneut versuchen',
 }
 
 const PT: Record<string, string> = {
@@ -141,6 +155,8 @@ const PT: Record<string, string> = {
   'payment.premiumActivated': 'O Premium está ativo.',
   'payment.pointsAdded': '{n}P foram adicionados.',
   'payment.supportThanks': 'Obrigado pelo seu apoio!',
+  'payment.stalled': 'A carteira Pi não respondeu. Toque novamente. Se continuar, feche o Pi Browser completamente e abra de novo.',
+  'payment.retry': 'Tentar novamente',
 }
 
 const HI: Record<string, string> = {
@@ -158,6 +174,8 @@ const HI: Record<string, string> = {
   'payment.premiumActivated': 'प्रीमियम सक्रिय हो गया।',
   'payment.pointsAdded': '{n}P जोड़े गए।',
   'payment.supportThanks': 'आपके समर्थन के लिए धन्यवाद!',
+  'payment.stalled': 'Pi वॉलेट ने जवाब नहीं दिया। कृपया फिर से दबाएँ। अगर ऐसा होता रहे, तो Pi Browser को पूरी तरह बंद करके दोबारा खोलें।',
+  'payment.retry': 'फिर कोशिश करें',
 }
 
 const VI: Record<string, string> = {
@@ -175,6 +193,8 @@ const VI: Record<string, string> = {
   'payment.premiumActivated': 'Premium đã được kích hoạt.',
   'payment.pointsAdded': 'Đã cộng {n}P.',
   'payment.supportThanks': 'Cảm ơn bạn đã ủng hộ!',
+  'payment.stalled': 'Ví Pi không phản hồi. Vui lòng nhấn lại. Nếu vẫn tiếp tục, hãy đóng hoàn toàn Pi Browser rồi mở lại.',
+  'payment.retry': 'Thử lại',
 }
 
 const TH: Record<string, string> = {
@@ -192,6 +212,8 @@ const TH: Record<string, string> = {
   'payment.premiumActivated': 'เปิดใช้งานพรีเมียมแล้ว',
   'payment.pointsAdded': 'เติม {n}P แล้ว',
   'payment.supportThanks': 'ขอบคุณสำหรับการสนับสนุน!',
+  'payment.stalled': 'กระเป๋า Pi ไม่ตอบสนอง กรุณากดอีกครั้ง หากยังเกิดขึ้น ให้ปิด Pi Browser ให้สนิทแล้วเปิดใหม่',
+  'payment.retry': 'ลองอีกครั้ง',
 }
 
 const ID: Record<string, string> = {
@@ -209,6 +231,8 @@ const ID: Record<string, string> = {
   'payment.premiumActivated': 'Premium kini aktif.',
   'payment.pointsAdded': '{n}P telah ditambahkan.',
   'payment.supportThanks': 'Terima kasih atas dukungan Anda!',
+  'payment.stalled': 'Dompet Pi tidak merespons. Silakan tekan lagi. Jika masih terjadi, tutup Pi Browser sepenuhnya lalu buka kembali.',
+  'payment.retry': 'Coba lagi',
 }
 
 const BY_LANGUAGE: Record<Language, Record<string, string>> = {

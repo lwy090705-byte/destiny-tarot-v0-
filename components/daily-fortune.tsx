@@ -239,7 +239,7 @@ export function DailyFortuneSection({
         <Button
           variant="ghost"
           onClick={() => setShowResult(false)}
-          className="text-purple-700 hover:text-purple-800"
+          className="rounded-full border border-[#d4af37]/45 bg-[#0b1230]/90 px-3.5 font-semibold text-[#fde68a] hover:bg-[#16205a] hover:text-[#fff8dc]"
         >
           {`← ${t('button.back')}`}
         </Button>

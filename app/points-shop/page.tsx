@@ -140,30 +140,37 @@ export default function PointsShopPage() {
   const handlePayment = useCallback(async () => {
     if (!finalAmountPi || isProcessing) return
     setPaymentErrorKey(null)
+    setPaidPoints(null)
     setIsProcessing(true)
 
-    // 포인트는 /api/pi/complete 가 서버에서 지급한다 — 여기서는 결과만 받는다.
-    const result = await payWithPi({
-      productId: selectedPackage
-        ? piProductIdForPoints(selectedPackage.id)
-        : CUSTOM_POINTS_PRODUCT_ID,
-      amountPi: selectedPackage ? undefined : finalAmountPi,
-      nickname: nickname || undefined,
-    })
+    try {
+      // 포인트는 /api/pi/complete 가 서버에서 지급한다 — 여기서는 결과만 받는다.
+      const result = await payWithPi({
+        productId: selectedPackage
+          ? piProductIdForPoints(selectedPackage.id)
+          : CUSTOM_POINTS_PRODUCT_ID,
+        amountPi: selectedPackage ? undefined : finalAmountPi,
+        nickname: nickname || undefined,
+      })
 
-    setIsProcessing(false)
+      if (!result.ok) {
+        setPaymentErrorKey(piPaymentErrorKey(result.code))
+        console.warn('[points-shop] Pi payment failed', result.code, result.detail ?? '')
+        return
+      }
 
-    if (!result.ok) {
-      setPaymentErrorKey(piPaymentErrorKey(result.code))
-      console.warn('[points-shop] Pi payment failed', result.code, result.detail ?? '')
-      return
+      setPaidPoints(
+        typeof result.pointsAdded === 'number' ? result.pointsAdded : pointsPreview
+      )
+      await refreshPoints()
+      void loadHistory()
+    } catch (error) {
+      // 결제 도중 예외가 나도 버튼이 "처리하는 중"에 갇히지 않게 한다.
+      console.warn('[points-shop] Pi payment threw', error)
+      setPaymentErrorKey('payment.failed')
+    } finally {
+      setIsProcessing(false)
     }
-
-    setPaidPoints(
-      typeof result.pointsAdded === 'number' ? result.pointsAdded : pointsPreview
-    )
-    await refreshPoints()
-    void loadHistory()
   }, [finalAmountPi, isProcessing, nickname, pointsPreview, refreshPoints, loadHistory, selectedPackage])
 
   const handleWatchAd = () => {
@@ -244,6 +251,11 @@ export default function PointsShopPage() {
                 <p className="mt-1 text-[30px] font-black leading-none lux-gold-text">
                   {isUnlimitedPoints ? '∞' : `${points.toLocaleString()}P`}
                 </p>
+                {nickname && (
+                  <p className="mt-1.5 text-[11px] font-semibold" style={{ color: 'rgba(247,231,168,0.62)' }}>
+                    {`@${nickname}`}
+                  </p>
+                )}
               </div>
               <div
                 className="flex h-12 w-12 items-center justify-center rounded-full"

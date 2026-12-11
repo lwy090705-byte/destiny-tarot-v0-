@@ -565,7 +565,7 @@ export function MbtiSection() {
         <Button
           variant="ghost"
           onClick={() => setStep(result ? 'result' : 'start')}
-          className="text-violet-600"
+          className="rounded-full border border-[#d4af37]/45 bg-[#0b1230]/90 px-3.5 font-semibold text-[#fde68a] hover:bg-[#16205a] hover:text-[#fff8dc]"
         >
           {`← ${t('button.back')}`}
         </Button>
@@ -633,7 +633,7 @@ export function MbtiSection() {
         <Button
           variant="ghost"
           onClick={() => setStep(result ? 'result' : 'start')}
-          className="text-pink-600"
+          className="rounded-full border border-[#d4af37]/45 bg-[#0b1230]/90 px-3.5 font-semibold text-[#fde68a] hover:bg-[#16205a] hover:text-[#fff8dc]"
         >
           {`← ${t('button.back')}`}
         </Button>
@@ -689,7 +689,7 @@ export function MbtiSection() {
         <Button
           variant="ghost"
           onClick={() => setStep(result ? 'result' : 'start')}
-          className="text-blue-600"
+          className="rounded-full border border-[#d4af37]/45 bg-[#0b1230]/90 px-3.5 font-semibold text-[#fde68a] hover:bg-[#16205a] hover:text-[#fff8dc]"
         >
           {`← ${t('button.back')}`}
         </Button>
@@ -755,7 +755,7 @@ export function MbtiSection() {
         <Button
           variant="ghost"
           onClick={() => setStep(result ? 'result' : 'start')}
-          className="text-emerald-600"
+          className="rounded-full border border-[#d4af37]/45 bg-[#0b1230]/90 px-3.5 font-semibold text-[#fde68a] hover:bg-[#16205a] hover:text-[#fff8dc]"
         >
           {`← ${t('button.back')}`}
         </Button>

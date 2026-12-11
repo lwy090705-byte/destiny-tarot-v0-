@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo, useCallback, useRef } from "react"
+import { useState, useMemo, useCallback, useRef, useEffect } from "react"
 import { Star, Crown, Zap, Check, Sparkles } from "lucide-react"
 import { BackButton } from "@/components/back-button"
 import { useLanguage } from "@/lib/language-context"
@@ -226,6 +226,18 @@ export default function PremiumPage() {
   const [showPaymentModal, setShowPaymentModal] = useState(false)
   const [existingExpiresAt, setExistingExpiresAt] = useState<string | null>(null)
   const [modalData, setModalData] = useState<PremiumModalData | null>(null)
+
+  // App Studio 앱이 ?months=3 처럼 넘겨 주면 그 기간 상품을 미리 선택한다.
+  useEffect(() => {
+    try {
+      const months = Number(new URLSearchParams(window.location.search).get('months'))
+      if (!Number.isFinite(months) || months <= 0) return
+      const match = PREMIUM_PLANS.find((plan) => plan.durationMonths === months)
+      if (match) setSelectedPlanId(match.id)
+    } catch {
+      /* ignore malformed query */
+    }
+  }, [])
   const existingExpiresAtRef = useRef(existingExpiresAt)
 
   existingExpiresAtRef.current = existingExpiresAt

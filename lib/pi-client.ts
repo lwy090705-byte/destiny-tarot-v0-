@@ -210,15 +210,69 @@ export async function flushIncompletePiPayments(): Promise<void> {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Unfinished payments reported by the SDK                              */
+/* ------------------------------------------------------------------ */
+
+/** How many unfinished payments the SDK has reported this session. */
+let incompleteSeen = 0
+/** The in-flight attempts to close them (complete or cancel, server-side). */
+const pendingIncomplete: Array<Promise<unknown>> = []
+
+/**
+ * A new payment cannot start while one is still open, so the checkout reads
+ * this to tell "the wallet never opened because an old payment blocked it"
+ * apart from "nothing happened at all".
+ */
+export function getIncompletePaymentCount(): number {
+  return incompleteSeen
+}
+
+/**
+ * Completes (or cancels) every unfinished payment the SDK has reported, and
+ * waits for the server calls — but never longer than `timeoutMs`.
+ */
+export async function settlePendingIncompletePayments(timeoutMs = 8_000): Promise<void> {
+  await flushIncompletePiPayments()
+  if (pendingIncomplete.length === 0) return
+
+  await Promise.race([
+    Promise.allSettled([...pendingIncomplete]),
+    new Promise<void>((resolve) => {
+      window.setTimeout(resolve, timeoutMs)
+    }),
+  ])
+}
+
 function onIncompletePaymentFound(payment: PiIncompletePayment): void {
   const identifier = payment?.identifier
   if (!identifier) return
   const txid = payment.transaction?.txid?.trim() || null
+  incompleteSeen += 1
   console.warn('[pi] incomplete payment found:', identifier, txid ? 'txid present' : 'no txid')
-  void resolveIncompletePiPayment(identifier, txid)
+
+  const task = resolveIncompletePiPayment(identifier, txid).finally(() => {
+    const index = pendingIncomplete.indexOf(task)
+    if (index >= 0) pendingIncomplete.splice(index, 1)
+  })
+  pendingIncomplete.push(task)
 }
 
-export async function authenticateWithPi(): Promise<PiAuthResult> {
-  const Pi = await ensurePiInitialized()
-  return Pi.authenticate(SCOPES, onIncompletePaymentFound)
+/**
+ * Shared in-flight auth: the app boot (`PiAuthProvider`) and the checkout both
+ * ask for a Pi session. Calling `Pi.authenticate` twice while the first request
+ * is still open makes the SDK wait forever, so the second caller joins the
+ * first instead of starting its own.
+ */
+let authInFlight: Promise<PiAuthResult> | null = null
+
+export function authenticateWithPi(): Promise<PiAuthResult> {
+  if (authInFlight) return authInFlight
+  authInFlight = (async () => {
+    const Pi = await ensurePiInitialized()
+    return Pi.authenticate(SCOPES, onIncompletePaymentFound)
+  })().finally(() => {
+    authInFlight = null
+  })
+  return authInFlight
 }
