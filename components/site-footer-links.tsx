@@ -33,7 +33,7 @@ const POLICY_LINKS = [
  */
 export function SiteFooterLinks() {
   return (
-    <footer className="relative z-10 max-w-lg mx-auto px-4 pb-10 pt-2">
+    <footer className="relative z-10 max-w-lg mx-auto px-4 pb-32 pt-2">
       <div
         className="rounded-3xl p-5"
         style={{
