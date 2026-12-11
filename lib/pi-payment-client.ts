@@ -27,7 +27,6 @@ import {
   ensurePiPaymentsConsent,
   ensurePiInitialized,
   getIncompletePaymentCount,
-  hasPiPaymentsConsent,
   settlePendingIncompletePayments,
 } from '@/lib/pi-client'
 import { isPiBrowserEnvironment } from '@/lib/pi-browser'
@@ -236,8 +235,9 @@ async function preparePaymentSession(): Promise<PiPaymentFailure | null> {
     }
   }
 
-  if (hasPiPaymentsConsent()) return null
-
+  // `ensurePiPaymentsConsent` returns the consent already granted in this
+  // document without asking again, so this costs nothing on a retry — and it
+  // hands back the access token we mirror into our own session below.
   const consent = await withTimeout(ensurePiPaymentsConsent(), AUTH_STEP_MS, null)
   if (!consent) {
     return { ok: false, code: 'PI_AUTH_FAILED', status: 0, detail: 'Pi sign-in timed out' }
