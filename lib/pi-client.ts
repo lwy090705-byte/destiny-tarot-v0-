@@ -77,11 +77,20 @@ export function loadPiSdk(): Promise<void> {
   return sdkLoadPromise
 }
 
+/**
+ * `Pi.init` talks to the Pi Browser bridge. When that bridge does not answer
+ * (Pi Browser still starting, wrong domain, plain browser) the promise never
+ * settles and every later auth/payment call waits on it forever — which is how
+ * the header button used to sit on "로그인 중…". Fail after this long instead,
+ * and let the next call start a fresh init.
+ */
+const PI_INIT_TIMEOUT_MS = 6_000
+
 export async function ensurePiInitialized(): Promise<PiSDK> {
   await loadPiSdk()
 
   if (!initPromise) {
-    initPromise = (async () => {
+    const attempt = (async () => {
       const Pi = window.Pi
       if (!Pi) {
         throw new Error('Pi SDK is not available')
@@ -93,15 +102,49 @@ export async function ensurePiInitialized(): Promise<PiSDK> {
         sandbox: process.env.NEXT_PUBLIC_PI_SANDBOX === 'true',
       })
     })()
+    initPromise = attempt
+    // A rejected init must not be cached: a failed attempt would otherwise
+    // poison every retry for the rest of the document.
+    attempt.catch(() => {
+      if (initPromise === attempt) initPromise = null
+    })
   }
 
-  await initPromise
+  const pending = initPromise
+  try {
+    await withTimeout(pending, PI_INIT_TIMEOUT_MS, 'Pi SDK init timed out')
+  } catch (error) {
+    if (initPromise === pending) initPromise = null
+    throw error
+  }
 
   const Pi = window.Pi
   if (!Pi) {
     throw new Error('Pi SDK is not available after init')
   }
   return Pi
+}
+
+/** Resolves/rejects with `promise`, or rejects after `timeoutMs`. */
+function withTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+  message: string
+): Promise<T> {
+  if (!timeoutMs || timeoutMs <= 0) return promise
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), timeoutMs)
+    promise.then(
+      (value) => {
+        clearTimeout(timer)
+        resolve(value)
+      },
+      (error) => {
+        clearTimeout(timer)
+        reject(error)
+      }
+    )
+  })
 }
 
 /* ------------------------------------------------------------------ */
@@ -266,15 +309,37 @@ function onIncompletePaymentFound(payment: PiIncompletePayment): void {
  */
 let authInFlight: Promise<PiAuthResult> | null = null
 
-export function authenticateWithPi(): Promise<PiAuthResult> {
-  if (authInFlight) return authInFlight
-  authInFlight = (async () => {
+export type AuthenticateWithPiOptions = {
+  /**
+   * Start a new attempt even while an earlier one is still waiting for the Pi
+   * bridge. Only for a retry the app has already given up on (the boot attempt
+   * that never answered): calling `Pi.authenticate` twice while the first is
+   * still open makes the SDK wait forever.
+   */
+  fresh?: boolean
+}
+
+export function authenticateWithPi(
+  options?: AuthenticateWithPiOptions
+): Promise<PiAuthResult> {
+  if (authInFlight && !options?.fresh) return authInFlight
+
+  const attempt: Promise<PiAuthResult> = (async () => {
     const Pi = await ensurePiInitialized()
     return Pi.authenticate(SCOPES, onIncompletePaymentFound)
-  })().finally(() => {
-    authInFlight = null
-  })
-  return authInFlight
+  })()
+  authInFlight = attempt
+  // Only this attempt may clear the shared slot (a fresh retry may have
+  // replaced it in the meantime).
+  attempt.then(
+    () => {
+      if (authInFlight === attempt) authInFlight = null
+    },
+    () => {
+      if (authInFlight === attempt) authInFlight = null
+    }
+  )
+  return attempt
 }
 
 /* ------------------------------------------------------------------ */

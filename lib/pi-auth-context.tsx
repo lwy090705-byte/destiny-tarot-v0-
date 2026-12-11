@@ -42,6 +42,14 @@ const PiAuthContext = createContext<PiAuthContextValue | undefined>(undefined)
 
 const SESSION_TTL_MS = 5 * 60 * 1000
 const MAX_AUTO_SIGNIN_ATTEMPTS = 1
+/**
+ * How long the boot (session check + automatic Pi sign-in) may keep the app in
+ * `loading`. The Pi Browser bridge sometimes never answers `Pi.authenticate`,
+ * and the old code waited forever — that is what left the header button
+ * disabled on `π 로그인 중…`. After this long the button becomes clickable so
+ * the user can retry by hand.
+ */
+const BOOT_AUTH_TIMEOUT_MS = 5_000
 
 type SessionCache = {
   user: PiAuthUser | null
@@ -109,6 +117,26 @@ function clearSessionCache(): void {
   memorySessionCache = null
 }
 
+/** Resolves with `promise`, or rejects once `timeoutMs` has passed. */
+function withClientTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(
+      () => reject(new Error('Request timed out')),
+      timeoutMs
+    )
+    promise.then(
+      (value) => {
+        window.clearTimeout(timer)
+        resolve(value)
+      },
+      (error) => {
+        window.clearTimeout(timer)
+        reject(error)
+      }
+    )
+  })
+}
+
 /**
  * Resolve payments that were paid on-chain but never completed on our server
  * (SDK onIncompletePaymentFound). Runs once the session cookie/header exists.
@@ -163,54 +191,90 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
   const bootRanRef = useRef(false)
   const signInInFlightRef = useRef(false)
   const autoSignInAttemptsRef = useRef(0)
+  const piUserRef = useRef<PiAuthUser | null>(null)
+  /** Identifies the newest sign-in attempt; older results are ignored. */
+  const signInTokenRef = useRef(0)
+  /** The running attempt, so the boot timeout only unlocks the auto attempt. */
+  const attemptKindRef = useRef<'none' | 'auto' | 'manual'>('none')
+  /** Set when the boot attempt outlived BOOT_AUTH_TIMEOUT_MS: next click retries fresh. */
+  const staleAttemptRef = useRef(false)
 
-  const signIn = useCallback(async () => {
-    if (signInInFlightRef.current) {
-      logDevRequest({
-        url: '/api/pi/auth',
-        source: 'pi-auth.signIn.blocked-inflight',
-        method: 'POST',
-        inFlight: true,
-      })
-      return
-    }
-
-    signInInFlightRef.current = true
-    setStatus('loading')
-    setError(null)
-
-    try {
-      const auth = await authenticateWithPi()
-      if (!auth.accessToken?.trim()) {
-        throw new Error('Pi access token missing')
-      }
-      rememberPiConsent(auth)
-      const verified = await verifyAccessTokenOnServer(auth.accessToken)
-      setPiUser(verified)
-      setStatus('authenticated')
-      void flushIncompletePayments()
-      // Ensure cookie/header session is usable before link-pi (Pi WebView needs token in storage)
-      const { linkPiToAppNickname, readStoredAppNickname } = await import(
-        '@/lib/link-pi-client'
-      )
-      const nick = readStoredAppNickname()
-      if (nick) {
-        // Await so Authorization header from sessionToken is already stored
-        await linkPiToAppNickname(nick)
-      }
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'Pi authentication failed'
-      setError(message)
-      setPiUser(null)
-      setStatus('unauthenticated')
-      memorySessionCache = { user: null, checkedAt: Date.now() }
-    } finally {
-      signInInFlightRef.current = false
-    }
+  const applyPiUser = useCallback((user: PiAuthUser | null) => {
+    piUserRef.current = user
+    setPiUser(user)
   }, [])
 
+  const runSignIn = useCallback(
+    async (options?: { auto?: boolean }) => {
+      const stale = staleAttemptRef.current
+      if (signInInFlightRef.current && !stale) {
+        logDevRequest({
+          url: '/api/pi/auth',
+          source: 'pi-auth.signIn.blocked-inflight',
+          method: 'POST',
+          inFlight: true,
+        })
+        return
+      }
+
+      const token = signInTokenRef.current + 1
+      signInTokenRef.current = token
+      signInInFlightRef.current = true
+      attemptKindRef.current = options?.auto ? 'auto' : 'manual'
+      staleAttemptRef.current = false
+      setStatus('loading')
+      setError(null)
+
+      try {
+        // A stale boot attempt is given up on: start a new one so the tap works.
+        const auth = await authenticateWithPi({ fresh: stale })
+        if (signInTokenRef.current !== token) return
+        if (!auth.accessToken?.trim()) {
+          throw new Error('Pi access token missing')
+        }
+        rememberPiConsent(auth)
+        const verified = await verifyAccessTokenOnServer(auth.accessToken)
+        if (signInTokenRef.current !== token) return
+        applyPiUser(verified)
+        setStatus('authenticated')
+        void flushIncompletePayments()
+        // Ensure cookie/header session is usable before link-pi (Pi WebView needs token in storage)
+        const { linkPiToAppNickname, readStoredAppNickname } = await import(
+          '@/lib/link-pi-client'
+        )
+        const nick = readStoredAppNickname()
+        if (nick) {
+          // Await so Authorization header from sessionToken is already stored
+          await linkPiToAppNickname(nick)
+        }
+      } catch (err) {
+        if (signInTokenRef.current !== token) return
+        const message =
+          err instanceof Error ? err.message : 'Pi authentication failed'
+        setError(message)
+        applyPiUser(null)
+        setStatus('unauthenticated')
+        memorySessionCache = { user: null, checkedAt: Date.now() }
+      } finally {
+        if (signInTokenRef.current === token) {
+          signInInFlightRef.current = false
+          attemptKindRef.current = 'none'
+        }
+      }
+    },
+    [applyPiUser]
+  )
+
+  const signIn = useCallback(async () => {
+    await runSignIn({ auto: false })
+  }, [runSignIn])
+
   const signOut = useCallback(async () => {
+    // Invalidate anything still waiting for the Pi bridge before signing out.
+    signInTokenRef.current += 1
+    signInInFlightRef.current = false
+    attemptKindRef.current = 'none'
+    staleAttemptRef.current = false
     setStatus('loading')
     setError(null)
     try {
@@ -219,7 +283,13 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
         source: 'pi-auth.signOut',
         method: 'DELETE',
       })
-      await devFetch('/api/pi/auth', { method: 'DELETE', credentials: 'include' })
+      // A hung request must not leave the button disabled forever.
+      await withClientTimeout(
+        devFetch('/api/pi/auth', { method: 'DELETE', credentials: 'include' }),
+        5_000
+      )
+    } catch {
+      /* the local session is cleared below */
     } finally {
       const { clearUserScopedCaches } = await import('@/lib/supabase-request-cache')
       const { clearAuthorMetaCache } = await import('@/lib/supabase-profile-level-titles')
@@ -229,16 +299,34 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
       clearUserScopedCaches()
       clearAuthorMetaCache()
       clearSessionCache()
-      setPiUser(null)
+      applyPiUser(null)
       setStatus('unauthenticated')
     }
-  }, [])
+  }, [applyPiUser])
 
   useEffect(() => {
     if (bootRanRef.current) return
     bootRanRef.current = true
 
     let cancelled = false
+
+    // While this is on, the header button shows "로그인 중…". It is cleared
+    // BOOT_AUTH_TIMEOUT_MS later no matter what the Pi bridge does.
+    const bootTimeout = window.setTimeout(() => {
+      if (cancelled || piUserRef.current) return
+      // A retry the user started by hand waits for as long as it needs.
+      if (attemptKindRef.current === 'manual') return
+      if (attemptKindRef.current === 'auto') staleAttemptRef.current = true
+      logDevRequest({
+        url: '/api/pi/auth',
+        source: 'pi-auth.boot-timeout',
+        method: 'GET',
+        inFlight: attemptKindRef.current === 'auto',
+      })
+      setStatus((prev) =>
+        prev === 'loading' || prev === 'idle' ? 'unauthenticated' : prev
+      )
+    }, BOOT_AUTH_TIMEOUT_MS)
 
     ;(async () => {
       setStatus('loading')
@@ -247,7 +335,7 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
         if (cancelled) return
 
         if (existing) {
-          setPiUser(existing)
+          applyPiUser(existing)
           setStatus('authenticated')
           void flushIncompletePayments()
           // The Pi SDK keeps its consent (`payments` scope) per document, and it
@@ -300,18 +388,21 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
           method: 'POST',
           attempt: autoSignInAttemptsRef.current,
         })
-        await signIn()
+        await runSignIn({ auto: true })
       } catch {
         if (!cancelled) {
           setStatus('unauthenticated')
         }
+      } finally {
+        window.clearTimeout(bootTimeout)
       }
     })()
 
     return () => {
       cancelled = true
+      window.clearTimeout(bootTimeout)
     }
-  }, [signIn])
+  }, [applyPiUser, runSignIn])
 
   return (
     <PiAuthContext.Provider value={{ piUser, status, error, signIn, signOut }}>
