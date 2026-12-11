@@ -40,6 +40,35 @@ export interface SajuContentPack {
   phases: Record<SajuPhase, string>
   /** 조립용 템플릿. {placeholder}는 해석 모듈이 치환한다. */
   templates: SajuTemplates
+  /**
+   * 카테고리별 심층 해석. 카테고리마다 보는 기준(오행·십신)이 달라
+   * 같은 원국이라도 재물운·사업운·애정운의 문장이 서로 겹치지 않게 한다.
+   * 값이 없는 카테고리(total 등)는 기존 tenGod/phases 문장으로 대체된다.
+   */
+  categoryDeep?: Partial<Record<FortuneCategory, SajuCategoryDeep>>
+}
+
+/**
+ * 카테고리 하나의 심층 해석 묶음.
+ * 치환 자리표시자: {element} 기준 오행 이름, {percent} 그 오행 비율, {dominant} 가장 두터운 오행 이름.
+ */
+export interface SajuCategoryDeep {
+  /** 이 운을 무엇으로 읽는지 — 카테고리마다 기준이 다르다 */
+  lens: string
+  /** 기준 오행이 두터울 때의 작용 */
+  strongTone: string
+  /** 기준 오행이 얇을 때의 작용 */
+  weakTone: string
+  /** 오행별로 연결되는 장기·부위 (건강운에서만 사용) */
+  elementOrgan?: Record<Element, string>
+  /** 흐름을 쓰기 좋은 달과 주의할 달 — {best} {caution} */
+  timing: string
+  /** 이 카테고리에서 지금 할 일 */
+  action: string
+  /** 세운·월운·대운의 십신이 이 카테고리에 주는 작용 */
+  tenGod?: Record<TenGod, string>
+  /** 초년/중년/말년에서 이 카테고리가 드러나는 방식 */
+  phases?: Record<SajuPhase, string>
 }
 
 export interface SajuTemplates {

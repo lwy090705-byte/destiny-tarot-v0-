@@ -28,7 +28,7 @@ export type MyungliFortuneBundle = {
  * 해석 엔진 버전. 문장 생성 로직이 바뀌면 올린다.
  * 캐시 키에 포함되어 이전 버전으로 저장된 결과를 재사용하지 않는다.
  */
-const SAJU_CONTENT_VERSION = 'saju-rich-v1'
+const SAJU_CONTENT_VERSION = 'saju-category-v2'
 
 function withContentVersion<T extends string | number | null | undefined>(seedKey: T): T {
   return (seedKey ? `${seedKey}|${SAJU_CONTENT_VERSION}` : seedKey) as T

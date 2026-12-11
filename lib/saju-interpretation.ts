@@ -2,7 +2,7 @@ import type { Language } from './i18n'
 import type { FortuneCategory } from './types'
 import { getFortuneContentLanguage } from './fortune-generator'
 import { getSajuContent } from './saju-content'
-import type { SajuContentPack } from './saju-content/types'
+import type { SajuCategoryDeep, SajuContentPack, SajuPhase } from './saju-content/types'
 import {
   BRANCH_ELEMENTS,
   ELEMENTS,
@@ -146,8 +146,12 @@ function adviceSentence(chart: SajuChart, pack: SajuContentPack, seed = 0): stri
   })
 }
 
-/** 카테고리별로 읽어야 할 오행 (재물=재성, 사업=관성, 연애=배우자성, 대인=비겁, 건강=과다 오행) */
-function categoryElement(chart: SajuChart, category: FortuneCategory): Element | null {
+/**
+ * 카테고리별로 읽어야 할 오행.
+ * 재물=내가 극하는 오행(재성), 사업=나를 극하는 오행(관성), 연애=배우자성(남=재성, 여=관성),
+ * 대인=일간과 같은 오행(비겁), 건강=가장 얇은 오행(부족한 기운)이다.
+ */
+function categoryElement(chart: SajuChart, category: FortuneCategory): Element {
   const dayMaster = chart.dayMaster.element
   const authority = ELEMENTS.find((el) => ELEMENT_CONTROLS[el] === dayMaster) ?? 'metal'
   switch (category) {
@@ -160,28 +164,59 @@ function categoryElement(chart: SajuChart, category: FortuneCategory): Element |
     case 'relationships':
       return dayMaster
     case 'health':
-      return chart.dominantElement
+      return chart.missingElements[0] ?? weakestElement(chart)
     default:
-      return null
+      return chart.dominantElement
   }
 }
 
-function categoryElementSentence(
+function deepFor(pack: SajuContentPack, category: FortuneCategory): SajuCategoryDeep | undefined {
+  return pack.categoryDeep?.[category]
+}
+
+/** 카테고리 심층 문장의 치환 값 — 기준 오행·비율·가장 두터운 오행 */
+function deepVars(chart: SajuChart, pack: SajuContentPack, element: Element) {
+  return {
+    element: pack.elements[element],
+    percent: chart.elementPercent[element],
+    dominant: pack.elements[chart.dominantElement],
+  }
+}
+
+/** 카테고리별 십신 문장. 없으면 기존 공통 십신 문장으로 대체한다. */
+function categoryTenGod(pack: SajuContentPack, category: FortuneCategory, tenGod: TenGod): string {
+  return deepFor(pack, category)?.tenGod?.[tenGod] ?? pack.tenGod[tenGod] ?? ''
+}
+
+/** 카테고리별 인생 구간 문장. 없으면 기존 공통 구간 문장으로 대체한다. */
+function categoryPhase(
+  pack: SajuContentPack,
+  category: FortuneCategory,
+  phase: SajuPhase
+): string {
+  return deepFor(pack, category)?.phases?.[phase] ?? pack.phases[phase]
+}
+
+/**
+ * 카테고리의 기준 오행이 원국에서 두터운지 얇은지를 카테고리 문장으로 설명한다.
+ * 건강운은 과다한 오행(몸의 열)을 먼저 보므로 strongTone을 과다 오행에 붙인다.
+ */
+function categoryToneSentence(
   chart: SajuChart,
   pack: SajuContentPack,
   category: FortuneCategory
 ): string {
+  const deep = deepFor(pack, category)
+  if (!deep) return ''
   const element = categoryElement(chart, category)
-  if (!element) return ''
-  // 이미 원국 대표 오행으로 설명한 경우 중복을 피한다
-  if (element === chart.dominantElement) return ''
   const percent = chart.elementPercent[element]
-  const tone = percent >= 30 ? pack.elementStrong[element] : pack.elementWeak[element]
-  return `${fill(pack.templates.categoryElementLine, {
-    element: pack.elements[element],
-    percent,
-    category: pack.categoryLabels[category],
-  })} ${tone}`
+  const dominantPercent = chart.elementPercent[chart.dominantElement]
+  if (category === 'health' && dominantPercent >= 30 && chart.dominantElement !== element) {
+    const organ = deep.elementOrgan?.[chart.dominantElement] ?? ''
+    return `${fill(deep.strongTone, deepVars(chart, pack, chart.dominantElement))} ${organ}`.trim()
+  }
+  const organ = category === 'health' ? deep.elementOrgan?.[element] ?? '' : ''
+  return `${fill(percent >= 25 ? deep.strongTone : deep.weakTone, deepVars(chart, pack, element))} ${organ}`.trim()
 }
 
 function daewoonSentence(pack: SajuContentPack, pillar: DaewoonPillar | null, age: number): string {
@@ -207,39 +242,66 @@ export interface SajuTextParams {
   seed: number
 }
 
-/** 한 해 운세 — 원국 + 세운 간지 + 카테고리 + 월운 타이밍 */
+/**
+ * 한 해 운세 — 카테고리마다 읽는 기준을 다르게 잡아 문단 자체를 분리한다.
+ * 총운만 원국 기질·오행 균형을 앞세우고, 나머지 카테고리는 그 운의 기준 오행과
+ * 세운 십신이 실제로 어떻게 작용하는지부터 말한다.
+ */
 export function buildYearlySajuText(params: SajuTextParams): string {
   const { chart, year, category, language, seed } = params
   const pack = packFor(language)
   const yearPillar = sewoonPillar(year)
   const tenGod: TenGod = tenGodOf(chart.dayMaster.stemIndex, yearPillar.stemIndex)
   const { best, caution } = bestAndCautionMonths(chart, year)
+  const deep = deepFor(pack, category)
 
-  const sentences: string[] = [
-    ...identitySentences(chart, pack),
-    balanceSentence(chart, pack),
+  const sentences: string[] = []
+
+  if (category === 'total' || !deep) {
+    sentences.push(...identitySentences(chart, pack), balanceSentence(chart, pack))
+  } else {
+    sentences.push(fill(deep.lens, deepVars(chart, pack, categoryElement(chart, category))))
+    sentences.push(categoryToneSentence(chart, pack, category))
+  }
+
+  sentences.push(
     fill(pack.templates.yearLuckLine, {
       year,
       ganzhi: yearPillar.hanja,
       tenGod: pack.tenGodNames[tenGod],
-    }),
-    pack.tenGod[tenGod] ?? '',
-    relationSentence(pack, chart, yearPillar.branchIndex),
-    categoryElementSentence(chart, pack, category),
-    pack.category[category] ?? '',
-    `${fill(pack.templates.bestMonthLine, { month: best })} ${fill(pack.templates.cautionMonthLine, { month: caution })}`,
-    adviceSentence(chart, pack, seed + year),
-  ]
+    })
+  )
+  sentences.push(categoryTenGod(pack, category, tenGod))
+
+  if (category === 'total' || category === 'love' || category === 'relationships') {
+    sentences.push(relationSentence(pack, chart, yearPillar.branchIndex))
+  }
+
+  if (deep) {
+    sentences.push(fill(deep.timing, { best, caution }))
+  } else {
+    sentences.push(
+      `${fill(pack.templates.bestMonthLine, { month: best })} ${fill(pack.templates.cautionMonthLine, { month: caution })}`
+    )
+  }
+
+  sentences.push(deep?.action ?? pack.category[category] ?? adviceSentence(chart, pack, seed + year))
+  if (category === 'total' || !deep) sentences.push(adviceSentence(chart, pack, seed + year))
+
   return joinParagraph(sentences)
 }
 
-/** 월별 운세 — 그 달의 월운 간지 + 원국 반응 + 카테고리 */
+/**
+ * 월별 운세 — 그 달의 월운 십신을 카테고리 관점으로 읽는다.
+ * 같은 달이라도 재물운은 재물의 언어로, 애정운은 감정의 언어로 해석된다.
+ */
 export function buildMonthlySajuText(params: SajuTextParams & { month: number }): string {
   const { chart, year, month, category, language, seed } = params
   const pack = packFor(language)
   const monthPillar = wolwoonPillar(year, month)
   const tenGod = tenGodOf(chart.dayMaster.stemIndex, monthPillar.stemIndex)
   const branch = monthPillar.branchIndex
+  const deep = deepFor(pack, category)
 
   const sentences: string[] = [
     fill(pack.templates.monthHead, {
@@ -247,12 +309,22 @@ export function buildMonthlySajuText(params: SajuTextParams & { month: number })
       ganzhi: monthPillar.hanja,
       season: pack.seasons[seasonKeyOfBranch(branch)] ?? '',
     }),
-    pack.tenGod[tenGod] ?? '',
-    relationSentence(pack, chart, branch),
-    pack.category[category] ?? '',
-    pack.accent[Math.abs(Math.floor(seed / 7) + month * 13) % pack.accent.length] ?? '',
-    adviceSentence(chart, pack, seed + month * 29),
   ]
+
+  if (category === 'total' || !deep) {
+    sentences.push(pack.tenGod[tenGod] ?? '', pack.category[category] ?? '')
+  } else {
+    sentences.push(categoryTenGod(pack, category, tenGod))
+  }
+
+  if (category === 'love' || category === 'relationships') {
+    sentences.push(relationSentence(pack, chart, branch))
+  }
+
+  sentences.push(
+    pack.accent[Math.abs(Math.floor(seed / 7) + month * 13) % pack.accent.length] ?? '',
+    adviceSentence(chart, pack, seed + month * 29)
+  )
   return joinParagraph(sentences)
 }
 
@@ -276,27 +348,28 @@ export function buildLifetimeSajuTexts(params: {
   const midPillar = findDaewoonForAge(chart.daewoon, 45)
   const latePillar = findDaewoonForAge(chart.daewoon, 65)
 
+  const deep = deepFor(pack, category)
+
   const early = joinParagraph([
-    pack.phases.early,
+    categoryPhase(pack, category, 'early'),
     daewoonSentence(pack, earlyPillar, earlyPillar?.startAge ?? chart.daewoon.startAgeYears),
-    earlyPillar ? pack.tenGod[earlyPillar.tenGod] ?? '' : '',
-    pack.dayMaster[chart.dayMaster.stemIndex] ?? '',
+    earlyPillar ? categoryTenGod(pack, category, earlyPillar.tenGod) : '',
+    category === 'total' || !deep ? pack.dayMaster[chart.dayMaster.stemIndex] ?? '' : '',
   ])
 
   const mid = joinParagraph([
-    pack.phases.mid,
+    categoryPhase(pack, category, 'mid'),
     daewoonSentence(pack, midPillar, midPillar?.startAge ?? 40),
-    midPillar ? pack.tenGod[midPillar.tenGod] ?? '' : '',
-    pack.category[category] ?? '',
-    balanceSentence(chart, pack),
+    midPillar ? categoryTenGod(pack, category, midPillar.tenGod) : '',
+    category === 'total' || !deep ? balanceSentence(chart, pack) : categoryToneSentence(chart, pack, category),
   ])
 
   const late = joinParagraph([
-    pack.phases.late,
+    categoryPhase(pack, category, 'late'),
     daewoonSentence(pack, latePillar, latePillar?.startAge ?? 60),
-    latePillar ? pack.tenGod[latePillar.tenGod] ?? '' : '',
+    latePillar ? categoryTenGod(pack, category, latePillar.tenGod) : '',
     pickOne(pack.accent, seed, 5),
-    adviceSentence(chart, pack),
+    deep?.action ?? adviceSentence(chart, pack),
   ])
 
   return { early, mid, late }
@@ -315,7 +388,7 @@ export function buildNewYearDomainTexts(params: {
   language: Language
   seed: number
 }): Record<NewYearDomainKey, string> {
-  const { chart, language } = params
+  const { chart, year, language } = params
   const pack = packFor(language)
   const categoryOf: Record<NewYearDomainKey, FortuneCategory> = {
     wealth: 'wealth',
@@ -323,33 +396,19 @@ export function buildNewYearDomainTexts(params: {
     love: 'love',
     health: 'health',
   }
+  const yearTenGod = tenGodOf(chart.dayMaster.stemIndex, sewoonPillar(year).stemIndex)
 
   const textFor = (key: NewYearDomainKey): string => {
     const category = categoryOf[key]
     const element = categoryElement(chart, category)
-    if (key === 'health') {
-      // 건강운은 생활 리듬을 먼저 말하고, 과다한 오행을 달래는 개운 문장을 붙인다.
-      return joinParagraph([
-        pack.category.health,
-        pack.advice[chart.dominantElement] ?? '',
-      ])
+    const deep = deepFor(pack, category)
+    if (!deep) {
+      return joinParagraph([pack.category[category], pack.advice[chart.dominantElement] ?? ''])
     }
-    const percentLine =
-      element && pack.templates.categoryElementLine
-        ? fill(pack.templates.categoryElementLine, {
-            element: pack.elements[element],
-            percent: chart.elementPercent[element],
-            category: pack.categoryLabels[category],
-          })
-        : ''
-    if (key === 'love') {
-      return joinParagraph([
-        pack.category.love,
-        percentLine,
-        pack.category.relationships,
-      ])
-    }
-    return joinParagraph([pack.category[category], percentLine])
+    return joinParagraph([
+      fill(deep.lens, deepVars(chart, pack, element)),
+      categoryTenGod(pack, category, yearTenGod),
+    ])
   }
 
   return {

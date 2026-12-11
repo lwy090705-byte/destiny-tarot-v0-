@@ -33,6 +33,13 @@ const nextConfig = {
       { source: '/images/:path*', headers: allowOriginOnly },
       { source: '/videos/:path*', headers: allowOriginOnly },
       { source: '/levels/:path*', headers: allowOriginOnly },
+      {
+        source: '/audio/:path*',
+        headers: [
+          ...allowOriginGet,
+          { key: 'Cache-Control', value: 'public, max-age=604800, s-maxage=2592000, stale-while-revalidate=2592000' },
+        ],
+      },
     ]
   },
 }

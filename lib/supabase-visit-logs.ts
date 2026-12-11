@@ -1,3 +1,4 @@
+import { safeStorage } from '@/lib/safe-storage'
 import { supabase } from '@/lib/supabase'
 import {
   getKstDateString,
@@ -23,6 +24,48 @@ export type VisitStats = {
 }
 
 const EMPTY_STATS: VisitStats = { daily: 0, weekly: 0, monthly: 0, total: 0 }
+
+/** ---------------------------------------------------------------------------
+ * 방문자 수 안정화
+ * 네트워크 실패·타임아웃 때 0/0/0/0 으로 화면을 덮어쓰지 않도록,
+ * 마지막으로 성공한 통계(total > 0)를 저장해 두고 그 값을 되살린다.
+ * ------------------------------------------------------------------------- */
+
+const LAST_GOOD_STATS_KEY = 'fortune-visit-stats-last-good'
+
+function isUsableStats(stats: VisitStats | null | undefined): stats is VisitStats {
+  return !!stats && Number.isFinite(stats.total) && stats.total > 0
+}
+
+/** 마지막으로 성공한(0이 아닌) 방문자 통계 */
+export function readLastGoodVisitStats(): VisitStats | null {
+  if (typeof window === 'undefined') return null
+  const saved = safeStorage.getItem<VisitStats>(LAST_GOOD_STATS_KEY, null)
+  const parsed = parseVisitStatsPayload(saved)
+  return isUsableStats(parsed) ? parsed : null
+}
+
+function rememberVisitStats(stats: VisitStats): void {
+  if (typeof window === 'undefined') return
+  if (!isUsableStats(stats)) return
+  safeStorage.setItem(LAST_GOOD_STATS_KEY, stats)
+}
+
+/**
+ * 새로고침 결과가 0/0/0/0 이거나 비어 있을 때 기존에 보이던 숫자를 유지한다.
+ * (일시적 네트워크 실패로 화면 숫자가 사라졌다 나타나는 현상 방지)
+ */
+export function keepVisitorNumbers(
+  prev: VisitStats | null | undefined,
+  next: VisitStats | null | undefined
+): VisitStats {
+  const previous = prev ?? { ...EMPTY_STATS }
+  if (!next) return previous
+  if (next.total > 0) return next
+  if (previous.total > 0) return previous
+  return next
+}
+
 const VISIT_STATS_TTL_MS = 5 * 60 * 1000
 const VISITOR_ID_STORAGE_KEY = 'fortune-anonymous-visitor-id'
 
@@ -169,24 +212,27 @@ function parseVisitStatsPayload(raw: unknown): VisitStats | null {
 /** Server API: verified Pi operator session only (uid-based, no nickname query). */
 async function fetchVisitStatsViaServerApi(): Promise<VisitStats | null> {
   if (typeof window === 'undefined') return null
-  try {
-    const res = await fetch('/api/operator/visit-stats', {
-      method: 'GET',
-      credentials: 'include',
-      headers: piAuthHeaders(),
-      cache: 'no-store',
-    })
-    if (!res.ok) {
-      if (isDev) {
+  // 일시적인 실패/타임아웃은 한 번 더 시도한다(숫자가 0으로 사라지는 현상 방지).
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const res = await fetch('/api/operator/visit-stats', {
+        method: 'GET',
+        credentials: 'include',
+        headers: piAuthHeaders(),
+        cache: 'no-store',
+      })
+      if (res.ok) {
+        const parsed = parseVisitStatsPayload(await res.json())
+        if (parsed) return parsed
+      } else if (isDev) {
         console.warn('[visit_stats] server API', res.status)
       }
-      return null
+    } catch (err) {
+      logVisitStatsError('server visit-stats failed', err)
     }
-    return parseVisitStatsPayload(await res.json())
-  } catch (err) {
-    logVisitStatsError('server visit-stats failed', err)
-    return null
+    if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 700))
   }
+  return null
 }
 
 /** @deprecated Nickname-gated RPC is insecure and disabled in Phase 1/2 SQL. */
@@ -301,7 +347,7 @@ export type FetchVisitStatsOptions = {
 /**
  * Unique visitor counts for operator dashboard (KST day / week / month / all-time).
  * Prefers get_visitor_stats RPC; falls back to date-filtered queries (never one uncapped dump).
- * Failed fetches are NOT cached. Never throws — returns EMPTY_STATS on hard failure.
+ * Failed fetches are NOT cached. Never throws — falls back to the last known non-zero totals.
  */
 export async function fetchVisitStats(options: FetchVisitStatsOptions = {}): Promise<VisitStats> {
   const todayKst = getKstDateString()
@@ -311,7 +357,7 @@ export async function fetchVisitStats(options: FetchVisitStatsOptions = {}): Pro
     invalidateCachedFetch(cacheKey)
   }
 
-  return cachedFetch(
+  const result = await cachedFetch(
     cacheKey,
     async () => {
       try {
@@ -339,5 +385,17 @@ export async function fetchVisitStats(options: FetchVisitStatsOptions = {}): Pro
       }
     },
     VISIT_STATS_TTL_MS
-  ).catch(() => ({ ...EMPTY_STATS }))
+  ).catch(() => null)
+
+  if (result && result.total > 0) {
+    rememberVisitStats(result)
+    return result
+  }
+  const lastGood = readLastGoodVisitStats()
+  if (lastGood && (!result || result.total === 0)) {
+    // 일시적 실패/빈 응답으로 0/0/0/0 을 보여 주지 않고 마지막 정상 수치를 유지한다.
+    if (isDev) console.log('[visit_stats] keep last known totals', { timezone: KST_TIMEZONE, ...lastGood })
+    return lastGood
+  }
+  return result ?? lastGood ?? { ...EMPTY_STATS }
 }

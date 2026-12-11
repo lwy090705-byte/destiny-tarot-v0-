@@ -19,7 +19,12 @@ import {
 } from "@/lib/master-role"
 import { profileIndicatesMaster } from "@/lib/community-author-display"
 import type { AuthorProfileFields } from "@/lib/community-author-display"
-import { fetchVisitStats, type VisitStats } from "@/lib/supabase-visit-logs"
+import {
+  fetchVisitStats,
+  keepVisitorNumbers,
+  readLastGoodVisitStats,
+  type VisitStats,
+} from "@/lib/supabase-visit-logs"
 import { LevelSystemCards } from "@/components/level-system-cards"
 import { ProfileLevelAvatar, ProfileLevelDisplay } from "@/components/profile-level-display"
 import { BonusRouletteWheel } from "@/components/bonus-roulette-wheel"
@@ -90,12 +95,10 @@ export default function UserProfilePage() {
   const [profileFields, setProfileFields] = useState<AuthorProfileFields | null>(null)
   // 타입 전용 수정: profileIndicatesMaster는 undefined만 받으므로 null을 undefined로 정규화한다.
   const showMasterUi = isMaster || profileIndicatesMaster(profileFields ?? undefined)
-  const [visitStats, setVisitStats] = useState<VisitStats>({
-    daily: 0,
-    weekly: 0,
-    monthly: 0,
-    total: 0,
-  })
+  // 새로고침 실패로 숫자가 0/0/0/0 으로 사라지지 않도록 마지막 정상 수치로 시작한다.
+  const [visitStats, setVisitStats] = useState<VisitStats>(
+    () => readLastGoodVisitStats() ?? { daily: 0, weekly: 0, monthly: 0, total: 0 }
+  )
   const [visitStatsLoading, setVisitStatsLoading] = useState(false)
   const [userProgress, setUserProgress] = useState<UserProgressData>(createDefaultProgress)
   const [stats, setStats] = useState<UserStats>({
@@ -187,7 +190,8 @@ export default function UserProfilePage() {
           requesterNickname: nick,
           forceRefresh,
         })
-        setVisitStats(next)
+        // 0/0/0/0 응답이 기존 숫자를 덮어쓰지 않게 방어한다.
+        setVisitStats((prev) => keepVisitorNumbers(prev, next))
       } finally {
         setVisitStatsLoading(false)
       }
