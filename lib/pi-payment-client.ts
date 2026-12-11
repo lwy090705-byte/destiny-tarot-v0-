@@ -13,11 +13,21 @@
  * paid on-chain but never completed) left the button on "결제를 처리하는 중…"
  * with no wallet and no error. Each await is capped now, and an unfinished
  * payment that the SDK reports is completed/cancelled before we retry once.
+ *
+ * 2026-12-11 (v16): `Pi.createPayment` needs the SDK's own consent for the
+ * current document (`payments` scope), which our server session does not
+ * provide. The old code skipped `Pi.authenticate` whenever a server session
+ * existed, so every checkout after a reload threw
+ * 'Cannot create a payment without "payments" scope' — shown as the generic
+ * "결제에 실패했습니다". The checkout now always obtains the SDK consent first
+ * and refuses early (with its own code) on a PiNet-hosted page, where the SDK
+ * throws 'Method unsupported in PiNet" for createPayment.
  */
 import {
-  authenticateWithPi,
+  ensurePiPaymentsConsent,
   ensurePiInitialized,
   getIncompletePaymentCount,
+  hasPiPaymentsConsent,
   settlePendingIncompletePayments,
 } from '@/lib/pi-client'
 import { isPiBrowserEnvironment } from '@/lib/pi-browser'
@@ -84,7 +94,12 @@ export function piPaymentErrorKey(code: string): string {
   switch (code) {
     case 'PI_SESSION_REQUIRED':
     case 'UID_MISMATCH':
+    case 'PI_AUTH_FAILED':
       return 'payment.authRequired'
+    case 'PI_SCOPES_MISSING':
+      return 'payment.scopesMissing'
+    case 'PI_PINET_PAGE':
+      return 'payment.pinetBlocked'
     case 'PROFILE_NOT_LINKED':
     case 'PROFILE_LINK_FAILED':
       return 'payment.profileRequired'
@@ -110,6 +125,33 @@ export function piPaymentErrorKey(code: string): string {
       return 'payment.failed'
     default:
       return 'payment.failed'
+  }
+}
+
+/**
+ * Short, language-neutral diagnostic shown under the error message so the next
+ * failure can be identified at a glance: `PI_ERROR · Method unsupported in PiNet`.
+ */
+export function piPaymentDiagnostic(outcome: PiPaymentOutcome): string {
+  if (outcome.ok) return ''
+  const detail = (outcome.detail ?? '').replace(/\s+/g, ' ').trim().slice(0, 140)
+  return detail ? `${outcome.code} · ${detail}` : outcome.code
+}
+
+/**
+ * A page whose `document.referrer` is a `*.pinet.com` URL is treated by the Pi
+ * SDK as a PiNet-hosted app: `createPayment` throws 'Method unsupported in
+ * PiNet' regardless of scopes, so the checkout must not open the wallet there.
+ * (Verified against sdk.minepi.com/pi-sdk.js on 2026-12-11.)
+ */
+function isPiNetReferrer(): boolean {
+  if (typeof document === 'undefined') return false
+  const referrer = document.referrer
+  if (!referrer) return false
+  try {
+    return /(^|\.)pinet\.com$/i.test(new URL(referrer).hostname)
+  } catch {
+    return false
   }
 }
 
@@ -171,54 +213,74 @@ async function readJson(response: Response): Promise<Record<string, unknown> | n
 }
 
 /**
- * Make sure the current Pi authentication includes the `payments` scope and
- * that the server session (cookie / bearer token) matches it. Older sessions
- * were created with the `username` scope only, so this is refreshed before
- * every checkout. Failure is not fatal: the approve route decides.
+ * Make sure this document can run `Pi.createPayment`:
+ *
+ *  a) the Pi SDK must hold its own consent for the `payments` scope in *this*
+ *     document. An existing server session (cookie / stored token) is not
+ *     enough: the SDK starts every page load with `consentedScopes = null` and
+ *     `createPayment` throws 'Cannot create a payment without "payments"
+ *     scope'. The consent request is silent once Pi has recorded it.
+ *  b) a PiNet-hosted page (`*.pinet.com` referrer) can never start a payment —
+ *     the SDK answers 'Method unsupported in PiNet', so we stop before opening
+ *     the wallet instead of showing a generic failure.
+ *
+ * Returns the failure to show, or null when the checkout may continue.
  */
-async function ensurePaymentSession(): Promise<boolean> {
-  // A session that already exists needs no new consent sheet. Asking the SDK
-  // again would open the Pi Browser dialog on top of the checkout for nothing.
-  try {
-    const existing = await fetchWithTimeout(
-      '/api/pi/auth',
-      { method: 'GET', cache: 'no-store' },
-      SERVER_STEP_MS
-    )
-    if (existing?.ok) {
-      const data = (await readJson(existing)) as { authenticated?: boolean } | null
-      if (data?.authenticated === true) return true
+async function preparePaymentSession(): Promise<PiPaymentFailure | null> {
+  if (isPiNetReferrer()) {
+    return {
+      ok: false,
+      code: 'PI_PINET_PAGE',
+      status: 0,
+      detail: 'PiNet-hosted page (document.referrer is pinet.com)',
     }
-  } catch {
-    /* fall through to a fresh sign-in */
   }
 
-  try {
-    const auth = await withTimeout(authenticateWithPi(), AUTH_STEP_MS, null)
-    const accessToken = auth?.accessToken?.trim()
-    if (!accessToken) return false
+  if (hasPiPaymentsConsent()) return null
 
-    const response = await fetchWithTimeout(
-      '/api/pi/auth',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ accessToken }),
-      },
-      SERVER_STEP_MS
-    )
-    if (!response?.ok) return false
-
-    const data = (await readJson(response)) as { sessionToken?: string } | null
-    if (data?.sessionToken) setPiSessionToken(data.sessionToken)
-    return true
-  } catch (error) {
-    console.warn(
-      '[pi-payment] payment session refresh failed',
-      error instanceof Error ? error.message : 'error'
-    )
-    return false
+  const consent = await withTimeout(ensurePiPaymentsConsent(), AUTH_STEP_MS, null)
+  if (!consent) {
+    return { ok: false, code: 'PI_AUTH_FAILED', status: 0, detail: 'Pi sign-in timed out' }
   }
+
+  if (!consent.ok) {
+    const message = (consent.error ?? '').trim()
+    const code = /pinet/i.test(message)
+      ? 'PI_PINET_PAGE'
+      : /cancel/i.test(message)
+        ? 'CANCELLED'
+        : consent.accessToken
+          ? 'PI_SCOPES_MISSING'
+          : 'PI_AUTH_FAILED'
+    return {
+      ok: false,
+      code,
+      status: 0,
+      detail: message || 'payments scope not granted',
+    }
+  }
+
+  // Refresh our own session with the token that just came back, so the approve
+  // route sees the same user (Pi Browser WebViews often drop Set-Cookie).
+  if (consent.accessToken) {
+    try {
+      const response = await fetchWithTimeout(
+        '/api/pi/auth',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accessToken: consent.accessToken }),
+        },
+        SERVER_STEP_MS
+      )
+      const data = response ? ((await readJson(response)) as { sessionToken?: string } | null) : null
+      if (data?.sessionToken) setPiSessionToken(data.sessionToken)
+    } catch {
+      /* approve will answer PI_SESSION_REQUIRED if this really failed */
+    }
+  }
+
+  return null
 }
 
 async function cancelOnServer(paymentId: string): Promise<void> {
@@ -375,9 +437,11 @@ export async function payWithPi(params: StartPiPaymentParams): Promise<PiPayment
     return { ok: false, code: 'PI_BROWSER_REQUIRED', status: 0 }
   }
 
-  // Ensure the Pi authentication carries the payments scope, then link the
-  // Pi uid to the profile so the server can deliver the product.
-  await ensurePaymentSession()
+  // Ensure the Pi SDK itself can start a payment here (payments scope consent,
+  // not a PiNet page), then link the Pi uid to the profile so the server can
+  // deliver the product.
+  const sessionFailure = await preparePaymentSession()
+  if (sessionFailure) return sessionFailure
 
   // The profile already bound to this Pi uid is the one that receives points,
   // so its nickname wins over whatever this browser has in localStorage (the

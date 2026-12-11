@@ -9,7 +9,12 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { authenticateWithPi } from '@/lib/pi-client'
+import {
+  authenticateWithPi,
+  clearPiConsentCache,
+  ensurePiPaymentsConsent,
+  rememberPiConsent,
+} from '@/lib/pi-client'
 import { isPiBrowserEnvironment } from '@/lib/pi-browser'
 import { createDevLoggedFetch, logDevRequest } from '@/lib/dev-request-log'
 
@@ -179,6 +184,7 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
       if (!auth.accessToken?.trim()) {
         throw new Error('Pi access token missing')
       }
+      rememberPiConsent(auth)
       const verified = await verifyAccessTokenOnServer(auth.accessToken)
       setPiUser(verified)
       setStatus('authenticated')
@@ -219,6 +225,7 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
       const { clearAuthorMetaCache } = await import('@/lib/supabase-profile-level-titles')
       const { clearPiSessionToken } = await import('@/lib/pi-session-client')
       clearPiSessionToken()
+      clearPiConsentCache()
       clearUserScopedCaches()
       clearAuthorMetaCache()
       clearSessionCache()
@@ -243,6 +250,23 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
           setPiUser(existing)
           setStatus('authenticated')
           void flushIncompletePayments()
+          // The Pi SDK keeps its consent (`payments` scope) per document, and it
+          // is what `Pi.createPayment` checks. An existing server session used
+          // to skip `Pi.authenticate` completely, so the app opened without the
+          // Pi sign-in sheet and any later checkout threw
+          // 'Cannot create a payment without "payments" scope'.
+          if (isPiBrowserEnvironment()) {
+            void ensurePiPaymentsConsent().then((consent) => {
+              if (!consent.ok && consent.error) {
+                logDevRequest({
+                  url: '/api/pi/auth',
+                  source: 'pi-auth.sdk-consent-failed',
+                  method: 'POST',
+                })
+                console.warn('[pi-auth] SDK consent not granted:', consent.error)
+              }
+            })
+          }
           const { linkPiToAppNickname, readStoredAppNickname } = await import(
             '@/lib/link-pi-client'
           )

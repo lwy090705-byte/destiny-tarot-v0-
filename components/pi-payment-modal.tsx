@@ -13,7 +13,7 @@ import {
   DONATION_PRODUCT_ID,
   PI_POINTS_PER_PI,
 } from "@/lib/pi-products"
-import { payWithPi, piPaymentErrorKey } from "@/lib/pi-payment-client"
+import { payWithPi, piPaymentDiagnostic, piPaymentErrorKey } from "@/lib/pi-payment-client"
 
 type PaymentMode = 'donation' | 'points'
 
@@ -45,6 +45,8 @@ export function PiPaymentModal({
   const [customAmount, setCustomAmount] = useState<string>("")
   const [isProcessing, setIsProcessing] = useState(false)
   const [errorKey, setErrorKey] = useState<string | null>(null)
+  /** 진단용 오류 코드·SDK 원문 (작게 표시) */
+  const [errorDetail, setErrorDetail] = useState<string | null>(null)
   const [paidAmount, setPaidAmount] = useState<number | null>(null)
 
   const piOptions = [1, 5, 10, 20]
@@ -98,6 +100,7 @@ export function PiPaymentModal({
 
     setIsProcessing(true)
     setErrorKey(null)
+    setErrorDetail(null)
 
     const result = await payWithPi({
       productId: mode === 'points' ? CUSTOM_POINTS_PRODUCT_ID : DONATION_PRODUCT_ID,
@@ -114,12 +117,14 @@ export function PiPaymentModal({
     }
 
     setErrorKey(piPaymentErrorKey(result.code))
+    setErrorDetail(piPaymentDiagnostic(result))
     console.warn('[pi-payment] failed', result.code, result.detail ?? '')
   }, [getFinalAmount, isProcessing, isSignedIn, mode, onPayment, user?.nickname])
 
   const handleClose = useCallback(() => {
     if (isProcessing) return
     setErrorKey(null)
+    setErrorDetail(null)
     setPaidAmount(null)
     onClose()
   }, [isProcessing, onClose])
@@ -265,7 +270,14 @@ export function PiPaymentModal({
         {errorKey && paidAmount === null && (
           <div className="mt-3 p-4 bg-amber-50 rounded-xl border border-amber-300 flex items-start gap-3">
             <span className="text-amber-500 text-lg leading-none mt-0.5">ℹ</span>
-            <p className="text-xs text-amber-800 leading-relaxed">{t(errorKey)}</p>
+            <div>
+              <p className="text-xs text-amber-800 leading-relaxed">{t(errorKey)}</p>
+              {errorDetail && (
+                <p className="mt-1 break-words font-mono text-[10px] leading-relaxed text-amber-700/80">
+                  {errorDetail}
+                </p>
+              )}
+            </div>
           </div>
         )}
 

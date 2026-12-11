@@ -12,7 +12,7 @@ import { usePremium } from "@/lib/use-premium"
 import { useUser } from "@/lib/user-context"
 import { POINT_PACKAGES, POINTS_PER_PI, totalPointsOfPackage } from "@/lib/points-packages"
 import { piProductIdForPoints, CUSTOM_POINTS_PRODUCT_ID, RANGED_MIN_PI } from "@/lib/pi-products"
-import { payWithPi, piPaymentErrorKey } from "@/lib/pi-payment-client"
+import { payWithPi, piPaymentDiagnostic, piPaymentErrorKey } from "@/lib/pi-payment-client"
 import { fetchRecentPointTransactions, type PointLedgerEntry } from "@/lib/supabase-points"
 
 /**
@@ -52,6 +52,8 @@ export default function PointsShopPage() {
   const [hasAutoFocus, setHasAutoFocus] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
   const [paymentErrorKey, setPaymentErrorKey] = useState<string | null>(null)
+  /** 진단용: 오류 코드와 SDK 원문 (다음 실패를 바로 알아보기 위해 작게 표시) */
+  const [paymentErrorDetail, setPaymentErrorDetail] = useState<string | null>(null)
   const [paidPoints, setPaidPoints] = useState<number | null>(null)
   const [history, setHistory] = useState<PointLedgerEntry[]>([])
   const [showAdReward, setShowAdReward] = useState(false)
@@ -122,6 +124,7 @@ export default function PointsShopPage() {
 
   const handleSelectPackage = useCallback((id: string) => {
     setPaymentErrorKey(null)
+    setPaymentErrorDetail(null)
     setPaidPoints(null)
     setSelection({ kind: 'package', id })
     setCustomAmount("")
@@ -129,6 +132,7 @@ export default function PointsShopPage() {
 
   const handleCustomInput = useCallback((value: string) => {
     setPaymentErrorKey(null)
+    setPaymentErrorDetail(null)
     setPaidPoints(null)
     const filtered = value.replace(/[^\d.]/g, '')
     const parts = filtered.split('.')
@@ -140,6 +144,7 @@ export default function PointsShopPage() {
   const handlePayment = useCallback(async () => {
     if (!finalAmountPi || isProcessing) return
     setPaymentErrorKey(null)
+    setPaymentErrorDetail(null)
     setPaidPoints(null)
     setIsProcessing(true)
 
@@ -155,6 +160,7 @@ export default function PointsShopPage() {
 
       if (!result.ok) {
         setPaymentErrorKey(piPaymentErrorKey(result.code))
+        setPaymentErrorDetail(piPaymentDiagnostic(result))
         console.warn('[points-shop] Pi payment failed', result.code, result.detail ?? '')
         return
       }
@@ -168,6 +174,7 @@ export default function PointsShopPage() {
       // 결제 도중 예외가 나도 버튼이 "처리하는 중"에 갇히지 않게 한다.
       console.warn('[points-shop] Pi payment threw', error)
       setPaymentErrorKey('payment.failed')
+      setPaymentErrorDetail(error instanceof Error ? `EXCEPTION · ${error.message}` : 'EXCEPTION')
     } finally {
       setIsProcessing(false)
     }
@@ -407,9 +414,16 @@ export default function PointsShopPage() {
             </Button>
 
             {paymentErrorKey && (
-              <p className="mt-3 rounded-xl border border-amber-300/60 bg-amber-300/10 px-3 py-2.5 text-[12px] leading-relaxed text-amber-100">
-                {t(paymentErrorKey)}
-              </p>
+              <div className="mt-3 rounded-xl border border-amber-300/60 bg-amber-300/10 px-3 py-2.5">
+                <p className="text-[12px] leading-relaxed text-amber-100">
+                  {t(paymentErrorKey)}
+                </p>
+                {paymentErrorDetail && (
+                  <p className="mt-1 break-words font-mono text-[10px] leading-relaxed text-amber-200/70">
+                    {paymentErrorDetail}
+                  </p>
+                )}
+              </div>
             )}
 
             {paidPoints !== null && (

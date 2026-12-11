@@ -9,7 +9,7 @@ import { PiSignInButton } from "@/components/pi-sign-in-button"
 import type { PlanId, PremiumPaymentPayload } from "@/lib/premium-plans"
 import { formatPlanPrice } from "@/lib/premium-plans"
 import { piProductIdForPremium } from "@/lib/pi-products"
-import { payWithPi, piPaymentErrorKey } from "@/lib/pi-payment-client"
+import { payWithPi, piPaymentDiagnostic, piPaymentErrorKey } from "@/lib/pi-payment-client"
 
 export type PremiumPlanModalView = {
   id: PlanId
@@ -42,6 +42,8 @@ export function PremiumPaymentModal({
   const { piUser, status: piStatus } = usePiAuth()
   const [isProcessing, setIsProcessing] = useState(false)
   const [errorKey, setErrorKey] = useState<string | null>(null)
+  /** 진단용 오류 코드·SDK 원문 (작게 표시) */
+  const [errorDetail, setErrorDetail] = useState<string | null>(null)
   const [isPaid, setIsPaid] = useState(false)
 
   const amount = plan.pricePi
@@ -58,6 +60,7 @@ export function PremiumPaymentModal({
 
     setIsProcessing(true)
     setErrorKey(null)
+    setErrorDetail(null)
 
     const result = await payWithPi({
       productId: piProductIdForPremium(plan.id),
@@ -77,12 +80,14 @@ export function PremiumPaymentModal({
     }
 
     setErrorKey(piPaymentErrorKey(result.code))
+    setErrorDetail(piPaymentDiagnostic(result))
     console.warn('[premium] Pi payment failed', result.code, result.detail ?? '')
   }, [isProcessing, isPaid, isSignedIn, onPayment, paymentPayload, plan.id, plan.pricePi, nickname])
 
   const handleClose = useCallback(() => {
     if (isProcessing) return
     setErrorKey(null)
+    setErrorDetail(null)
     setIsPaid(false)
     onClose()
   }, [isProcessing, onClose])
@@ -196,7 +201,14 @@ export function PremiumPaymentModal({
         {errorKey && !isPaid && (
           <div className="mt-3 p-4 bg-amber-50 rounded-xl border border-amber-300 flex items-start gap-3">
             <span className="text-amber-500 text-lg leading-none mt-0.5">ℹ</span>
-            <p className="text-sm text-amber-800">{t(errorKey)}</p>
+            <div>
+              <p className="text-sm text-amber-800">{t(errorKey)}</p>
+              {errorDetail && (
+                <p className="mt-1 break-words font-mono text-[10px] leading-relaxed text-amber-700/80">
+                  {errorDetail}
+                </p>
+              )}
+            </div>
           </div>
         )}
       </div>

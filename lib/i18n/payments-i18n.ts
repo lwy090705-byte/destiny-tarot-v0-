@@ -23,6 +23,8 @@ const KO: Record<string, string> = {
   'payment.pointsAdded': '포인트 {n}P가 충전되었습니다.',
   'payment.supportThanks': '후원해 주셔서 감사합니다!',
   'payment.stalled': 'Pi 지갑이 응답하지 않았어요. 다시 한 번 눌러 주세요. 계속 안 되면 Pi Browser를 완전히 닫았다가 다시 열어 주세요.',
+  'payment.pinetBlocked': '이 화면에서는 Pi 지갑 결제를 시작할 수 없습니다. Pi Browser에서 앱을 다시 열어 주세요.',
+  'payment.scopesMissing': 'Pi 결제 권한(지갑) 승인이 필요합니다. 다시 시도해서 뜨는 승인 창에서 허용해 주세요.',
   'payment.retry': '다시 시도',
 }
 
@@ -42,6 +44,8 @@ const EN: Record<string, string> = {
   'payment.pointsAdded': '{n}P has been added to your balance.',
   'payment.supportThanks': 'Thank you for your support!',
   'payment.stalled': 'The Pi Wallet did not respond. Please tap again. If it keeps happening, close Pi Browser completely and reopen it.',
+  'payment.pinetBlocked': 'Pi payments cannot start from this page. Please reopen the app in the Pi Browser.',
+  'payment.scopesMissing': 'Pi payments need your approval. Try again and allow the payment permission.',
   'payment.retry': 'Try again',
 }
 
@@ -61,6 +65,8 @@ const JA: Record<string, string> = {
   'payment.pointsAdded': '{n}P をチャージしました。',
   'payment.supportThanks': 'ご支援ありがとうございます！',
   'payment.stalled': 'Piウォレットが応答しませんでした。もう一度タップしてください。続く場合はPi Browserを完全に閉じてから開き直してください。',
+  'payment.pinetBlocked': 'この画面では Pi ウォレット決済を開始できません。Pi Browser でアプリを開き直してください。',
+  'payment.scopesMissing': 'Pi 決済の許可が必要です。もう一度実行して、表示される許可画面で承認してください。',
   'payment.retry': 'もう一度',
 }
 
@@ -80,6 +86,8 @@ const ZH: Record<string, string> = {
   'payment.pointsAdded': '已充值 {n}P。',
   'payment.supportThanks': '感谢您的支持！',
   'payment.stalled': 'Pi 钱包没有响应。请再点一次。如果仍然不行，请完全关闭 Pi Browser 后重新打开。',
+  'payment.pinetBlocked': '无法在此页面发起 Pi 钱包支付。请在 Pi Browser 中重新打开应用。',
+  'payment.scopesMissing': '需要授权 Pi 支付。请重试并在弹出的授权窗口中允许。',
   'payment.retry': '重试',
 }
 
@@ -99,6 +107,8 @@ const ES: Record<string, string> = {
   'payment.pointsAdded': 'Se han añadido {n}P.',
   'payment.supportThanks': '¡Gracias por tu apoyo!',
   'payment.stalled': 'La billetera Pi no respondió. Vuelve a intentarlo. Si sigue pasando, cierra Pi Browser por completo y vuelve a abrirlo.',
+  'payment.pinetBlocked': 'El pago con Pi Wallet no puede iniciarse en esta página. Vuelve a abrir la app en Pi Browser.',
+  'payment.scopesMissing': 'El pago con Pi necesita tu autorización. Inténtalo de nuevo y permite el permiso en la ventana que aparece.',
   'payment.retry': 'Reintentar',
 }
 
@@ -118,6 +128,8 @@ const FR: Record<string, string> = {
   'payment.pointsAdded': '{n}P ont été ajoutés.',
   'payment.supportThanks': 'Merci pour votre soutien !',
   'payment.stalled': 'Le portefeuille Pi n’a pas répondu. Appuyez à nouveau. Si cela persiste, fermez complètement Pi Browser puis rouvrez-le.',
+  'payment.pinetBlocked': 'Le paiement par Pi Wallet ne peut pas démarrer sur cette page. Rouvrez l’application dans Pi Browser.',
+  'payment.scopesMissing': 'Le paiement Pi nécessite votre autorisation. Réessayez et acceptez la demande qui s’affiche.',
   'payment.retry': 'Réessayer',
 }
 
@@ -137,6 +149,8 @@ const DE: Record<string, string> = {
   'payment.pointsAdded': '{n}P wurden gutgeschrieben.',
   'payment.supportThanks': 'Danke für deine Unterstützung!',
   'payment.stalled': 'Die Pi-Wallet hat nicht geantwortet. Bitte erneut tippen. Wenn es weiterhin passiert, schließe Pi Browser vollständig und öffne ihn neu.',
+  'payment.pinetBlocked': 'Die Zahlung mit Pi Wallet kann auf dieser Seite nicht gestartet werden. Öffne die App erneut im Pi Browser.',
+  'payment.scopesMissing': 'Für die Pi-Zahlung ist deine Zustimmung nötig. Versuche es erneut und erlaube die Berechtigung im Dialog.',
   'payment.retry': 'Erneut versuchen',
 }
 
@@ -156,6 +170,8 @@ const PT: Record<string, string> = {
   'payment.pointsAdded': '{n}P foram adicionados.',
   'payment.supportThanks': 'Obrigado pelo seu apoio!',
   'payment.stalled': 'A carteira Pi não respondeu. Toque novamente. Se continuar, feche o Pi Browser completamente e abra de novo.',
+  'payment.pinetBlocked': 'O pagamento com a Pi Wallet não pode começar nesta página. Reabra o app no Pi Browser.',
+  'payment.scopesMissing': 'O pagamento com Pi precisa da sua autorização. Tente de novo e permita na janela que aparecer.',
   'payment.retry': 'Tentar novamente',
 }
 
@@ -175,6 +191,8 @@ const HI: Record<string, string> = {
   'payment.pointsAdded': '{n}P जोड़े गए।',
   'payment.supportThanks': 'आपके समर्थन के लिए धन्यवाद!',
   'payment.stalled': 'Pi वॉलेट ने जवाब नहीं दिया। कृपया फिर से दबाएँ। अगर ऐसा होता रहे, तो Pi Browser को पूरी तरह बंद करके दोबारा खोलें।',
+  'payment.pinetBlocked': 'इस पेज से Pi वॉलेट भुगतान शुरू नहीं हो सकता। कृपया ऐप को Pi Browser में दोबारा खोलें।',
+  'payment.scopesMissing': 'Pi भुगतान के लिए आपकी अनुमति चाहिए। फिर से प्रयास करें और दिखने वाली अनुमति में स्वीकार करें।',
   'payment.retry': 'फिर कोशिश करें',
 }
 
@@ -194,6 +212,8 @@ const VI: Record<string, string> = {
   'payment.pointsAdded': 'Đã cộng {n}P.',
   'payment.supportThanks': 'Cảm ơn bạn đã ủng hộ!',
   'payment.stalled': 'Ví Pi không phản hồi. Vui lòng nhấn lại. Nếu vẫn tiếp tục, hãy đóng hoàn toàn Pi Browser rồi mở lại.',
+  'payment.pinetBlocked': 'Không thể bắt đầu thanh toán bằng ví Pi từ trang này. Hãy mở lại ứng dụng trong Pi Browser.',
+  'payment.scopesMissing': 'Thanh toán Pi cần bạn chấp thuận. Hãy thử lại và cho phép trong cửa sổ hiện ra.',
   'payment.retry': 'Thử lại',
 }
 
@@ -213,6 +233,8 @@ const TH: Record<string, string> = {
   'payment.pointsAdded': 'เติม {n}P แล้ว',
   'payment.supportThanks': 'ขอบคุณสำหรับการสนับสนุน!',
   'payment.stalled': 'กระเป๋า Pi ไม่ตอบสนอง กรุณากดอีกครั้ง หากยังเกิดขึ้น ให้ปิด Pi Browser ให้สนิทแล้วเปิดใหม่',
+  'payment.pinetBlocked': 'ไม่สามารถเริ่มชำระเงินด้วยกระเป๋า Pi จากหน้านี้ได้ โปรดเปิดแอปใหม่ใน Pi Browser',
+  'payment.scopesMissing': 'การชำระเงินด้วย Pi ต้องได้รับอนุญาตจากคุณ โปรดลองอีกครั้งและกดอนุญาตในหน้าต่างที่ขึ้นมา',
   'payment.retry': 'ลองอีกครั้ง',
 }
 
@@ -232,6 +254,8 @@ const ID: Record<string, string> = {
   'payment.pointsAdded': '{n}P telah ditambahkan.',
   'payment.supportThanks': 'Terima kasih atas dukungan Anda!',
   'payment.stalled': 'Dompet Pi tidak merespons. Silakan tekan lagi. Jika masih terjadi, tutup Pi Browser sepenuhnya lalu buka kembali.',
+  'payment.pinetBlocked': 'Pembayaran dengan Pi Wallet tidak dapat dimulai dari halaman ini. Buka kembali aplikasi di Pi Browser.',
+  'payment.scopesMissing': 'Pembayaran Pi memerlukan izin Anda. Coba lagi dan izinkan pada jendela yang muncul.',
   'payment.retry': 'Coba lagi',
 }
 

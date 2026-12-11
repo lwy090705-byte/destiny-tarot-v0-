@@ -276,3 +276,80 @@ export function authenticateWithPi(): Promise<PiAuthResult> {
   })
   return authInFlight
 }
+
+/* ------------------------------------------------------------------ */
+/* SDK consent for this document (the `payments` scope)                */
+/* ------------------------------------------------------------------ */
+
+/**
+ * `Pi.createPayment` refuses to run until `Pi.authenticate` has run in *this*
+ * document and the Pi platform returned the `payments` scope. The SDK keeps
+ * that in memory (`consentedScopes = null` at every page load):
+ *
+ *   if (!consentedScopes || !consentedScopes.includes('payments'))
+ *     throw new Error('Cannot create a payment without "payments" scope')
+ *
+ * (sdk.minepi.com/pi-sdk.js, verified 2026-12-11). Our own server session
+ * (cookie / stored token) does NOT satisfy it — that is what made every
+ * checkout after a reload fail on 2026-12-11 with the generic
+ * "결제에 실패했습니다".
+ */
+let sdkConsent: PiAuthResult | null = null
+
+function scopesOf(auth: PiAuthResult | null): string[] {
+  const raw = (auth?.user as { credentials?: { scopes?: unknown } } | undefined)
+    ?.credentials?.scopes
+  return Array.isArray(raw) ? raw.filter((s): s is string => typeof s === 'string') : []
+}
+
+/** True when this document already authenticated with the payments scope. */
+export function hasPiPaymentsConsent(): boolean {
+  return scopesOf(sdkConsent).includes('payments')
+}
+
+export function clearPiConsentCache(): void {
+  sdkConsent = null
+}
+
+/** Remember an auth result that already ran in this document (`signIn`). */
+export function rememberPiConsent(auth: PiAuthResult): void {
+  sdkConsent = auth
+}
+
+export type PiConsentOutcome = {
+  ok: boolean
+  accessToken: string | null
+  scopes: string[]
+  /** Raw SDK message when the consent request failed (used for diagnostics). */
+  error: string | null
+}
+
+/**
+ * Runs `Pi.authenticate` for this document once and reports whether the
+ * `payments` scope is in place. Pi only shows its consent sheet when the
+ * consent is not recorded yet, so calling this again is silent.
+ */
+export async function ensurePiPaymentsConsent(): Promise<PiConsentOutcome> {
+  if (sdkConsent?.accessToken) {
+    const scopes = scopesOf(sdkConsent)
+    return { ok: scopes.includes('payments'), accessToken: sdkConsent.accessToken, scopes, error: null }
+  }
+
+  try {
+    const auth = await authenticateWithPi()
+    const accessToken = auth?.accessToken?.trim() ?? ''
+    if (!accessToken) {
+      return { ok: false, accessToken: null, scopes: [], error: 'Pi access token missing' }
+    }
+    sdkConsent = auth
+    const scopes = scopesOf(auth)
+    return { ok: scopes.includes('payments'), accessToken, scopes, error: null }
+  } catch (error) {
+    return {
+      ok: false,
+      accessToken: null,
+      scopes: [],
+      error: error instanceof Error ? error.message : 'Pi authentication failed',
+    }
+  }
+}
