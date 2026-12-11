@@ -1,12 +1,13 @@
 import type { Metadata } from 'next'
 import { TarotGuideContent } from '@/components/tarot-guide-content'
+import { TarotCardDictionary } from '@/components/tarot-card-dictionary'
 
 const SITE_URL = 'https://www.destiny-tarot.kr'
 
 export const metadata: Metadata = {
-  title: '타로 입문 가이드 - 메이저 아르카나와 3카드 해석법 | 운명과 타로',
+  title: '타로 78장 카드 사전 - 메이저·마이너 아르카나 해설 | 운명과 타로',
   description:
-    '타로 78장의 구성과 메이저 아르카나 22장의 핵심 상징, 과거·현재·미래 3카드 해석법, 질문을 잘 던지는 요령을 정리했습니다. 운명과 타로에서 카드를 뽑는 방법도 함께 안내합니다.',
+    '타로 78장 전체를 한 장씩 정리한 카드 사전입니다. 메이저 아르카나 22장과 컵·소드·완드·펜타클 56장의 상징, 정방향·역방향 키워드, 연애·직업·금전 해석, 과거·현재·미래 3카드 해석법과 질문하는 요령을 확인하세요.',
   alternates: {
     canonical: '/tarot-guide',
   },
@@ -14,13 +15,13 @@ export const metadata: Metadata = {
     type: 'article',
     url: `${SITE_URL}/tarot-guide`,
     siteName: '운명과 타로 - Destiny & Tarot',
-    title: '타로 입문 가이드 - 메이저 아르카나와 3카드 해석법',
+    title: '타로 78장 카드 사전 - 메이저·마이너 아르카나 해설',
     description:
-      '타로 78장의 구성, 메이저 아르카나 22장의 상징, 과거·현재·미래 3카드 해석법을 소개합니다.',
+      '타로 78장의 구성과 카드별 상징, 정방향·역방향 해석, 3카드 해석법을 소개합니다.',
     locale: 'ko_KR',
   },
 }
 
 export default function TarotGuidePage() {
-  return <TarotGuideContent />
+  return <TarotGuideContent cardDictionary={<TarotCardDictionary />} />
 }

@@ -10,7 +10,7 @@ import { useEditorialLanguage } from '@/lib/use-editorial-language'
  * so search engines and AdSense see the full article, then the selected language
  * replaces it once the language context is ready.
  */
-export function GuideContent() {
+export function GuideContent({ extraRelated }: { extraRelated?: React.ReactNode }) {
   const language = useEditorialLanguage()
   const content = guideEditorial[language]
   const { chapters } = content
@@ -258,6 +258,7 @@ export function GuideContent() {
                 </Link>
               </li>
             ))}
+            {extraRelated}
           </ul>
         </section>
 

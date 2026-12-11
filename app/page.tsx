@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { HomeClient } from '@/components/home-client'
 import { HomeEditorialSection } from '@/components/home-editorial-section'
+import { SiteFooterLinks } from '@/components/site-footer-links'
 import { homeEditorialKo } from '@/lib/i18n/editorial/home/ko'
 
 const SITE_URL = 'https://www.destiny-tarot.kr'
@@ -55,6 +56,8 @@ export default function HomePage() {
             hides on the client after the user taps a category card (AdSense review safe). */}
         <HomeEditorialSection />
       </HomeClient>
+
+      <SiteFooterLinks />
 
       <script
         type="application/ld+json"

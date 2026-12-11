@@ -3,6 +3,7 @@
 import { useLanguage } from '@/lib/language-context'
 import { useAnnouncement } from '@/lib/announcement-context'
 import { useState } from 'react'
+import Link from 'next/link'
 import { Trash2, Plus } from 'lucide-react'
 import type { Language } from '@/lib/i18n'
 
@@ -49,6 +50,34 @@ export default function AnnouncementsPage() {
           <h1 className="text-3xl font-bold text-gray-800 mb-2">{t('announcements.title')}</h1>
           <p className="text-gray-600">{t('announcements.subtitle')}</p>
         </div>
+
+        <section className="mb-6 rounded-2xl border border-violet-200 bg-white p-5">
+          <h2 className="text-lg font-bold text-gray-800 mb-2">공지사항 안내</h2>
+          <p className="text-sm text-gray-700 leading-relaxed m-0 mb-3">
+            운명과 타로의 새 기능, 점검 일정, 정책 변경 소식을 이곳에 올립니다. 결제와 포인트처럼
+            중요한 변경은 앱 첫 화면 팝업으로도 함께 안내합니다.
+          </p>
+          <ul className="list-disc pl-5 text-sm text-gray-700 space-y-1 leading-relaxed m-0">
+            <li>공지는 최신순으로 표시되며, 새 소식에는 NEW 표시가 붙습니다.</li>
+            <li>서비스 점검이나 Pi 네트워크 정책 변경으로 결제가 일시 중단될 수 있습니다.</li>
+            <li>포인트·행운번호·커뮤니티 운영 기준 변경도 이곳에서 먼저 알립니다.</li>
+            <li>문의: lwy2016@naver.com (평일 10:00~18:00, 한국 시간)</li>
+          </ul>
+          <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1.5 text-xs">
+            <Link href="/privacy" className="text-violet-600 hover:text-violet-800 underline underline-offset-2">
+              개인정보처리방침
+            </Link>
+            <Link href="/terms" className="text-violet-600 hover:text-violet-800 underline underline-offset-2">
+              이용약관
+            </Link>
+            <Link href="/dreams" className="text-violet-600 hover:text-violet-800 underline underline-offset-2">
+              꿈해몽 사전
+            </Link>
+            <Link href="/tarot-guide" className="text-violet-600 hover:text-violet-800 underline underline-offset-2">
+              타로 78장 사전
+            </Link>
+          </div>
+        </section>
 
         {isAdmin && (
           <div className="mb-8 p-6 bg-white rounded-2xl shadow-sm border border-violet-200">

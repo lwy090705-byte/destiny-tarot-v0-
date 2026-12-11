@@ -9,7 +9,7 @@ import { useEditorialLanguage } from '@/lib/use-editorial-language'
  * /tarot-guide body. Korean is rendered on the server (and on the first client
  * render), then replaced by the selected language once it is ready.
  */
-export function TarotGuideContent() {
+export function TarotGuideContent({ cardDictionary }: { cardDictionary?: React.ReactNode }) {
   const language = useEditorialLanguage()
   const content = tarotGuideEditorial[language]
   const { chapters } = content
@@ -59,6 +59,8 @@ export function TarotGuideContent() {
             </ol>
           </div>
         </nav>
+
+        {cardDictionary}
 
         <article className="space-y-4">
           <section id="what-is-tarot" className="rounded-3xl p-5" style={CARD_STYLE}>

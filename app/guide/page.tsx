@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { GuideContent } from '@/components/guide-content'
 
 const SITE_URL = 'https://www.destiny-tarot.kr'
@@ -22,5 +23,36 @@ export const metadata: Metadata = {
 }
 
 export default function GuidePage() {
-  return <GuideContent />
+  return (
+    <GuideContent
+      extraRelated={
+        <>
+          <li>
+            <Link
+              href="/dreams"
+              className="block rounded-2xl px-4 py-3 transition-colors hover:bg-[#f3ecff]"
+              style={{ background: '#faf5ff', border: '1px solid #e9dcff' }}
+            >
+              <span className="block text-sm font-bold text-[#5b21b6]">꿈해몽 사전 156편</span>
+              <span className="block text-xs text-[#4b3a6b] leading-relaxed mt-0.5">
+                동물·재물·자연·사람·상황·장소별 꿈의 상징과 길몽·흉몽 해석
+              </span>
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/tarot-guide"
+              className="block rounded-2xl px-4 py-3 transition-colors hover:bg-[#f3ecff]"
+              style={{ background: '#faf5ff', border: '1px solid #e9dcff' }}
+            >
+              <span className="block text-sm font-bold text-[#5b21b6]">타로 78장 카드 사전</span>
+              <span className="block text-xs text-[#4b3a6b] leading-relaxed mt-0.5">
+                메이저 22장·마이너 56장의 정방향·역방향 키워드와 분야별 해석
+              </span>
+            </Link>
+          </li>
+        </>
+      }
+    />
+  )
 }

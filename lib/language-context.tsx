@@ -23,10 +23,26 @@ interface LanguageContextType {
   completeLanguageOnboarding: (lang: Language) => void
 }
 
+/**
+ * Server-render fallback.
+ *
+ * `LanguageProvider` does not wrap its children until it has mounted (it needs
+ * localStorage), so every page rendered on the server — including the static
+ * policy pages Googlebot reads — resolves `t()` from this default context.
+ * Returning the raw key here left `privacy.title`-style strings in the HTML and
+ * Google AdSense rejected the site for low-value content. Resolve the Korean
+ * string instead, so the served HTML carries the real Korean body text.
+ */
+function translateKoreanFallback(key: string): string {
+  const korean = translations.ko[key]
+  if (korean != null && korean !== '') return korean
+  return resolveTranslation('ko', undefined, koTranslations, key)
+}
+
 const LanguageContext = createContext<LanguageContextType>({
   language: 'ko',
   setLanguage: () => {},
-  t: (key) => key,
+  t: translateKoreanFallback,
   isLanguageReady: false,
   hasCompletedLanguageOnboarding: false,
   completeLanguageOnboarding: () => {},
