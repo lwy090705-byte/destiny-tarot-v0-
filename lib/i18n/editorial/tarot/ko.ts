@@ -3,17 +3,18 @@ import type { TarotGuideEditorialContent } from '../types'
 export const tarotGuideEditorialKo: TarotGuideEditorialContent = {
   nav: {
     backHome: '← 홈',
-    pageTitle: '타로 입문 가이드',
+    pageTitle: '타로 78장 카드 사전',
   },
   hero: {
-    title: '타로 입문 가이드',
+    title: '타로 78장 카드 사전',
     intro:
-      '타로는 78장의 카드에 담긴 상징을 통해 지금의 상황을 다른 각도에서 바라보게 하는 도구입니다. 이 페이지에서는 카드가 어떻게 구성되어 있는지, 메이저 아르카나 22장이 각각 무엇을 말하는지, 그리고 운명과 타로에서 세 장을 뽑았을 때 어떻게 읽으면 좋은지 정리했습니다. 처음 카드를 펼치는 분도 순서대로 읽어 보시면 리딩이 훨씬 수월해집니다.',
+      '타로 78장의 상징을 한 장씩 정리한 카드 사전입니다. 아래 목차에서 메이저 아르카나 22장과 컵·소드·완드·펜타클 56장을 바로 찾아볼 수 있고, 카드 이름을 누르면 그림의 상징과 정방향·역방향 해석, 연애·직업·금전 풀이를 볼 수 있습니다. 이어지는 입문 가이드에서는 카드의 구성과 과거·현재·미래 3카드 해석법, 질문을 잘 던지는 요령을 안내합니다.',
   },
   toc: {
     heading: '목차',
     ariaLabel: '목차',
     items: [
+      { href: '#card-dictionary', label: '타로 78장 카드 사전' },
       { href: '#what-is-tarot', label: '타로는 어떻게 구성되어 있나요' },
       { href: '#major-arcana', label: '메이저 아르카나 22장의 상징' },
       { href: '#minor-arcana', label: '마이너 아르카나 읽는 법' },
