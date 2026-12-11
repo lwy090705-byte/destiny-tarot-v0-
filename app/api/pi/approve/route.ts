@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requirePiSession } from '@/lib/operator-auth-server'
+import { masterPiUidsFromEnv, requirePiSession } from '@/lib/operator-auth-server'
 import { assertTrustedMutationRequest } from '@/lib/request-origin'
 import { hasSupabaseServiceRole } from '@/lib/supabase-admin'
+import { isUidInMasterList } from '@/lib/community-mutate-auth'
+import { ensureProfileForPiSession } from '@/lib/pi-profile-link-server'
 import {
   approvePiPayment,
   cancelPiPayment,
@@ -120,19 +122,36 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  if (productRequiresLinkedProfile(check.product) && !profile?.nickname) {
-    const cancelled = await cancelPiPayment(paymentId)
-    if (!cancelled.ok) {
-      console.warn('[pi/approve] cancel without profile failed', cancelled.error)
+  // The uid may have no profile yet even though the Pi account is verified
+  // (first visit, or the same person on a new network). Bind it here rather
+  // than cancelling a payment the user already started.
+  let linkedNickname = profile?.nickname ? String(profile.nickname) : null
+  if (productRequiresLinkedProfile(check.product) && !linkedNickname) {
+    const ensured = await ensureProfileForPiSession({
+      uid: session.uid,
+      username: session.username,
+      uidApprovedAsOperator: isUidInMasterList(session.uid, masterPiUidsFromEnv()),
+    })
+    if (ensured.ok) {
+      linkedNickname = ensured.profile.nickname
+      console.log('[pi/approve] linked the verified Pi account to a profile', {
+        source: ensured.source,
+        nickname: linkedNickname,
+      })
+    } else {
+      const cancelled = await cancelPiPayment(paymentId)
+      if (!cancelled.ok) {
+        console.warn('[pi/approve] cancel without profile failed', cancelled.error)
+      }
+      return NextResponse.json(
+        {
+          ok: false,
+          code: 'PROFILE_NOT_LINKED',
+          error: 'Link a profile to this Pi account before paying',
+        },
+        { status: 409 }
+      )
     }
-    return NextResponse.json(
-      {
-        ok: false,
-        code: 'PROFILE_NOT_LINKED',
-        error: 'Link a profile to this Pi account before paying',
-      },
-      { status: 409 }
-    )
   }
 
   const product = check.product
@@ -162,7 +181,7 @@ export async function POST(request: NextRequest) {
     {
       identifier: payment.identifier,
       pi_uid: session.uid,
-      nickname: profile?.nickname ?? null,
+      nickname: linkedNickname,
       product_id: product.id,
       kind: product.kind,
       amount,

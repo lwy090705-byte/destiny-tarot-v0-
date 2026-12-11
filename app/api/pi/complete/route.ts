@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { requirePiSession } from '@/lib/operator-auth-server'
+import { masterPiUidsFromEnv, requirePiSession } from '@/lib/operator-auth-server'
 import { assertTrustedMutationRequest } from '@/lib/request-origin'
 import { hasSupabaseServiceRole } from '@/lib/supabase-admin'
+import { isUidInMasterList } from '@/lib/community-mutate-auth'
+import { ensureProfileForPiSession } from '@/lib/pi-profile-link-server'
 import {
   completePiPayment,
   fetchProfileByPiUid,
@@ -255,11 +257,27 @@ export async function POST(request: NextRequest) {
       { status: 502 }
     )
   }
-  if (productRequiresLinkedProfile(product) && !profile?.nickname) {
-    return NextResponse.json(
-      { ok: false, code: 'PROFILE_NOT_LINKED', error: 'Link a profile to this Pi account first' },
-      { status: 409 }
-    )
+  let linkedNickname = profile?.nickname ? String(profile.nickname) : null
+  if (productRequiresLinkedProfile(product) && !linkedNickname) {
+    // Same fallback as approve: a verified Pi account always gets a profile so
+    // an already-paid purchase is never lost behind a 409.
+    const ensured = await ensureProfileForPiSession({
+      uid: session.uid,
+      username: session.username,
+      uidApprovedAsOperator: isUidInMasterList(session.uid, masterPiUidsFromEnv()),
+    })
+    if (ensured.ok) {
+      linkedNickname = ensured.profile.nickname
+      console.log('[pi/complete] linked the verified Pi account to a profile', {
+        source: ensured.source,
+        nickname: linkedNickname,
+      })
+    } else {
+      return NextResponse.json(
+        { ok: false, code: 'PROFILE_NOT_LINKED', error: 'Link a profile to this Pi account first' },
+        { status: 409 }
+      )
+    }
   }
 
   const completed = await completePiPayment(payment.identifier, txid)
@@ -282,7 +300,7 @@ export async function POST(request: NextRequest) {
     await savePiPaymentRecord({
       identifier: payment.identifier,
       pi_uid: session.uid,
-      nickname: profile?.nickname ?? null,
+      nickname: linkedNickname,
       product_id: product.id,
       kind: product.kind,
       amount,

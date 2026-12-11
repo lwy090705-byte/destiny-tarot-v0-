@@ -16,6 +16,7 @@ export type LinkPiResult = {
 
 /** Dedupe concurrent / repeat binds for the same nickname in one tab. */
 let lastSuccessKey = ''
+let lastSuccessNickname = ''
 let lastSuccessAt = 0
 let inFlightKey = ''
 let inFlight: Promise<LinkPiResult> | null = null
@@ -31,9 +32,11 @@ export async function linkPiToAppNickname(nickname: string): Promise<LinkPiResul
   if (inFlight && inFlightKey === key) {
     return inFlight
   }
-  // Skip identical success path spam within 8s (auth boot + nickname hydrate)
+  // Skip identical success path spam within 8s (auth boot + nickname hydrate).
+  // The nickname handed back is the one the server resolved, not the one the
+  // browser asked for (a uid can be linked to a different profile).
   if (lastSuccessKey === key && now - lastSuccessAt < 8000) {
-    return { ok: true, status: 200, nickname: nick }
+    return { ok: true, status: 200, nickname: lastSuccessNickname || nick }
   }
 
   inFlightKey = key
@@ -74,9 +77,11 @@ export async function linkPiToAppNickname(nickname: string): Promise<LinkPiResul
       }
 
       lastSuccessKey = key
+      lastSuccessNickname = payload.nickname ?? nick
       lastSuccessAt = Date.now()
       console.log('[link-pi] success — profiles.pi_uid saved', {
         nickname: payload.nickname ?? nick,
+        requested: nick,
         pi_uid: payload.pi_uid ? `${String(payload.pi_uid).slice(0, 6)}…` : null,
       })
       return {

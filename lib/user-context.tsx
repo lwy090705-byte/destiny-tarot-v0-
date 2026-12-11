@@ -101,15 +101,62 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     setIsHydrated(true)
   }, [])
 
-  // After Pi auth + app nickname are both ready, persist profiles.pi_uid
+  // After Pi auth + app nickname are both ready, persist profiles.pi_uid and
+  // follow the profile the verified Pi uid actually owns. A nickname left over
+  // from another app/network (Testnet → Mainnet) must not stay on screen as if
+  // it were this account's profile — the server resolves the real one.
   useEffect(() => {
     if (!isHydrated || piStatus !== 'authenticated') return
-    const nick = user?.nickname?.trim()
-    if (!nick) return
-    void import('@/lib/link-pi-client').then(({ linkPiToAppNickname }) =>
-      linkPiToAppNickname(nick)
-    )
-  }, [isHydrated, piStatus, user?.nickname])
+    let cancelled = false
+
+    void (async () => {
+      const { fetchLinkPiStatus, linkPiToAppNickname } = await import(
+        '@/lib/link-pi-client'
+      )
+      const current = userRef.current
+      const nick = current?.nickname?.trim() ?? ''
+
+      const linked = nick
+        ? await linkPiToAppNickname(nick).then((res) =>
+            res.ok ? (res.nickname?.trim() ?? '') : ''
+          )
+        : await fetchLinkPiStatus().then((status) =>
+            status.linked_nickname?.trim() ?? ''
+          )
+
+      if (cancelled || !linked) return
+      if (nick && linked.toLowerCase() === nick.toLowerCase()) return
+
+      clearUserScopedCaches(nick)
+      clearUserScopedCaches(linked)
+      clearAuthorMetaCache()
+
+      const next: UserData = current
+        ? { ...current, nickname: linked }
+        : {
+            nickname: linked,
+            referralCode: generateReferralCode(),
+            referredBy: null,
+            referralCount: 0,
+            referralRewardClaimed: false,
+            createdAt: new Date().toISOString(),
+          }
+
+      persist(next)
+      if (next.referralCode) {
+        void upsertProfileReferralMapping(linked, next.referralCode)
+        void upsertReferralCodeMapping(next.referralCode, linked)
+      }
+      console.log('[profile] display nickname synced to the linked Pi profile', {
+        from: nick || null,
+        to: linked,
+      })
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [isHydrated, piStatus, user?.nickname, persist])
 
   const refetchReferralStats = useCallback(async (): Promise<number> => {
     const current = userRef.current
