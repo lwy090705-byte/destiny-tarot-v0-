@@ -16,6 +16,9 @@ import { TarotSection } from "@/components/tarot-section"
 import { CompatibilitySection } from "@/components/compatibility-section"
 import { MbtiSection } from "@/components/mbti-section"
 import { DreamSection } from "@/components/dream-section"
+// 『이번 주 행운번호』 3D 추첨기 — 8위 App Studio 앱과 같은 위젯.
+// 입구는 카테고리 카드 위 전체 너비 배너이고, 누르면 카테고리 영역에 화면이 열린다.
+import { LuckyLottoSection } from "@/components/lucky-lotto-section"
 import { BottomNav } from "@/components/bottom-nav"
 import { CosmicBackground } from "@/components/cosmic-background"
 import { ErrorBoundary } from "@/components/error-boundary"
@@ -61,6 +64,8 @@ export function HomeClient({ children }: HomeClientProps) {
   const [showAnnouncement, setShowAnnouncement] = useState(false)
   const [showUsageGuide, setShowUsageGuide] = useState(false)
   const [showAnnouncementsView, setShowAnnouncementsView] = useState(false)
+  // '이번 주 행운번호' 화면 — 카테고리 카드 위 배너로 열고, 카테고리를 고르면 닫힌다.
+  const [showLucky, setShowLucky] = useState(false)
 
   const introFinished = useIntroFinished()
   const { language, t, isLanguageReady, hasCompletedLanguageOnboarding } = useLanguage()
@@ -121,6 +126,7 @@ export function HomeClient({ children }: HomeClientProps) {
   // 카테고리 선택: 상태를 바꾸고, 아래 기본정보/입력 영역으로 이동 요청을 보낸다.
   // (같은 카테고리를 다시 눌러도 이동하도록 카운터로 요청을 구분한다.)
   const handleCategoryChange = useCallback((category: Category) => {
+    setShowLucky(false)
     setActiveCategory(category)
     // 카테고리를 직접 고르면 사주·운세 화면은 그 카테고리의 기본 보기로 돌린다.
     // ('2027 신년운세' 배너로 열어 둔 상태에서 '오늘의 운세' 카드를 눌러도 신년운세가 남던 문제)
@@ -161,9 +167,18 @@ export function HomeClient({ children }: HomeClientProps) {
 
   // 홈 상단 신년운세 배너 → 사주·운세 화면의 '2027 신년운세' 탭을 열린 상태로 이동.
   const handleOpenNewYear2027 = useCallback(() => {
+    setShowLucky(false)
     setFortuneView('year2027')
     setActiveCategory('daily')
     setCategoryScrollCount((count) => count + 1)
+    setHasClickedCategory(true)
+  }, [])
+
+  // 카테고리 카드 위 배너 → 행운번호 화면을 열고 그 영역으로 이동한다.
+  const handleOpenLucky = useCallback(() => {
+    setShowLucky(true)
+    setCategoryScrollCount((count) => count + 1)
+    // 카테고리를 고른 것과 같게 취급해, 행운번호 화면 아래에 AdSense용 안내글이 겹치지 않게 한다.
     setHasClickedCategory(true)
   }, [])
 
@@ -224,6 +239,64 @@ export function HomeClient({ children }: HomeClientProps) {
             지정일(KST) 이후에는 배너 컴포넌트가 스스로 렌더링을 멈춘다. */}
         <NewYear2027Banner onOpen={handleOpenNewYear2027} />
 
+        {/* 이번 주 행운번호 — 3D 로또 추첨기 입구 (8위 App Studio 앱과 동일) */}
+        <button
+          type="button"
+          onClick={handleOpenLucky}
+          aria-expanded={showLucky}
+          data-lucky-entry="1"
+          className="relative mb-2.5 flex w-full items-center gap-3 overflow-hidden rounded-2xl px-3.5 py-3 text-left transition-all active:scale-[0.985]"
+          style={{
+            background:
+              'linear-gradient(120deg, rgba(57,26,96,0.96) 0%, rgba(26,14,58,0.97) 52%, rgba(74,46,8,0.94) 100%)',
+            border: '1.5px solid rgba(212,175,55,0.55)',
+            boxShadow:
+              '0 10px 26px rgba(4,1,16,0.5), inset 0 1px 0 rgba(255,255,255,0.12), 0 0 18px rgba(212,175,55,0.18)',
+          }}
+        >
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -left-6 top-0 h-full w-24 opacity-70"
+            style={{
+              background:
+                'radial-gradient(circle at 40% 50%, rgba(251,191,36,0.35) 0%, rgba(251,191,36,0) 70%)',
+            }}
+          />
+          <span
+            aria-hidden
+            className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[22px]"
+            style={{
+              background: 'linear-gradient(150deg, rgba(74,38,132,0.95) 0%, rgba(22,10,52,0.95) 100%)',
+              border: '1.5px solid rgba(246,211,101,0.75)',
+              boxShadow: '0 0 14px rgba(251,191,36,0.4), inset 0 1px 0 rgba(255,255,255,0.22)',
+            }}
+          >
+            🎰
+          </span>
+          <span className="relative min-w-0 flex-1">
+            <span className="flex items-center gap-1.5">
+              <span
+                className="block truncate text-[15px] font-black tracking-tight"
+                style={{ color: '#ffe9a8', textShadow: '0 1px 8px rgba(120,60,0,0.6)' }}
+              >
+                {t('lotto.title')}
+              </span>
+              <span
+                className="shrink-0 rounded-full px-1.5 py-[1px] text-[8.5px] font-black"
+                style={{ background: 'linear-gradient(135deg, #f7e7a8 0%, #d4af37 100%)', color: '#3a2400' }}
+              >
+                3D
+              </span>
+            </span>
+            <span className="mt-0.5 block truncate text-[10px] leading-snug text-[#d9c9a3]">
+              {t('lotto.subtitle')}
+            </span>
+          </span>
+          <span aria-hidden className="relative shrink-0 text-[18px] leading-none text-[#f6d365]">
+            ›
+          </span>
+        </button>
+
         {/* 카테고리 선택 — 바깥 흰 박스 대신 은은한 다크 유리 */}
         <div
           className="rounded-3xl p-4 mb-2"
@@ -258,6 +331,38 @@ export function HomeClient({ children }: HomeClientProps) {
         {/* 카테고리 카드를 누르면 이 아래 기본정보/입력 영역으로 부드럽게 이동한다.
             scroll-mt-4: 이동 후 대상 상단에 여백을 두어 제목이 화면 끝에 붙지 않게 한다. */}
         <div ref={categoryDetailRef} id="category-detail" className="scroll-mt-4">
+          {showLucky ? (
+            <div
+              className="rounded-3xl px-3 py-4"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(15,23,52,0.62) 0%, rgba(10,16,44,0.68) 100%)',
+                boxShadow:
+                  '0 14px 44px rgba(2,6,24,0.5), inset 0 1px 0 rgba(255,255,255,0.1), 0 0 0 1px rgba(212,175,55,0.12)',
+                border: '1.5px solid rgba(212,175,55,0.45)',
+                backdropFilter: 'blur(12px) saturate(120%)',
+              }}
+            >
+              <div className="mb-1 flex justify-end px-1">
+                <button
+                  type="button"
+                  onClick={() => setShowLucky(false)}
+                  className="rounded-full px-2.5 py-1 text-[10.5px] font-semibold transition-colors active:scale-95"
+                  style={{
+                    background: 'rgba(28,14,58,0.85)',
+                    color: '#e9d9a3',
+                    border: '1px solid rgba(212,175,55,0.42)',
+                  }}
+                >
+                  ← {t('button.back')}
+                </button>
+              </div>
+              <ErrorBoundary>
+                <LuckyLottoSection key={language} selectedProfile={selectedProfile} />
+              </ErrorBoundary>
+            </div>
+          ) : (
+          <>
           {/* 사주·운세 화면 맨 꼭대기의 전환 탭 — 생년월일 입력카드·저장 목록보다 위. */}
           {activeCategory === 'daily' && (
             <div className="mb-3">
@@ -355,6 +460,8 @@ export function HomeClient({ children }: HomeClientProps) {
               )}
             </ErrorBoundary>
           </div>
+          </>
+          )}
         </div>
 
         <div className="h-20" />

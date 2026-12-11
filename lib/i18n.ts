@@ -16,6 +16,7 @@ import { resolveTranslation } from './i18n/resolve-translation'
 import { getModalOverlay } from './i18n/packs/modal-overlay'
 import { getDreamMessages } from './i18n/dream-i18n'
 import { getV35Messages } from './i18n/v35-i18n'
+import { getLuckyMessages } from './i18n/lucky-i18n'
 import { getNewYear2027Messages } from './i18n/new-year-2027-i18n'
 import { getDeepReadingMessages } from './i18n/deep-reading-i18n'
 import { getTarotPeriodMessages } from './i18n/tarot-period-i18n'
@@ -721,6 +722,7 @@ function buildLangPack(language: Language, pack: Record<string, string>): Record
     ...getModalOverlay(language),
     ...getDreamMessages(language),
     ...getV35Messages(language),
+    ...getLuckyMessages(language),
     ...getNewYear2027Messages(language),
     ...getDeepReadingMessages(language),
     ...getTarotPeriodMessages(language),
@@ -736,6 +738,7 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getModalOverlay('ko'),
     ...getDreamMessages('ko'),
     ...getV35Messages('ko'),
+    ...getLuckyMessages('ko'),
     ...getNewYear2027Messages('ko'),
     ...getDeepReadingMessages('ko'),
     ...getTarotPeriodMessages('ko'),
