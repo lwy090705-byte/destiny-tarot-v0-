@@ -26,6 +26,7 @@ const KO: Record<string, string> = {
   'payment.pinetBlocked': '이 화면에서는 Pi 지갑 결제를 시작할 수 없습니다. Pi Browser에서 앱을 다시 열어 주세요.',
   'payment.scopesMissing': 'Pi 결제 권한(지갑) 승인이 필요합니다. 다시 시도해서 뜨는 승인 창에서 허용해 주세요.',
   'payment.retry': '다시 시도',
+  'payment.backToApp': '운명과 타로 앱으로 돌아가기',
 }
 
 const EN: Record<string, string> = {
@@ -47,6 +48,7 @@ const EN: Record<string, string> = {
   'payment.pinetBlocked': 'Pi payments cannot start from this page. Please reopen the app in the Pi Browser.',
   'payment.scopesMissing': 'Pi payments need your approval. Try again and allow the payment permission.',
   'payment.retry': 'Try again',
+  'payment.backToApp': 'Back to the Destiny & Tarot app',
 }
 
 const JA: Record<string, string> = {
@@ -68,6 +70,7 @@ const JA: Record<string, string> = {
   'payment.pinetBlocked': 'この画面では Pi ウォレット決済を開始できません。Pi Browser でアプリを開き直してください。',
   'payment.scopesMissing': 'Pi 決済の許可が必要です。もう一度実行して、表示される許可画面で承認してください。',
   'payment.retry': 'もう一度',
+  'payment.backToApp': 'アプリに戻る',
 }
 
 const ZH: Record<string, string> = {
@@ -89,6 +92,7 @@ const ZH: Record<string, string> = {
   'payment.pinetBlocked': '无法在此页面发起 Pi 钱包支付。请在 Pi Browser 中重新打开应用。',
   'payment.scopesMissing': '需要授权 Pi 支付。请重试并在弹出的授权窗口中允许。',
   'payment.retry': '重试',
+  'payment.backToApp': '返回应用',
 }
 
 const ES: Record<string, string> = {
@@ -110,6 +114,7 @@ const ES: Record<string, string> = {
   'payment.pinetBlocked': 'El pago con Pi Wallet no puede iniciarse en esta página. Vuelve a abrir la app en Pi Browser.',
   'payment.scopesMissing': 'El pago con Pi necesita tu autorización. Inténtalo de nuevo y permite el permiso en la ventana que aparece.',
   'payment.retry': 'Reintentar',
+  'payment.backToApp': 'Volver a la app',
 }
 
 const FR: Record<string, string> = {
@@ -131,6 +136,7 @@ const FR: Record<string, string> = {
   'payment.pinetBlocked': 'Le paiement par Pi Wallet ne peut pas démarrer sur cette page. Rouvrez l’application dans Pi Browser.',
   'payment.scopesMissing': 'Le paiement Pi nécessite votre autorisation. Réessayez et acceptez la demande qui s’affiche.',
   'payment.retry': 'Réessayer',
+  'payment.backToApp': 'Retour à l\'application',
 }
 
 const DE: Record<string, string> = {
@@ -152,6 +158,7 @@ const DE: Record<string, string> = {
   'payment.pinetBlocked': 'Die Zahlung mit Pi Wallet kann auf dieser Seite nicht gestartet werden. Öffne die App erneut im Pi Browser.',
   'payment.scopesMissing': 'Für die Pi-Zahlung ist deine Zustimmung nötig. Versuche es erneut und erlaube die Berechtigung im Dialog.',
   'payment.retry': 'Erneut versuchen',
+  'payment.backToApp': 'Zurück zur App',
 }
 
 const PT: Record<string, string> = {
@@ -173,6 +180,7 @@ const PT: Record<string, string> = {
   'payment.pinetBlocked': 'O pagamento com a Pi Wallet não pode começar nesta página. Reabra o app no Pi Browser.',
   'payment.scopesMissing': 'O pagamento com Pi precisa da sua autorização. Tente de novo e permita na janela que aparecer.',
   'payment.retry': 'Tentar novamente',
+  'payment.backToApp': 'Voltar ao app',
 }
 
 const HI: Record<string, string> = {
@@ -194,6 +202,7 @@ const HI: Record<string, string> = {
   'payment.pinetBlocked': 'इस पेज से Pi वॉलेट भुगतान शुरू नहीं हो सकता। कृपया ऐप को Pi Browser में दोबारा खोलें।',
   'payment.scopesMissing': 'Pi भुगतान के लिए आपकी अनुमति चाहिए। फिर से प्रयास करें और दिखने वाली अनुमति में स्वीकार करें।',
   'payment.retry': 'फिर कोशिश करें',
+  'payment.backToApp': 'ऐप पर वापस जाएँ',
 }
 
 const VI: Record<string, string> = {
@@ -215,6 +224,7 @@ const VI: Record<string, string> = {
   'payment.pinetBlocked': 'Không thể bắt đầu thanh toán bằng ví Pi từ trang này. Hãy mở lại ứng dụng trong Pi Browser.',
   'payment.scopesMissing': 'Thanh toán Pi cần bạn chấp thuận. Hãy thử lại và cho phép trong cửa sổ hiện ra.',
   'payment.retry': 'Thử lại',
+  'payment.backToApp': 'Quay lại ứng dụng',
 }
 
 const TH: Record<string, string> = {
@@ -236,6 +246,7 @@ const TH: Record<string, string> = {
   'payment.pinetBlocked': 'ไม่สามารถเริ่มชำระเงินด้วยกระเป๋า Pi จากหน้านี้ได้ โปรดเปิดแอปใหม่ใน Pi Browser',
   'payment.scopesMissing': 'การชำระเงินด้วย Pi ต้องได้รับอนุญาตจากคุณ โปรดลองอีกครั้งและกดอนุญาตในหน้าต่างที่ขึ้นมา',
   'payment.retry': 'ลองอีกครั้ง',
+  'payment.backToApp': 'กลับไปที่แอป',
 }
 
 const ID: Record<string, string> = {
@@ -257,6 +268,7 @@ const ID: Record<string, string> = {
   'payment.pinetBlocked': 'Pembayaran dengan Pi Wallet tidak dapat dimulai dari halaman ini. Buka kembali aplikasi di Pi Browser.',
   'payment.scopesMissing': 'Pembayaran Pi memerlukan izin Anda. Coba lagi dan izinkan pada jendela yang muncul.',
   'payment.retry': 'Coba lagi',
+  'payment.backToApp': 'Kembali ke aplikasi',
 }
 
 const BY_LANGUAGE: Record<Language, Record<string, string>> = {

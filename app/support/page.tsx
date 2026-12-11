@@ -12,6 +12,11 @@ import { usePathname } from "next/navigation"
 import { useLanguage } from "@/lib/language-context"
 import { usePoints } from "@/lib/points-context"
 import { PiPaymentModal } from "@/components/pi-payment-modal"
+import {
+  appStudioReturnUrl,
+  isAppStudioEntry,
+  returnToAppStudio,
+} from "@/lib/appstudio-bridge"
 import { getAnonymousSupporterName, getSupportSampleSupporters } from "@/lib/support-sample-supporters"
 
 interface Supporter {
@@ -39,6 +44,14 @@ export default function SupportPage() {
   )
   const [showSuccess, setShowSuccess] = useState(false)
   const [successMessage, setSuccessMessage] = useState("")
+  /** 8위 App Studio 앱에서 넘어온 화면인가 (뒤로가기·결제 후 복귀를 앱 주소로) */
+  const [fromAppStudio, setFromAppStudio] = useState(false)
+  /** 본진이 결제를 적립한 프로필 닉네임 */
+  const [paidNickname, setPaidNickname] = useState<string | null>(null)
+
+  useEffect(() => {
+    setFromAppStudio(isAppStudioEntry())
+  }, [])
 
   // Detect language changes
   useEffect(() => {
@@ -68,8 +81,9 @@ export default function SupportPage() {
   }, [])
 
   // Pi 결제 처리 — only called after the server confirmed the payment
-  const handlePiPayment = useCallback((amount: number) => {
+  const handlePiPayment = useCallback((amount: number, info?: { nickname?: string | null }) => {
     try {
+      setPaidNickname(info?.nickname ?? null)
       // 후원 포인트 전환 반영 (서버에서 지급됨)
       void refreshPoints()
 
@@ -107,7 +121,11 @@ export default function SupportPage() {
       {/* 헤더 */}
       <header className="sticky top-0 bg-white/10 backdrop-blur-md border-b border-white/20 z-40">
         <div className="max-w-lg mx-auto px-4 py-4 flex items-center gap-3">
-          <BackButton label={t('button.back')} color="#ffffff" />
+          <BackButton
+            label={t('button.back')}
+            color="#ffffff"
+            href={fromAppStudio ? appStudioReturnUrl({ nick: paidNickname }) : undefined}
+          />
           <h1 className="text-lg font-bold text-white">{t('support.title')}</h1>
         </div>
       </header>
@@ -152,6 +170,26 @@ export default function SupportPage() {
               <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
               <h3 className="text-xl font-bold text-gray-800 mb-2">{t('support.successTitle')}</h3>
               <p className="text-gray-600">{successMessage || t('support.successMessage')}</p>
+              {fromAppStudio && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    returnToAppStudio({
+                      nick: paidNickname,
+                      paid: true,
+                    })
+                  }
+                  className="mt-4 w-full rounded-xl px-4 py-3 text-[13px] font-black text-[#2a1d04] transition-all hover:brightness-110 active:scale-[0.99]"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, #fbe7a1 0%, #f4cf6a 38%, #d9a93c 72%, #b8862a 100%)',
+                    boxShadow:
+                      '0 8px 22px rgba(212,175,55,0.35), inset 0 1px 0 rgba(255,255,255,0.6)',
+                  }}
+                >
+                  {t('payment.backToApp')}
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -229,6 +267,7 @@ export default function SupportPage() {
         onPayment={handlePiPayment}
         title={t('support.piPaymentTitle')}
         mode="donation"
+        appStudioReturn={fromAppStudio}
       />
     </div>
   )

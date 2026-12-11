@@ -17,6 +17,7 @@ import {
 } from "@/lib/premium-plans"
 import { fetchProfilePremium } from "@/lib/supabase-premium"
 import { usePremium } from "@/lib/use-premium"
+import { appStudioReturnUrl, isAppStudioEntry } from "@/lib/appstudio-bridge"
 
 type PremiumPlanView = ReturnType<typeof buildPlanViews>[number]
 
@@ -226,6 +227,12 @@ export default function PremiumPage() {
   const [showPaymentModal, setShowPaymentModal] = useState(false)
   const [existingExpiresAt, setExistingExpiresAt] = useState<string | null>(null)
   const [modalData, setModalData] = useState<PremiumModalData | null>(null)
+  /** 8위 App Studio 앱에서 넘어온 화면인가 (뒤로가기·결제 후 복귀를 앱 주소로) */
+  const [fromAppStudio, setFromAppStudio] = useState(false)
+
+  useEffect(() => {
+    setFromAppStudio(isAppStudioEntry())
+  }, [])
 
   // App Studio 앱이 ?months=3 처럼 넘겨 주면 그 기간 상품을 미리 선택한다.
   useEffect(() => {
@@ -343,7 +350,11 @@ export default function PremiumPage() {
         }}
       >
         <div className="max-w-lg mx-auto px-4 h-14 flex items-center gap-3">
-          <BackButton label={t('button.back')} color="#f7e7a8" />
+          <BackButton
+            label={t('button.back')}
+            color="#f7e7a8"
+            href={fromAppStudio ? appStudioReturnUrl({ nick: user?.nickname }) : undefined}
+          />
           <h1 className="lux-gold-text text-lg font-extrabold leading-tight">{t("premium.titlePage")}</h1>
         </div>
       </div>
@@ -682,6 +693,7 @@ export default function PremiumPage() {
           paymentPayload={modalData.paymentPayload}
           onPayment={handlePayment}
           nickname={user?.nickname}
+          appStudioReturn={fromAppStudio}
         />
       )}
     </div>

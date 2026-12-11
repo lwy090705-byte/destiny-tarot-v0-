@@ -10,6 +10,7 @@ import type { PlanId, PremiumPaymentPayload } from "@/lib/premium-plans"
 import { formatPlanPrice } from "@/lib/premium-plans"
 import { piProductIdForPremium } from "@/lib/pi-products"
 import { payWithPi, piPaymentDiagnostic, piPaymentErrorKey } from "@/lib/pi-payment-client"
+import { returnToAppStudio } from "@/lib/appstudio-bridge"
 
 export type PremiumPlanModalView = {
   id: PlanId
@@ -28,6 +29,8 @@ interface PremiumPaymentModalProps {
   onPayment: (payload: PremiumPaymentPayload) => void
   /** App nickname — links the Pi account to the profile before paying. */
   nickname?: string
+  /** 8위 App Studio 앱에서 넘어왔으면 결제 완료 화면에 '앱으로 돌아가기'를 둔다. */
+  appStudioReturn?: boolean
 }
 
 export function PremiumPaymentModal({
@@ -37,6 +40,7 @@ export function PremiumPaymentModal({
   paymentPayload,
   onPayment,
   nickname,
+  appStudioReturn = false,
 }: PremiumPaymentModalProps) {
   const { t } = useLanguage()
   const { piUser, status: piStatus } = usePiAuth()
@@ -45,6 +49,8 @@ export function PremiumPaymentModal({
   /** 진단용 오류 코드·SDK 원문 (작게 표시) */
   const [errorDetail, setErrorDetail] = useState<string | null>(null)
   const [isPaid, setIsPaid] = useState(false)
+  /** 본진이 결제를 적립한 프로필 닉네임 — 앱으로 돌아갈 때 함께 넘긴다. */
+  const [paidNickname, setPaidNickname] = useState<string | null>(null)
 
   const amount = plan.pricePi
   const priceLabel = formatPlanPrice({ pricePi: amount })
@@ -71,6 +77,7 @@ export function PremiumPaymentModal({
 
     if (result.ok) {
       setIsPaid(true)
+      setPaidNickname(result.nickname ?? null)
       onPayment({
         ...paymentPayload,
         planId: plan.id,
@@ -89,6 +96,7 @@ export function PremiumPaymentModal({
     setErrorKey(null)
     setErrorDetail(null)
     setIsPaid(false)
+    setPaidNickname(null)
     onClose()
   }, [isProcessing, onClose])
 
@@ -194,6 +202,26 @@ export function PremiumPaymentModal({
                 {t('payment.success')}
               </p>
               <p className="text-xs text-green-700">{t('payment.premiumActivated')}</p>
+              {appStudioReturn && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    returnToAppStudio({
+                      nick: paidNickname ?? nickname ?? null,
+                      paid: true,
+                    })
+                  }
+                  className="mt-2.5 w-full rounded-xl px-3 py-2.5 text-[12.5px] font-black text-[#2a1d04] transition-all hover:brightness-110 active:scale-[0.99]"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, #fbe7a1 0%, #f4cf6a 38%, #d9a93c 72%, #b8862a 100%)',
+                    boxShadow:
+                      '0 8px 22px rgba(212,175,55,0.35), inset 0 1px 0 rgba(255,255,255,0.6)',
+                  }}
+                >
+                  {t('payment.backToApp')}
+                </button>
+              )}
             </div>
           </div>
         )}

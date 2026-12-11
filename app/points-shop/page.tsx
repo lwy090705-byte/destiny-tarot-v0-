@@ -14,6 +14,11 @@ import { POINT_PACKAGES, POINTS_PER_PI, totalPointsOfPackage } from "@/lib/point
 import { piProductIdForPoints, CUSTOM_POINTS_PRODUCT_ID, RANGED_MIN_PI } from "@/lib/pi-products"
 import { payWithPi, piPaymentDiagnostic, piPaymentErrorKey } from "@/lib/pi-payment-client"
 import { fetchRecentPointTransactions, type PointLedgerEntry } from "@/lib/supabase-points"
+import {
+  appStudioReturnUrl,
+  isAppStudioEntry,
+  returnToAppStudio,
+} from "@/lib/appstudio-bridge"
 
 /**
  * 포인트 충전 — 럭셔리 다크 글래스.
@@ -55,6 +60,14 @@ export default function PointsShopPage() {
   /** 진단용: 오류 코드와 SDK 원문 (다음 실패를 바로 알아보기 위해 작게 표시) */
   const [paymentErrorDetail, setPaymentErrorDetail] = useState<string | null>(null)
   const [paidPoints, setPaidPoints] = useState<number | null>(null)
+  /** 본진이 결제를 적립한 프로필 닉네임 (앱으로 돌려보낼 때 함께 넘긴다) */
+  const [paidNickname, setPaidNickname] = useState<string | null>(null)
+  /** 8위 App Studio 앱에서 넘어온 화면인가 (뒤로가기를 앱 주소로 보낸다) */
+  const [fromAppStudio, setFromAppStudio] = useState(false)
+
+  useEffect(() => {
+    setFromAppStudio(isAppStudioEntry())
+  }, [])
   const [history, setHistory] = useState<PointLedgerEntry[]>([])
   const [showAdReward, setShowAdReward] = useState(false)
   const [selectedAd, setSelectedAd] = useState<string | null>(null)
@@ -146,6 +159,7 @@ export default function PointsShopPage() {
     setPaymentErrorKey(null)
     setPaymentErrorDetail(null)
     setPaidPoints(null)
+    setPaidNickname(null)
     setIsProcessing(true)
 
     try {
@@ -168,6 +182,7 @@ export default function PointsShopPage() {
       setPaidPoints(
         typeof result.pointsAdded === 'number' ? result.pointsAdded : pointsPreview
       )
+      setPaidNickname(result.nickname ?? null)
       await refreshPoints()
       void loadHistory()
     } catch (error) {
@@ -226,7 +241,17 @@ export default function PointsShopPage() {
           }}
         >
           <div className="max-w-lg mx-auto px-4 h-14 flex items-center gap-3">
-            <BackButton label={t('button.back')} />
+            <BackButton
+              label={t('button.back')}
+              href={
+                fromAppStudio
+                  ? appStudioReturnUrl({
+                      nick: paidNickname ?? nickname,
+                      paid: paidPoints !== null,
+                    })
+                  : undefined
+              }
+            />
             <h1 className="lux-gold-text text-lg font-extrabold leading-tight">
               {t('pointsShop.title')}
             </h1>
@@ -434,6 +459,26 @@ export default function PointsShopPage() {
                   <p className="mt-0.5 text-[11.5px] text-emerald-100/85">
                     {t('payment.pointsAdded').replace('{n}', String(paidPoints))}
                   </p>
+                  {fromAppStudio && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        returnToAppStudio({
+                          nick: paidNickname ?? nickname,
+                          paid: true,
+                        })
+                      }
+                      className="mt-2.5 w-full rounded-xl px-3 py-2.5 text-[12.5px] font-black text-[#2a1d04] transition-all hover:brightness-110 active:scale-[0.99]"
+                      style={{
+                        background:
+                          'linear-gradient(180deg, #fbe7a1 0%, #f4cf6a 38%, #d9a93c 72%, #b8862a 100%)',
+                        boxShadow:
+                          '0 8px 22px rgba(212,175,55,0.35), inset 0 1px 0 rgba(255,255,255,0.6)',
+                      }}
+                    >
+                      {t('payment.backToApp')}
+                    </button>
+                  )}
                 </div>
               </div>
             )}

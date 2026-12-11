@@ -14,6 +14,7 @@ import {
   PI_POINTS_PER_PI,
 } from "@/lib/pi-products"
 import { payWithPi, piPaymentDiagnostic, piPaymentErrorKey } from "@/lib/pi-payment-client"
+import { returnToAppStudio } from "@/lib/appstudio-bridge"
 
 type PaymentMode = 'donation' | 'points'
 
@@ -21,13 +22,15 @@ interface PiPaymentModalProps {
   isOpen: boolean
   onClose: () => void
   /** Called only after the server confirmed the Pi payment. */
-  onPayment: (amount: number) => void
+  onPayment: (amount: number, info?: { nickname?: string | null }) => void
   title?: string
   /**
    * `donation` → 후원하기 (records a donation + points),
    * `points`   → Pi로 포인트 충전 (points at the base shop rate).
    */
   mode?: PaymentMode
+  /** 8위 App Studio 앱에서 넘어왔으면 결제 완료 화면에 '앱으로 돌아가기'를 둔다. */
+  appStudioReturn?: boolean
 }
 
 export function PiPaymentModal({
@@ -36,6 +39,7 @@ export function PiPaymentModal({
   onPayment,
   title,
   mode = 'donation',
+  appStudioReturn = false,
 }: PiPaymentModalProps) {
   const { t } = useLanguage()
   const { user } = useUser()
@@ -48,6 +52,8 @@ export function PiPaymentModal({
   /** 진단용 오류 코드·SDK 원문 (작게 표시) */
   const [errorDetail, setErrorDetail] = useState<string | null>(null)
   const [paidAmount, setPaidAmount] = useState<number | null>(null)
+  /** 본진이 결제를 적립한 프로필 닉네임 — 앱으로 돌아갈 때 함께 넘긴다. */
+  const [paidNickname, setPaidNickname] = useState<string | null>(null)
 
   const piOptions = [1, 5, 10, 20]
 
@@ -112,7 +118,8 @@ export function PiPaymentModal({
 
     if (result.ok) {
       setPaidAmount(amount)
-      onPayment(amount)
+      setPaidNickname(result.nickname ?? null)
+      onPayment(amount, { nickname: result.nickname ?? null })
       return
     }
 
@@ -126,6 +133,7 @@ export function PiPaymentModal({
     setErrorKey(null)
     setErrorDetail(null)
     setPaidAmount(null)
+    setPaidNickname(null)
     onClose()
   }, [isProcessing, onClose])
 
@@ -262,6 +270,26 @@ export function PiPaymentModal({
                 {t('payment.success')}
               </p>
               <p className="text-xs text-green-700 leading-relaxed">{successText}</p>
+              {appStudioReturn && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    returnToAppStudio({
+                      nick: paidNickname ?? user?.nickname ?? null,
+                      paid: true,
+                    })
+                  }
+                  className="mt-2.5 w-full rounded-xl px-3 py-2.5 text-[12.5px] font-black text-[#2a1d04] transition-all hover:brightness-110 active:scale-[0.99]"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, #fbe7a1 0%, #f4cf6a 38%, #d9a93c 72%, #b8862a 100%)',
+                    boxShadow:
+                      '0 8px 22px rgba(212,175,55,0.35), inset 0 1px 0 rgba(255,255,255,0.6)',
+                  }}
+                >
+                  {t('payment.backToApp')}
+                </button>
+              )}
             </div>
           </div>
         )}
