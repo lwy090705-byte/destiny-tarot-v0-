@@ -5,6 +5,7 @@ import { X } from 'lucide-react'
 import { useLanguage } from '@/lib/language-context'
 import { usePoints } from '@/lib/points-context'
 import { PiPaymentModal } from './pi-payment-modal'
+import { IS_PLAYSTORE } from '@/lib/platform'
 
 interface PointsInsufficientModalProps {
   isOpen: boolean
@@ -138,7 +139,22 @@ export function PointsInsufficientModal({
               </button>
               )}
 
+              {/* Play 스토어 빌드: Pi 결제 대신 Google Play 충전 화면으로 보낸다 */}
+              {IS_PLAYSTORE && (
+                <button
+                  onClick={() => {
+                    handleClose()
+                    window.location.href = '/points-shop'
+                  }}
+                  className="w-full py-3 px-4 bg-gradient-to-r from-violet-500 via-purple-500 to-pink-500 hover:from-violet-600 hover:via-purple-600 hover:to-pink-600 text-white font-semibold rounded-xl transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl"
+                >
+                  <span className="text-base font-black">P</span>
+                  <span>{t('points.buyPi') || 'Google Play로 충전'}</span>
+                </button>
+              )}
+
               {/* Buy Pi button */}
+              {!IS_PLAYSTORE && (
               <button
                 onClick={() => setShowPiModal(true)}
                 className="w-full py-3 px-4 bg-gradient-to-r from-violet-500 via-purple-500 to-pink-500 hover:from-violet-600 hover:via-purple-600 hover:to-pink-600 text-white font-semibold rounded-xl transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl"
@@ -162,6 +178,7 @@ export function PointsInsufficientModal({
                 </svg>
                 <span>{t('points.buyPi') || 'Pi로 구매'}</span>
               </button>
+              )}
 
               {/* Close button */}
               <button
@@ -181,7 +198,8 @@ export function PointsInsufficientModal({
         </div>
       </div>
 
-      {/* Pi Payment Modal */}
+      {/* Pi Payment Modal — Play 스토어 빌드에서는 렌더하지 않는다 */}
+      {!IS_PLAYSTORE && (
       <PiPaymentModal
         isOpen={showPiModal}
         onClose={() => setShowPiModal(false)}
@@ -199,6 +217,7 @@ export function PointsInsufficientModal({
         title={t('pointsShop.title')}
         mode="points"
       />
+      )}
     </>
   )
 }

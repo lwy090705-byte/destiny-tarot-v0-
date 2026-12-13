@@ -19,6 +19,7 @@ import {
   returnToAppStudio,
 } from "@/lib/appstudio-bridge"
 import { AppStudioBackGuard } from "@/components/appstudio-back-guard"
+import { IS_PLAYSTORE } from "@/lib/platform"
 import { getAnonymousSupporterName, getSupportSampleSupporters } from "@/lib/support-sample-supporters"
 
 interface Supporter {
@@ -143,8 +144,24 @@ export default function SupportPage() {
           <h2 className="text-xl font-bold mb-2">{t('support.thankYou')}</h2>
         </div>
 
+        {/* Play 스토어 빌드: 후원(결제)은 제공하지 않는다 — 문의 안내만 남긴다 */}
+        {IS_PLAYSTORE && (
+          <div className="bg-white rounded-2xl p-5 shadow-lg">
+            <h3 className="font-bold text-gray-800 flex items-center gap-2 mb-3">
+              <Heart className="h-5 w-5 text-pink-500" />
+              {t('support.title')}
+            </h3>
+            <p className="text-sm text-gray-700 leading-relaxed">
+              {t('playstore.supportUnavailable')}
+            </p>
+            <p className="mt-3 text-sm text-gray-700">
+              lwy2016@naver.com
+            </p>
+          </div>
+        )}
+
         {/* 후원 금액 선택 */}
-        <div className="bg-white rounded-2xl p-5 shadow-lg">
+        <div className={IS_PLAYSTORE ? 'hidden' : 'bg-white rounded-2xl p-5 shadow-lg'}>
           <h3 className="font-bold text-gray-800 flex items-center gap-2 mb-4">
             <Gift className="h-5 w-5 text-pink-500" />
             {t('support.selectAmount')}
@@ -198,8 +215,8 @@ export default function SupportPage() {
           </div>
         )}
 
-        {/* 후원자 리스트 */}
-        <div className="bg-white rounded-2xl p-5 shadow-lg">
+        {/* 후원자 리스트 (Play 스토어 빌드에서는 후원 기능이 없어 숨긴다) */}
+        <div className={IS_PLAYSTORE ? 'hidden' : 'bg-white rounded-2xl p-5 shadow-lg'}>
           <h3 className="font-bold text-gray-800 flex items-center gap-2 mb-4">
                 <UserCircle2 className="h-5 w-5 text-purple-500" />
             {t('support.topSupporters')}
@@ -240,8 +257,8 @@ export default function SupportPage() {
           </button>
         </div>
 
-        {/* 후원 혜택 */}
-        <div className="bg-white rounded-2xl p-5 shadow-lg">
+        {/* 후원 혜택 (Play 스토어 빌드에서는 숨김) */}
+        <div className={IS_PLAYSTORE ? 'hidden' : 'bg-white rounded-2xl p-5 shadow-lg'}>
           <h3 className="font-bold text-gray-800 mb-4">{t('support.benefits')}</h3>
           <div className="space-y-3 text-sm">
             <div className="flex items-start gap-3">
@@ -264,7 +281,8 @@ export default function SupportPage() {
         </div>
       </main>
 
-      {/* Pi 결제 모달 */}
+      {/* Pi 결제 모달 — Play 스토어 빌드에서는 렌더하지 않는다 */}
+      {!IS_PLAYSTORE && (
       <PiPaymentModal
         isOpen={showPiModal}
         onClose={() => setShowPiModal(false)}
@@ -273,6 +291,7 @@ export default function SupportPage() {
         mode="donation"
         appStudioReturn={fromAppStudio}
       />
+      )}
     </div>
   )
 }

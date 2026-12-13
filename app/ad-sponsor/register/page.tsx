@@ -4,10 +4,12 @@ import { useState, useRef } from "react"
 import Link from "next/link"
 import { ArrowLeft, Upload, Link2, Clock, CheckCircle, X, AlertCircle, Hourglass, BadgeCheck, XCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { IS_PLAYSTORE } from "@/lib/platform"
 
+// Play 스토어 빌드에는 파이 결제 문구를 두지 않는다(현재는 무료 등록 기간).
 const DURATION_OPTIONS = [
-  { label: "7일", days: 7, price: "10 파이" },
-  { label: "1개월", days: 30, price: "30 파이" },
+  { label: "7일", days: 7, price: IS_PLAYSTORE ? "무료" : "10 파이" },
+  { label: "1개월", days: 30, price: IS_PLAYSTORE ? "무료" : "30 파이" },
 ]
 
 // 광고 승인 상태 타입
@@ -312,14 +314,16 @@ export default function AdRegisterPage() {
                     </div>
                   </div>
                   <div className="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-sky-700">
-                    현재 무료 제공 기간으로 파이 결제 없이 등록이 가능합니다.
+                    {IS_PLAYSTORE
+                      ? '현재 무료 제공 기간으로 결제 없이 등록이 가능합니다.'
+                      : '현재 무료 제공 기간으로 파이 결제 없이 등록이 가능합니다.'}
                   </div>
                 </div>
                 <Button
                   onClick={handlePayment}
                   className="w-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-bold py-3 rounded-xl"
                 >
-                  결제하기
+                  {IS_PLAYSTORE ? '등록하기' : '결제하기'}
                 </Button>
               </div>
             )}

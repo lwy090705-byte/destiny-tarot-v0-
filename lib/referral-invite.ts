@@ -1,7 +1,12 @@
+import { IS_PLAYSTORE, PLAYSTORE_WEB_ORIGIN } from './platform'
+
 /** localStorage key for invite Deep-Link Prefill (must stay stable across refreshes). */
 export const PENDING_REFERRAL_CODE_KEY = 'pendingReferralCode'
 
-const SHARE_INVITE_DEFAULT_BASE = 'https://destinytarotvhzd3226.pinet.com/share'
+// Pi 빌드는 Pi 앱 주소로, Play 스토어 빌드는 웹 서비스 주소로 초대 링크를 만든다.
+const SHARE_INVITE_DEFAULT_BASE = IS_PLAYSTORE
+  ? `${PLAYSTORE_WEB_ORIGIN}/share`
+  : 'https://destinytarotvhzd3226.pinet.com/share'
 
 /** Same validation rule as applyReferralCode in user-context. */
 const REFERRAL_CODE_RE = /^[A-Z0-9]{6}$/

@@ -20,6 +20,8 @@ import {
   returnToAppStudio,
 } from "@/lib/appstudio-bridge"
 import { AppStudioBackGuard } from "@/components/appstudio-back-guard"
+import { PointsShopPlaystore } from "@/components/points-shop-playstore"
+import { IS_PLAYSTORE } from "@/lib/platform"
 
 /**
  * 포인트 충전 — 럭셔리 다크 글래스.
@@ -38,6 +40,9 @@ function formatEntryAmount(entry: PointLedgerEntry): string {
 }
 
 export default function PointsShopPage() {
+  // Play 스토어 빌드: Pi 패키지·Pi 결제가 없는 전용 화면을 그린다.
+  if (IS_PLAYSTORE) return <PointsShopPlaystore />
+
   const { points, addPoints, refreshPoints, isUnlimitedPoints } = usePoints()
   const { t, language } = useLanguage()
   const { premium } = usePremium()

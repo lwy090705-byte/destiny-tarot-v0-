@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { rejectPiRouteOnPlaystore } from '@/lib/pi-disabled-guard'
 import { requirePiSession } from '@/lib/operator-auth-server'
 import { assertTrustedMutationRequest } from '@/lib/request-origin'
 import { hasSupabaseServiceRole } from '@/lib/supabase-admin'
@@ -22,6 +23,9 @@ export const runtime = 'nodejs'
  * Pi user does not own, or one that already completed, is never cancelled.
  */
 export async function POST(request: NextRequest) {
+  const piDisabled = rejectPiRouteOnPlaystore()
+  if (piDisabled) return piDisabled
+
   const origin = assertTrustedMutationRequest(request)
   if (!origin.ok) {
     return NextResponse.json(

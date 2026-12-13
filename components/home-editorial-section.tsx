@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { homeEditorial, loadHomeEditorial } from '@/lib/i18n/editorial/home'
 import { EDITORIAL_CARD_STYLE as CARD_STYLE } from '@/lib/editorial-styles'
 import { useEditorialLanguage } from '@/lib/use-editorial-language'
+import { withPlaystoreEditorial } from '@/lib/i18n/editorial/playstore'
 
 /**
  * Home bottom editorial section (about, how-to, features, FAQ, related links).
@@ -28,7 +29,8 @@ export function HomeEditorialSection() {
     }
   }, [language])
 
-  const content = homeEditorial[language]
+  // Play 스토어 빌드: FAQ의 Pi 언급만 해당 언어의 Google Play 문구로 바꾼다.
+  const content = withPlaystoreEditorial(language, homeEditorial[language])
 
   return (
     <div className="relative z-10 max-w-lg mx-auto px-4 pb-24">

@@ -19,6 +19,13 @@ import { fetchProfilePremium } from "@/lib/supabase-premium"
 import { usePremium } from "@/lib/use-premium"
 import { appStudioReturnUrl, isAppStudioEntry } from "@/lib/appstudio-bridge"
 import { AppStudioBackGuard } from "@/components/appstudio-back-guard"
+import { IS_PLAYSTORE } from "@/lib/platform"
+import {
+  findPlayPremiumProduct,
+  formatPlayPrice,
+  loadPlayBillingPrices,
+} from "@/lib/play-billing"
+import { PlayBillingSheet } from "@/components/play-billing-sheet"
 
 type PremiumPlanView = ReturnType<typeof buildPlanViews>[number]
 
@@ -221,18 +228,34 @@ function buildModalData(
 }
 
 export default function PremiumPage() {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   const { user } = useUser()
   const { refreshPremium } = usePremium()
   const [selectedPlanId, setSelectedPlanId] = useState<PlanId>(DEFAULT_PREMIUM_PLAN_ID)
   const [showPaymentModal, setShowPaymentModal] = useState(false)
   const [existingExpiresAt, setExistingExpiresAt] = useState<string | null>(null)
   const [modalData, setModalData] = useState<PremiumModalData | null>(null)
+  /** Play 스토어 빌드: Google Play 콘솔이 정한 실제 표시가 (없으면 제안가) */
+  const [playPrices, setPlayPrices] = useState<Map<string, string>>(new Map())
+  /** Play 스토어 빌드: 결제 확인 시트에 올린 상품 기간 */
+  const [playSheetPlan, setPlaySheetPlan] = useState<PlanId | null>(null)
   /** 8위 App Studio 앱에서 넘어온 화면인가 (뒤로가기·결제 후 복귀를 앱 주소로) */
   const [fromAppStudio, setFromAppStudio] = useState(false)
 
   useEffect(() => {
     setFromAppStudio(isAppStudioEntry())
+  }, [])
+
+  // Play 스토어 빌드에서는 Play Console에 등록된 실제 표시가를 먼저 읽어 둔다.
+  useEffect(() => {
+    if (!IS_PLAYSTORE) return
+    let cancelled = false
+    void loadPlayBillingPrices().then((prices) => {
+      if (!cancelled) setPlayPrices(prices)
+    })
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   // App Studio 앱이 ?months=3 처럼 넘겨 주면 그 기간 상품을 미리 선택한다.
@@ -250,7 +273,18 @@ export default function PremiumPage() {
 
   existingExpiresAtRef.current = existingExpiresAt
 
-  const plans = useMemo(() => buildPlanViews(t), [t])
+  const plans = useMemo(() => {
+    const base = buildPlanViews(t)
+    if (!IS_PLAYSTORE) return base
+    // Play 스토어 빌드: Pi 가격 대신 Google Play 상품의 표시가(제안가)를 쓴다.
+    return base.map((plan) => {
+      const product = findPlayPremiumProduct(plan.id)
+      return {
+        ...plan,
+        price: formatPlayPrice(product, language, playPrices.get(product.productId)),
+      }
+    })
+  }, [t, language, playPrices])
 
   const checkout = useMemo(
     () => resolvePremiumCheckout(selectedPlanId, existingExpiresAt),
@@ -269,6 +303,12 @@ export default function PremiumPage() {
   const openPaymentModal = useCallback(
     async (planId: PlanId) => {
       setSelectedPlanId(planId)
+
+      // Play 스토어 빌드: Pi 결제 모달 대신 Google Play 결제 확인 시트를 연다.
+      if (IS_PLAYSTORE) {
+        setPlaySheetPlan(planId)
+        return
+      }
 
       let expiresAt = existingExpiresAtRef.current
       if (user?.nickname) {
@@ -598,9 +638,13 @@ export default function PremiumPage() {
                     }
                   >
                     <Zap className="h-4 w-4" />
-                    {isSelected
-                      ? t("premium.checkoutCta").replace("{amount}", String(plan.pricePi))
-                      : t("premium.selectPlan")}
+                    {IS_PLAYSTORE
+                      ? isSelected
+                        ? t('playstore.subscribeCta')
+                        : t('premium.selectPlan')
+                      : isSelected
+                        ? t("premium.checkoutCta").replace("{amount}", String(plan.pricePi))
+                        : t("premium.selectPlan")}
                   </button>
                 </div>
               </div>
@@ -625,8 +669,11 @@ export default function PremiumPage() {
             </span>
           </div>
           <div className="space-y-1.5">
-            {[t("premium.notePi"), t("premium.noteNoRenew"), t("premium.noteContact")].map((note, i) => (
-              <p key={i} className="text-[11.5px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.7)' }}>
+            {(IS_PLAYSTORE
+              ? [t("playstore.premiumNote"), t("premium.noteContact")]
+              : [t("premium.notePi"), t("premium.noteNoRenew"), t("premium.noteContact")]
+            ).map((note, i) => (
+              <p key={i} className="whitespace-pre-line text-[11.5px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.7)' }}>
                 {note}
               </p>
             ))}
@@ -661,7 +708,7 @@ export default function PremiumPage() {
               className="mt-0.5 truncate text-[21px] font-black leading-none"
               style={{ color: selectedMetal.bright, textShadow: `0 0 16px ${selectedMetal.glowColor}` }}
             >
-              {checkout.paymentLabel}
+              {IS_PLAYSTORE ? selectedPlan.price : checkout.paymentLabel}
             </p>
             <p className="mt-1 truncate text-[11px] font-medium" style={{ color: 'rgba(255,255,255,0.78)' }}>
               {selectedPlan.name}
@@ -679,12 +726,14 @@ export default function PremiumPage() {
             }}
           >
             <Zap className="h-4 w-4" />
-            {t("premium.checkoutCta").replace("{amount}", String(checkout.paymentAmount))}
+            {IS_PLAYSTORE
+              ? t('playstore.subscribeCta')
+              : t("premium.checkoutCta").replace("{amount}", String(checkout.paymentAmount))}
           </button>
         </div>
       </div>
 
-      {showPaymentModal && modalData && (
+      {!IS_PLAYSTORE && showPaymentModal && modalData && (
         <PremiumPaymentModal
           isOpen={showPaymentModal}
           onClose={() => {
@@ -696,6 +745,19 @@ export default function PremiumPage() {
           onPayment={handlePayment}
           nickname={user?.nickname}
           appStudioReturn={fromAppStudio}
+        />
+      )}
+
+      {IS_PLAYSTORE && playSheetPlan && (
+        <PlayBillingSheet
+          isOpen
+          onClose={() => setPlaySheetPlan(null)}
+          product={findPlayPremiumProduct(playSheetPlan)}
+          priceLabel={playPrices.get(findPlayPremiumProduct(playSheetPlan).productId)}
+          name={plans.find((p) => p.id === playSheetPlan)?.name ?? ''}
+          onCompleted={async () => {
+            await refreshPremium()
+          }}
         />
       )}
     </div>

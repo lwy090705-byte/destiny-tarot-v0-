@@ -15,6 +15,8 @@ import { usePremium } from "@/lib/use-premium"
 import { shouldSkipFortunePointCharge } from "@/lib/premium-access"
 import { PointsInsufficientModal } from "./points-insufficient-modal"
 import { useResultScroll } from "@/hooks/use-result-scroll"
+import { IS_PLAYSTORE } from "@/lib/platform"
+import { showAdMobInterstitialOnce } from "@/lib/admob"
 
 interface MyungliSectionProps {
   profileId?: string
@@ -201,6 +203,8 @@ export function MyungliSection({
       // The cached fortune will be computed and applied via useMemo + useEffect
       setShowResult(true)
       requestResultScroll()
+      // Play 스토어 빌드: 사주 결과가 열린 뒤 전면 광고를 한 번만 띄운다(세션당 1회).
+      if (IS_PLAYSTORE) void showAdMobInterstitialOnce('saju_result')
     } catch (error) {
       console.log('[v0] Error in handleViewFortune:', error)
       // Show error but don't crash

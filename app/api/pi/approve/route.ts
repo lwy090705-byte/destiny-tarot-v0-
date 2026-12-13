@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { rejectPiRouteOnPlaystore } from '@/lib/pi-disabled-guard'
 import { masterPiUidsFromEnv, requirePiSession } from '@/lib/operator-auth-server'
 import { assertTrustedMutationRequest } from '@/lib/request-origin'
 import { hasSupabaseServiceRole } from '@/lib/supabase-admin'
@@ -30,6 +31,9 @@ export const runtime = 'nodejs'
  * 503 (fail closed) when PI_API_KEY or the Supabase service role is missing.
  */
 export async function POST(request: NextRequest) {
+  const piDisabled = rejectPiRouteOnPlaystore()
+  if (piDisabled) return piDisabled
+
   const origin = assertTrustedMutationRequest(request)
   if (!origin.ok) {
     return NextResponse.json(

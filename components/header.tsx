@@ -1,12 +1,15 @@
 "use client"
 
 import Image from "next/image"
+import Link from "next/link"
 import { useState, useRef, useEffect } from "react"
 import { languages, type Language } from "@/lib/i18n"
 
 import { useLanguage } from "@/lib/language-context"
 import { usePoints } from "@/lib/points-context"
+import { useUser } from "@/lib/user-context"
 import { PiSignInButton } from "@/components/pi-sign-in-button"
+import { IS_PLAYSTORE } from "@/lib/platform"
 
 /** 왕관 장식 — 타이틀 위의 황금 왕관 */
 function Crown({ size = 22 }: { size?: number }) {
@@ -78,6 +81,7 @@ function Laurel({ flip = false, height = 26 }: { flip?: boolean; height?: number
 export function Header() {
   const { language, setLanguage, t } = useLanguage()
   const { displayPoints, isHydrated } = usePoints()
+  const { user } = useUser()
   const [open, setOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
@@ -182,7 +186,7 @@ export function Header() {
         </div>
       </div>
 
-      {/* 2행: 유리 캡슐(포인트 · π 닉네임 · 언어) */}
+      {/* 2행: 유리 캡슐(포인트 · 로그인/닉네임 · 언어) */}
       <div className="mt-2.5 flex items-center gap-2">
         {isHydrated && (
           <div
@@ -210,13 +214,37 @@ export function Header() {
                 boxShadow: "0 0 8px rgba(251,191,36,0.6)",
               }}
             >
-              π
+              {IS_PLAYSTORE ? "P" : "π"}
             </span>
             {displayPoints}
           </div>
         )}
 
-        <PiSignInButton />
+        {IS_PLAYSTORE ? (
+          <Link
+            href="/user-profile"
+            className="flex items-center gap-1 rounded-full font-bold transition-all active:scale-95 max-w-[150px] min-w-0"
+            style={{
+              background: 'linear-gradient(180deg, rgba(21,32,82,0.72) 0%, rgba(9,14,42,0.78) 100%)',
+              border: '1px solid rgba(212,175,55,0.6)',
+              boxShadow: '0 4px 14px rgba(2,6,24,0.45), inset 0 1px 0 rgba(255,255,255,0.12)',
+              backdropFilter: 'blur(10px)',
+              padding: '5px 10px',
+              fontSize: 11,
+              color: '#f7e7a8',
+              textShadow: '0 0 8px rgba(212,175,55,0.45)',
+              whiteSpace: 'nowrap',
+            }}
+            title={user?.nickname ? `@${user.nickname}` : t('playstore.headerProfile')}
+          >
+            <span style={{ fontSize: 10, opacity: 0.9 }}>☆</span>
+            <span className="truncate max-w-[96px]">
+              {user?.nickname || t('playstore.headerProfile')}
+            </span>
+          </Link>
+        ) : (
+          <PiSignInButton />
+        )}
 
         {/* 언어 선택 — 유리 캡슐 */}
         <div className="relative" ref={dropdownRef}>

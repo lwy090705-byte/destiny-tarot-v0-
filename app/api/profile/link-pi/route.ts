@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { rejectPiRouteOnPlaystore } from '@/lib/pi-disabled-guard'
 import { masterPiUidsFromEnv, requirePiSession } from '@/lib/operator-auth-server'
 import { createSupabaseAdmin, hasSupabaseServiceRole } from '@/lib/supabase-admin'
 import { isUidInMasterList } from '@/lib/community-mutate-auth'
@@ -45,6 +46,9 @@ function linkResponse(
 }
 
 export async function POST(request: NextRequest) {
+  const piDisabled = rejectPiRouteOnPlaystore()
+  if (piDisabled) return piDisabled
+
   const origin = assertTrustedMutationRequest(request)
   if (!origin.ok) {
     return NextResponse.json(
@@ -133,6 +137,9 @@ export async function POST(request: NextRequest) {
  * Returns the current session's Pi uid and its linked profile / operator state.
  */
 export async function GET(request: NextRequest) {
+  const piDisabled = rejectPiRouteOnPlaystore()
+  if (piDisabled) return piDisabled
+
   const session = requirePiSession(request)
   if (!session) {
     return NextResponse.json({

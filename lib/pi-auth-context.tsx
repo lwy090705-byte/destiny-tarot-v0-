@@ -17,6 +17,7 @@ import {
 } from '@/lib/pi-client'
 import { isPiBrowserEnvironment } from '@/lib/pi-browser'
 import { createDevLoggedFetch, logDevRequest } from '@/lib/dev-request-log'
+import { IS_PLAYSTORE } from '@/lib/platform'
 
 export type PiAuthUser = {
   uid: string
@@ -186,7 +187,10 @@ async function verifyAccessTokenOnServer(accessToken: string): Promise<PiAuthUse
 
 export function PiAuthProvider({ children }: { children: ReactNode }) {
   const [piUser, setPiUser] = useState<PiAuthUser | null>(null)
-  const [status, setStatus] = useState<PiAuthStatus>('idle')
+  // Play 스토어 빌드에는 Pi 계정이 없다 — 처음부터 '로그인 안 됨'으로 둔다.
+  const [status, setStatus] = useState<PiAuthStatus>(
+    IS_PLAYSTORE ? 'unauthenticated' : 'idle'
+  )
   const [error, setError] = useState<string | null>(null)
   const bootRanRef = useRef(false)
   const signInInFlightRef = useRef(false)
@@ -206,6 +210,12 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
 
   const runSignIn = useCallback(
     async (options?: { auto?: boolean }) => {
+      // Play 스토어 빌드: Pi SDK를 부르지 않는다(스크립트 로드·인증 요청 모두 없음).
+      if (IS_PLAYSTORE) {
+        applyPiUser(null)
+        setStatus('unauthenticated')
+        return
+      }
       const stale = staleAttemptRef.current
       if (signInInFlightRef.current && !stale) {
         logDevRequest({
@@ -308,6 +318,12 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (bootRanRef.current) return
     bootRanRef.current = true
+
+    // Play 스토어 빌드: 부팅 때 /api/pi/auth 조회도, 자동 Pi 로그인도 하지 않는다.
+    if (IS_PLAYSTORE) {
+      setStatus('unauthenticated')
+      return
+    }
 
     let cancelled = false
 

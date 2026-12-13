@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { rejectPiRouteOnPlaystore } from '@/lib/pi-disabled-guard'
 import { masterPiUidsFromEnv, requirePiSession } from '@/lib/operator-auth-server'
 import { assertTrustedMutationRequest } from '@/lib/request-origin'
 import { hasSupabaseServiceRole } from '@/lib/supabase-admin'
@@ -32,6 +33,9 @@ const TXID_PATTERN = /^[A-Za-z0-9]{16,160}$/
  * Idempotent: a payment that is already completed is never granted twice.
  */
 export async function POST(request: NextRequest) {
+  const piDisabled = rejectPiRouteOnPlaystore()
+  if (piDisabled) return piDisabled
+
   const origin = assertTrustedMutationRequest(request)
   if (!origin.ok) {
     return NextResponse.json(

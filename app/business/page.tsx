@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { ArrowLeft, Building2, Mail, Phone, User, MessageSquare, Send, CheckCircle, UserCircle2 } from "lucide-react"
 import Link from "next/link"
 import { useLanguage } from "@/lib/language-context"
+import { IS_PLAYSTORE } from "@/lib/platform"
 
 export default function BusinessPage() {
   const { t } = useLanguage()
@@ -25,7 +26,8 @@ export default function BusinessPage() {
       { value: 'dev', label: t('business.type.dev') },
       { value: 'content', label: t('business.type.content') },
       { value: 'invest', label: t('business.type.invest') },
-      { value: 'pi', label: t('business.type.pi') },
+      // Play 스토어 빌드에는 Pi 관련 문의 항목을 두지 않는다.
+      ...(IS_PLAYSTORE ? [] : [{ value: 'pi', label: t('business.type.pi') }]),
       { value: 'other', label: t('business.type.other') },
     ],
     [t]

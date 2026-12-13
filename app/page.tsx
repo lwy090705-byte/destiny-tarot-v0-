@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { HomeClient } from '@/components/home-client'
 import { HomeEditorialSection } from '@/components/home-editorial-section'
 import { SiteFooterLinks } from '@/components/site-footer-links'
+import { AdSlot } from '@/components/ad-slot'
 import { homeEditorialKo } from '@/lib/i18n/editorial/home/ko'
 
 const SITE_URL = 'https://www.destiny-tarot.kr'
@@ -56,6 +57,9 @@ export default function HomePage() {
             hides on the client after the user taps a category card (AdSense review safe). */}
         <HomeEditorialSection />
       </HomeClient>
+
+      {/* Play 스토어 빌드: 홈 하단 AdMob 배너 자리 (Pi 빌드는 렌더하지 않음) */}
+      <AdSlot placement="home_bottom" className="pb-4" />
 
       <SiteFooterLinks />
 

@@ -1,4 +1,5 @@
 "use client"
+import { AdSlot } from '@/components/ad-slot'
 
 import { useState, useRef, useCallback, useEffect } from "react"
 import { ArrowLeft, Heart, MessageCircle, ThumbsUp, Star, Flame, Plus, Search, X, Trash2, EyeOff, Eye } from "lucide-react"
@@ -746,6 +747,9 @@ export default function CommunityPage() {
       </div>
 
       <div className="max-w-lg mx-auto px-4 pt-4 space-y-4">
+        {/* Play 스토어 빌드: 커뮤니티 상단 AdMob 배너 자리 */}
+        <AdSlot placement="community_list" className="!px-0" />
+
         {/* 안내 */}
         <p className="text-xs text-gray-500 px-1 leading-relaxed">
           {t("community.guidelineWarning")}

@@ -1,4 +1,5 @@
 'use client'
+import { IS_PLAYSTORE } from '@/lib/platform'
 
 import { useLanguage } from '@/lib/language-context'
 import { useAnnouncement } from '@/lib/announcement-context'
@@ -59,7 +60,7 @@ export default function AnnouncementsPage() {
           </p>
           <ul className="list-disc pl-5 text-sm text-gray-700 space-y-1 leading-relaxed m-0">
             <li>공지는 최신순으로 표시되며, 새 소식에는 NEW 표시가 붙습니다.</li>
-            <li>서비스 점검이나 Pi 네트워크 정책 변경으로 결제가 일시 중단될 수 있습니다.</li>
+            <li>{IS_PLAYSTORE ? '서비스 점검이나 Google Play 정책 변경으로 결제가 일시 중단될 수 있습니다.' : '서비스 점검이나 Pi 네트워크 정책 변경으로 결제가 일시 중단될 수 있습니다.'}</li>
             <li>포인트·행운번호·커뮤니티 운영 기준 변경도 이곳에서 먼저 알립니다.</li>
             <li>문의: lwy2016@naver.com (평일 10:00~18:00, 한국 시간)</li>
           </ul>

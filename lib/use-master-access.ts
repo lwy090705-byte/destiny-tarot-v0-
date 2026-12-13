@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useUser } from '@/lib/user-context'
+import { IS_PLAYSTORE } from '@/lib/platform'
 import { isMasterNickname } from '@/lib/master-role'
 import {
   ensureMasterProfileFields,
@@ -61,6 +62,12 @@ export function useMasterAccess(): MasterAccessState {
             return
           }
           setIsMaster(granted)
+          return
+        }
+
+        // Play 스토어 빌드에는 Pi 세션이 없다 — 서버에 Pi 인증을 묻지 않는다.
+        if (IS_PLAYSTORE) {
+          setIsMaster(false)
           return
         }
 

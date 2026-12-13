@@ -19,6 +19,8 @@ import { shouldSkipFortunePointCharge } from "@/lib/premium-access"
 import { PointsInsufficientModal } from "./points-insufficient-modal"
 import type { Language } from "@/lib/i18n"
 import { useResultScroll } from "@/hooks/use-result-scroll"
+import { IS_PLAYSTORE } from "@/lib/platform"
+import { showAdMobInterstitialOnce } from "@/lib/admob"
 
 type TarotType = 'love' | 'wealth' | 'career' | 'health'
 type TarotMode = 'category' | 'mode' | 'cards'
@@ -551,6 +553,8 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
       setTarotPayload(payload)
       setShowResult(true)
       requestResultScroll()
+      // Play 스토어 빌드: 결과가 열린 뒤 전면 광고를 한 번만 띄운다(세션당 1회).
+      if (IS_PLAYSTORE) void showAdMobInterstitialOnce('tarot_result')
     } finally {
       setLoading(false)
     }

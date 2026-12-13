@@ -4,6 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useLanguage } from "@/lib/language-context"
 import { APP_ROUTES } from "@/lib/app-routes"
+import { IS_PLAYSTORE } from "@/lib/platform"
 
 // ── Icon components ──────────────────────────────────────────────
 
@@ -173,9 +174,13 @@ export function BottomNav() {
           style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 100%)' }}
         />
         <div className="relative flex items-stretch" style={{ height: 62 }}>
-          {NAV_ITEMS.map(({ id, href, Icon, label }) => {
+          {NAV_ITEMS.map(({ id, href: baseHref, Icon, label }) => {
+            // Play 스토어 빌드: 후원 대신 포인트(Google Play 충전) 탭을 둔다.
+            const href = IS_PLAYSTORE && id === 'support' ? APP_ROUTES.pointsShop : baseHref
             const isActive = pathname === href
-            const text = (label as Record<string, string>)[language] ?? label['ko']
+            const text = IS_PLAYSTORE && id === 'support'
+              ? ({ ko: '충전', en: 'Points', ja: 'チャージ', zh: '充值', es: 'Puntos', fr: 'Points', de: 'Punkte', pt: 'Pontos', hi: 'पॉइंट', vi: 'Điểm', th: 'พอยต์', id: 'Poin' } as Record<string, string>)[language] ?? '포인트'
+              : (label as Record<string, string>)[language] ?? label['ko']
 
             return (
               <div key={id} className="relative flex flex-1">

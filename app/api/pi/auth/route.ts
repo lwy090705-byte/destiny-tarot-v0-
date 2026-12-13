@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { rejectPiRouteOnPlaystore } from '@/lib/pi-disabled-guard'
 import {
   PI_SESSION_COOKIE,
   createPiSessionToken,
@@ -9,6 +10,9 @@ import {
 } from '@/lib/pi-session-server'
 
 export async function GET(request: NextRequest) {
+  const piDisabled = rejectPiRouteOnPlaystore()
+  if (piDisabled) return piDisabled
+
   const user = readPiSessionFromRequest(request)
   if (!user) {
     return NextResponse.json(
@@ -25,6 +29,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const piDisabled = rejectPiRouteOnPlaystore()
+  if (piDisabled) return piDisabled
+
   // Fail closed (P0-2): never sign sessions with the public development key.
   if (!isPiSessionSecretConfigured()) {
     console.error(

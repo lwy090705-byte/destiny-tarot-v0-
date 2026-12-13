@@ -10,6 +10,7 @@ import { UserProvider } from '@/lib/user-context'
 import { PremiumProvider } from '@/lib/premium-context'
 import { VisitLogTracker } from '@/components/visit-log-tracker'
 import { PiAuthProvider } from '@/lib/pi-auth-context'
+import { IS_PLAYSTORE } from '@/lib/platform'
 import './globals.css'
 
 const notoSansKR = Noto_Sans_KR({ 
@@ -64,13 +65,18 @@ export default function RootLayout({
          * AdSense is injected here and ONLY here. The build-time injector
          * (scripts/inject-adsense-head.mjs) was removed so the tag is never
          * duplicated in served HTML. Keep this the single source of truth.
+         *
+         * Play 스토어 빌드에서는 웹 애드센스를 넣지 않는다 — 앱 안 광고는 AdMob
+         * (lib/admob.ts 브리지)이 맡고, 두 광고망을 한 화면에서 섞으면 정책 위반이다.
          */}
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3800755907918334"
-          crossOrigin="anonymous"
-          suppressHydrationWarning
-        ></script>
+        {!IS_PLAYSTORE && (
+          <script
+            async
+            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3800755907918334"
+            crossOrigin="anonymous"
+            suppressHydrationWarning
+          ></script>
+        )}
       </head>
       <body className={`${notoSansKR.variable} font-sans antialiased`} suppressHydrationWarning>
         <LanguageProvider>

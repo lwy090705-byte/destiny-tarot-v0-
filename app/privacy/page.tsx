@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
+import { IS_PLAYSTORE } from '@/lib/platform'
 
 const SITE_URL = 'https://www.destiny-tarot.kr'
 const CONTACT_EMAIL = 'lwy2016@naver.com'
@@ -9,7 +10,9 @@ const EFFECTIVE_DATE = '2026년 12월 12일'
 export const metadata: Metadata = {
   title: '개인정보처리방침 - 운명과 타로',
   description:
-    '운명과 타로가 수집하는 개인정보 항목과 이용 목적, 보유 기간, 제3자 제공·처리 위탁, Google 애드센스 광고 쿠키와 맞춤 광고 거부 방법, 이용자의 권리와 문의처를 안내합니다.',
+    IS_PLAYSTORE
+      ? '운명과 타로가 수집하는 개인정보 항목과 이용 목적, 보유 기간, 제3자 제공·처리 위탁, Google AdMob 광고 식별자와 맞춤 광고 설정 방법, 이용자의 권리와 문의처를 안내합니다.'
+      : '운명과 타로가 수집하는 개인정보 항목과 이용 목적, 보유 기간, 제3자 제공·처리 위탁, Google 애드센스 광고 쿠키와 맞춤 광고 거부 방법, 이용자의 권리와 문의처를 안내합니다.',
   alternates: { canonical: '/privacy' },
   openGraph: {
     type: 'article',
@@ -22,7 +25,7 @@ export const metadata: Metadata = {
   },
 }
 
-const COLLECTED_ITEMS: { kind: string; items: string; required: string }[] = [
+const PI_COLLECTED_ITEMS: { kind: string; items: string; required: string }[] = [
   {
     kind: '계정·로그인',
     items: 'Pi Network 사용자 식별자(pi_uid), 닉네임, 앱 내 포인트·프리미엄 이용 상태',
@@ -49,6 +52,40 @@ const COLLECTED_ITEMS: { kind: string; items: string; required: string }[] = [
     required: '자동',
   },
 ]
+
+/**
+ * Play 스토어 빌드의 수집 항목 — Pi 계정 대신 앱 내 닉네임/프로필을 쓰고,
+ * 결제는 Google Play 구매 토큰만 확인한다(카드 정보는 서비스에 오지 않는다).
+ */
+const PLAYSTORE_COLLECTED_ITEMS: { kind: string; items: string; required: string }[] = [
+  {
+    kind: '계정·프로필',
+    items: '앱 내 닉네임, 앱 내 포인트·프리미엄 이용 상태',
+    required: '선택',
+  },
+  {
+    kind: '운세 입력값',
+    items: '이름(선택), 생년월일, 출생시간(모를 경우 제외), 양력·음력 구분, 성별',
+    required: '선택',
+  },
+  {
+    kind: '커뮤니티 이용',
+    items: '게시글·댓글 내용, 좋아요 기록, 작성 시각, 작성자 닉네임',
+    required: '이용 시',
+  },
+  {
+    kind: '결제',
+    items: 'Google Play 구매 토큰·상품 ID, 결제 금액·결제 시각, 결제 상태',
+    required: '결제 시',
+  },
+  {
+    kind: '자동 수집',
+    items: '접속 IP, 브라우저·기기 정보, 방문 일시, 방문 페이지, 서비스 이용 기록, 광고 식별자(AdMob)',
+    required: '자동',
+  },
+]
+
+const COLLECTED_ITEMS = IS_PLAYSTORE ? PLAYSTORE_COLLECTED_ITEMS : PI_COLLECTED_ITEMS
 
 const RETENTION: { item: string; period: string; basis: string }[] = [
   { item: '계정 정보·프로필', period: '회원 연결 해제 또는 삭제 요청 시까지', basis: '정보주체 동의' },
@@ -165,8 +202,18 @@ export default function PrivacyPage() {
             </table>
           </div>
           <p className="m-0">
-            서비스는 주민등록번호, 여권번호, 계좌번호, 신용카드 번호를 직접 수집하지 않습니다. Pi
-            결제는 Pi Network가 처리하며, 서비스는 결제 성공 여부와 금액만 전달받습니다.
+            {IS_PLAYSTORE ? (
+              <>
+                서비스는 주민등록번호, 여권번호, 계좌번호, 신용카드 번호를 직접 수집하지 않습니다.
+                Google Play 결제는 Google이 처리하며, 서비스는 구매 확인 정보(상품 ID·구매 토큰·결제
+                상태)만 전달받습니다.
+              </>
+            ) : (
+              <>
+                서비스는 주민등록번호, 여권번호, 계좌번호, 신용카드 번호를 직접 수집하지 않습니다. Pi
+                결제는 Pi Network가 처리하며, 서비스는 결제 성공 여부와 금액만 전달받습니다.
+              </>
+            )}
           </p>
         </Section>
 
@@ -174,10 +221,18 @@ export default function PrivacyPage() {
           <ul className="m-0 pl-5 space-y-1.5 list-disc">
             <li>타로 카드 뽑기, 사주·오늘의 운세, 궁합, 꿈해몽 결과 제공</li>
             <li>포인트·프리미엄·행운번호 등 앱 내 혜택 제공과 중복 이용 방지</li>
-            <li>Pi 로그인 사용자와 기기 간 이용 상태 연결, 닉네임 중복 확인</li>
+            <li>
+              {IS_PLAYSTORE
+                ? '기기 간 포인트·프리미엄 이용 상태 동기화, 닉네임 중복 확인'
+                : 'Pi 로그인 사용자와 기기 간 이용 상태 연결, 닉네임 중복 확인'}
+            </li>
             <li>커뮤니티 게시글·댓글 운영과 건전한 이용 환경 유지(비속어·광고성 글 제한)</li>
             <li>방문 통계와 서비스 개선을 위한 이용 기록 분석(개인을 식별하지 않는 형태 우선)</li>
-            <li>광고 게재 및 광고 성과 측정(Google 애드센스 등 제3자 광고 사업자)</li>
+            <li>
+              {IS_PLAYSTORE
+                ? '광고 게재 및 광고 성과 측정(Google AdMob 등 제3자 광고 사업자)'
+                : '광고 게재 및 광고 성과 측정(Google 애드센스 등 제3자 광고 사업자)'}
+            </li>
             <li>문의·신고 응대와 분쟁 처리, 법령상 의무 이행</li>
           </ul>
           <p className="m-0">
@@ -225,7 +280,11 @@ export default function PrivacyPage() {
           </p>
           <ul className="m-0 pl-5 space-y-1.5 list-disc">
             <li>이용자가 사전에 동의한 경우(예: 커뮤니티에 닉네임과 글이 공개되는 것)</li>
-            <li>Pi 결제 처리 과정에서 Pi Network에 결제 식별자와 상품 정보가 전달되는 경우</li>
+            <li>
+              {IS_PLAYSTORE
+                ? 'Google Play 결제 처리 과정에서 Google에 구매 토큰과 상품 정보가 전달되는 경우'
+                : 'Pi 결제 처리 과정에서 Pi Network에 결제 식별자와 상품 정보가 전달되는 경우'}
+            </li>
             <li>법령에 따라 수사기관이 적법한 절차로 요구하는 경우</li>
           </ul>
           <p className="m-0">
@@ -268,19 +327,23 @@ export default function PrivacyPage() {
                     Google LLC
                   </td>
                   <td className="border-b border-purple-100 py-2 pr-2 leading-relaxed">
-                    애드센스 광고 게재, 광고 성과 측정, 접속 통계
+                    {IS_PLAYSTORE
+                      ? 'Google Play 인앱 결제 처리, AdMob 광고 게재, 광고 성과 측정, 접속 통계'
+                      : '애드센스 광고 게재, 광고 성과 측정, 접속 통계'}
                   </td>
                   <td className="border-b border-purple-100 py-2">미국</td>
                 </tr>
-                <tr className="align-top">
-                  <td className="border-b border-purple-100 py-2 pr-2 font-semibold text-[#4c1d95]">
-                    Pi Network (SocialChain Inc.)
-                  </td>
-                  <td className="border-b border-purple-100 py-2 pr-2 leading-relaxed">
-                    Pi 로그인 인증과 Pi 결제 처리
-                  </td>
-                  <td className="border-b border-purple-100 py-2">미국</td>
-                </tr>
+                {!IS_PLAYSTORE && (
+                  <tr className="align-top">
+                    <td className="border-b border-purple-100 py-2 pr-2 font-semibold text-[#4c1d95]">
+                      Pi Network (SocialChain Inc.)
+                    </td>
+                    <td className="border-b border-purple-100 py-2 pr-2 leading-relaxed">
+                      Pi 로그인 인증과 Pi 결제 처리
+                    </td>
+                    <td className="border-b border-purple-100 py-2">미국</td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -290,18 +353,37 @@ export default function PrivacyPage() {
           </p>
         </Section>
 
-        <Section id="cookies" title="6. 쿠키 및 제3자 광고(Google 애드센스)">
+        <Section
+          id="cookies"
+          title={
+            IS_PLAYSTORE
+              ? '6. 쿠키 및 제3자 광고(Google AdMob)'
+              : '6. 쿠키 및 제3자 광고(Google 애드센스)'
+          }
+        >
           <p className="m-0">
             서비스는 로그인 상태 유지, 언어 설정, 광고 게재를 위해 쿠키를 사용합니다. 쿠키는 이용자의
             브라우저에 저장되는 작은 텍스트 파일이며, 브라우저 설정에서 언제든지 삭제하거나 차단할 수
             있습니다.
           </p>
-          <p className="m-0 font-semibold text-[#4c1d95]">Google 애드센스와 제3자 광고 사업자</p>
+          <p className="m-0 font-semibold text-[#4c1d95]">
+            {IS_PLAYSTORE ? 'Google AdMob과 제3자 광고 사업자' : 'Google 애드센스와 제3자 광고 사업자'}
+          </p>
           <ul className="m-0 pl-5 space-y-1.5 list-disc">
             <li>
-              서비스는 Google LLC의 애드센스(AdSense)를 통해 광고를 게재합니다. Google을 포함한 제3자
-              광고 사업자는 이용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 표시하기
-              위해 쿠키(예: DoubleClick 쿠키)를 사용할 수 있습니다.
+              {IS_PLAYSTORE ? (
+                <>
+                  서비스는 Google LLC의 AdMob을 통해 앱 안에 광고를 게재합니다. 광고 게재에는 기기
+                  광고 식별자(Android 광고 ID)가 사용될 수 있으며, 맞춤 광고 설정은 Android 설정의
+                  ‘광고’ 메뉴에서 끌 수 있습니다.
+                </>
+              ) : (
+                <>
+                  서비스는 Google LLC의 애드센스(AdSense)를 통해 광고를 게재합니다. Google을 포함한
+                  제3자 광고 사업자는 이용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를
+                  표시하기 위해 쿠키(예: DoubleClick 쿠키)를 사용할 수 있습니다.
+                </>
+              )}
             </li>
             <li>
               Google이 광고 쿠키를 사용함으로써 Google과 파트너는 이용자의 관심사에 맞춘 광고를
@@ -439,10 +521,10 @@ export default function PrivacyPage() {
             </p>
             <ul className="m-0 pl-5 space-y-1.5 list-disc">
               <li>
-                <strong>What we collect:</strong> Pi Network user ID and nickname, in-app points and
-                premium status, optional birth data used for saju readings, community posts, payment
-                records, and automatically collected technical data (IP address, device and browser
-                information, visit logs, cookies and advertising identifiers).
+                <strong>What we collect:</strong>{' '}
+                {IS_PLAYSTORE
+                  ? 'in-app nickname, points and premium status, optional birth data used for saju readings, community posts, Google Play purchase tokens and payment records, and automatically collected technical data (IP address, device and browser information, visit logs, advertising identifiers such as the Android Advertising ID).'
+                  : 'Pi Network user ID and nickname, in-app points and premium status, optional birth data used for saju readings, community posts, payment records, and automatically collected technical data (IP address, device and browser information, visit logs, cookies and advertising identifiers).'}
               </li>
               <li>
                 <strong>Why:</strong> to provide tarot, saju, compatibility and dream readings, to
@@ -454,9 +536,10 @@ export default function PrivacyPage() {
                 3 months; payment records for 5 years as required by Korean law.
               </li>
               <li>
-                <strong>Sharing:</strong> we do not sell personal information. Data is processed by
-                Vercel (hosting), Supabase (database), Google (AdSense advertising) and Pi Network
-                (login and payments), all located in the United States.
+                <strong>Sharing:</strong> we do not sell personal information.{' '}
+                {IS_PLAYSTORE
+                  ? 'Data is processed by Vercel (hosting), Supabase (database) and Google (Play billing and AdMob advertising), all located in the United States.'
+                  : 'Data is processed by Vercel (hosting), Supabase (database), Google (AdSense advertising) and Pi Network (login and payments), all located in the United States.'}
               </li>
               <li>
                 <strong>Cookies and ads:</strong> third-party vendors, including Google, use cookies

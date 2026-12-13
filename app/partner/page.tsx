@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { ArrowLeft, Building2, Mail, Phone, User, MessageSquare, Send, CheckCircle, UserCircle2 } from "lucide-react"
 import Link from "next/link"
 import { useLanguage } from "@/lib/language-context"
+import { IS_PLAYSTORE } from "@/lib/platform"
 
 export default function PartnerPage() {
   const { t } = useLanguage()
@@ -24,7 +25,8 @@ export default function PartnerPage() {
     { key: 'partner.type.appDev', value: '앱 개발/기술 협력' },
     { key: 'partner.type.content', value: '콘텐츠 제휴' },
     { key: 'partner.type.investment', value: '투자 문의' },
-    { key: 'partner.type.piNetwork', value: 'Pi Network 관련' },
+    // Play 스토어 빌드에는 Pi 안내를 두지 않는다.
+    ...(IS_PLAYSTORE ? [] : [{ key: 'partner.type.piNetwork', value: 'Pi Network 관련' }]),
     { key: 'partner.type.other', value: '기타' },
   ]
 
