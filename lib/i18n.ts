@@ -1,14 +1,9 @@
-import { deMessages } from './i18n/packs/de'
-import { idMessages } from './i18n/packs/id'
-import { enMessages } from './i18n/packs/en'
-import { esMessages } from './i18n/packs/es'
-import { frMessages } from './i18n/packs/fr'
-import { hiMessages } from './i18n/packs/hi'
-import { jaMessages } from './i18n/packs/ja'
-import { ptMessages } from './i18n/packs/pt'
-import { thMessages } from './i18n/packs/th'
-import { viMessages } from './i18n/packs/vi'
-import { zhMessages } from './i18n/packs/zh'
+//
+// 언어팩은 **한국어만 정적 import**하고, 나머지 11개는 그 언어를 고를 때
+// `loadLanguagePack()`이 동적 import로 받아 온다. 예전에는 12개 언어팩을 전부
+// 정적 import해서 방문마다 쓰지도 않는 11개 언어 문자열을 내려받았다
+// (2026-12-12 실측: 초기 JS 1.27MB 전송). 첫 화면 번들에서 빠지고,
+// 사용자가 언어를 바꿀 때만 그 언어 파일을 받는다.
 import { getCopyrightBodies } from './i18n/copyright-bodies'
 import { getPagesMisc } from './i18n/pages-misc-i18n'
 import { getPointsShop } from './i18n/points-shop-i18n'
@@ -712,6 +707,29 @@ export const koTranslations: Record<string, string> = {
     'copyright.contactDesc': '저작권 및 라이선스 관련 문의는 copyright@example.com으로 연락주시기 바랍니다.',
 }
 
+type PackedLanguage = Exclude<Language, 'ko'>
+
+/**
+ * 언어별 팩 로더. 각 언어의 `packs/<lang>.ts`(a~d 조각을 합친 것)만 동적 import한다.
+ * 나머지 공용 문구 모듈(copyright-bodies, lucky-i18n …)은 한국어 화면에서도 쓰이므로
+ * 이미 정적 import되어 있고, 여기서는 그 언어 인자로 다시 호출하기만 한다.
+ * (Turbopack/webpack은 `import('./i18n/packs/en')` 같은 정적 문자열 경로를 각각
+ *  별도 청크로 만들어 준다.)
+ */
+const PACK_LOADERS: Record<PackedLanguage, () => Promise<Record<string, string>>> = {
+  en: () => import('./i18n/packs/en').then((m) => m.enMessages),
+  ja: () => import('./i18n/packs/ja').then((m) => m.jaMessages),
+  zh: () => import('./i18n/packs/zh').then((m) => m.zhMessages),
+  es: () => import('./i18n/packs/es').then((m) => m.esMessages),
+  fr: () => import('./i18n/packs/fr').then((m) => m.frMessages),
+  de: () => import('./i18n/packs/de').then((m) => m.deMessages),
+  pt: () => import('./i18n/packs/pt').then((m) => m.ptMessages),
+  hi: () => import('./i18n/packs/hi').then((m) => m.hiMessages),
+  vi: () => import('./i18n/packs/vi').then((m) => m.viMessages),
+  th: () => import('./i18n/packs/th').then((m) => m.thMessages),
+  id: () => import('./i18n/packs/id').then((m) => m.idMessages),
+}
+
 function buildLangPack(language: Language, pack: Record<string, string>): Record<string, string> {
   return {
     ...koTranslations,
@@ -729,6 +747,13 @@ function buildLangPack(language: Language, pack: Record<string, string>): Record
   }
 }
 
+/**
+ * 언어별 문구 사전.
+ * - `ko`는 모듈 로드 시점에 완성된다(서버 렌더·첫 화면이 항상 한국어로 나온다).
+ * - 나머지 언어는 **빈 객체로 시작**하고, `loadLanguagePack(lang)`이 끝나면 채워진다.
+ *   아직 비어 있는 동안 `t()`는 resolveTranslation이 한국어로 대신 답하므로
+ *   키 문자열(`privacy.title` 같은 것)이 화면에 새지 않는다.
+ */
 export const translations: Record<Language, Record<string, string>> = {
   ko: {
     ...koTranslations,
@@ -743,17 +768,57 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getDeepReadingMessages('ko'),
     ...getTarotPeriodMessages('ko'),
   },
-  en: buildLangPack('en', enMessages),
-  ja: buildLangPack('ja', jaMessages),
-  zh: buildLangPack('zh', zhMessages),
-  es: buildLangPack('es', esMessages),
-  fr: buildLangPack('fr', frMessages),
-  de: buildLangPack('de', deMessages),
-  pt: buildLangPack('pt', ptMessages),
-  hi: buildLangPack('hi', hiMessages),
-  vi: buildLangPack('vi', viMessages),
-  th: buildLangPack('th', thMessages),
-  id: buildLangPack('id', idMessages),
+  en: {},
+  ja: {},
+  zh: {},
+  es: {},
+  fr: {},
+  de: {},
+  pt: {},
+  hi: {},
+  vi: {},
+  th: {},
+  id: {},
+}
+
+const loadedLanguages = new Set<Language>(['ko'])
+const loadingLanguages = new Map<Language, Promise<void>>()
+
+/** 이 언어의 문구 사전이 이미 메모리에 올라왔는가. */
+export function isLanguagePackLoaded(language: Language): boolean {
+  return loadedLanguages.has(language)
+}
+
+/**
+ * 언어팩을 한 번만 받아 `translations[language]`를 채운다.
+ * 같은 언어를 동시에 여러 곳에서 요청해도 네트워크 요청은 한 번이다.
+ * 실패해도 앱을 막지 않는다 — 그때는 한국어 문구로 계속 동작한다.
+ */
+export function loadLanguagePack(language: Language): Promise<void> {
+  if (loadedLanguages.has(language)) return Promise.resolve()
+  const existing = loadingLanguages.get(language)
+  if (existing) return existing
+
+  const loader = PACK_LOADERS[language as PackedLanguage]
+  if (!loader) {
+    loadedLanguages.add(language)
+    return Promise.resolve()
+  }
+
+  const task = loader()
+    .then((pack) => {
+      translations[language] = buildLangPack(language, pack)
+      loadedLanguages.add(language)
+    })
+    .catch((err) => {
+      console.error('[i18n] language pack load failed', language, err)
+    })
+    .finally(() => {
+      loadingLanguages.delete(language)
+    })
+
+  loadingLanguages.set(language, task)
+  return task
 }
 
 /** UI strings: localized pack (≠ ko) → language misc → English → key. */

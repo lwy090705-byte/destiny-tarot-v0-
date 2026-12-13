@@ -1,23 +1,11 @@
 import type { Language } from '@/lib/i18n'
 import type {
   GuideEditorialContent,
-  HomeEditorialContent,
   TarotGuideEditorialContent,
 } from './types'
 
-import { homeEditorialKo } from './home/ko'
-import { homeEditorialEn } from './home/en'
-import { homeEditorialJa } from './home/ja'
-import { homeEditorialZh } from './home/zh'
-import { homeEditorialEs } from './home/es'
-import { homeEditorialFr } from './home/fr'
-import { homeEditorialDe } from './home/de'
-import { homeEditorialPt } from './home/pt'
-import { homeEditorialHi } from './home/hi'
-import { homeEditorialVi } from './home/vi'
-import { homeEditorialTh } from './home/th'
-import { homeEditorialId } from './home/id'
-
+// 가이드(/guide)와 타로 카드 사전(/tarot-guide)은 홈과 다른 화면이다.
+// 홈 첫 화면 번들에 이 문구들이 실리지 않도록 섹션별 모듈로 나누어 두었다.
 import { guideEditorialKo } from './guide/ko'
 import { guideEditorialEn } from './guide/en'
 import { guideEditorialJa } from './guide/ja'
@@ -50,22 +38,6 @@ export type {
   TarotGuideEditorialContent,
 } from './types'
 
-/** Editorial content keyed by language. Korean is the SSR/default rendering. */
-export const homeEditorial: Record<Language, HomeEditorialContent> = {
-  ko: homeEditorialKo,
-  en: homeEditorialEn,
-  ja: homeEditorialJa,
-  zh: homeEditorialZh,
-  es: homeEditorialEs,
-  fr: homeEditorialFr,
-  de: homeEditorialDe,
-  pt: homeEditorialPt,
-  hi: homeEditorialHi,
-  vi: homeEditorialVi,
-  th: homeEditorialTh,
-  id: homeEditorialId,
-}
-
 export const guideEditorial: Record<Language, GuideEditorialContent> = {
   ko: guideEditorialKo,
   en: guideEditorialEn,
@@ -95,3 +67,10 @@ export const tarotGuideEditorial: Record<Language, TarotGuideEditorialContent> =
   th: tarotGuideEditorialTh,
   id: tarotGuideEditorialId,
 }
+
+/**
+ * 홈 안내글은 `./home`으로 옮겼다(비한국어는 동적 import).
+ * 예전 경로로 import하던 곳이 있으면 이 재수출을 쓰면 되지만,
+ * 그렇게 하면 홈 번들에 다시 실리므로 홈 화면에서는 `./home`을 직접 import한다.
+ */
+export { homeEditorial, loadHomeEditorial, isHomeEditorialLoaded } from './home'

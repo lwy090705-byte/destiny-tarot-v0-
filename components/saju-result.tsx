@@ -2,7 +2,8 @@
 
 import type { SajuResult as SajuResultType } from "@/lib/types"
 import type { Language } from "@/lib/i18n"
-import { translations } from "@/lib/i18n"
+import { translations, koTranslations } from "@/lib/i18n"
+import { resolveTranslation } from "@/lib/i18n/resolve-translation"
 
 interface SajuResultProps {
   result: SajuResultType
@@ -10,7 +11,7 @@ interface SajuResultProps {
 }
 
 export function SajuResult({ result, language }: SajuResultProps) {
-  const t = (key: string) => translations[language][key] || key
+  const t = (key: string) => resolveTranslation(language, translations[language], koTranslations, key)
 
   return (
     <div className="bg-white rounded-2xl p-4 shadow-sm border-l-4 border-purple-400">

@@ -5,20 +5,60 @@
 
 import { useState, useEffect, useRef, useCallback } from "react"
 import type { ReactNode } from "react"
+import dynamic from "next/dynamic"
 import { Header } from "@/components/header"
 import { ProfileManager } from "@/components/profile-manager"
 import { CategoryTabs } from "@/components/category-tabs"
-import { MyungliSection } from "@/components/myungli-section"
-import { DailyFortuneSection } from "@/components/daily-fortune"
 import { FortuneViewToggle, type FortuneView } from "@/components/fortune-view-toggle"
 import { NewYear2027Banner } from "@/components/new-year-2027-banner"
-import { TarotSection } from "@/components/tarot-section"
-import { CompatibilitySection } from "@/components/compatibility-section"
-import { MbtiSection } from "@/components/mbti-section"
-import { DreamSection } from "@/components/dream-section"
+
+/**
+ * 카테고리별 계산 화면은 **누른 뒤에** 받는다(코드 스플리팅).
+ *
+ * 예전에는 사주·오늘의 운세·타로·궁합·MBTI·꿈해몽·행운번호 7개 섹션을 전부 정적
+ * import해서, 방문자가 하나도 열지 않아도 그 코드와 문장 데이터를 모두 내려받았다
+ * (2026-12-12 실측: 홈 초기 JS 1.27MB 전송). 이제 첫 화면은 헤더·카테고리·안내글만
+ * 받고, 실제 계산 화면은 그 카테고리를 고를 때 해당 청크만 받는다.
+ * 한국어 문장 데이터는 섹션 모듈 안에 있으므로 함께 지연된다.
+ */
+function SectionLoading() {
+  return (
+    <div className="py-10 text-center text-[12px] text-[#c4b5e8]" role="status" aria-live="polite">
+      <span className="inline-block animate-pulse">불러오는 중…</span>
+    </div>
+  )
+}
+
+const MyungliSection = dynamic(
+  () => import("@/components/myungli-section").then((m) => m.MyungliSection),
+  { ssr: false, loading: SectionLoading },
+)
+const DailyFortuneSection = dynamic(
+  () => import("@/components/daily-fortune").then((m) => m.DailyFortuneSection),
+  { ssr: false, loading: SectionLoading },
+)
+const TarotSection = dynamic(
+  () => import("@/components/tarot-section").then((m) => m.TarotSection),
+  { ssr: false, loading: SectionLoading },
+)
+const CompatibilitySection = dynamic(
+  () => import("@/components/compatibility-section").then((m) => m.CompatibilitySection),
+  { ssr: false, loading: SectionLoading },
+)
+const MbtiSection = dynamic(
+  () => import("@/components/mbti-section").then((m) => m.MbtiSection),
+  { ssr: false, loading: SectionLoading },
+)
+const DreamSection = dynamic(
+  () => import("@/components/dream-section").then((m) => m.DreamSection),
+  { ssr: false, loading: SectionLoading },
+)
 // 『이번 주 행운번호』 3D 추첨기 — 8위 App Studio 앱과 같은 위젯.
 // 입구는 카테고리 카드 위 전체 너비 배너이고, 누르면 카테고리 영역에 화면이 열린다.
-import { LuckyLottoSection } from "@/components/lucky-lotto-section"
+const LuckyLottoSection = dynamic(
+  () => import("@/components/lucky-lotto-section").then((m) => m.LuckyLottoSection),
+  { ssr: false, loading: SectionLoading },
+)
 import { BottomNav } from "@/components/bottom-nav"
 import { CosmicBackground } from "@/components/cosmic-background"
 import { ErrorBoundary } from "@/components/error-boundary"

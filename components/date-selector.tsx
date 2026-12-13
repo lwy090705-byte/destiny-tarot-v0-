@@ -10,7 +10,8 @@ import {
 } from "@/components/ui/select"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import type { Language } from "@/lib/i18n"
-import { translations } from "@/lib/i18n"
+import { translations, koTranslations } from "@/lib/i18n"
+import { resolveTranslation } from "@/lib/i18n/resolve-translation"
 
 interface DateSelectorProps {
   year: number
@@ -41,7 +42,7 @@ export function DateSelector({
   onCalendarTypeChange,
   language
 }: DateSelectorProps) {
-  const t = (key: string) => translations[language][key] || key
+  const t = (key: string) => resolveTranslation(language, translations[language], koTranslations, key)
   
   const currentYear = new Date().getFullYear()
   const years = Array.from({ length: 100 }, (_, i) => currentYear - i)

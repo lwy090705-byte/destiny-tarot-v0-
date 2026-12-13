@@ -3,7 +3,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react"
 import { usePathname } from "next/navigation"
 import type { Language } from "@/lib/i18n"
-import { ALL_LANGUAGES, translations, koTranslations } from "@/lib/i18n"
+import { ALL_LANGUAGES, translations, koTranslations, loadLanguagePack } from "@/lib/i18n"
 import { resolveTranslation } from "@/lib/i18n/resolve-translation"
 import {
   injectLanguageTypographyStyles,
@@ -106,6 +106,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
+    let cancelled = false
     setIsMounted(true)
     const onboardingDone = migrateLanguageOnboardingIfReturningUser()
     const fromQuery = readLanguageFromQuery()
@@ -120,16 +121,36 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
 
     setHasCompletedLanguageOnboarding(onboardingDone || Boolean(fromQuery))
-    setLanguageState(langToUse)
-    applyLanguageStyles(langToUse)
+
+    // 한국어는 이미 메모리에 있다. 다른 언어는 그 언어팩(동적 import)을 받은 뒤에
+    // 적용해서, 잠깐 한국어가 보였다가 바뀌는 대신 처음부터 그 언어로 그린다.
+    if (langToUse === 'ko') {
+      setLanguageState('ko')
+      applyLanguageStyles('ko')
+      return
+    }
+    void loadLanguagePack(langToUse).then(() => {
+      if (cancelled) return
+      setLanguageState(langToUse)
+      applyLanguageStyles(langToUse)
+    })
+    return () => {
+      cancelled = true
+    }
   }, [applyLanguageStyles])
 
   useEffect(() => {
     if (!isMounted || !hasCompletedLanguageOnboarding) return
     const saved = readSavedLanguage()
-    if (saved) {
+    if (!saved) return
+    let cancelled = false
+    void loadLanguagePack(saved).then(() => {
+      if (cancelled) return
       setLanguageState(saved)
       applyLanguageStyles(saved)
+    })
+    return () => {
+      cancelled = true
     }
   }, [pathname, isMounted, hasCompletedLanguageOnboarding, applyLanguageStyles])
 
@@ -139,18 +160,28 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
   }, [language, isMounted, applyLanguageStyles])
 
-  const setLanguage = (lang: Language) => {
-    setLanguageState(lang)
+  /** 언어팩을 준비한 뒤 언어를 바꾼다(한국어는 준비돼 있어 즉시 바뀐다). */
+  const applyLanguage = (lang: Language) => {
     localStorage.setItem('language', lang)
-    applyLanguageStyles(lang)
+    if (lang === 'ko') {
+      setLanguageState(lang)
+      applyLanguageStyles(lang)
+      return
+    }
+    void loadLanguagePack(lang).then(() => {
+      setLanguageState(lang)
+      applyLanguageStyles(lang)
+    })
+  }
+
+  const setLanguage = (lang: Language) => {
+    applyLanguage(lang)
   }
 
   const completeLanguageOnboarding = (lang: Language) => {
-    setLanguageState(lang)
-    localStorage.setItem('language', lang)
     markLanguageOnboardingComplete()
     setHasCompletedLanguageOnboarding(true)
-    applyLanguageStyles(lang)
+    applyLanguage(lang)
   }
 
   const t = (key: string): string => {

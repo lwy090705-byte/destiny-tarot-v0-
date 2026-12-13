@@ -1,7 +1,8 @@
 "use client"
 
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { homeEditorial } from '@/lib/i18n/editorial'
+import { homeEditorial, loadHomeEditorial } from '@/lib/i18n/editorial/home'
 import { EDITORIAL_CARD_STYLE as CARD_STYLE } from '@/lib/editorial-styles'
 import { useEditorialLanguage } from '@/lib/use-editorial-language'
 
@@ -12,6 +13,21 @@ import { useEditorialLanguage } from '@/lib/use-editorial-language'
  */
 export function HomeEditorialSection() {
   const language = useEditorialLanguage()
+  const [, bumpContent] = useState(0)
+
+  // 한국어는 첫 HTML에 그대로 실려 있고, 다른 언어는 그 언어를 고른 뒤
+  // 동적 import로 받아 온다. 받고 나면 다시 그려 그 언어 본문으로 바뀐다.
+  useEffect(() => {
+    if (language === 'ko') return
+    let cancelled = false
+    void loadHomeEditorial(language).then(() => {
+      if (!cancelled) bumpContent((n) => n + 1)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [language])
+
   const content = homeEditorial[language]
 
   return (
