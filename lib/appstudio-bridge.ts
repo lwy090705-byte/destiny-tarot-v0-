@@ -45,6 +45,41 @@ export function isAppStudioEntry(search?: string): boolean {
   return params.get('from') === APPSTUDIO_FROM || params.get('app') === APPSTUDIO_FROM
 }
 
+/**
+ * 8위 앱이 **초경량 셸**(v21)인가 — `?shell=1`.
+ *
+ * 2026-12-13: 8위 앱은 본진을 여는 껍데기만 남겼다. 그 상태에서는 본진이 곧 앱이라서
+ * 결제 후 '앱으로 돌아가기'가 앱 주소(`destinytarot7161.pinet.com`)로 가면 방금 보던
+ * 화면을 다시 여는 꼬리표가 된다(셸 → 본진 → 셸 → 본진). 그래서 셸 흐름에서는 앱 복귀를
+ * **본진 홈**으로 바꾼다.
+ *
+ * 표식은 처음 주소의 쿼리로 들어오고, 화면 이동(client navigation) 때 쿼리가 사라질 수
+ * 있으므로 sessionStorage에도 남겨 둔다(같은 탭에서 이어지는 흐름만 해당).
+ */
+export const SHELL_ENTRY_FLAG = 'appstudio-shell-v1'
+
+export function isShellEntry(search?: string): boolean {
+  const params = searchFrom(search)
+  if (params.get('shell') === '1') {
+    if (typeof window !== 'undefined') {
+      try {
+        window.sessionStorage.setItem(SHELL_ENTRY_FLAG, '1')
+      } catch {
+        /* storage blocked — 쿼리만으로 판단한다 */
+      }
+    }
+    return true
+  }
+  if (typeof window !== 'undefined') {
+    try {
+      return window.sessionStorage.getItem(SHELL_ENTRY_FLAG) === '1'
+    } catch {
+      return false
+    }
+  }
+  return false
+}
+
 /** 8위 앱이 함께 넘겨 준 앱 닉네임(`?nick=`). 없으면 빈 문자열. */
 export function readAppStudioNick(search?: string): string {
   const params = searchFrom(search)
@@ -58,8 +93,11 @@ export type AppStudioReturnOptions = {
   paid?: boolean
 }
 
-/** 앱으로 돌아갈 주소. */
+/** 앱으로 돌아갈 주소. 셸 앱에서는 본진 홈(=`/`)이다. */
 export function appStudioReturnUrl(options: AppStudioReturnOptions = {}): string {
+  // 셸 앱: 본진이 곧 앱이므로 앱 주소로 되돌리지 않는다(같은 화면을 두 번 여는 일 방지).
+  if (isShellEntry()) return '/'
+
   const params = new URLSearchParams()
   params.set('from', APPSTUDIO_FROM)
   if (options.paid) {

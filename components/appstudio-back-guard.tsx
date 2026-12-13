@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { appStudioReturnUrl, readAppStudioNick } from '@/lib/appstudio-bridge'
+import { appStudioReturnUrl, isShellEntry, readAppStudioNick } from '@/lib/appstudio-bridge'
 
 /**
  * 8위 앱에서 넘어온 결제 화면의 **시스템 뒤로가기**를 앱 복귀로 바꾼다.
@@ -22,6 +22,9 @@ export function AppStudioBackGuard() {
     const params = new URLSearchParams(window.location.search)
     const fromApp = params.get('from') === 'appstudio' || params.get('app') === 'appstudio'
     if (!fromApp) return
+    // 셸 앱(v21)에서는 본진이 곧 앱이다. 뒤로가기를 앱 주소로 바꾸면 같은 화면을
+    // 다시 여는 꼬리표가 되므로 가드를 걸지 않고 브라우저 기본 동작에 맡긴다.
+    if (isShellEntry()) return
 
     const nick = readAppStudioNick()
     const here = window.location.href
