@@ -104,8 +104,11 @@ export async function POST(request: NextRequest) {
       if (!code) return sharedError(400, 'Invalid referral code', 'BAD_CODE')
       if (!nickname) return sharedError(400, 'nickname is required')
 
+      // Production referral_codes has referral_code / nickname / created_at
+      // (no updated_at — see supabase/setup-test-db.sql vs the live table), so the
+      // upsert only touches the two mapping columns and lets defaults apply.
       const { error } = await admin.from('referral_codes').upsert(
-        { referral_code: code, nickname, updated_at: new Date().toISOString() },
+        { referral_code: code, nickname },
         { onConflict: 'referral_code' }
       )
       if (error) {
