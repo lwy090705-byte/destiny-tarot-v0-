@@ -111,17 +111,56 @@ for (const t of ['achievements', 'notifications']) {
   else pass('get_visitor_stats', JSON.stringify(data))
 }
 
-// community counter RPC still callable
+// community like-counter RPC is service-role only (anon table writes are locked)
 {
   const { error } = await sb.rpc('increment_community_post_likes', {
     p_post_id: '00000000-0000-0000-0000-000000000000',
   })
-  if (error?.message?.includes('post not found') || error?.code === 'P0001') {
-    pass('increment_community_post_likes', 'reachable')
+  if (error?.code === '42501' || /permission denied/i.test(error?.message ?? '')) {
+    pass('increment_community_post_likes', 'anon denied (service_role only)')
   } else if (!error) {
-    pass('increment_community_post_likes', 'unexpected ok')
+    fail('increment_community_post_likes', 'anon could increment — RLS lock missing')
   } else {
     fail('increment_community_post_likes', error.message)
+  }
+}
+
+// anon direct writes to the community tables must be denied
+// See: supabase/community_rls_lock.sql
+{
+  const zero = '00000000-0000-0000-0000-000000000000'
+  const probes = [
+    [
+      'community_posts UPDATE',
+      () => sb.from('community_posts').update({ likes: 0 }).eq('id', zero),
+    ],
+    [
+      'community_post_likes DELETE',
+      () => sb.from('community_post_likes').delete().eq('id', zero),
+    ],
+    [
+      'community_post_likes INSERT',
+      () =>
+        sb
+          .from('community_post_likes')
+          .insert({ post_id: zero, user_code: 'ZZRLSCHK', nickname: 'rlschk' }),
+    ],
+  ]
+
+  for (const [name, run] of probes) {
+    const { error } = await run()
+    if (
+      error?.code === '42501' ||
+      /permission denied|row-level security/i.test(error?.message ?? '')
+    ) {
+      pass(name, 'anon denied')
+    } else if (error) {
+      fail(name, error.message)
+    } else {
+      // lock missing: remove the probe row so the run leaves no residue
+      await sb.from('community_post_likes').delete().eq('user_code', 'ZZRLSCHK')
+      fail(name, 'anon write succeeded — RLS lock missing')
+    }
   }
 }
 
