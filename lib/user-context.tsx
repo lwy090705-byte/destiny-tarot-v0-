@@ -29,6 +29,7 @@ import { clearAuthorMetaCache } from '@/lib/supabase-profile-level-titles'
 import { isMasterNickname } from '@/lib/master-role'
 import { ensureMasterProfileFields } from '@/lib/supabase-profile-master'
 import { usePiAuth } from '@/lib/pi-auth-context'
+import { IS_PLAYSTORE } from '@/lib/platform'
 
 const STORAGE_KEY = 'fortune-app-user'
 
@@ -236,10 +237,13 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
       await ensureMasterProfileFields(trimmed)
     }
 
-    // Bind Pi session uid → this nickname when already signed in
-    void import('@/lib/link-pi-client').then(({ linkPiToAppNickname }) =>
-      linkPiToAppNickname(trimmed)
-    )
+    // Bind Pi session uid → this nickname when already signed in.
+    // Play 스토어 빌드에는 Pi 세션이 없으니 부르지 않는다(503 요청·콘솔 오류 방지).
+    if (!IS_PLAYSTORE) {
+      void import('@/lib/link-pi-client').then(({ linkPiToAppNickname }) =>
+        linkPiToAppNickname(trimmed)
+      )
+    }
 
     return null
   }

@@ -17,6 +17,13 @@ NEXT_PUBLIC_PLATFORM=playstore
 npm run build   # = next build
 ```
 
+> 메모리·스레드가 작은 검수 환경(4GB/스레드 256)에서는 아래처럼 낮춰 빌드한다.
+> ```bash
+> NODE_OPTIONS="--max-old-space-size=2048 --max-semi-space-size=32" \
+> RAYON_NUM_THREADS=1 TOKIO_WORKER_THREADS=1 UV_THREADPOOL_SIZE=2 \
+> NEXT_PUBLIC_PLATFORM=playstore npm run build
+> ```
+
 | 환경변수 | 값 | 설명 |
 |---|---|---|
 | `NEXT_PUBLIC_PLATFORM` | `playstore` | 이 값이 없거나 `pi`면 기존 Pi 빌드 그대로 |
