@@ -8,7 +8,11 @@ export type ReferrerIdentity = {
   pointsKey: string
 }
 
-/** Save nickname ↔ referral code on profiles (and referral_codes fallback). */
+/**
+ * Save nickname ↔ referral code on profiles.
+ * `profiles` is locked for anon writes, so this goes through
+ * POST /api/shared/profile (action=mapping) — see supabase/all_tables_rls_lock.sql.
+ */
 export async function upsertProfileReferralMapping(
   nickname: string,
   referralCode: string
@@ -18,31 +22,18 @@ export async function upsertProfileReferralMapping(
   if (!nick || !code) return
 
   try {
-    const { data: updated, error: updateError } = await supabase
-      .from('profiles')
-      .update({ referral_code: code, user_code: code })
-      .eq('nickname', nick)
-      .select('nickname')
-
-    if (!updateError && (updated?.length ?? 0) > 0) {
-      console.log('[profiles] referral mapping update success', { nickname: nick, code })
-      return
-    }
-
-    const { error: insertError } = await supabase.from('profiles').insert({
-      nickname: nick,
-      birthdate: null,
-      gender: null,
-      referral_code: code,
-      user_code: code,
+    const res = await fetch('/api/shared/profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'mapping', nickname: nick, referralCode: code }),
     })
 
-    if (insertError) {
-      console.warn('[profiles] referral mapping insert failed', insertError)
+    if (!res.ok) {
+      console.warn('[profiles] referral mapping API failed', res.status, { nickname: nick })
       return
     }
 
-    console.log('[profiles] referral mapping insert success', { nickname: nick, code })
+    console.log('[profiles] referral mapping success (api)', { nickname: nick, code })
   } catch (err) {
     console.warn('[profiles] referral mapping error', err)
   }

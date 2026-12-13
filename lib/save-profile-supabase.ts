@@ -1,5 +1,4 @@
-import { supabase } from '@/lib/supabase'
-import { isMasterNickname, MASTER_LEVEL_TITLE, MASTER_ROLE } from '@/lib/master-role'
+import { isMasterNickname } from '@/lib/master-role'
 import type { UserProfile } from '@/lib/types'
 
 export type ProfileSupabaseInsert = {
@@ -20,29 +19,38 @@ export function userProfileToSupabaseRow(
   }
 }
 
-/** Inserts a row into `profiles` (nickname, birthdate, gender). Never throws. */
+/**
+ * Saves a first-time `profiles` row through the service-role API
+ * (POST /api/shared/profile). `profiles` is locked for anon writes — see
+ * supabase/all_tables_rls_lock.sql. Never throws.
+ */
 export async function insertProfileToSupabase(
   row: ProfileSupabaseInsert
 ): Promise<void> {
-  try {
-    const nick = row.nickname.trim()
-    const masterPayload = isMasterNickname(nick)
-      ? { role: MASTER_ROLE, is_master: true, level_title: MASTER_LEVEL_TITLE, total_points: 0 }
-      : {}
+  const nick = row.nickname.trim()
+  if (!nick) return
 
-    const { data, error } = await supabase.from('profiles').insert({
-      nickname: nick,
-      birthdate: row.birthdate,
-      gender: row.gender,
-      ...masterPayload,
+  try {
+    const res = await fetch('/api/shared/profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'save',
+        nickname: nick,
+        birthdate: row.birthdate,
+        gender: row.gender,
+      }),
     })
 
-    if (error) {
-      console.log('[profiles] insert failed', error)
+    if (!res.ok) {
+      console.log('[profiles] insert failed', res.status)
       return
     }
 
-    console.log('[profiles] insert success', data)
+    console.log('[profiles] insert success (api)', {
+      nickname: nick,
+      master: isMasterNickname(nick),
+    })
   } catch (err) {
     console.log('[profiles] insert error', err)
   }

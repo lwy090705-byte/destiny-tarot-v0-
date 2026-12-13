@@ -130,24 +130,39 @@ export async function referrerRewardAlreadyPaid(
   }
 }
 
-/** Inserts a points ledger row. Never throws. */
+/**
+ * Inserts a points ledger row through POST /api/shared/points/ledger.
+ * `points` is locked for anon writes — see supabase/all_tables_rls_lock.sql.
+ * Never throws.
+ */
 export async function insertPointTransaction(row: PointInsert): Promise<boolean> {
   try {
     const nick = row.nickname.trim()
-    const { data, error } = await supabase.from('points').insert({
-      nickname: nick,
-      point_type: row.point_type,
-      amount: row.amount,
-      description: row.description,
+    const res = await fetch('/api/shared/points/ledger', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nickname: nick,
+        pointType: row.point_type,
+        amount: row.amount,
+        description: row.description,
+      }),
     })
 
-    if (error) {
-      console.error('[points] insert failed', error)
+    if (!res.ok) {
+      let detail = ''
+      try {
+        const payload = (await res.json()) as { code?: string }
+        detail = payload.code ?? ''
+      } catch {
+        /* ignore */
+      }
+      console.error('[points] insert failed', res.status, detail)
       return false
     }
 
     invalidatePointsTotalCache(nick)
-    console.log('[points] insert success', data)
+    console.log('[points] insert success (api)', { nickname: nick, amount: row.amount })
     return true
   } catch (err) {
     console.error('[points] insert error', err)

@@ -1,6 +1,9 @@
 import { supabase } from '@/lib/supabase'
 
-/** Upsert referral code → nickname (required for cross-device referrer +30P). */
+/**
+ * Upsert referral code → nickname (required for cross-device referrer +30P).
+ * `referral_codes` is locked for anon writes — POST /api/shared/referrals (action=code).
+ */
 export async function upsertReferralCodeMapping(
   referralCode: string,
   nickname: string
@@ -10,17 +13,18 @@ export async function upsertReferralCodeMapping(
   if (!code || !nick) return
 
   try {
-    const { data, error } = await supabase.from('referral_codes').upsert(
-      { referral_code: code, nickname: nick, updated_at: new Date().toISOString() },
-      { onConflict: 'referral_code' }
-    )
+    const res = await fetch('/api/shared/referrals', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'code', referralCode: code, nickname: nick }),
+    })
 
-    if (error) {
-      console.warn('[referral_codes] upsert failed (optional)', error)
+    if (!res.ok) {
+      console.warn('[referral_codes] upsert failed (optional)', res.status)
       return
     }
 
-    console.log('[referral_codes] upsert success', data)
+    console.log('[referral_codes] upsert success (api)', { referral_code: code })
   } catch (err) {
     console.warn('[referral_codes] upsert error (optional)', err)
   }

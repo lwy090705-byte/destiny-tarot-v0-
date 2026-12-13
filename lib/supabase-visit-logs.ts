@@ -158,32 +158,23 @@ export async function recordDailyVisit(params: {
   }
 
   try {
-    const { error: insertError } = await supabase.from('visit_logs').insert({
-      nickname: nick || null,
-      user_code: code || null,
-      visit_date,
+    // `visit_logs` is locked for anon writes (see supabase/all_tables_rls_lock.sql),
+    // so the row is written by POST /api/shared/visit with the service role.
+    const res = await fetch('/api/shared/visit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nickname: nick || null, userCode: code || null }),
     })
 
-    if (insertError) {
-      const duplicate = insertError.code === '23505'
-      if (duplicate) {
-        if (typeof window !== 'undefined') localStorage.setItem(cacheKey, '1')
-        if (isDev) {
-          console.log('[visit_logs] already recorded today (unique)', {
-            visit_date,
-            timezone: KST_TIMEZONE,
-          })
-        }
-        return
-      }
-      logVisitStatsError('insert failed', insertError)
+    if (!res.ok) {
+      logVisitStatsError('insert API failed', res.status)
       return
     }
 
     if (typeof window !== 'undefined') localStorage.setItem(cacheKey, '1')
     invalidateTodayVisitStatsCache()
     if (isDev) {
-      console.log('[visit_logs] insert success', {
+      console.log('[visit_logs] insert success (api)', {
         visit_date,
         timezone: KST_TIMEZONE,
       })

@@ -98,7 +98,12 @@ export async function fetchCommunityCommentsByPostId(
   }
 }
 
-/** Insert a comment. Never throws. */
+/**
+ * Insert a comment through POST /api/shared/community/comments (service_role).
+ * `community_comments` is locked for anon writes (see supabase/all_tables_rls_lock.sql).
+ * The API also bumps community_posts.comments_count, so callers must not.
+ * Never throws.
+ */
 export async function insertCommunityComment(
   row: CommunityCommentInsert
 ): Promise<CommunityCommentRow | null> {
@@ -111,141 +116,33 @@ export async function insertCommunityComment(
   if (!payload.post_id || !payload.content) return null
 
   try {
-    const { data, error } = await supabase
-      .from('community_comments')
-      .insert(payload)
-      .select('id, created_at, post_id, author, content, is_hidden, hidden_by, hidden_at')
-      .single()
+    const res = await fetch('/api/shared/community/comments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        postId: payload.post_id,
+        author: payload.author,
+        content: payload.content,
+      }),
+    })
 
-    if (error) {
-      console.error('[community_comments] insert failed', error)
+    let body: { comment?: Record<string, unknown> } = {}
+    try {
+      body = (await res.json()) as typeof body
+    } catch {
+      /* ignore */
+    }
+
+    if (!res.ok || !body.comment) {
+      console.error('[community_comments] insert API failed', res.status)
       return null
     }
 
-    console.log('[community_comments] insert success', data)
-    return mapRawRow(data as Record<string, unknown>)
+    console.log('[community_comments] insert success (api)', body.comment)
+    return mapRawRow(body.comment)
   } catch (err) {
     console.error('[community_comments] insert error', err)
     return null
-  }
-}
-
-/** Increment community_posts.comments_count by 1 (atomic RPC preferred). Never throws. */
-export async function incrementPostCommentsCount(postId: string): Promise<number | null> {
-  return adjustPostCommentsCount(postId, 1)
-}
-
-/** Decrement community_posts.comments_count by 1 (min 0, atomic RPC preferred). Never throws. */
-export async function decrementPostCommentsCount(postId: string): Promise<number | null> {
-  return adjustPostCommentsCount(postId, -1)
-}
-
-/**
- * Atomically adjust comments_count via RPC (comments_count + delta).
- * Falls back to read-modify-write if migration not applied.
- * Returns the new count, or null on failure.
- */
-export async function adjustPostCommentsCount(
-  postId: string,
-  delta: number
-): Promise<number | null> {
-  const id = postId.trim()
-  if (!id || !Number.isFinite(delta) || delta === 0) return null
-
-  try {
-    const { data, error } = await supabase.rpc('adjust_community_post_comments', {
-      p_post_id: id,
-      p_delta: Math.trunc(delta),
-    })
-
-    if (!error && data != null) {
-      const next = Math.max(0, Number(data) || 0)
-      console.log('[community_posts] comments_count adjusted (rpc)', {
-        post_id: id,
-        delta,
-        comments_count: next,
-      })
-      return next
-    }
-
-    if (error) {
-      console.warn('[community_posts] comments RPC missing/failed — fallback', error.message)
-    }
-
-    const { data: post, error: fetchError } = await supabase
-      .from('community_posts')
-      .select('comments_count')
-      .eq('id', id)
-      .single()
-
-    if (fetchError) {
-      console.error('[community_posts] comments_count read failed', fetchError)
-      return null
-    }
-
-    const nextCount = Math.max(0, (Number(post?.comments_count) || 0) + Math.trunc(delta))
-    const { error: updateError } = await supabase
-      .from('community_posts')
-      .update({ comments_count: nextCount })
-      .eq('id', id)
-
-    if (updateError) {
-      console.error('[community_posts] comments_count update failed', updateError)
-      return null
-    }
-
-    console.log('[community_posts] comments_count adjusted (fallback)', {
-      post_id: id,
-      comments_count: nextCount,
-    })
-    return nextCount
-  } catch (err) {
-    console.error('[community_posts] comments_count adjust error', err)
-    return null
-  }
-}
-
-/** @deprecated Prefer adjustPostCommentsCount — kept for callers that pass an absolute value. */
-export async function setPostCommentsCount(postId: string, count: number): Promise<boolean> {
-  const id = postId.trim()
-  if (!id) return false
-  const next = Math.max(0, Math.floor(count))
-
-  try {
-    const { error } = await supabase
-      .from('community_posts')
-      .update({ comments_count: next })
-      .eq('id', id)
-
-    if (error) {
-      console.error('[community_posts] comments_count set failed', error)
-      return false
-    }
-    return true
-  } catch (err) {
-    console.error('[community_posts] comments_count set error', err)
-    return false
-  }
-}
-
-/** Delete all comments for a post. Never throws. */
-export async function deleteCommentsByPostId(postId: string): Promise<boolean> {
-  const id = postId.trim()
-  if (!id) return false
-
-  try {
-    const { error } = await supabase.from('community_comments').delete().eq('post_id', id)
-
-    if (error) {
-      console.error('[community_comments] delete by post failed', error)
-      return false
-    }
-
-    console.log('[community_comments] delete by post success', { post_id: id })
-    return true
-  } catch (err) {
-    console.error('[community_comments] delete by post error', err)
-    return false
   }
 }
 

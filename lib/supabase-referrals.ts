@@ -52,22 +52,31 @@ export async function referralPairExists(
   }
 }
 
-/** Inserts a referral record. Never throws. */
+/**
+ * Inserts a referral record through POST /api/shared/referrals (action=record).
+ * `referrals` is locked for anon writes — see supabase/all_tables_rls_lock.sql.
+ * Never throws.
+ */
 export async function insertReferralRecord(row: ReferralInsert): Promise<boolean> {
   try {
-    const { data, error } = await supabase.from('referrals').insert({
-      referrer_code: row.referrer_code.trim().toUpperCase(),
-      referred_code: row.referred_code.trim().toUpperCase(),
-      reward_points: row.reward_points,
-      status: row.status,
+    const res = await fetch('/api/shared/referrals', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'record',
+        referrerCode: row.referrer_code.trim().toUpperCase(),
+        referredCode: row.referred_code.trim().toUpperCase(),
+        rewardPoints: row.reward_points,
+        status: row.status,
+      }),
     })
 
-    if (error) {
-      console.error('[referrals] insert failed', error)
+    if (!res.ok) {
+      console.error('[referrals] insert failed', res.status)
       return false
     }
 
-    console.log('[referrals] relationship save success', data)
+    console.log('[referrals] relationship save success (api)')
     return true
   } catch (err) {
     console.error('[referrals] relationship save error', err)

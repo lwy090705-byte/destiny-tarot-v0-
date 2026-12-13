@@ -86,32 +86,29 @@ export async function upsertFortuneResult<T>(params: {
   language: Language
   data: T
 }): Promise<void> {
-  const payload: StoredFortunePayload<T> = {
-    language: params.language,
-    data: params.data,
-  }
-
   writeLocalFortuneResult(params.seedKey, params.language, params.data)
 
   try {
-    const { error } = await supabase.from('fortune_results').upsert(
-      {
-        seed_key: params.seedKey,
-        user_code: params.userCode ?? null,
-        profile_id: params.profileId ?? null,
-        fortune_type: params.fortuneType,
+    const res = await fetch('/api/shared/fortune', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        seedKey: params.seedKey,
+        userCode: params.userCode ?? null,
+        profileId: params.profileId ?? null,
+        fortuneType: params.fortuneType,
         category: params.category ?? null,
-        period_key: params.periodKey ?? null,
-        result: payload,
-      },
-      { onConflict: 'seed_key' }
-    )
+        periodKey: params.periodKey ?? null,
+        language: params.language,
+        data: params.data,
+      }),
+    })
 
-    if (error) {
-      console.error('[fortune_results] upsert failed', params.seedKey, error.message)
+    if (!res.ok) {
+      console.error('[fortune_results] upsert failed', params.seedKey, res.status)
       return
     }
-    console.log('[fortune_results] saved supabase', params.seedKey)
+    console.log('[fortune_results] saved (api)', params.seedKey)
   } catch (e) {
     console.error('[fortune_results] upsert exception', params.seedKey, e)
   }

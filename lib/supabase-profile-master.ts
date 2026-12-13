@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase'
-import { insertPointTransaction } from '@/lib/supabase-points'
+import { piAuthHeaders } from '@/lib/pi-session-client'
 import {
   isMasterNickname,
   MASTER_LEVEL_TITLE,
@@ -83,12 +83,6 @@ export async function ensureMasterProfileFields(nickname: string): Promise<boole
   if (pending) return pending
 
   const promise = (async (): Promise<boolean> => {
-    const payload = {
-      role: MASTER_ROLE,
-      is_master: true,
-      level_title: MASTER_LEVEL_TITLE,
-    }
-
     try {
       const { ok, profile } = await fetchProfileMasterFields(nick)
       if (ok && profile && profileIndicatesMaster(profile) && profile.level_title === MASTER_LEVEL_TITLE) {
@@ -97,33 +91,22 @@ export async function ensureMasterProfileFields(nickname: string): Promise<boole
         return true
       }
 
-      if (ok && profile) {
-        const { error } = await supabase.from('profiles').update(payload).ilike('nickname', nick)
-        if (error) {
-          console.error('[profiles] master ensure update failed', error)
-          return false
-        }
-        masterEnsureDone.add(key)
-        console.log('[profiles] master ensure update success', { nickname: nick })
-        return true
-      }
-
-      // No profile row yet — insert
-      const { error: insertError } = await supabase.from('profiles').insert({
-        nickname: nick,
-        birthdate: null,
-        gender: null,
-        ...payload,
-        total_points: 0,
+      // `profiles` is locked for anon writes — POST /api/shared/profile (action=master)
+      // updates or inserts the row with the service role. The server accepts only
+      // the designated master nickname.
+      const res = await fetch('/api/shared/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'master', nickname: nick }),
       })
 
-      if (insertError) {
-        console.error('[profiles] master ensure insert failed', insertError)
+      if (!res.ok) {
+        console.error('[profiles] master ensure API failed', res.status)
         return false
       }
 
       masterEnsureDone.add(key)
-      console.log('[profiles] master ensure insert success', { nickname: nick })
+      console.log('[profiles] master ensure success (api)', { nickname: nick })
       return true
     } catch (err) {
       console.error('[profiles] master ensure error', err)
@@ -190,18 +173,25 @@ export async function grantMasterPointsToNickname(params: {
   const description =
     params.reason.trim() || '마스터 포인트 지급'
 
-  const ok = await insertPointTransaction({
-    nickname: target,
-    point_type: 'master_grant',
-    amount,
-    description,
-  })
+  // `points` is locked for anon writes and master_grant is never accepted from
+  // the public ledger route — the operator API verifies the Pi session instead.
+  try {
+    const res = await fetch('/api/operator/grant-points', {
+      method: 'POST',
+      credentials: 'include',
+      headers: piAuthHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ targetNickname: target, amount, reason: description }),
+    })
 
-  if (ok) {
-    console.log('[master] point grant success', { target, amount, grantedBy })
-  } else {
-    console.error('[master] point grant failed', { target, amount, grantedBy })
+    if (!res.ok) {
+      console.error('[master] point grant failed', res.status, { target, amount })
+      return false
+    }
+
+    console.log('[master] point grant success (api)', { target, amount, grantedBy })
+    return true
+  } catch (err) {
+    console.error('[master] point grant error', err)
+    return false
   }
-
-  return ok
 }

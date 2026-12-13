@@ -22,8 +22,6 @@ import {
   deleteCommunityComment,
   fetchCommunityCommentsByPostId,
   hideCommunityComment,
-  incrementPostCommentsCount,
-  decrementPostCommentsCount,
   insertCommunityComment,
   mapCommentRowToView,
   type CommunityCommentView,
@@ -562,7 +560,6 @@ export default function CommunityPage() {
       console.log('[community] delete comment success', { commentId })
       setMutateNotice(null)
 
-      await decrementPostCommentsCount(selectedPost.id)
       setComments((prev) => prev.filter((c) => c.id !== commentId))
       setPosts((prev) =>
         prev.map((p) =>
@@ -663,8 +660,6 @@ export default function CommunityPage() {
       })
 
       if (!inserted) return
-
-      await incrementPostCommentsCount(selectedPost.id)
 
       const mapped = mapCommentRowToView(inserted)
       setComments((prev) =>
