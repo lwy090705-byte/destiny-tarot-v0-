@@ -4,13 +4,15 @@ import { supabase } from '@/lib/supabase'
  * Required table: community_post_likes
  * - id uuid PK default gen_random_uuid()
  * - created_at timestamptz default now()
- * - post_id uuid (FK community_posts)
+ * - post_id uuid
  * - user_code text
  * - nickname text
  * See: supabase/community_post_likes.sql
  *
- * Atomic likes increment: supabase/community_post_counters.sql
- * (increment_community_post_likes RPC)
+ * Security (2026-12-13): the table is locked with RLS — anon/authenticated can
+ * only SELECT. Likes are written through the service-role API
+ * `POST /api/shared/community/likes` (atomic counter RPC included).
+ * See: supabase/community_rls_lock.sql
  */
 
 export type CommunityLikeUser = {
@@ -58,8 +60,9 @@ export async function fetchLikedPostIdsForUser(
 }
 
 /**
- * Like a post once. Inserts into community_post_likes first;
- * only then atomically increments community_posts.likes via RPC.
+ * Like a post once through the service-role API (no anon table write).
+ * The API inserts the like row and bumps community_posts.likes atomically;
+ * the unique index on (post_id, user_code) turns a repeat into `already_liked`.
  */
 export async function likeCommunityPost(
   postId: string,
@@ -71,103 +74,44 @@ export async function likeCommunityPost(
   if (!id || (!userCode && !nickname)) return { status: 'failed' }
 
   try {
-    let dupQuery = supabase.from('community_post_likes').select('id').eq('post_id', id)
-
-    if (userCode) {
-      dupQuery = dupQuery.eq('user_code', userCode)
-    } else {
-      dupQuery = dupQuery.eq('nickname', nickname)
-    }
-
-    const { data: existing, error: dupError } = await dupQuery.maybeSingle()
-
-    if (dupError) {
-      console.error('[community_post_likes] duplicate check failed', dupError)
-      return { status: 'failed' }
-    }
-
-    if (existing) {
-      console.log('[community_post_likes] already liked', { post_id: id })
-      return { status: 'already_liked' }
-    }
-
-    const { error: insertError } = await supabase.from('community_post_likes').insert({
-      post_id: id,
-      user_code: userCode || nickname,
-      nickname,
+    const res = await fetch('/api/shared/community/likes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        postId: id,
+        // Visitors without a Pi user code are counted by their nickname.
+        userCode: userCode || nickname.toUpperCase(),
+        nickname: nickname || 'guest',
+      }),
     })
 
-    if (insertError) {
-      // Unique violation = concurrent duplicate like
-      if (insertError.code === '23505') {
-        return { status: 'already_liked' }
-      }
-      console.error('[community_post_likes] insert failed', insertError)
+    if (!res.ok) {
+      console.error('[community_post_likes] like API failed', res.status)
       return { status: 'failed' }
     }
 
-    // Prefer atomic RPC (likes = likes + 1)
-    const { data: rpcLikes, error: rpcError } = await supabase.rpc(
-      'increment_community_post_likes',
-      { p_post_id: id }
-    )
+    let payload: { status?: string; likes?: number } = {}
+    try {
+      payload = (await res.json()) as typeof payload
+    } catch {
+      return { status: 'failed' }
+    }
 
-    if (!rpcError && rpcLikes != null) {
-      const likes = Number(rpcLikes) || 0
-      console.log('[community_post_likes] like success (rpc)', { post_id: id, likes })
+    const likes = typeof payload.likes === 'number' ? payload.likes : undefined
+
+    if (payload.status === 'already_liked') {
+      console.log('[community_post_likes] already liked', { post_id: id })
+      return { status: 'already_liked', likes }
+    }
+
+    if (payload.status === 'success') {
+      console.log('[community_post_likes] like success (api)', { post_id: id, likes })
       return { status: 'success', likes }
     }
 
-    if (rpcError) {
-      console.warn('[community_post_likes] RPC missing/failed — fallback update', rpcError.message)
-    }
-
-    // Fallback if SQL migration not applied yet (still better than client nextLikes overwrite)
-    const { data: post, error: readError } = await supabase
-      .from('community_posts')
-      .select('likes')
-      .eq('id', id)
-      .single()
-
-    if (readError) {
-      console.error('[community_posts] likes read failed', readError)
-      return { status: 'failed' }
-    }
-
-    const likes = (Number(post?.likes) || 0) + 1
-    const { error: updateError } = await supabase
-      .from('community_posts')
-      .update({ likes })
-      .eq('id', id)
-
-    if (updateError) {
-      console.error('[community_posts] likes update failed', updateError)
-      return { status: 'failed' }
-    }
-
-    console.log('[community_post_likes] like success (fallback)', { post_id: id, likes })
-    return { status: 'success', likes }
+    return { status: 'failed' }
   } catch (err) {
     console.error('[community_post_likes] like error', err)
     return { status: 'failed' }
-  }
-}
-
-/** Remove all likes for a post (when post is deleted). Never throws. */
-export async function deleteLikesByPostId(postId: string): Promise<void> {
-  const id = postId.trim()
-  if (!id) return
-
-  try {
-    const { error } = await supabase.from('community_post_likes').delete().eq('post_id', id)
-
-    if (error) {
-      console.error('[community_post_likes] delete by post failed', error)
-      return
-    }
-
-    console.log('[community_post_likes] delete by post success', { post_id: id })
-  } catch (err) {
-    console.error('[community_post_likes] delete by post error', err)
   }
 }

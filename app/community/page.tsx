@@ -877,6 +877,7 @@ export default function CommunityPage() {
                   value={newPostTitle}
                   onChange={(e) => setNewPostTitle(e.target.value)}
                   placeholder={t('community.placeholderTitle')}
+                  maxLength={120}
                   disabled={isSubmittingPost}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-800 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-400 disabled:opacity-60"
                 />
@@ -888,6 +889,7 @@ export default function CommunityPage() {
                   onChange={(e) => setNewPostContent(e.target.value)}
                   placeholder={t('community.placeholderContent')}
                   rows={6}
+                  maxLength={5000}
                   disabled={isSubmittingPost}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-800 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-400 resize-none disabled:opacity-60"
                 />

@@ -155,7 +155,12 @@ export async function fetchRecommendedCommunityPosts(
   }
 }
 
-/** Insert a new post. Never throws. */
+/**
+ * Insert a new post through the service-role API (no anon table write).
+ * community_posts is locked with RLS — anon/authenticated can only SELECT.
+ * See: supabase/community_rls_lock.sql
+ * Never throws.
+ */
 export async function insertCommunityPost(
   row: CommunityPostInsert
 ): Promise<CommunityPostRow | null> {
@@ -164,24 +169,34 @@ export async function insertCommunityPost(
     content: row.content.trim(),
     category: row.category,
     author: row.author.trim(),
-    likes: 0,
-    comments_count: 0,
   }
 
   try {
-    const { data, error } = await supabase
-      .from('community_posts')
-      .insert(payload)
-      .select(POST_SELECT)
-      .single()
+    const res = await fetch('/api/shared/community/posts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
 
-    if (error) {
-      console.error('[community_posts] insert failed', error)
+    if (!res.ok) {
+      console.error('[community_posts] insert API failed', res.status)
       return null
     }
 
-    console.log('[community_posts] insert success', data)
-    return mapRawRow(data as Record<string, unknown>)
+    let body: { post?: Record<string, unknown> } = {}
+    try {
+      body = (await res.json()) as typeof body
+    } catch {
+      return null
+    }
+
+    if (!body.post) {
+      console.error('[community_posts] insert API returned no post')
+      return null
+    }
+
+    console.log('[community_posts] insert success (api)', body.post)
+    return mapRawRow(body.post)
   } catch (err) {
     console.error('[community_posts] insert error', err)
     return null
@@ -359,50 +374,3 @@ export async function unhideCommunityPost(
   }
 }
 
-/** Set likes without a prior select (caller already knows next value).
- * @deprecated Prefer increment_community_post_likes RPC via likeCommunityPost.
- */
-export async function setPostLikesCount(postId: string, likes: number): Promise<boolean> {
-  const id = postId.trim()
-  if (!id) return false
-  const next = Math.max(0, Math.floor(likes))
-
-  try {
-    const { error } = await supabase
-      .from('community_posts')
-      .update({ likes: next })
-      .eq('id', id)
-
-    if (error) {
-      console.error('[community_posts] likes set failed', error)
-      return false
-    }
-    return true
-  } catch (err) {
-    console.error('[community_posts] likes set error', err)
-    return false
-  }
-}
-
-/** @deprecated Prefer adjustPostCommentsCount in supabase-community-comments. */
-export async function setPostCommentsCount(postId: string, count: number): Promise<boolean> {
-  const id = postId.trim()
-  if (!id) return false
-  const next = Math.max(0, Math.floor(count))
-
-  try {
-    const { error } = await supabase
-      .from('community_posts')
-      .update({ comments_count: next })
-      .eq('id', id)
-
-    if (error) {
-      console.error('[community_posts] comments_count set failed', error)
-      return false
-    }
-    return true
-  } catch (err) {
-    console.error('[community_posts] comments_count set error', err)
-    return false
-  }
-}
