@@ -227,7 +227,8 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
 
       try {
         // A stale boot attempt is given up on: start a new one so the tap works.
-        const auth = await authenticateWithPi({ fresh: stale })
+        // `escape` — 사용자가 직접 누른 로그인만 iframe 밖(최상위)으로 나간다. 부팅 자동 로그인은 그대로 둔다.
+        const auth = await authenticateWithPi({ fresh: stale, escape: !options?.auto })
         if (signInTokenRef.current !== token) return
         if (!auth.accessToken?.trim()) {
           throw new Error('Pi access token missing')

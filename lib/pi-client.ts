@@ -318,13 +318,19 @@ export type AuthenticateWithPiOptions = {
    * still open makes the SDK wait forever.
    */
   fresh?: boolean
+  /**
+   * 사용자가 Pi 버튼을 누른 흐름인가. iframe(8위 셸) 안이면 그 제스처로 최상위 창을
+   * 본진으로 넘긴다. 부팅 자동 로그인(`auto`)은 넘기지 않는다 — 화면을 열자마자
+   * 저절로 다른 주소로 이동하면 안 되기 때문이다.
+   */
+  escape?: boolean
 }
 
 export function authenticateWithPi(
   options?: AuthenticateWithPiOptions
 ): Promise<PiAuthResult> {
-  // iframe(8위 셸 미리보기) 안이면 Pi가 안 되므로, 지금 누른 제스처로 최상위 창을 본진으로 넘긴다.
-  if (escapeToTopIfFramed()) return new Promise<PiAuthResult>(() => {}) // 문서가 곧 이동한다
+  // iframe(8위 셸 미리보기) 안이면 Pi가 안 되므로, 사용자가 누른 제스처로 최상위 창을 본진으로 넘긴다.
+  if (options?.escape && escapeToTopIfFramed()) return new Promise<PiAuthResult>(() => {}) // 문서가 곧 이동한다
   if (authInFlight && !options?.fresh) return authInFlight
 
   const attempt: Promise<PiAuthResult> = (async () => {
