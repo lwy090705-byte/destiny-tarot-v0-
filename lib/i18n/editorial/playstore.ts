@@ -1,4 +1,4 @@
-import type { HomeEditorialContent } from './types'
+import type { HomeEditorialContent, TarotGuideEditorialContent } from './types'
 import type { Language } from '@/lib/i18n'
 import { IS_PLAYSTORE } from '@/lib/platform'
 import { getPlaystoreMessages } from '@/lib/i18n/playstore-i18n'
@@ -36,6 +36,37 @@ export function withPlaystoreEditorial(
           answer: mentionsBrowser.test(item.answer) ? faqDevice : faqPoints,
         }
       }),
+    },
+  }
+}
+
+/**
+ * /tarot-guide 의 '카드 뽑는 방법' 문단에 남은 Pi 충전 언급을
+ * Play 스토어 빌드에서만 Google Play 인앱 결제 문장으로 바꾼다.
+ * (Pi 빌드에서는 원문 그대로 돌려준다.)
+ */
+export function withPlaystoreTarotEditorial(
+  language: Language,
+  content: TarotGuideEditorialContent
+): TarotGuideEditorialContent {
+  if (!IS_PLAYSTORE) return content
+
+  const replacement = getPlaystoreMessages(language)['playstore.howToDrawPoints']
+  if (!replacement) return content
+
+  const mentionsPi = /\bPi\b|Test-?Pi|pinet|파이/i
+  const { howToDraw } = content.chapters
+  if (!howToDraw || !Array.isArray(howToDraw.paragraphs)) return content
+  if (!howToDraw.paragraphs.some((p) => mentionsPi.test(p))) return content
+
+  return {
+    ...content,
+    chapters: {
+      ...content.chapters,
+      howToDraw: {
+        ...howToDraw,
+        paragraphs: howToDraw.paragraphs.map((p) => (mentionsPi.test(p) ? replacement : p)),
+      },
     },
   }
 }

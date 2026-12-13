@@ -493,6 +493,25 @@ const ID: Pack = {
     'Aplikasi ini dibuat untuk layar ponsel dan langsung berjalan di ponsel Android. Bisa diletakkan di layar utama dan dibuka seperti aplikasi, dan aplikasi yang dipasang dari Google Play diperbarui otomatis.',
 }
 
+/**
+ * /tarot-guide '6. 카드 뽑는 방법' 문단 — 원문의 "포인트 상점의 Pi 충전"을
+ * Google Play 인앱 결제 문장으로 바꾼다(Pi 빌드 원문은 editorial/tarot/*.ts 에 그대로 둔다).
+ */
+const TAROT_GUIDE_POINTS: Record<Language, string> = {
+  ko: '타로 리딩은 1회에 10포인트를 사용하며, 프리미엄을 이용 중이라면 포인트 차감 없이 볼 수 있습니다. 포인트는 출석 체크, 광고 시청, 친구 추천과 Google Play 인앱 결제로 모을 수 있습니다.',
+  en: 'A tarot reading uses 10 points each time, and while a premium subscription is active it can be viewed without spending points. Points can be collected with the daily check-in, by watching ads, by referring friends and through Google Play in-app purchases.',
+  ja: 'タロットリーディングは1回10ポイントを使用し、プレミアム利用中はポイントを消費せずにご覧いただけます。ポイントは出席チェック、広告視聴、友だち紹介、Google Play のアプリ内課金でためられます。',
+  zh: '塔罗解读每次使用 10 积分，高级会员期间可不扣积分查看。积分可以通过签到、观看广告、邀请好友以及 Google Play 应用内购买获得。',
+  es: 'Cada lectura de tarot usa 10 puntos y, con la suscripción premium activa, puedes verla sin gastar puntos. Los puntos se consiguen con el registro diario, viendo anuncios, invitando amigos y mediante compras integradas de Google Play.',
+  fr: 'Une lecture de tarot utilise 10 points et, avec un abonnement premium actif, elle est accessible sans dépenser de points. Les points s’obtiennent avec le pointage quotidien, en regardant des publicités, en parrainant des amis et via les achats intégrés Google Play.',
+  de: 'Eine Tarot-Lesung kostet 10 Punkte; mit aktivem Premium-Abo ist sie ohne Punkteabzug möglich. Punkte erhältst du über den täglichen Check-in, durch Werbung, Empfehlungen von Freunden und über Google Play In-App-Käufe.',
+  pt: 'Cada leitura de tarô usa 10 pontos e, com a assinatura premium ativa, pode ser vista sem gastar pontos. Os pontos são obtidos com o check-in diário, assistindo a anúncios, indicando amigos e por meio das compras no app do Google Play.',
+  hi: 'टैरो रीडिंग में हर बार 10 पॉइंट लगते हैं, और प्रीमियम सदस्यता के दौरान बिना पॉइंट खर्च किए देखी जा सकती है। पॉइंट दैनिक चेक-इन, विज्ञापन देखकर, दोस्तों को रेफ़र करके और Google Play इन-ऐप खरीद से जुटाए जा सकते हैं।',
+  vi: 'Mỗi lần đọc tarot dùng 10 điểm, và khi đang dùng gói cao cấp thì xem mà không trừ điểm. Điểm có thể kiếm bằng điểm danh hằng ngày, xem quảng cáo, giới thiệu bạn bè và mua hàng trong ứng dụng của Google Play.',
+  th: 'การอ่านไพ่ทาโรต์ใช้ 10 พอยต์ต่อครั้ง และหากใช้แพ็กเกจพรีเมียมอยู่จะดูได้โดยไม่หักพอยต์ พอยต์หาได้จากการเช็กชื่อประจำวัน การดูโฆษณา การแนะนำเพื่อน และการซื้อในแอปของ Google Play',
+  id: 'Setiap bacaan tarot memakai 10 poin, dan selama berlangganan premium dapat dilihat tanpa memotong poin. Poin dapat dikumpulkan lewat absensi harian, menonton iklan, mengajak teman, dan pembelian dalam aplikasi Google Play.',
+}
+
 const BY_LANG: Record<Language, Pack> = {
   ko: KO,
   en: EN,
@@ -511,7 +530,12 @@ const BY_LANG: Record<Language, Pack> = {
 /** Play 스토어 빌드일 때만 이 팩을 언어 사전 위에 덮어쓴다. */
 export function getPlaystoreMessages(language: Language): Pack {
   if (!IS_PLAYSTORE) return {}
-  return { ...(BY_LANG[language] ?? BY_LANG.en), ...getPlaystorePiTextOverrides(language) }
+  const pack = BY_LANG[language] ?? BY_LANG.en
+  return {
+    ...pack,
+    'playstore.howToDrawPoints': TAROT_GUIDE_POINTS[language] ?? TAROT_GUIDE_POINTS.en,
+    ...getPlaystorePiTextOverrides(language),
+  }
 }
 
 /** Pi 빌드에서도 쓸 수 있는 빈 팩 (i18n.ts 의 스프레드 자리). */

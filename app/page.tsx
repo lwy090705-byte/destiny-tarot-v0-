@@ -3,6 +3,7 @@ import { HomeClient } from '@/components/home-client'
 import { HomeEditorialSection } from '@/components/home-editorial-section'
 import { SiteFooterLinks } from '@/components/site-footer-links'
 import { AdSlot } from '@/components/ad-slot'
+import { IS_PLAYSTORE } from '@/lib/platform'
 import { homeEditorialKo } from '@/lib/i18n/editorial/home/ko'
 
 const SITE_URL = 'https://www.destiny-tarot.kr'
@@ -54,8 +55,10 @@ export default function HomePage() {
       <HomeClient>
         {/* Server-rendered content: readable without opening any modal or running JS.
             It renders in Korean on the server, is present in the initial HTML, and only
-            hides on the client after the user taps a category card (AdSense review safe). */}
-        <HomeEditorialSection />
+            hides on the client after the user taps a category card (AdSense review safe).
+            Play 스토어 빌드(앱)에서는 애드센스·SEO용 읽을거리 상자를 그리지 않는다.
+            하단 법적 고지 링크와 '사전·가이드'는 SiteFooterLinks 로 그대로 남는다. */}
+        {!IS_PLAYSTORE && <HomeEditorialSection />}
       </HomeClient>
 
       {/* Play 스토어 빌드: 홈 하단 AdMob 배너 자리 (Pi 빌드는 렌더하지 않음) */}
@@ -63,10 +66,13 @@ export default function HomePage() {
 
       <SiteFooterLinks />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
-      />
+      {/* FAQ 구조화 데이터는 애드센스·검색용이라 Play 스토어 빌드에서는 넣지 않는다. */}
+      {!IS_PLAYSTORE && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
+        />
+      )}
     </div>
   )
 }

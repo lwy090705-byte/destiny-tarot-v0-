@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { tarotGuideEditorial } from '@/lib/i18n/editorial'
+import { withPlaystoreTarotEditorial } from '@/lib/i18n/editorial/playstore'
 import { EDITORIAL_CARD_STYLE as CARD_STYLE, EDITORIAL_PAGE_BACKGROUND as PAGE_BACKGROUND } from '@/lib/editorial-styles'
 import { useEditorialLanguage } from '@/lib/use-editorial-language'
 
@@ -11,7 +12,7 @@ import { useEditorialLanguage } from '@/lib/use-editorial-language'
  */
 export function TarotGuideContent({ cardDictionary }: { cardDictionary?: React.ReactNode }) {
   const language = useEditorialLanguage()
-  const content = tarotGuideEditorial[language]
+  const content = withPlaystoreTarotEditorial(language, tarotGuideEditorial[language])
   const { chapters } = content
 
   return (
