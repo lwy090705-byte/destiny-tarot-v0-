@@ -23,6 +23,8 @@ export const dynamic = 'force-dynamic'
  *                     Insert-only: an existing nickname is never overwritten.
  *   action=mapping  — nickname ↔ referral code (profiles.referral_code / user_code).
  *   action=master   — master flags for the designated operator nickname only.
+ *   action=expire   — flip premium_active to false once premium_expires_at is
+ *                     in the past (expiry sync the client used to send).
  */
 
 const NICK_MAX = 32
@@ -201,6 +203,21 @@ export async function POST(request: NextRequest) {
         return sharedError(502, 'Failed to insert master profile', 'MASTER_UPDATE_FAILED')
       }
       return sharedJson({ ok: true, updated: false })
+    }
+
+    if (action === 'expire') {
+      // Only ever turns premium OFF for rows whose paid period already ended.
+      const { error } = await admin
+        .from('profiles')
+        .update({ premium_active: false })
+        .ilike('nickname', escapeIlike(nickname))
+        .lt('premium_expires_at', new Date().toISOString())
+
+      if (error) {
+        console.error('[shared/profile] premium expiry sync failed', error.message)
+        return sharedError(502, 'Failed to sync premium', 'PREMIUM_SYNC_FAILED')
+      }
+      return sharedJson({ ok: true })
     }
 
     return sharedError(400, 'Unknown action')

@@ -53,19 +53,20 @@ export async function syncExpiredPremiumInDb(nickname: string): Promise<boolean>
   if (!premium.premium_active && !premium.premium_expires_at) return true
 
   try {
-    const { error } = await supabase
-      .from('profiles')
-      .update({
-        premium_active: false,
-      })
-      .ilike('nickname', nick)
+    // `profiles` is locked for anon writes — the server only clears the flag when
+    // premium_expires_at is already in the past (POST /api/shared/profile).
+    const res = await fetch('/api/shared/profile', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'expire', nickname: nick }),
+    })
 
-    if (error) {
-      console.error('[premium] expire sync failed', error)
+    if (!res.ok) {
+      console.error('[premium] expire sync failed', res.status)
       return false
     }
 
-    console.log('[premium] expired — premium_active set false', { nick })
+    console.log('[premium] expired — premium_active set false (api)', { nick })
     return true
   } catch (err) {
     console.error('[premium] expire sync error', err)
