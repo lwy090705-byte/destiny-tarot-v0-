@@ -30,6 +30,7 @@ import {
   settlePendingIncompletePayments,
 } from '@/lib/pi-client'
 import { isPiBrowserEnvironment } from '@/lib/pi-browser'
+import { escapeToTopIfFramed } from '@/lib/iframe-escape'
 import { linkPiToAppNickname } from '@/lib/link-pi-client'
 import { piAuthHeaders, setPiSessionToken } from '@/lib/pi-session-client'
 import {
@@ -423,6 +424,12 @@ export function resolvePaymentAmount(
 
 /** Opens the Pi Wallet payment flow and resolves once the server delivered. */
 export async function payWithPi(params: StartPiPaymentParams): Promise<PiPaymentOutcome> {
+  // iframe 안(8위 셸)이면 Pi 결제가 안 되므로, 지금 누른 제스처로 최상위 창을 본진으로 넘긴다.
+  // (첫 await 앞이어야 제스처가 살아 있다.)
+  if (escapeToTopIfFramed()) {
+    return { ok: false, code: 'PI_BROWSER_REQUIRED', status: 0 } // 화면은 곧 최상위로 이동한다
+  }
+
   const product = resolvePiProduct(params.productId)
   if (!product) {
     return { ok: false, code: 'UNKNOWN_PRODUCT', status: 400 }

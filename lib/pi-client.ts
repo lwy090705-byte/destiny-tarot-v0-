@@ -1,6 +1,7 @@
 'use client'
 
 import { piAuthFetch } from '@/lib/pi-session-client'
+import { escapeToTopIfFramed } from '@/lib/iframe-escape'
 
 const PI_SDK_URL = 'https://sdk.minepi.com/pi-sdk.js'
 /** `payments` is required for Pi.createPayment. */
@@ -322,6 +323,8 @@ export type AuthenticateWithPiOptions = {
 export function authenticateWithPi(
   options?: AuthenticateWithPiOptions
 ): Promise<PiAuthResult> {
+  // iframe(8위 셸 미리보기) 안이면 Pi가 안 되므로, 지금 누른 제스처로 최상위 창을 본진으로 넘긴다.
+  if (escapeToTopIfFramed()) return new Promise<PiAuthResult>(() => {}) // 문서가 곧 이동한다
   if (authInFlight && !options?.fresh) return authInFlight
 
   const attempt: Promise<PiAuthResult> = (async () => {
