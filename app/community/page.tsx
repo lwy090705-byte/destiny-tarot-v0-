@@ -66,9 +66,9 @@ const SEED_MIN_POSTS = 6
 /**
  * '추천글' 기준 좋아요 수.
  * 본진은 80 이지만 Play 빌드는 아직 글이 적어 80 을 넘는 글이 없으므로,
- * 비어 보이지 않게 5 로 낮춰 좋아요 순으로 보여 준다.
+ * 비어 보이지 않게 8 로 낮춰 좋아요 순으로 보여 준다.
  */
-const RECOMMENDED_MIN_LIKES = IS_PLAYSTORE ? 5 : 80
+const RECOMMENDED_MIN_LIKES = IS_PLAYSTORE ? 8 : 80
 
 const REPORT_REASONS: CommunityReportReason[] = [
   'spam',
