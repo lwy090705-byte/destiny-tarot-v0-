@@ -21,6 +21,24 @@ function announcementDateLocale(language: string): string {
   return language
 }
 
+/**
+ * 아랍어처럼 RTL 로케일은 `toLocaleDateString`이 숫자 사이에 RTL 표시문자(U+200F)를
+ * 넣어 "4‏/12‏/2026"이 "42026/12/"처럼 뒤집혀 보인다.
+ * 날짜는 라틴 숫자 연-월-일로 고정해 어느 언어에서나 같게 보이도록 한다.
+ */
+function formatAnnouncementDate(language: string, iso: string): string {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ''
+  if (language === 'ko') return `${date.getFullYear()}. ${date.getMonth() + 1}. ${date.getDate()}.`
+  if (language === 'ar') {
+    const y = date.getFullYear()
+    const m = String(date.getMonth() + 1).padStart(2, '0')
+    const d = String(date.getDate()).padStart(2, '0')
+    return `${y}/${m}/${d}`
+  }
+  return date.toLocaleDateString(announcementDateLocale(language))
+}
+
 export function AnnouncementModal({ isOpen, onClose }: AnnouncementModalProps) {
   const { getLatestAnnouncement, markAnnouncementAsSeen } = useAnnouncement()
   const { t, language } = useLanguage()
@@ -90,19 +108,19 @@ export function AnnouncementModal({ isOpen, onClose }: AnnouncementModalProps) {
 
           <h2
             className="text-lg sm:text-xl font-bold text-white break-words leading-snug"
-            dir="ltr"
+            dir="auto"
           >
             {title}
           </h2>
           <p className="text-sm text-white/80 mt-1" dir="ltr">
-            {new Date(announcement.createdAt).toLocaleDateString(announcementDateLocale(language))}
+            {formatAnnouncementDate(language, announcement.createdAt)}
           </p>
         </div>
 
         <div className="p-6">
           <div
             className="text-gray-700 text-sm leading-relaxed whitespace-pre-wrap break-words"
-            dir="ltr"
+            dir="auto"
           >
             {content}
           </div>
