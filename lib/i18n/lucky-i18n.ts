@@ -1,4 +1,5 @@
 import type { Language } from '../i18n'
+import { NEW_LANG_EMPTY_MAP, NEW_LANG_EMPTY_LIST } from './lazy-new-lang'
 
 /**
  * Lucky-number (lottery) category UI strings for all 12 languages.
@@ -769,6 +770,7 @@ const MESSAGES_BY_LANGUAGE: Record<Language, Record<string, string>> = {
   vi: VI,
   th: TH,
   id: ID,
+  ...NEW_LANG_EMPTY_MAP,
 }
 
 export function getLuckyMessages(language: Language): Record<string, string> {
@@ -901,6 +903,7 @@ const COMMENTS_BY_LANGUAGE: Record<Language, string[]> = {
     'Lihat lagi angka favoritmu, suasana hati akan membaik.',
     'Wajah yang tersenyum membuat keberuntungan tinggal sedikit lebih lama.',
   ],
+  ...NEW_LANG_EMPTY_LIST,
 }
 
 export function getLuckyComments(language: Language): string[] {

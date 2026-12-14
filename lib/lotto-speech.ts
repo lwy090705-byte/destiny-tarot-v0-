@@ -63,6 +63,11 @@ const SPEECH_LOCALES: Record<Language, string> = {
   vi: 'vi-VN',
   th: 'th-TH',
   id: 'id-ID',
+  tl: 'fil-PH',
+  tr: 'tr-TR',
+  ar: 'ar-SA',
+  bn: 'bn-BD',
+  ru: 'ru-RU',
 }
 
 /** 내장 클립이 준비된 언어 (앱 지원 12개국어 전부) */
@@ -103,6 +108,11 @@ const GOOD_LUCK_TEXT: Record<Language, string> = {
   vi: 'Chúc may mắn!',
   th: 'ขอให้โชคดี!',
   id: 'Semoga beruntung!',
+  tl: 'Good luck!',
+  tr: 'Bol şans!',
+  ar: 'حظًا سعيدًا!',
+  bn: 'শুভকামনা!',
+  ru: 'Удачи!',
 }
 
 export function speechLocaleFor(language: Language): string {

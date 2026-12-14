@@ -1,4 +1,8 @@
+'use client'
+
 import Link from 'next/link'
+import { useLanguage } from '@/lib/language-context'
+import { getFooterCopy } from '@/lib/footer-copy'
 
 const DICTIONARY_LINKS = [
   {
@@ -28,10 +32,26 @@ const POLICY_LINKS = [
 ]
 
 /**
- * 사이트 하단 사전·정책 링크 (서버 렌더링).
+ * 사이트 하단 사전·정책 링크.
  * 앱 첫 화면의 기능은 건드리지 않고, 검색·심사에서 읽히는 읽을거리로 연결한다.
+ * 문구는 현재 언어를 따라간다(17개 언어).
  */
 export function SiteFooterLinks() {
+  const { language } = useLanguage()
+  const copy = getFooterCopy(language)
+  const DICTIONARY_LINKS = [
+    { href: '/dreams', ...copy.links[0] },
+    { href: '/tarot-guide', ...copy.links[1] },
+    { href: '/guide', ...copy.links[2] },
+  ]
+  const POLICY_LINKS = [
+    { href: '/privacy', label: copy.policies[0] },
+    { href: '/terms', label: copy.policies[1] },
+    { href: '/copyright', label: copy.policies[2] },
+    { href: '/business', label: copy.policies[3] },
+    { href: '/support', label: copy.policies[4] },
+    { href: '/announcements', label: copy.policies[5] },
+  ]
   return (
     <footer className="relative z-10 max-w-lg mx-auto px-4 pb-32 pt-2">
       <div
@@ -41,7 +61,7 @@ export function SiteFooterLinks() {
           border: '1px solid rgba(233,216,166,0.3)',
         }}
       >
-        <h2 className="text-sm font-bold text-[#e9d8a6] m-0 mb-3">사전·가이드</h2>
+        <h2 className="text-sm font-bold text-[#e9d8a6] m-0 mb-3">{copy.sectionTitle}</h2>
         <ul className="space-y-2 m-0 p-0 list-none">
           {DICTIONARY_LINKS.map((item) => (
             <li key={item.href}>
@@ -56,7 +76,7 @@ export function SiteFooterLinks() {
             </li>
           ))}
         </ul>
-        <nav aria-label="정책 및 안내" className="mt-4 pt-3 border-t border-white/10">
+        <nav aria-label={copy.navAria} className="mt-4 pt-3 border-t border-white/10">
           <ul className="flex flex-wrap gap-x-3 gap-y-1.5 m-0 p-0 list-none">
             {POLICY_LINKS.map((item) => (
               <li key={item.href}>
@@ -71,7 +91,7 @@ export function SiteFooterLinks() {
           </ul>
         </nav>
         <p className="text-[11px] text-white/40 leading-relaxed mt-3 mb-0">
-          운명과 타로 · 타로와 사주, 꿈해몽 콘텐츠는 참고 자료이며 미래를 단정하지 않습니다.
+          {copy.disclaimer}
         </p>
       </div>
     </footer>

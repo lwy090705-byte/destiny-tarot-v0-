@@ -31,6 +31,11 @@ export const languageTypography: Record<Language, TypographyStyle> = {
   vi: koTypography,
   th: koTypography,
   id: koTypography,
+  tl: koTypography,
+  tr: koTypography,
+  ar: koTypography,
+  bn: koTypography,
+  ru: koTypography,
 }
 
 export function isRtlLanguage(_language: Language): boolean {

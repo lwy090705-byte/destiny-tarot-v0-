@@ -29,6 +29,11 @@ export const homeEditorial: Record<Language, HomeEditorialContent> = {
   vi: homeEditorialKo,
   th: homeEditorialKo,
   id: homeEditorialKo,
+  tl: homeEditorialKo,
+  tr: homeEditorialKo,
+  ar: homeEditorialKo,
+  bn: homeEditorialKo,
+  ru: homeEditorialKo,
 }
 
 type PackedLanguage = Exclude<Language, 'ko'>
@@ -45,6 +50,11 @@ const HOME_LOADERS: Record<PackedLanguage, () => Promise<HomeEditorialContent>> 
   vi: () => import('./home/vi').then((m) => m.homeEditorialVi),
   th: () => import('./home/th').then((m) => m.homeEditorialTh),
   id: () => import('./home/id').then((m) => m.homeEditorialId),
+  tl: () => import('./pack-tl').then((m) => m.homeTl),
+  tr: () => import('./pack-tr').then((m) => m.homeTr),
+  ar: () => import('./pack-ar').then((m) => m.homeAr),
+  bn: () => import('./pack-bn').then((m) => m.homeBn),
+  ru: () => import('./pack-ru').then((m) => m.homeRu),
 }
 
 const loaded = new Set<Language>(['ko'])

@@ -1,5 +1,6 @@
 import type { Language } from '../i18n'
 import { sharePlatformLabels } from './share-platform-labels'
+import { NEW_LANG_EMPTY_MAP } from './lazy-new-lang'
 
 const KO: Record<string, string> = {
   'community.category.tarot': '타로',
@@ -427,6 +428,7 @@ const BY_LANG: Record<Language, Record<string, string>> = {
   hi: HI,
   vi: VI,
   th: TH,
+  ...NEW_LANG_EMPTY_MAP,
 }
 
 export function getPagesMisc(language: Language): Record<string, string> {

@@ -1,4 +1,5 @@
 import type { Language } from './i18n'
+import { tarotDeepNew } from './tarot-deep-new'
 
 /**
  * 타로 심층 리딩 문장 풀 (12개국어).
@@ -463,6 +464,7 @@ const contents: Record<Language, TarotDeepContent> = {
   vi: viContent,
   th: thContent,
   id: idContent,
+  ...tarotDeepNew,
 }
 
 function pick<T>(arr: T[], index: number): T {

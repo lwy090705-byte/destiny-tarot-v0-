@@ -400,7 +400,9 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
 
 export function getModalOverlay(language: string): Record<string, string> {
   const lang = language as ModalOverlayLanguage
-  return OVERLAY[lang] ?? OVERLAY.en
+  // 새로 추가된 언어(tl·tr·ar·bn·ru)는 문구를 동적 언어팩에 담고 있다.
+  // 여기서 영어를 돌려주면 팩의 번역을 덮어써 영어가 새므로, 없으면 빈 객체를 준다.
+  return OVERLAY[lang] ?? {}
 }
 
 export function buildUpdateAnnouncementContent(

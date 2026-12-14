@@ -1,4 +1,5 @@
 import type { Language } from '../i18n'
+import { NEW_LANG_EMPTY_MAP } from './lazy-new-lang'
 
 /**
  * v3.5 개편 문구 (12개국어).
@@ -103,6 +104,7 @@ const V35: Record<Language, Record<string, string>> = {
   vi,
   th,
   id,
+  ...NEW_LANG_EMPTY_MAP,
 }
 
 export function getV35Messages(language: string): Record<string, string> {

@@ -1,5 +1,6 @@
 import type { Language } from './i18n'
 import type { FortuneCategory, FortuneResult } from './types'
+import { dailyDetailNew } from './daily-detail-new'
 
 /**
  * 오늘의 운세 상세 문장 풀 (12개국어).
@@ -722,6 +723,7 @@ const contents: Record<Language, DailyDetailContent> = {
   vi,
   th,
   id,
+  ...dailyDetailNew,
 }
 
 function pick<T>(arr: T[], index: number): T {

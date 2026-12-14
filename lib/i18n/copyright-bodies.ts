@@ -1,4 +1,5 @@
 import type { Language } from '../i18n'
+import { NEW_LANG_EMPTY_MAP } from './lazy-new-lang'
 
 /** Multiline copyright section bodies (paragraphs separated by \\n\\n) */
 export type CopyrightBodyKeys =
@@ -202,6 +203,7 @@ export const copyrightBodiesByLang: Partial<Record<Language, Record<CopyrightBod
   hi: HI,
   vi: VI,
   th: TH,
+  ...NEW_LANG_EMPTY_MAP,
 }
 
 export function getCopyrightBodies(language: Language): Record<string, string> {

@@ -187,6 +187,82 @@ const TH: Record<BirthHourValue, HourLabelRow> = {
   21: { label: 'ช่วงไห่ (กุน)', range: '21:00–23:00' },
 }
 
+
+const TL: Record<BirthHourValue, HourLabelRow> = {
+  23: { label: 'Zi (Daga)', range: '11 PM – 1 AM' },
+  1: { label: 'Chou (Kalabaw)', range: '1 – 3 AM' },
+  3: { label: 'Yin (Tigre)', range: '3 – 5 AM' },
+  5: { label: 'Mao (Kuneho)', range: '5 – 7 AM' },
+  7: { label: 'Chen (Dragon)', range: '7 – 9 AM' },
+  9: { label: 'Si (Ahas)', range: '9 – 11 AM' },
+  11: { label: 'Wu (Kabayo)', range: '11 AM – 1 PM' },
+  13: { label: 'Wei (Kambing)', range: '1 – 3 PM' },
+  15: { label: 'Shen (Unggoy)', range: '3 – 5 PM' },
+  17: { label: 'You (Tandang)', range: '5 – 7 PM' },
+  19: { label: 'Xu (Aso)', range: '7 – 9 PM' },
+  21: { label: 'Hai (Baboy)', range: '9 – 11 PM' },
+}
+
+const TR: Record<BirthHourValue, HourLabelRow> = {
+  23: { label: 'Zi saati (Sıçan)', range: '23:00–01:00' },
+  1: { label: 'Chou saati (Öküz)', range: '01:00–03:00' },
+  3: { label: 'Yin saati (Kaplan)', range: '03:00–05:00' },
+  5: { label: 'Mao saati (Tavşan)', range: '05:00–07:00' },
+  7: { label: 'Chen saati (Ejder)', range: '07:00–09:00' },
+  9: { label: 'Si saati (Yılan)', range: '09:00–11:00' },
+  11: { label: 'Wu saati (At)', range: '11:00–13:00' },
+  13: { label: 'Wei saati (Keçi)', range: '13:00–15:00' },
+  15: { label: 'Shen saati (Maymun)', range: '15:00–17:00' },
+  17: { label: 'You saati (Horoz)', range: '17:00–19:00' },
+  19: { label: 'Xu saati (Köpek)', range: '19:00–21:00' },
+  21: { label: 'Hai saati (Domuz)', range: '21:00–23:00' },
+}
+
+const AR: Record<BirthHourValue, HourLabelRow> = {
+  23: { label: 'ساعة زِي (الفأر)', range: '23:00–01:00' },
+  1: { label: 'ساعة تشُو (الثور)', range: '01:00–03:00' },
+  3: { label: 'ساعة يِن (النمر)', range: '03:00–05:00' },
+  5: { label: 'ساعة ماو (الأرنب)', range: '05:00–07:00' },
+  7: { label: 'ساعة تشِن (التنين)', range: '07:00–09:00' },
+  9: { label: 'ساعة سِي (الأفعى)', range: '09:00–11:00' },
+  11: { label: 'ساعة وُو (الحصان)', range: '11:00–13:00' },
+  13: { label: 'ساعة وِي (العنزة)', range: '13:00–15:00' },
+  15: { label: 'ساعة شِن (القرد)', range: '15:00–17:00' },
+  17: { label: 'ساعة يُو (الديك)', range: '17:00–19:00' },
+  19: { label: 'ساعة شُو (الكلب)', range: '19:00–21:00' },
+  21: { label: 'ساعة هاي (الخنزير)', range: '21:00–23:00' },
+}
+
+const BN: Record<BirthHourValue, HourLabelRow> = {
+  23: { label: 'যি ঘণ্টা (ইঁদুর)', range: '23:00–01:00' },
+  1: { label: 'ছৌ ঘণ্টা (ষাঁড়)', range: '01:00–03:00' },
+  3: { label: 'ইন ঘণ্টা (বাঘ)', range: '03:00–05:00' },
+  5: { label: 'মাও ঘণ্টা (খরগোশ)', range: '05:00–07:00' },
+  7: { label: 'ছেন ঘণ্টা (ড্রাগন)', range: '07:00–09:00' },
+  9: { label: 'সি ঘণ্টা (সাপ)', range: '09:00–11:00' },
+  11: { label: 'উ ঘণ্টা (ঘোড়া)', range: '11:00–13:00' },
+  13: { label: 'ওয়েই ঘণ্টা (ছাগল)', range: '13:00–15:00' },
+  15: { label: 'শেন ঘণ্টা (বানর)', range: '15:00–17:00' },
+  17: { label: 'ইউ ঘণ্টা (মুরগা)', range: '17:00–19:00' },
+  19: { label: 'শু ঘণ্টা (কুকুর)', range: '19:00–21:00' },
+  21: { label: 'হাই ঘণ্টা (শূকর)', range: '21:00–23:00' },
+}
+
+const RU: Record<BirthHourValue, HourLabelRow> = {
+  23: { label: 'Час Цзы (Крыса)', range: '23:00–01:00' },
+  1: { label: 'Час Чоу (Бык)', range: '01:00–03:00' },
+  3: { label: 'Час Инь (Тигр)', range: '03:00–05:00' },
+  5: { label: 'Час Мао (Кролик)', range: '05:00–07:00' },
+  7: { label: 'Час Чэнь (Дракон)', range: '07:00–09:00' },
+  9: { label: 'Час Сы (Змея)', range: '09:00–11:00' },
+  11: { label: 'Час У (Лошадь)', range: '11:00–13:00' },
+  13: { label: 'Час Вэй (Коза)', range: '13:00–15:00' },
+  15: { label: 'Час Шэнь (Обезьяна)', range: '15:00–17:00' },
+  17: { label: 'Час Ю (Петух)', range: '17:00–19:00' },
+  19: { label: 'Час Сюй (Собака)', range: '19:00–21:00' },
+  21: { label: 'Час Хай (Свинья)', range: '21:00–23:00' },
+}
+
 const BY_LANG: Record<Language, Record<BirthHourValue, HourLabelRow>> = {
   ko: KO,
   en: EN,
@@ -200,6 +276,11 @@ const BY_LANG: Record<Language, Record<BirthHourValue, HourLabelRow>> = {
   hi: HI,
   vi: VI,
   th: TH,
+  tl: TL,
+  tr: TR,
+  ar: AR,
+  bn: BN,
+  ru: RU,
 }
 
 export function getBirthHourLabel(

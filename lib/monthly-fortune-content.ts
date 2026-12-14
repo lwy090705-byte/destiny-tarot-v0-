@@ -668,6 +668,8 @@ const ID_BASE: LanguageMonthlyBase = {
   },
 }
 
+import { MONTHLY_TL, MONTHLY_TR, MONTHLY_AR, MONTHLY_BN, MONTHLY_RU } from './monthly-fortune-content-new'
+
 export const MONTHLY_FORTUNE_PARAGRAPHS: Record<FortuneContentLanguage, MonthlyParagraphPool> = {
   ko: buildMonthlyPool(KO_BASE),
   en: buildMonthlyPool(EN_BASE),
@@ -681,6 +683,11 @@ export const MONTHLY_FORTUNE_PARAGRAPHS: Record<FortuneContentLanguage, MonthlyP
   vi: buildMonthlyPool(VI_BASE),
   th: buildMonthlyPool(TH_BASE),
   id: buildMonthlyPool(ID_BASE),
+  tl: buildMonthlyPool(MONTHLY_TL),
+  tr: buildMonthlyPool(MONTHLY_TR),
+  ar: buildMonthlyPool(MONTHLY_AR),
+  bn: buildMonthlyPool(MONTHLY_BN),
+  ru: buildMonthlyPool(MONTHLY_RU),
 }
 
 function buildCategoryAccents(base: LanguageMonthlyBase): Record<string, string[]> {
@@ -710,4 +717,9 @@ export const MONTHLY_CATEGORY_ACCENTS: Record<
   vi: buildCategoryAccents(VI_BASE),
   th: buildCategoryAccents(TH_BASE),
   id: buildCategoryAccents(ID_BASE),
+  tl: buildCategoryAccents(MONTHLY_TL),
+  tr: buildCategoryAccents(MONTHLY_TR),
+  ar: buildCategoryAccents(MONTHLY_AR),
+  bn: buildCategoryAccents(MONTHLY_BN),
+  ru: buildCategoryAccents(MONTHLY_RU),
 }

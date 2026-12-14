@@ -32,6 +32,12 @@ import { tarotGuideEditorialVi } from './tarot/vi'
 import { tarotGuideEditorialTh } from './tarot/th'
 import { tarotGuideEditorialId } from './tarot/id'
 
+import { guideTl, tarotTl } from './pack-tl'
+import { guideTr, tarotTr } from './pack-tr'
+import { guideAr, tarotAr } from './pack-ar'
+import { guideBn, tarotBn } from './pack-bn'
+import { guideRu, tarotRu } from './pack-ru'
+
 export type {
   GuideEditorialContent,
   HomeEditorialContent,
@@ -51,6 +57,11 @@ export const guideEditorial: Record<Language, GuideEditorialContent> = {
   vi: guideEditorialVi,
   th: guideEditorialTh,
   id: guideEditorialId,
+  tl: guideTl,
+  tr: guideTr,
+  ar: guideAr,
+  bn: guideBn,
+  ru: guideRu,
 }
 
 export const tarotGuideEditorial: Record<Language, TarotGuideEditorialContent> = {
@@ -66,6 +77,11 @@ export const tarotGuideEditorial: Record<Language, TarotGuideEditorialContent> =
   vi: tarotGuideEditorialVi,
   th: tarotGuideEditorialTh,
   id: tarotGuideEditorialId,
+  tl: tarotTl,
+  tr: tarotTr,
+  ar: tarotAr,
+  bn: tarotBn,
+  ru: tarotRu,
 }
 
 /**

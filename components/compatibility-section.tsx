@@ -72,6 +72,11 @@ const COMPAT_SCORE_SUFFIX: FullLabelRow = {
   hi: " अंक",
   vi: " điểm",
   th: " คะแนน",
+  tl: " pts",
+  tr: " puan",
+  ar: " نقطة",
+  bn: " পয়েন্ট",
+  ru: " балл",
 }
 
 // 오행 상생·상극 기반 궁합 점수

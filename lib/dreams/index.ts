@@ -6,6 +6,7 @@ import { conceptsC } from './concepts-c'
 import { copyA } from './locale-copy-a'
 import { copyB } from './locale-copy-b'
 import { copyC } from './locale-copy-c'
+import { copyNew } from './locale-copy-new'
 import type { ConceptLang, ConceptLangs } from './concept-types'
 import type { LocaleCopy } from './locale-types'
 import type {
@@ -26,6 +27,7 @@ const localeCopies = {
   ...copyA,
   ...copyB,
   ...copyC,
+  ...copyNew,
 } as Record<ConceptLang, LocaleCopy>
 
 /** 한국어 라벨(데이터 레이어). UI 문구는 lib/i18n/dream-i18n.ts 가 따로 담당한다. */

@@ -1,4 +1,5 @@
 import type { Language } from '../i18n'
+import { NEW_LANG_EMPTY_MAP } from './lazy-new-lang'
 
 /**
  * 2027 신년운세 (정미년) UI 문구 — 12개국어.
@@ -475,6 +476,7 @@ const NEW_YEAR_2027: Record<Language, Record<string, string>> = {
   vi,
   th,
   id,
+  ...NEW_LANG_EMPTY_MAP,
 }
 
 export function getNewYear2027Messages(language: string): Record<string, string> {

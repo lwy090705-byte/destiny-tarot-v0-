@@ -1,4 +1,5 @@
 import type { Language } from '../i18n'
+import { NEW_LANG_EMPTY_MAP } from './lazy-new-lang'
 
 /**
  * Points shop (포인트 충전) strings for all 12 languages.
@@ -143,6 +144,7 @@ const BY_LANG: Record<Language, Pack> = {
   hi: HI,
   vi: VI,
   th: TH,
+  ...NEW_LANG_EMPTY_MAP,
 }
 
 export function getPointsShop(language: Language): Pack {
