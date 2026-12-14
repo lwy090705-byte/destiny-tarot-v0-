@@ -46,7 +46,7 @@ export const frPackD: Record<string, string> = {
   'terms.section7.title': '7. Pi et points',
   'terms.section8.title': '8. Annonces et partenariats',
   'terms.contact': 'Des questions ?',
-  'terms.contactDesc': 'Pour les conditions : lwy2016@naver.com',
+  'terms.contactDesc': 'Pour les conditions : lwy090705@gmail.com',
   'privacy.title': 'Politique de confidentialité',
   'privacy.intro': 'Nous respectons votre vie privée et la loi.',
   'privacy.section1.title': '1. Données collectées',
@@ -71,6 +71,6 @@ export const frPackD: Record<string, string> = {
   'copyright.section5.title': '5. Signalement d’infraction',
   'copyright.section6.title': '6. Limitation',
   'copyright.contact': 'Questions sur le copyright',
-  'copyright.contactDesc': 'lwy2016@naver.com pour licences et copyright.',
+  'copyright.contactDesc': 'lwy090705@gmail.com pour licences et copyright.',
   'home.guideShowAgain': 'Afficher à nouveau le guide',
 }

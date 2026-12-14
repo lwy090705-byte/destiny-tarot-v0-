@@ -33,7 +33,7 @@ ${message}
     // 실제 이메일 전송을 위해서는 Nodemailer, SendGrid, Resend 등의 서비스 사용
     // 여기서는 데모용으로 콘솔에 출력하고 성공 응답 반환
     console.log('=== 이메일 전송 요청 ===')
-    console.log('수신자: lwy2016@naver.com')
+    console.log('수신자: lwy090705@gmail.com')
     console.log('제목: [Fortune & Tarot] 새로운 사업 협력 문의 - ' + companyName)
     console.log('내용:', emailContent)
     console.log('========================')
@@ -42,7 +42,7 @@ ${message}
     // 예: Resend, SendGrid, AWS SES 등
     /*
     await sendEmail({
-      to: 'lwy2016@naver.com',
+      to: 'lwy090705@gmail.com',
       subject: `[Fortune & Tarot] 새로운 사업 협력 문의 - ${companyName}`,
       text: emailContent,
     })

@@ -13,7 +13,7 @@ export const uiOverlayEsLegal: Record<string, string> = {
   'terms.bodySection7':
     'Monedas en la app\n• El servicio solo usa Pi y puntos (P).\n• Pi es moneda premium que puedes recargar con pago real.\n• Los puntos se ganan gratis con asistencia, eventos, ruleta, etc.\n• No se usa otra moneda ni cripto en la app.\n\nCómo ganar puntos\n• Check-in diario: 20P\n• Ver anuncios: 10P\n• Invitar amigo: 30P\n• Ruleta bonus (1/día): 10P–50P\n\nDónde gastar Pi/puntos\n• Análisis de fortuna premium\n• Lecturas de tarot especiales\n• Informes de compatibilidad detallados\n\nCaducidad\n• Los puntos caducan 1 año después de ganarlos.\n• Pi caduca 5 años después de la recarga.\n• El saldo se pierde al eliminar la cuenta y no se restaura.\n• Saldos obtenidos fraudulentamente pueden revocarse.',
   'terms.bodySection8':
-    'Principios publicitarios\n• Los anuncios se muestran sin arruinar la experiencia.\n• Los anuncios cumplen la ley aplicable; no se permiten anuncios falsos o engañosos.\n\nAnuncios y socios prohibidos\n• Juego ilegal: casinos online, apuestas ilegales, etc.\n• Finanzas ilegales: préstamos ilegales, pirámides, fraude, etc.\n• Contenido adulto/obsceno\n• Drogas ilegales o medicamentos no aprobados\n• Estafas/phishing\n• Odio o discriminación\n\nAlianzas\n• Para publicidad o alianzas saludables: lwy2016@naver.com.\n• Propuestas en categorías prohibidas se rechazan sin revisión.',
+    'Principios publicitarios\n• Los anuncios se muestran sin arruinar la experiencia.\n• Los anuncios cumplen la ley aplicable; no se permiten anuncios falsos o engañosos.\n\nAnuncios y socios prohibidos\n• Juego ilegal: casinos online, apuestas ilegales, etc.\n• Finanzas ilegales: préstamos ilegales, pirámides, fraude, etc.\n• Contenido adulto/obsceno\n• Drogas ilegales o medicamentos no aprobados\n• Estafas/phishing\n• Odio o discriminación\n\nAlianzas\n• Para publicidad o alianzas saludables: lwy090705@gmail.com.\n• Propuestas en categorías prohibidas se rechazan sin revisión.',
   'privacy.bodySection1Extra':
     '• Correo electrónico, apodo\n• Uso del servicio y registros de acceso\n• Información del dispositivo (modelo, SO, etc.)',
   'privacy.bodySection2Extra':
@@ -28,5 +28,5 @@ export const uiOverlayEsLegal: Record<string, string> = {
   'privacy.section7.body': 'Aplicamos medidas técnicas y administrativas para proteger los datos personales.',
   'privacy.section8.body':
     'Esta política puede cambiar; te avisaremos en la app cuando lo haga.',
-  'privacy.emailContact': 'Correo: lwy2016@naver.com',
+  'privacy.emailContact': 'Correo: lwy090705@gmail.com',
 }

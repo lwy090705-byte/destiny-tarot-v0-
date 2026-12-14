@@ -82,7 +82,7 @@ export const uiOverlayThExtra: Record<string, string> = {
   'premium.paymentInfoTitle': 'ข้อมูลการชำระเงิน',
   'premium.notePi': '• ชำระเงินด้วยสกุลเงินดิจิทัล Pi',
   'premium.noteNoRenew': '• ไม่ต่ออายุอัตโนมัติหลังหมดอายุ',
-  'premium.noteContact': '• ติดต่อ: lwy2016@naver.com',
+  'premium.noteContact': '• ติดต่อ: lwy090705@gmail.com',
   'premium.modalPayTitle': 'ยืนยันการชำระเงิน',
   'premium.labelPlan': 'แพ็กเกจ',
   'premium.labelAmount': 'จำนวนเงิน',

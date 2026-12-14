@@ -101,7 +101,7 @@ export const tlPackB: Record<string, string> = {
   'terms.section7.title': '7. Pi at points',
   'terms.section8.title': '8. Ads at pakikipagsosyo',
   'terms.contact': 'May tanong?',
-  'terms.contactDesc': 'Para sa mga tanong tungkol sa tuntunin, mag-email sa lwy2016@naver.com.',
+  'terms.contactDesc': 'Para sa mga tanong tungkol sa tuntunin, mag-email sa lwy090705@gmail.com.',
   'privacy.title': 'Patakaran sa privacy',
   'privacy.intro': 'Seryoso kami sa privacy mo at sinusunod namin ang mga naaangkop na batas.',
   'privacy.section1.title': '1. Impormasyong kinokolekta namin',
@@ -128,7 +128,7 @@ export const tlPackB: Record<string, string> = {
   'copyright.section6.title': '6. Pagtatanggi sa pananagutan',
   'copyright.contact': 'Mga tanong sa karapatang-ari',
   'copyright.contactDesc':
-    'Mag-email sa lwy2016@naver.com para sa mga tanong tungkol sa karapatang-ari at lisensya.',
+    'Mag-email sa lwy090705@gmail.com para sa mga tanong tungkol sa karapatang-ari at lisensya.',
   'home.guideShowAgain': 'Ipakita muli ang gabay',
   'profile.basicInfoTitle': 'Pangunahing impormasyon',
   'profile.loading': 'Naglo-load…',
@@ -219,7 +219,7 @@ export const tlPackB: Record<string, string> = {
   'premium.paymentInfoTitle': 'Impormasyon sa bayad',
   'premium.notePi': '• Ang bayad ay ginagawa gamit ang Pi cryptocurrency.',
   'premium.noteNoRenew': '• Hindi awtomatikong nagre-renew ang subscription pagkatapos magtapos.',
-  'premium.noteContact': '• Kontak: lwy2016@naver.com',
+  'premium.noteContact': '• Kontak: lwy090705@gmail.com',
   'premium.modalPayTitle': 'Kumpirmahin ang bayad',
   'premium.labelPlan': 'Plano',
   'premium.labelAmount': 'Halaga',
@@ -240,7 +240,7 @@ export const tlPackB: Record<string, string> = {
   'terms.bodySection7':
     'Tungkol sa panloob na pera\n• Pi at points (P) lamang ang ginagamit ng serbisyong ito.\n• Ang Pi ay premium na pera na maaaring i-top up sa tunay na bayad.\n• Ang points ay libreng nakukuha sa check-in, event, roulette, at iba pa.\n• Walang ibang pera o crypto na ginagamit sa app.\n\nPaano kumita ng points\n• Araw-araw na check-in: 20P\n• Panonood ng ads: 10P\n• Pag-refer ng kaibigan: 30P\n• Bonus roulette (isang beses kada araw): 10P–50P\n\nSaan gagamitin ang Pi/points\n• Premium na pagsusuri ng fortune\n• Espesyal na tarot reading\n• Malalim na compatibility report\n\nPagkawala ng bisa\n• Ang points ay may bisa ng 1 taon mula nang makuha.\n• Ang Pi ay may bisa ng 5 taon mula nang ma-top up.\n• Nawawala ang balanse kapag binura ang account at hindi na maibabalik.\n• Maaaring bawiin ang balanseng nakuha sa mapanlinlang na paraan.',
   'terms.bodySection8':
-    'Mga prinsipyo sa patalastas\n• Ipinapakita ang ads nang hindi nasisira ang karanasan ng gumagamit.\n• Sumusunod ang lahat ng ad sa batas; hindi pinapayagan ang mapanlinlang o mapanligaw na ad.\n\nIpinagbabawal na ads at katuwang\n• Ilegal na sugal: online casino, ilegal na pagtaya, laro ng pagkakataon, at iba pa\n• Ilegal na pananalapi: ilegal na pautang, pyramid scheme, panloloko, at iba pa\n• Nilalamang adult o malaswa\n• Ilegal na gamot o hindi aprubadong medisina\n• Panloloko o phishing\n• Pooot o diskriminasyon\n\nPakikipagsosyo\n• Para sa maayos na ad o pakikipagsosyo, mag-email sa lwy2016@naver.com.\n• Tinatanggihan nang walang pagsusuri ang mga alok sa ipinagbabawal na kategorya.',
+    'Mga prinsipyo sa patalastas\n• Ipinapakita ang ads nang hindi nasisira ang karanasan ng gumagamit.\n• Sumusunod ang lahat ng ad sa batas; hindi pinapayagan ang mapanlinlang o mapanligaw na ad.\n\nIpinagbabawal na ads at katuwang\n• Ilegal na sugal: online casino, ilegal na pagtaya, laro ng pagkakataon, at iba pa\n• Ilegal na pananalapi: ilegal na pautang, pyramid scheme, panloloko, at iba pa\n• Nilalamang adult o malaswa\n• Ilegal na gamot o hindi aprubadong medisina\n• Panloloko o phishing\n• Pooot o diskriminasyon\n\nPakikipagsosyo\n• Para sa maayos na ad o pakikipagsosyo, mag-email sa lwy090705@gmail.com.\n• Tinatanggihan nang walang pagsusuri ang mga alok sa ipinagbabawal na kategorya.',
   'privacy.bodySection1Extra':
     '• Email, palayaw\n• Talaan ng paggamit ng serbisyo at pag-access\n• Impormasyon ng device (modelo, OS, at iba pa)',
   'privacy.bodySection2Extra':
@@ -257,7 +257,7 @@ export const tlPackB: Record<string, string> = {
     'Naglalapat kami ng teknikal at administratibong pananggalang upang protektahan ang personal na impormasyon.',
   'privacy.section8.body':
     'Maaaring magbago ang patakarang ito; aabisuhan ka namin sa app kapag nangyari ito.',
-  'privacy.emailContact': 'Email: lwy2016@naver.com',
+  'privacy.emailContact': 'Email: lwy090705@gmail.com',
   'userProfile.checkInBonusHeading': 'Check-in at bonus',
   'userProfile.checkInBonusSub': 'Kumita ng points araw-araw',
   'userProfile.bonusWatchAdLine': 'Maaari kang kumuha ng bonus isang beses kada araw.',

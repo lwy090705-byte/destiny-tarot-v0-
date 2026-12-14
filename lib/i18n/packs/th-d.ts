@@ -46,7 +46,7 @@ export const thPackD: Record<string, string> = {
   'terms.section7.title': '7. Pi และแต้ม',
   'terms.section8.title': '8. โฆษณาและความร่วมมือ',
   'terms.contact': 'มีคำถาม?',
-  'terms.contactDesc': 'เรื่องข้อกำหนด: lwy2016@naver.com',
+  'terms.contactDesc': 'เรื่องข้อกำหนด: lwy090705@gmail.com',
   'privacy.title': 'นโยบายความเป็นส่วนตัว',
   'privacy.intro': 'เราให้ความสำคัญกับความเป็นส่วนตัวและปฏิบัติตามกฎหมาย',
   'privacy.section1.title': '1. ข้อมูลที่เก็บ',
@@ -71,6 +71,6 @@ export const thPackD: Record<string, string> = {
   'copyright.section5.title': '5. แจ้งการละเมิด',
   'copyright.section6.title': '6. ข้อจำกัดความรับผิด',
   'copyright.contact': 'เรื่องลิขสิทธิ์',
-  'copyright.contactDesc': 'lwy2016@naver.com สำหรับลิขสิทธิ์และใบอนุญาต',
+  'copyright.contactDesc': 'lwy090705@gmail.com สำหรับลิขสิทธิ์และใบอนุญาต',
   'home.guideShowAgain': 'แสดงคำแนะนำอีกครั้ง',
 }

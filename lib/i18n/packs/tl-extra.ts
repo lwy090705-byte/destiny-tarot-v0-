@@ -13,7 +13,7 @@ export const tlExtraMessages: Record<string, string> = {
   'copyright.section4.body':
     'Gumagamit ang serbisyong ito ng mga sumusunod na open-source library:\n\n• Next.js - MIT License\n• React - MIT License\n• Tailwind CSS - MIT License\n• Radix UI - MIT License\n\nTingnan ang repository ng proyekto para sa lisensya ng bawat library.',
   'copyright.section5.body':
-    'Kung sa palagay mo ay nilabag ang karapatang-ari mo, mag-ulat kasama ang:\n\n• Paglalarawan ng nilabag na nilalaman\n• Pangalan at kontak ng may-ari ng karapatang-ari\n• Lokasyon ng lumalabag na nilalaman (URL)\n• Pahayag na ikaw ang may-ari ng karapatang-ari\n\nIpadala ang ulat sa lwy2016@naver.com.',
+    'Kung sa palagay mo ay nilabag ang karapatang-ari mo, mag-ulat kasama ang:\n\n• Paglalarawan ng nilabag na nilalaman\n• Pangalan at kontak ng may-ari ng karapatang-ari\n• Lokasyon ng lumalabag na nilalaman (URL)\n• Pahayag na ikaw ang may-ari ng karapatang-ari\n\nIpadala ang ulat sa lwy090705@gmail.com.',
   'copyright.section6.body':
     '• Hindi kami mananagot sa paglabag ng karapatang-ari ng ikatlong partido.\n• Ang mga gumagamit ang may pananagutan sa nilalamang ina-upload nila.\n• Maaaring hindi kami agad kumilos sa mga ulat ng paglabag.',
 

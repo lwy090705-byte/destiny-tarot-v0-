@@ -46,7 +46,7 @@ export const idPackD: Record<string, string> = {
   'terms.section7.title': '7. Pi dan poin',
   'terms.section8.title': '8. Iklan dan kemitraan',
   'terms.contact': 'Ada pertanyaan?',
-  'terms.contactDesc': 'Untuk pertanyaan ketentuan: lwy2016@naver.com',
+  'terms.contactDesc': 'Untuk pertanyaan ketentuan: lwy090705@gmail.com',
   'privacy.title': 'Kebijakan privasi',
   'privacy.intro': 'Kami menghormati privasi Anda dan mematuhi hukum yang berlaku.',
   'privacy.section1.title': '1. Data yang kami kumpulkan',
@@ -71,6 +71,6 @@ export const idPackD: Record<string, string> = {
   'copyright.section5.title': '5. Pelaporan pelanggaran',
   'copyright.section6.title': '6. Penafian',
   'copyright.contact': 'Pertanyaan hak cipta',
-  'copyright.contactDesc': 'lwy2016@naver.com untuk lisensi dan hak cipta.',
+  'copyright.contactDesc': 'lwy090705@gmail.com untuk lisensi dan hak cipta.',
   'home.guideShowAgain': 'Tampilkan panduan lagi',
 }

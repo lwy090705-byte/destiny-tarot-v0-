@@ -86,7 +86,7 @@ export const uiOverlayJa: Record<string, string> = {
   'premium.paymentInfoTitle': 'お支払いについて',
   'premium.notePi': '• 決済はPi（暗号資産）で行われます。',
   'premium.noteNoRenew': '• 期間終了後の自動更新はありません。',
-  'premium.noteContact': '• お問い合わせ: lwy2016@naver.com',
+  'premium.noteContact': '• お問い合わせ: lwy090705@gmail.com',
   'premium.modalPayTitle': '支払い確認',
   'premium.labelPlan': 'プラン',
   'premium.labelAmount': '金額',
@@ -107,7 +107,7 @@ export const uiOverlayJa: Record<string, string> = {
   'terms.bodySection7':
     'アプリ内通貨\n• Piとポイント(P)のみを使用します。\n• Piは実際の決済でチャージできるプレミアム通貨です。\n• ポイントは出席・イベント・ルーレット等で無料獲得できます。\n\nポイント獲得\n• 毎日チェックイン: 20P\n• 広告視聴: 10P\n• 友紹介: 30P\n• ボーナスルーレット(1日1回): 10P〜50P\n\n使用先\n• プレミアム運勢分析\n• 特別タロット\n• 詳細相性分析\n\n有効期限\n• ポイントは獲得から1年\n• Piはチャージから5年\n• 退会時に失効し復元不可\n• 不正取得分は回収される場合があります',
   'terms.bodySection8':
-    '広告の原則\n• 体験を損なわない範囲で掲載します。\n• 法令遵守、虚偽・誇大広告は禁止です。\n\n禁止事項\n• 違法賭博、違法金融、成人・猥褻、違法医薬品、詐欺・フィッシング、ヘイト等\n\n提携\n• 健全な広告・提携は lwy2016@naver.com へ\n• 禁止分野の提案は審査せずお断りします',
+    '広告の原則\n• 体験を損なわない範囲で掲載します。\n• 法令遵守、虚偽・誇大広告は禁止です。\n\n禁止事項\n• 違法賭博、違法金融、成人・猥褻、違法医薬品、詐欺・フィッシング、ヘイト等\n\n提携\n• 健全な広告・提携は lwy090705@gmail.com へ\n• 禁止分野の提案は審査せずお断りします',
   'privacy.bodySection1Extra': '• メール、ニックネーム\n• 利用記録、アクセスログ\n• 端末情報（機種、OS等）',
   'privacy.bodySection2Extra':
     '• サービス提供・運営\n• ユーザー識別・管理\n• ポイント付与・ボーナス\n• 広告・コンテンツ提供',
@@ -120,7 +120,7 @@ export const uiOverlayJa: Record<string, string> = {
   'privacy.section6.body': 'いつでも閲覧・訂正・削除を請求できます。',
   'privacy.section7.body': '技術的・管理的措置で個人情報を保護します。',
   'privacy.section8.body': '本ポリシーは変更される場合があり、アプリ内でお知らせします。',
-  'privacy.emailContact': 'メール: lwy2016@naver.com',
+  'privacy.emailContact': 'メール: lwy090705@gmail.com',
   'userProfile.checkInBonusHeading': 'チェックイン・ボーナス',
   'userProfile.checkInBonusSub': '毎日ポイントをためよう',
   'userProfile.bonusWatchAdLine': '1日1回ボーナスを受け取れます。',

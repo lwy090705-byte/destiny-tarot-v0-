@@ -101,7 +101,7 @@ export const trPackB: Record<string, string> = {
   'terms.section7.title': '7. Pi ve puanlar',
   'terms.section8.title': '8. Reklamlar ve iş birlikleri',
   'terms.contact': 'Sorunuz mu var?',
-  'terms.contactDesc': 'Koşullarla ilgili sorular için lwy2016@naver.com adresine yazın.',
+  'terms.contactDesc': 'Koşullarla ilgili sorular için lwy090705@gmail.com adresine yazın.',
   'privacy.title': 'Gizlilik politikası',
   'privacy.intro': 'Gizliliğinizi ciddiye alır ve yürürlükteki yasalara uyarız.',
   'privacy.section1.title': '1. Topladığımız veriler',
@@ -126,7 +126,7 @@ export const trPackB: Record<string, string> = {
   'copyright.section5.title': '5. İhlal bildirimi',
   'copyright.section6.title': '6. Sorumluluk reddi',
   'copyright.contact': 'Telif hakkı soruları',
-  'copyright.contactDesc': 'Telif hakkı ve lisans soruları için lwy2016@naver.com adresine yazın.',
+  'copyright.contactDesc': 'Telif hakkı ve lisans soruları için lwy090705@gmail.com adresine yazın.',
   'home.guideShowAgain': 'Rehberi tekrar göster',
   'profile.basicInfoTitle': 'Temel bilgiler',
   'profile.loading': 'Yükleniyor…',
@@ -217,7 +217,7 @@ export const trPackB: Record<string, string> = {
   'premium.paymentInfoTitle': 'Ödeme bilgileri',
   'premium.notePi': '• Ödemeler Pi kripto para birimiyle yapılır.',
   'premium.noteNoRenew': '• Abonelikler süre bitiminde otomatik yenilenmez.',
-  'premium.noteContact': '• İletişim: lwy2016@naver.com',
+  'premium.noteContact': '• İletişim: lwy090705@gmail.com',
   'premium.modalPayTitle': 'Ödemeyi onayla',
   'premium.labelPlan': 'Plan',
   'premium.labelAmount': 'Tutar',
@@ -238,7 +238,7 @@ export const trPackB: Record<string, string> = {
   'terms.bodySection7':
     'Uygulama içi para birimleri\n• Bu hizmet yalnızca Pi ve puan (P) ile çalışır.\n• Pi, gerçek ödemeyle yüklenebilen premium para birimidir.\n• Puanlar giriş, etkinlik, çark vb. ile ücretsiz kazanılır.\n• Uygulamada başka bir para birimi veya kripto kullanılmaz.\n\nPuan kazanma\n• Günlük giriş: 20P\n• Reklam izleme: 10P\n• Arkadaş daveti: 30P\n• Bonus çarkı (günde 1): 10P–50P\n\nPi/puan kullanım yerleri\n• Premium fal analizleri\n• Özel tarot yorumları\n• Derin uyum raporları\n\nGeçerlilik\n• Puanlar kazanıldıktan 1 yıl sonra geçersiz olur.\n• Pi, yüklemeden 5 yıl sonra geçersiz olur.\n• Hesap silindiğinde bakiyeler kaybolur ve geri getirilemez.\n• Hileyle elde edilen bakiyeler iptal edilebilir.',
   'terms.bodySection8':
-    'Reklam ilkeleri\n• Reklamlar kullanıcı deneyimini bozmadan gösterilir.\n• Reklamlar yürürlükteki yasalara uyar; yanıltıcı reklamlara izin verilmez.\n\nYasak reklamlar ve ortaklar\n• Yasa dışı kumar: çevrimiçi kumarhane, yasa dışı bahis, şans oyunları vb.\n• Yasa dışı finans: yasa dışı kredi, piramit sistem, dolandırıcılık vb.\n• Yetişkin/müstehcen içerik\n• Yasa dışı ilaçlar veya onaysız tıbbi ürünler\n• Dolandırıcılık/oltalama\n• Nefret veya ayrımcılık\n\nİş birlikleri\n• Sağlıklı reklam veya iş birliği için lwy2016@naver.com adresine yazın.\n• Yasak kategorilerdeki teklifler incelenmeden reddedilir.',
+    'Reklam ilkeleri\n• Reklamlar kullanıcı deneyimini bozmadan gösterilir.\n• Reklamlar yürürlükteki yasalara uyar; yanıltıcı reklamlara izin verilmez.\n\nYasak reklamlar ve ortaklar\n• Yasa dışı kumar: çevrimiçi kumarhane, yasa dışı bahis, şans oyunları vb.\n• Yasa dışı finans: yasa dışı kredi, piramit sistem, dolandırıcılık vb.\n• Yetişkin/müstehcen içerik\n• Yasa dışı ilaçlar veya onaysız tıbbi ürünler\n• Dolandırıcılık/oltalama\n• Nefret veya ayrımcılık\n\nİş birlikleri\n• Sağlıklı reklam veya iş birliği için lwy090705@gmail.com adresine yazın.\n• Yasak kategorilerdeki teklifler incelenmeden reddedilir.',
   'privacy.bodySection1Extra':
     '• E-posta, takma ad\n• Hizmet kullanım ve erişim kayıtları\n• Cihaz bilgileri (model, işletim sistemi vb.)',
   'privacy.bodySection2Extra':
@@ -255,7 +255,7 @@ export const trPackB: Record<string, string> = {
     'Kişisel verileri korumak için teknik ve idari önlemler uygularız.',
   'privacy.section8.body':
     'Bu politika değişebilir; değiştiğinde uygulama içinde bildiririz.',
-  'privacy.emailContact': 'E-posta: lwy2016@naver.com',
+  'privacy.emailContact': 'E-posta: lwy090705@gmail.com',
   'userProfile.checkInBonusHeading': 'Giriş ve bonus',
   'userProfile.checkInBonusSub': 'Her gün puan kazanın',
   'userProfile.bonusWatchAdLine': 'Günde bir kez bonus alabilirsiniz.',

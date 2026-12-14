@@ -82,7 +82,7 @@ export const uiOverlayFrExtra: Record<string, string> = {
   'premium.paymentInfoTitle': 'Informations de paiement',
   'premium.notePi': '• Les paiements se font en cryptomonnaie Pi.',
   'premium.noteNoRenew': '• Pas de renouvellement automatique après expiration.',
-  'premium.noteContact': '• Contact : lwy2016@naver.com',
+  'premium.noteContact': '• Contact : lwy090705@gmail.com',
   'premium.modalPayTitle': 'Confirmer le paiement',
   'premium.labelPlan': 'Forfait',
   'premium.labelAmount': 'Montant',

@@ -13,7 +13,7 @@ export const trExtraMessages: Record<string, string> = {
   'copyright.section4.body':
     'Bu hizmet şu açık kaynak kütüphaneleri kullanır:\n\n• Next.js - MIT License\n• React - MIT License\n• Tailwind CSS - MIT License\n• Radix UI - MIT License\n\nHer kütüphanenin lisansı için proje deposuna bakın.',
   'copyright.section5.body':
-    'Telif hakkınızın ihlal edildiğini düşünüyorsanız şunlarla birlikte bildirin:\n\n• İhlal edilen içeriğin açıklaması\n• Telif sahibinin adı ve iletişimi\n• İhlal eden içeriğin konumu (URL)\n• Telif sahibi olduğunuza dair beyan\n\nBildirimleri lwy2016@naver.com adresine gönderin.',
+    'Telif hakkınızın ihlal edildiğini düşünüyorsanız şunlarla birlikte bildirin:\n\n• İhlal edilen içeriğin açıklaması\n• Telif sahibinin adı ve iletişimi\n• İhlal eden içeriğin konumu (URL)\n• Telif sahibi olduğunuza dair beyan\n\nBildirimleri lwy090705@gmail.com adresine gönderin.',
   'copyright.section6.body':
     '• Üçüncü tarafların telif ihlallerinden sorumlu değiliz.\n• Kullanıcılar yükledikleri içerikten sorumludur.\n• İhlal bildirimlerine hemen müdahale etmeyebiliriz.',
 
