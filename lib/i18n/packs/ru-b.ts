@@ -126,7 +126,7 @@ export const ruPackB: Record<string, string> = {
   'copyright.section5.title': '5. Сообщение о нарушении',
   'copyright.section6.title': '6. Отказ от ответственности',
   'copyright.contact': 'Вопросы по авторским правам',
-  'copyright.contactDesc': 'По вопросам авторских прав и лицензий пишите на lwy090705@gmail.com.',
+  'copyright.contactDesc': 'По вопросам авторских прав и лицензий пишите на lwy2016@naver.com.',
   'home.guideShowAgain': 'Показать инструкцию снова',
   'profile.basicInfoTitle': 'Основная информация',
   'profile.loading': 'Загрузка…',

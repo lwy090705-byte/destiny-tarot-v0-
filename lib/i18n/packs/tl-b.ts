@@ -128,7 +128,7 @@ export const tlPackB: Record<string, string> = {
   'copyright.section6.title': '6. Pagtatanggi sa pananagutan',
   'copyright.contact': 'Mga tanong sa karapatang-ari',
   'copyright.contactDesc':
-    'Mag-email sa lwy090705@gmail.com para sa mga tanong tungkol sa karapatang-ari at lisensya.',
+    'Mag-email sa lwy2016@naver.com para sa mga tanong tungkol sa karapatang-ari at lisensya.',
   'home.guideShowAgain': 'Ipakita muli ang gabay',
   'profile.basicInfoTitle': 'Pangunahing impormasyon',
   'profile.loading': 'Naglo-load…',

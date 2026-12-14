@@ -126,7 +126,7 @@ export const trPackB: Record<string, string> = {
   'copyright.section5.title': '5. İhlal bildirimi',
   'copyright.section6.title': '6. Sorumluluk reddi',
   'copyright.contact': 'Telif hakkı soruları',
-  'copyright.contactDesc': 'Telif hakkı ve lisans soruları için lwy090705@gmail.com adresine yazın.',
+  'copyright.contactDesc': 'Telif hakkı ve lisans soruları için lwy2016@naver.com adresine yazın.',
   'home.guideShowAgain': 'Rehberi tekrar göster',
   'profile.basicInfoTitle': 'Temel bilgiler',
   'profile.loading': 'Yükleniyor…',

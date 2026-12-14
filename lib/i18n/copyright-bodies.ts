@@ -20,7 +20,7 @@ const KO: Record<CopyrightBodyKeys, string> = {
   'copyright.section4.body':
     '본 서비스는 다음의 오픈소스 라이브러리를 사용합니다:\n\n• Next.js - MIT License\n• React - MIT License\n• Tailwind CSS - MIT License\n• Radix UI - MIT License\n\n각 라이브러리의 라이선스는 프로젝트 저장소에서 확인할 수 있습니다.',
   'copyright.section5.body':
-    '저작권이 침해되었다고 생각되시면 다음 정보와 함께 신고하시기 바랍니다:\n\n• 저작권이 침해된 콘텐츠의 설명\n• 저작권 소유자의 이름 및 연락처\n• 침해 콘텐츠의 위치(URL)\n• 저작권 소유자임을 확인하는 진술\n\n신고는 lwy090705@gmail.com으로 보내주시기 바랍니다.',
+    '저작권이 침해되었다고 생각되시면 다음 정보와 함께 신고하시기 바랍니다:\n\n• 저작권이 침해된 콘텐츠의 설명\n• 저작권 소유자의 이름 및 연락처\n• 침해 콘텐츠의 위치(URL)\n• 저작권 소유자임을 확인하는 진술\n\n신고는 lwy2016@naver.com으로 보내주시기 바랍니다.',
   'copyright.section6.body':
     '• 우리는 제3자의 콘텐츠에 대한 저작권 침해에 책임지지 않습니다.\n• 사용자가 업로드한 콘텐츠의 저작권은 사용자의 책임입니다.\n• 저작권 침해 신고에 대해 즉시 조치하지 않을 수 있습니다.',
 }
@@ -35,7 +35,7 @@ const EN: Record<CopyrightBodyKeys, string> = {
   'copyright.section4.body':
     'This service uses the following open-source libraries:\n\n• Next.js - MIT License\n• React - MIT License\n• Tailwind CSS - MIT License\n• Radix UI - MIT License\n\nSee the project repository for each library license.',
   'copyright.section5.body':
-    'If you believe your copyright was infringed, please report with:\n\n• A description of the infringed content\n• Copyright owner name and contact\n• Location of the infringing content (URL)\n• A statement that you are the copyright owner\n\nSend reports to lwy090705@gmail.com.',
+    'If you believe your copyright was infringed, please report with:\n\n• A description of the infringed content\n• Copyright owner name and contact\n• Location of the infringing content (URL)\n• A statement that you are the copyright owner\n\nSend reports to lwy2016@naver.com.',
   'copyright.section6.body':
     '• We are not liable for third-party copyright infringement.\n• Users are responsible for content they upload.\n• We may not act immediately on infringement reports.',
 }
@@ -50,7 +50,7 @@ const ES: Record<CopyrightBodyKeys, string> = {
   'copyright.section4.body':
     'Este servicio utiliza las siguientes bibliotecas de código abierto:\n\n• Next.js - MIT License\n• React - MIT License\n• Tailwind CSS - MIT License\n• Radix UI - MIT License\n\nConsulte el repositorio del proyecto para cada licencia.',
   'copyright.section5.body':
-    'Si cree que se infringió su derecho de autor, informe con:\n\n• Descripción del contenido infringido\n• Nombre y contacto del titular\n• Ubicación del contenido (URL)\n• Declaración de titularidad\n\nEnvíe informes a lwy090705@gmail.com.',
+    'Si cree que se infringió su derecho de autor, informe con:\n\n• Descripción del contenido infringido\n• Nombre y contacto del titular\n• Ubicación del contenido (URL)\n• Declaración de titularidad\n\nEnvíe informes a lwy2016@naver.com.',
   'copyright.section6.body':
     '• No somos responsables de infracciones de terceros.\n• Los usuarios son responsables del contenido que suben.\n• Podemos no actuar de inmediato ante informes.',
 }
@@ -65,7 +65,7 @@ const ID: Record<CopyrightBodyKeys, string> = {
   'copyright.section4.body':
     'Layanan ini menggunakan pustaka sumber terbuka berikut:\n\n• Next.js - MIT License\n• React - MIT License\n• Tailwind CSS - MIT License\n• Radix UI - MIT License\n\nLihat repositori proyek untuk setiap lisensi.',
   'copyright.section5.body':
-    'Jika Anda yakin hak cipta dilanggar, laporkan dengan:\n\n• Deskripsi konten yang dilanggar\n• Nama dan kontak pemilik hak cipta\n• Lokasi konten (URL)\n• Pernyataan bahwa Anda pemilik hak cipta\n\nKirim laporan ke lwy090705@gmail.com.',
+    'Jika Anda yakin hak cipta dilanggar, laporkan dengan:\n\n• Deskripsi konten yang dilanggar\n• Nama dan kontak pemilik hak cipta\n• Lokasi konten (URL)\n• Pernyataan bahwa Anda pemilik hak cipta\n\nKirim laporan ke lwy2016@naver.com.',
   'copyright.section6.body':
     '• Kami tidak bertanggung jawab atas pelanggaran pihak ketiga.\n• Pengguna bertanggung jawab atas konten yang diunggah.\n• Kami mungkin tidak segera menindak laporan.',
 }
@@ -80,7 +80,7 @@ const PT: Record<CopyrightBodyKeys, string> = {
   'copyright.section4.body':
     'Este serviço usa as seguintes bibliotecas de código aberto:\n\n• Next.js - MIT License\n• React - MIT License\n• Tailwind CSS - MIT License\n• Radix UI - MIT License\n\nConsulte o repositório do projeto para cada licença.',
   'copyright.section5.body':
-    'Se acredita que seus direitos autorais foram violados, informe com:\n\n• Descrição do conteúdo violado\n• Nome e contato do titular\n• Localização do conteúdo (URL)\n• Declaração de titularidade\n\nEnvie relatórios para lwy090705@gmail.com.',
+    'Se acredita que seus direitos autorais foram violados, informe com:\n\n• Descrição do conteúdo violado\n• Nome e contato do titular\n• Localização do conteúdo (URL)\n• Declaração de titularidade\n\nEnvie relatórios para lwy2016@naver.com.',
   'copyright.section6.body':
     '• Não somos responsáveis por violações de terceiros.\n• Os usuários são responsáveis pelo conteúdo enviado.\n• Podemos não agir imediatamente em denúncias.',
 }
@@ -95,7 +95,7 @@ const FR: Record<CopyrightBodyKeys, string> = {
   'copyright.section4.body':
     'Ce service utilise les bibliothèques open source suivantes :\n\n• Next.js - MIT License\n• React - MIT License\n• Tailwind CSS - MIT License\n• Radix UI - MIT License\n\nVoir le dépôt du projet pour chaque licence.',
   'copyright.section5.body':
-    'Si vous pensez qu’un droit d’auteur a été violé, signalez avec :\n\n• Description du contenu concerné\n• Nom et contact du titulaire\n• Emplacement du contenu (URL)\n• Déclaration de titularité\n\nEnvoyez les signalements à lwy090705@gmail.com.',
+    'Si vous pensez qu’un droit d’auteur a été violé, signalez avec :\n\n• Description du contenu concerné\n• Nom et contact du titulaire\n• Emplacement du contenu (URL)\n• Déclaration de titularité\n\nEnvoyez les signalements à lwy2016@naver.com.',
   'copyright.section6.body':
     '• Nous ne sommes pas responsables des violations par des tiers.\n• Les utilisateurs sont responsables du contenu qu’ils publient.\n• Nous pouvons ne pas agir immédiatement sur les signalements.',
 }
@@ -110,7 +110,7 @@ const DE: Record<CopyrightBodyKeys, string> = {
   'copyright.section4.body':
     'Dieser Dienst nutzt folgende Open-Source-Bibliotheken:\n\n• Next.js - MIT License\n• React - MIT License\n• Tailwind CSS - MIT License\n• Radix UI - MIT License\n\nLizenzen finden Sie im Projekt-Repository.',
   'copyright.section5.body':
-    'Wenn Sie eine Urheberrechtsverletzung vermuten, melden Sie mit:\n\n• Beschreibung des betroffenen Inhalts\n• Name und Kontakt des Rechteinhabers\n• Ort des Inhalts (URL)\n• Erklärung der Berechtigung\n\nMeldungen an lwy090705@gmail.com.',
+    'Wenn Sie eine Urheberrechtsverletzung vermuten, melden Sie mit:\n\n• Beschreibung des betroffenen Inhalts\n• Name und Kontakt des Rechteinhabers\n• Ort des Inhalts (URL)\n• Erklärung der Berechtigung\n\nMeldungen an lwy2016@naver.com.',
   'copyright.section6.body':
     '• Wir haften nicht für Verletzungen durch Dritte.\n• Nutzer sind für hochgeladene Inhalte verantwortlich.\n• Wir handeln möglicherweise nicht sofort bei Meldungen.',
 }
@@ -125,7 +125,7 @@ const HI: Record<CopyrightBodyKeys, string> = {
   'copyright.section4.body':
     'यह सेवा निम्न ओपन-सोर्स लाइब्रेरी का उपयोग करती है:\n\n• Next.js - MIT License\n• React - MIT License\n• Tailwind CSS - MIT License\n• Radix UI - MIT License\n\nप्रत्येक लाइसेंस के लिए प्रोजेक्ट रिपॉजिटरी देखें।',
   'copyright.section5.body':
-    'यदि आपको लगता है कि कॉपीराइट का उल्लंघन हुआ है, तो रिपोर्ट करें:\n\n• उल्लंघित सामग्री का विवरण\n• स्वामी का नाम और संपर्क\n• सामग्री का स्थान (URL)\n• स्वामित्व का बयान\n\nरिपोर्ट lwy090705@gmail.com पर भेजें।',
+    'यदि आपको लगता है कि कॉपीराइट का उल्लंघन हुआ है, तो रिपोर्ट करें:\n\n• उल्लंघित सामग्री का विवरण\n• स्वामी का नाम और संपर्क\n• सामग्री का स्थान (URL)\n• स्वामित्व का बयान\n\nरिपोर्ट lwy2016@naver.com पर भेजें।',
   'copyright.section6.body':
     '• हम तृतीय-पक्ष उल्लंघन के लिए जिम्मेदार नहीं हैं।\n• उपयोगकर्ता अपलोड की गई सामग्री के लिए जिम्मेदार हैं।\n• हम तुरंत कार्रवाई नहीं भी कर सकते।',
 }
@@ -140,7 +140,7 @@ const VI: Record<CopyrightBodyKeys, string> = {
   'copyright.section4.body':
     'Dịch vụ sử dụng các thư viện mã nguồn mở sau:\n\n• Next.js - MIT License\n• React - MIT License\n• Tailwind CSS - MIT License\n• Radix UI - MIT License\n\nXem kho lưu trữ dự án để biết từng giấy phép.',
   'copyright.section5.body':
-    'Nếu bạn cho rằng bản quyền bị vi phạm, hãy báo cáo kèm:\n\n• Mô tả nội dung vi phạm\n• Tên và liên hệ chủ sở hữu\n• Vị trí nội dung (URL)\n• Tuyên bố quyền sở hữu\n\nGửi báo cáo tới lwy090705@gmail.com.',
+    'Nếu bạn cho rằng bản quyền bị vi phạm, hãy báo cáo kèm:\n\n• Mô tả nội dung vi phạm\n• Tên và liên hệ chủ sở hữu\n• Vị trí nội dung (URL)\n• Tuyên bố quyền sở hữu\n\nGửi báo cáo tới lwy2016@naver.com.',
   'copyright.section6.body':
     '• Chúng tôi không chịu trách nhiệm về vi phạm của bên thứ ba.\n• Người dùng chịu trách nhiệm về nội dung họ tải lên.\n• Chúng tôi có thể không xử lý ngay các báo cáo.',
 }
@@ -155,7 +155,7 @@ const TH: Record<CopyrightBodyKeys, string> = {
   'copyright.section4.body':
     'บริการนี้ใช้ไลบรารีโอเพนซอร์สดังต่อไปนี้:\n\n• Next.js - MIT License\n• React - MIT License\n• Tailwind CSS - MIT License\n• Radix UI - MIT License\n\nดูที่ repository ของโปรเจกต์สำหรับแต่ละใบอนุญาต',
   'copyright.section5.body':
-    'หากคุณเชื่อว่าลิขสิทธิ์ถูกละเมิด โปรดรายงานพร้อม:\n\n• คำอธิบายเนื้อหาที่ถูกละเมิด\n• ชื่อและข้อมูลติดต่อเจ้าของลิขสิทธิ์\n• ตำแหน่งเนื้อหา (URL)\n• คำแถลงความเป็นเจ้าของ\n\nส่งรายงานไปที่ lwy090705@gmail.com',
+    'หากคุณเชื่อว่าลิขสิทธิ์ถูกละเมิด โปรดรายงานพร้อม:\n\n• คำอธิบายเนื้อหาที่ถูกละเมิด\n• ชื่อและข้อมูลติดต่อเจ้าของลิขสิทธิ์\n• ตำแหน่งเนื้อหา (URL)\n• คำแถลงความเป็นเจ้าของ\n\nส่งรายงานไปที่ lwy2016@naver.com',
   'copyright.section6.body':
     '• เราไม่รับผิดชอบการละเมิดของบุคคลที่สาม\n• ผู้ใช้รับผิดชอบเนื้อหาที่อัปโหลด\n• เราอาจไม่ดำเนินการทันทีต่อรายงาน',
 }
@@ -170,7 +170,7 @@ const JA: Record<CopyrightBodyKeys, string> = {
   'copyright.section4.body':
     '本サービスは次のオープンソースライブラリを使用しています：\n\n• Next.js - MIT License\n• React - MIT License\n• Tailwind CSS - MIT License\n• Radix UI - MIT License\n\n各ライセンスはプロジェクトリポジトリで確認できます。',
   'copyright.section5.body':
-    '著作権侵害があると思われる場合は、次の情報とともにご報告ください：\n\n• 侵害コンテンツの説明\n• 著作権者の氏名と連絡先\n• コンテンツの場所（URL）\n• 著作権者であることの声明\n\n報告先：lwy090705@gmail.com',
+    '著作権侵害があると思われる場合は、次の情報とともにご報告ください：\n\n• 侵害コンテンツの説明\n• 著作権者の氏名と連絡先\n• コンテンツの場所（URL）\n• 著作権者であることの声明\n\n報告先：lwy2016@naver.com',
   'copyright.section6.body':
     '• 第三者の著作権侵害について当社は責任を負いません。\n• ユーザーがアップロードしたコンテンツの著作権はユーザーの責任です。\n• 侵害報告に即時対応しない場合があります。',
 }
@@ -185,7 +185,7 @@ const ZH: Record<CopyrightBodyKeys, string> = {
   'copyright.section4.body':
     '本服务使用以下开源库：\n\n• Next.js - MIT License\n• React - MIT License\n• Tailwind CSS - MIT License\n• Radix UI - MIT License\n\n请在项目仓库中查看各库许可。',
   'copyright.section5.body':
-    '如您认为版权受到侵犯，请提供以下信息举报：\n\n• 被侵权内容说明\n• 版权所有者姓名及联系方式\n• 侵权内容位置（URL）\n• 版权所有者声明\n\n请发送至 lwy090705@gmail.com。',
+    '如您认为版权受到侵犯，请提供以下信息举报：\n\n• 被侵权内容说明\n• 版权所有者姓名及联系方式\n• 侵权内容位置（URL）\n• 版权所有者声明\n\n请发送至 lwy2016@naver.com。',
   'copyright.section6.body':
     '• 我们对第三方侵权不承担责任。\n• 用户对其上传内容负责。\n• 我们可能不会立即处理侵权举报。',
 }

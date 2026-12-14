@@ -71,6 +71,6 @@ export const zhPackD: Record<string, string> = {
   'copyright.section5.title': '5. 侵权举报',
   'copyright.section6.title': '6. 免责声明',
   'copyright.contact': '版权咨询',
-  'copyright.contactDesc': '版权与许可：lwy090705@gmail.com',
+  'copyright.contactDesc': '版权与许可：lwy2016@naver.com',
   'home.guideShowAgain': '再次显示说明',
 }

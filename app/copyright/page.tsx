@@ -9,7 +9,7 @@ function CopyrightSectionBody({ body }: { body: string }) {
   return (
     <div className="text-gray-700 space-y-3 leading-relaxed text-sm">
       {paragraphs.map((paragraph, index) => (
-        <p key={index}>{paragraph}</p>
+        <p key={index} className="whitespace-pre-line">{paragraph}</p>
       ))}
     </div>
   )
