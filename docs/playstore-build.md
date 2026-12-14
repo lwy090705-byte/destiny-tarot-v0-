@@ -58,8 +58,8 @@ export const IS_PLAYSTORE = process.env.NEXT_PUBLIC_PLATFORM === 'playstore'
 | 포인트 부족 모달 | `components/points-insufficient-modal.tsx` | "Google Play로 충전" → `/points-shop` |
 | 후원(도네이션) | `app/support/page.tsx` | 결제 UI 숨김, 이메일 문의만 |
 | 하단 탭 "후원" | `components/bottom-nav.tsx` | "충전"(포인트) 탭으로 교체 |
-| 약관 7조·결제 안내·FAQ | `lib/i18n/playstore-i18n.ts` | Google Play 결제 문구로 덮어씀 (12개국어) |
-| v3.5 팝업·이용방법·광고 협찬 안내 | `lib/i18n/playstore-i18n.ts` | Test-Pi 문구 → Google Play 문구 (12개국어) |
+| 약관 7조·결제 안내·FAQ | `lib/i18n/playstore-i18n.ts` | Google Play 결제 문구로 덮어씀 (17개국어) |
+| v3.5 팝업·이용방법·광고 협찬 안내 | `lib/i18n/playstore-i18n.ts` | Test-Pi 문구 → Google Play 문구 (17개국어) |
 | 홈 읽을거리 FAQ | `lib/i18n/editorial/playstore.ts` | Pi 언급 답변만 Play 문구로 교체 |
 | 개인정보처리방침 | `app/privacy/page.tsx` | 수집 항목·위탁사·광고(AdMob)·영문 요약 교체 |
 | 파트너/제휴 문의 | `app/partner`, `app/business` | "Pi Network 관련" 항목 숨김 |
@@ -68,6 +68,8 @@ export const IS_PLAYSTORE = process.env.NEXT_PUBLIC_PLATFORM === 'playstore'
 | 애드센스 스크립트 | `app/layout.tsx` | Play 빌드에서는 넣지 않음(앱은 AdMob) |
 | 추천(초대) 링크 | `lib/referral-invite.ts` | `*.pinet.com` 대신 `www.destiny-tarot.kr/share` |
 | 커뮤니티 운영자 확인 | `lib/use-master-access.ts` | Pi 세션 조회 생략 |
+| 커뮤니티 신고·차단(UGC) 문구 | `lib/i18n/community-ugc-i18n.ts` (+`-new-langs.ts`) | 17개국어 |
+| 커뮤니티 씨앗 글 | `lib/community-playstore-seed-posts.ts` | 17개국어 |
 
 ## 4. 로그인/프로필 (Pi 없이)
 
