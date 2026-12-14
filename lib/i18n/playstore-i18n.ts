@@ -1,8 +1,15 @@
 import type { Language } from '../i18n'
 import { IS_PLAYSTORE } from '../platform'
+import {
+  ONE_TIME_BODY_NEW,
+  PI_TEXT_OVERRIDES_NEW,
+  PLAYSTORE_PACKS_NEW,
+  SUPPORT_TITLES_NEW,
+  TAROT_GUIDE_POINTS_NEW,
+} from './playstore-i18n-new-langs'
 
 /**
- * Play 스토어(Pi 없는) 빌드 전용 문구 — 12개 언어.
+ * Play 스토어(Pi 없는) 빌드 전용 문구 — 17개 언어.
  *
  * Pi 빌드의 문구는 그대로 두고, Play 스토어 빌드에서만 이 팩을 **덮어쓴다**.
  *   - Pi 결제를 설명하던 문구(약관 7조, 프리미엄 결제 안내, 포인트 구매 버튼)를
@@ -10,7 +17,8 @@ import { IS_PLAYSTORE } from '../platform'
  *   - AdMob 광고·보상형 광고 안내를 더한다.
  *   - 홈 읽을거리(FAQ)의 Pi 언급도 여기서 바꾼다.
  *
- * 새 문구를 더할 때는 12개 언어를 모두 채운다(빠지면 그 언어만 한국어로 보인다).
+ * 새 문구를 더할 때는 17개 언어를 모두 채운다(빠지면 그 언어만 한국어/영어로 보인다).
+ * 새로 추가된 5개 언어(tl·tr·ar·bn·ru)는 `playstore-i18n-new-langs.ts` 에 있다.
  */
 
 type Pack = Record<string, string>
@@ -510,6 +518,7 @@ const TAROT_GUIDE_POINTS: Record<Language, string> = {
   vi: 'Mỗi lần đọc tarot dùng 10 điểm, và khi đang dùng gói cao cấp thì xem mà không trừ điểm. Điểm có thể kiếm bằng điểm danh hằng ngày, xem quảng cáo, giới thiệu bạn bè và mua hàng trong ứng dụng của Google Play.',
   th: 'การอ่านไพ่ทาโรต์ใช้ 10 พอยต์ต่อครั้ง และหากใช้แพ็กเกจพรีเมียมอยู่จะดูได้โดยไม่หักพอยต์ พอยต์หาได้จากการเช็กชื่อประจำวัน การดูโฆษณา การแนะนำเพื่อน และการซื้อในแอปของ Google Play',
   id: 'Setiap bacaan tarot memakai 10 poin, dan selama berlangganan premium dapat dilihat tanpa memotong poin. Poin dapat dikumpulkan lewat absensi harian, menonton iklan, mengajak teman, dan pembelian dalam aplikasi Google Play.',
+  ...TAROT_GUIDE_POINTS_NEW,
 }
 
 const BY_LANG: Record<Language, Pack> = {
@@ -525,12 +534,64 @@ const BY_LANG: Record<Language, Pack> = {
   vi: VI,
   th: TH,
   id: ID,
+  ...PLAYSTORE_PACKS_NEW,
+}
+
+/**
+ * v3.5 팝업·이용방법 문구는 12개국어 시절에 쓰인 '12개 언어' 표현을 그대로 갖고 있다.
+ * 지금은 17개국어이므로 Play 빌드에서 화면에 나가는 그 문장들의 숫자만 바로잡는다.
+ * (Pi 빌드 본진 문구는 `main` 담당 범위라 건드리지 않는다.)
+ */
+const LANG_COUNT_FIX: Record<Language, [string, string][]> = {
+  ko: [['12개국어', '17개국어']],
+  en: [['12-language', '17-language'], ['12 languages', '17 languages']],
+  ja: [['12言語', '17言語']],
+  zh: [['12种语言', '17种语言']],
+  es: [['12 idiomas', '17 idiomas']],
+  fr: [['12 langues', '17 langues']],
+  de: [['12 Sprachen', '17 Sprachen']],
+  pt: [['12 idiomas', '17 idiomas']],
+  hi: [['12 भाषाओं', '17 भाषाओं'], ['12 भाषाएँ', '17 भाषाएँ']],
+  vi: [['12 ngôn ngữ', '17 ngôn ngữ']],
+  th: [['12 ภาษา', '17 ภาษา']],
+  id: [['12 bahasa', '17 bahasa']],
+  tl: [['12-wikang', '17-wikang'], ['12 wika', '17 wika']],
+  tr: [['12 dilli', '17 dilli'], ['12 dil', '17 dil']],
+  ar: [['12 لغة', '17 لغة']],
+  bn: [['১২ ভাষার', '১৭ ভাষার'], ['১২ ভাষা', '১৭ ভাষা']],
+  ru: [['12 языках', '17 языках'], ['12 языков', '17 языков']],
+}
+
+const LANG_COUNT_KEYS = ['updatePopup.feature1', 'updatePopup.feature2', 'usageGuide.v35Body']
+
+function fixLanguageCount(language: Language, pack: Pack): Pack {
+  const pairs = LANG_COUNT_FIX[language]
+  if (!pairs?.length) return pack
+  const out: Pack = { ...pack }
+  for (const key of LANG_COUNT_KEYS) {
+    const value = out[key]
+    if (!value) continue
+    let next = value
+    for (const [from, to] of pairs) next = next.split(from).join(to)
+    out[key] = next
+  }
+  return out
+}
+
+/**
+ * 언어팩·공용 모듈을 모두 합친 **마지막 사전**에 Play 빌드용 문구 보정을 적용한다.
+ * (팝업·이용방법 문구는 `packs/modal-overlay`·`v35-i18n` 같은 공용 모듈이 나중에
+ *  덮어쓰기 때문에, 합친 뒤에 손봐야 화면에 반영된다.)
+ */
+export function applyPlaystoreTextFixes(language: Language, pack: Pack): Pack {
+  if (!IS_PLAYSTORE) return pack
+  return fixLanguageCount(language, pack)
 }
 
 /** Play 스토어 빌드일 때만 이 팩을 언어 사전 위에 덮어쓴다. */
 export function getPlaystoreMessages(language: Language): Pack {
   if (!IS_PLAYSTORE) return {}
-  const pack = BY_LANG[language] ?? BY_LANG.en
+  const pack = fixLanguageCount(language, BY_LANG[language] ?? BY_LANG.en)
   return {
     ...pack,
     'playstore.howToDrawPoints': TAROT_GUIDE_POINTS[language] ?? TAROT_GUIDE_POINTS.en,
@@ -553,7 +614,7 @@ const PI_TEXT_OVERRIDES: Record<Language, Pack> = {
     'updatePopup.pointsNotice':
       '※ 결제 안내: 프리미엄 구독과 포인트 충전은 Google Play 인앱 결제로 진행됩니다. 포인트는 출석·룰렛·광고·추천으로도 무료 적립됩니다.',
     'usageGuide.v35Body':
-      '• 동양사주: 입춘·24절기·음양력·십성·대운까지 반영한 정밀 만세력으로 사주 원국을 풀어 12개국어로 해석합니다.\n• 꿈해몽: 156편 해몽 사전을 전면 무료로! 키워드 검색과 주제 필터, 오늘의 꿈 운세를 이용해 보세요.\n• 보너스 룰렛: 프로필의 8칸 황금 룰렛을 하루 1회 돌려 10P~50P를 받을 수 있습니다.\n• 포인트: 출석 체크(하루 20P), 광고 시청, 룰렛, 친구 추천으로 모으고 Google Play 인앱 결제로 충전할 수 있습니다.',
+      '• 동양사주: 입춘·24절기·음양력·십성·대운까지 반영한 정밀 만세력으로 사주 원국을 풀어 17개국어로 해석합니다.\n• 꿈해몽: 156편 해몽 사전을 전면 무료로! 키워드 검색과 주제 필터, 오늘의 꿈 운세를 이용해 보세요.\n• 보너스 룰렛: 프로필의 8칸 황금 룰렛을 하루 1회 돌려 10P~50P를 받을 수 있습니다.\n• 포인트: 출석 체크(하루 20P), 광고 시청, 룰렛, 친구 추천으로 모으고 Google Play 인앱 결제로 충전할 수 있습니다.',
     'adSponsor.guideBody':
       '홍보용 광고 영역입니다.\n\n협찬이 필요하면 일정 기간(예: 7일, 1개월) 광고를 등록할 수 있습니다.\n\n현재는 무료로 제공되며, 공지 전까지 자유롭게 이용할 수 있습니다.\n\n불법 도박, 금융, 음란물, 사기, 혐오에 관한 협찬은 불가하며 위반 시 강제 삭제됩니다.',
   },
@@ -564,7 +625,7 @@ const PI_TEXT_OVERRIDES: Record<Language, Pack> = {
     'updatePopup.pointsNotice':
       'Payment notice: premium subscriptions and point top-ups use Google Play in-app billing. Points also accrue for free through check-ins, the roulette, ads and referrals.',
     'usageGuide.v35Body':
-      '• Saju: a precision engine that reflects Ipchun, the 24 solar terms, lunar/solar conversion, Ten Gods and major luck cycles, with readings in 12 languages.\n• Dreams: all 156 dream entries are free — keyword search, theme filters and today’s dream fortune.\n• Bonus roulette: spin the golden 8-slot wheel on your profile once a day for 10P–50P.\n• Points: collect them with the daily check-in (20P a day), ads, the roulette and referrals, or top up with Google Play in-app billing.',
+      '• Saju: a precision engine that reflects Ipchun, the 24 solar terms, lunar/solar conversion, Ten Gods and major luck cycles, with readings in 17 languages.\n• Dreams: all 156 dream entries are free — keyword search, theme filters and today’s dream fortune.\n• Bonus roulette: spin the golden 8-slot wheel on your profile once a day for 10P–50P.\n• Points: collect them with the daily check-in (20P a day), ads, the roulette and referrals, or top up with Google Play in-app billing.',
     'adSponsor.guideBody':
       'This is a promotional ad area.\n\nPartners can register an ad for a set period (e.g. 7 days, 1 month).\n\nIt is currently free until further notice.\n\nIllegal gambling, finance scams, adult content, fraud or hate-related ads are prohibited and will be removed.',
   },
@@ -575,7 +636,7 @@ const PI_TEXT_OVERRIDES: Record<Language, Pack> = {
     'updatePopup.pointsNotice':
       '※ 決済のご案内：プレミアム購読とポイントチャージは Google Play のアプリ内課金で行われます。ポイントはチェックイン・ルーレット・広告・紹介でも無料で貯まります。',
     'usageGuide.v35Body':
-      '• 四柱推命：立春・24節気・陰陽暦・十神・大運まで反映した精密エンジンで、12言語で読み解きます。\n• 夢占い：156編の夢占い辞典がすべて無料。キーワード検索、テーマ絞り込み、今日の夢占いが使えます。\n• ボーナスルーレット：プロフィールの8マス黄金ルーレットを1日1回回して10P〜50Pもらえます。\n• ポイント：毎日のチェックイン（1日20P）、広告、ルーレット、友だち紹介で貯められ、Google Play のアプリ内課金でもチャージできます。',
+      '• 四柱推命：立春・24節気・陰陽暦・十神・大運まで反映した精密エンジンで、17言語で読み解きます。\n• 夢占い：156編の夢占い辞典がすべて無料。キーワード検索、テーマ絞り込み、今日の夢占いが使えます。\n• ボーナスルーレット：プロフィールの8マス黄金ルーレットを1日1回回して10P〜50Pもらえます。\n• ポイント：毎日のチェックイン（1日20P）、広告、ルーレット、友だち紹介で貯められ、Google Play のアプリ内課金でもチャージできます。',
     'adSponsor.guideBody':
       'プロモーション用の広告エリアです。\n\n協賛が必要な場合は一定期間（例：7日、1か月）広告を登録できます。\n\n現在は無料で提供しており、お知らせがあるまで自由に利用できます。\n\n違法賭博・金融・わいせつ・詐欺・ヘイトに関する協賛はできず、確認した場合は強制削除します。',
   },
@@ -585,7 +646,7 @@ const PI_TEXT_OVERRIDES: Record<Language, Pack> = {
     'updatePopup.pointsNotice':
       '※ 支付说明：会员订阅与积分充值通过 Google Play 应用内购买完成。积分也可通过签到、轮盘、广告和推荐免费获得。',
     'usageGuide.v35Body':
-      '• 八字：精确引擎完整反映立春、二十四节气、阴阳历、十神与大运，以12种语言解读命盘。\n• 解梦：156 篇解梦词典全部免费，支持关键词搜索、主题筛选与今日梦境运势。\n• 奖励轮盘：每天可在个人资料转动一次 8 格黄金轮盘，获得 10P–50P。\n• 积分：可通过每日签到（每天20P）、广告、轮盘和好友推荐获得，也可用 Google Play 应用内购买充值。',
+      '• 八字：精确引擎完整反映立春、二十四节气、阴阳历、十神与大运，以17种语言解读命盘。\n• 解梦：156 篇解梦词典全部免费，支持关键词搜索、主题筛选与今日梦境运势。\n• 奖励轮盘：每天可在个人资料转动一次 8 格黄金轮盘，获得 10P–50P。\n• 积分：可通过每日签到（每天20P）、广告、轮盘和好友推荐获得，也可用 Google Play 应用内购买充值。',
     'adSponsor.guideBody':
       '这是推广广告位。\n\n如有赞助需求，可登记一定期间（如7天、1个月）的广告。\n\n目前免费提供，另行通知前可自由使用。\n\n非法赌博、金融、色情、诈骗、仇恨相关赞助不可，发现后将强制删除。',
   },
@@ -596,7 +657,7 @@ const PI_TEXT_OVERRIDES: Record<Language, Pack> = {
     'updatePopup.pointsNotice':
       'Aviso de pago: la suscripción premium y la recarga de puntos usan las compras integradas de Google Play. Los puntos también se acumulan gratis con el registro diario, la ruleta, los anuncios y las recomendaciones.',
     'usageGuide.v35Body':
-      '• Saju: un motor preciso que refleja Ipchun, los 24 términos solares, la conversión lunar/solar, los Diez Dioses y los grandes ciclos, con lecturas en 12 idiomas.\n• Sueños: las 156 entradas del diccionario son gratis, con búsqueda por palabra, filtros y la fortuna del sueño de hoy.\n• Ruleta de bonificación: gira una vez al día la ruleta dorada de 8 casillas en tu perfil y gana de 10P a 50P.\n• Puntos: reúnelos con el registro diario (20P al día), anuncios, la ruleta y recomendaciones, o recarga con las compras integradas de Google Play.',
+      '• Saju: un motor preciso que refleja Ipchun, los 24 términos solares, la conversión lunar/solar, los Diez Dioses y los grandes ciclos, con lecturas en 17 idiomas.\n• Sueños: las 156 entradas del diccionario son gratis, con búsqueda por palabra, filtros y la fortuna del sueño de hoy.\n• Ruleta de bonificación: gira una vez al día la ruleta dorada de 8 casillas en tu perfil y gana de 10P a 50P.\n• Puntos: reúnelos con el registro diario (20P al día), anuncios, la ruleta y recomendaciones, o recarga con las compras integradas de Google Play.',
     'adSponsor.guideBody':
       'Espacio publicitario promocional.\n\nLos patrocinadores pueden registrar un anuncio por un periodo determinado (p. ej. 7 días, 1 mes).\n\nAhora es gratuito hasta nuevo aviso.\n\nNo se aceptan anuncios de juego ilegal, finanzas, contenido adulto, fraude u odio, y se eliminarán si se detectan.',
   },
@@ -607,7 +668,7 @@ const PI_TEXT_OVERRIDES: Record<Language, Pack> = {
     'updatePopup.pointsNotice':
       "Note sur les paiements : l'abonnement premium et la recharge de points passent par les achats intégrés de Google Play. Les points s'obtiennent aussi gratuitement avec le pointage, la roue, les publicités et les parrainages.",
     'usageGuide.v35Body':
-      "• Saju : un moteur précis intégrant Ipchun, les 24 termes solaires, la conversion lunaire/solaire, les Dix Dieux et les grands cycles, avec des lectures en 12 langues.\n• Rêves : les 156 entrées du dictionnaire sont gratuites — recherche par mot-clé, filtres et fortune du rêve du jour.\n• Roue bonus : tournez une fois par jour la roue dorée à 8 cases de votre profil pour gagner de 10P à 50P.\n• Points : gagnez-en avec le pointage quotidien (20P par jour), les publicités, la roue et les parrainages, ou rechargez via les achats intégrés de Google Play.",
+      "• Saju : un moteur précis intégrant Ipchun, les 24 termes solaires, la conversion lunaire/solaire, les Dix Dieux et les grands cycles, avec des lectures en 17 langues.\n• Rêves : les 156 entrées du dictionnaire sont gratuites — recherche par mot-clé, filtres et fortune du rêve du jour.\n• Roue bonus : tournez une fois par jour la roue dorée à 8 cases de votre profil pour gagner de 10P à 50P.\n• Points : gagnez-en avec le pointage quotidien (20P par jour), les publicités, la roue et les parrainages, ou rechargez via les achats intégrés de Google Play.",
     'adSponsor.guideBody':
       "Espace publicitaire promotionnel.\n\nLes partenaires peuvent enregistrer une annonce pour une période donnée (ex. 7 jours, 1 mois).\n\nC'est gratuit jusqu'à nouvel ordre.\n\nLes annonces de jeux d'argent illégaux, finance, contenu adulte, fraude ou haine sont interdites et seront supprimées.",
   },
@@ -618,7 +679,7 @@ const PI_TEXT_OVERRIDES: Record<Language, Pack> = {
     'updatePopup.pointsNotice':
       'Hinweis zur Zahlung: Premium-Abo und Punkte-Aufladung laufen über Google Play In-App-Käufe. Punkte gibt es zusätzlich kostenlos über Check-in, Roulette, Werbung und Empfehlungen.',
     'usageGuide.v35Body':
-      '• Saju: eine präzise Engine mit Ipchun, den 24 Sonnenterminen, Mond-/Sonnenkalender, Zehn Göttern und großen Glückszyklen, gelesen in 12 Sprachen.\n• Träume: alle 156 Traumdeutungen sind kostenlos — Stichwortsuche, Themenfilter und das heutige Traumglück.\n• Bonus-Rad: drehe einmal täglich das goldene 8-Feld-Rad im Profil und erhalte 10P–50P.\n• Punkte: sammle sie mit dem täglichen Check-in (20P pro Tag), Werbung, Rad und Empfehlungen oder lade sie über Google Play In-App-Käufe auf.',
+      '• Saju: eine präzise Engine mit Ipchun, den 24 Sonnenterminen, Mond-/Sonnenkalender, Zehn Göttern und großen Glückszyklen, gelesen in 17 Sprachen.\n• Träume: alle 156 Traumdeutungen sind kostenlos — Stichwortsuche, Themenfilter und das heutige Traumglück.\n• Bonus-Rad: drehe einmal täglich das goldene 8-Feld-Rad im Profil und erhalte 10P–50P.\n• Punkte: sammle sie mit dem täglichen Check-in (20P pro Tag), Werbung, Rad und Empfehlungen oder lade sie über Google Play In-App-Käufe auf.',
     'adSponsor.guideBody':
       'Dies ist ein Werbeplatz für Promotion.\n\nPartner können eine Anzeige für einen bestimmten Zeitraum (z. B. 7 Tage, 1 Monat) registrieren.\n\nDerzeit kostenlos bis auf Weiteres.\n\nAnzeigen für illegales Glücksspiel, Finanzen, Erwachseneninhalte, Betrug oder Hass sind untersagt und werden entfernt.',
   },
@@ -629,7 +690,7 @@ const PI_TEXT_OVERRIDES: Record<Language, Pack> = {
     'updatePopup.pointsNotice':
       'Aviso de pagamento: a assinatura premium e a recarga de pontos usam as compras no app do Google Play. Os pontos também acumulam grátis com o check-in, a roleta, anúncios e indicações.',
     'usageGuide.v35Body':
-      '• Saju: um motor preciso que reflete Ipchun, os 24 termos solares, a conversão lunar/solar, os Dez Deuses e os grandes ciclos, com leituras em 12 idiomas.\n• Sonhos: as 156 entradas do dicionário são grátis — busca por palavra, filtros e a fortuna do sonho de hoje.\n• Roleta bônus: gire uma vez por dia a roleta dourada de 8 casas no perfil e ganhe de 10P a 50P.\n• Pontos: junte com o check-in diário (20P por dia), anúncios, a roleta e indicações, ou recarregue com as compras no app do Google Play.',
+      '• Saju: um motor preciso que reflete Ipchun, os 24 termos solares, a conversão lunar/solar, os Dez Deuses e os grandes ciclos, com leituras em 17 idiomas.\n• Sonhos: as 156 entradas do dicionário são grátis — busca por palavra, filtros e a fortuna do sonho de hoje.\n• Roleta bônus: gire uma vez por dia a roleta dourada de 8 casas no perfil e ganhe de 10P a 50P.\n• Pontos: junte com o check-in diário (20P por dia), anúncios, a roleta e indicações, ou recarregue com as compras no app do Google Play.',
     'adSponsor.guideBody':
       'Espaço publicitário promocional.\n\nParceiros podem registrar um anúncio por um período (ex.: 7 dias, 1 mês).\n\nNo momento é gratuito até novo aviso.\n\nAnúncios de jogos ilegais, finanças, conteúdo adulto, fraude ou ódio são proibidos e serão removidos.',
   },
@@ -640,7 +701,7 @@ const PI_TEXT_OVERRIDES: Record<Language, Pack> = {
     'updatePopup.pointsNotice':
       'भुगतान सूचना: प्रीमियम सदस्यता और पॉइंट रिचार्ज Google Play इन-ऐप बिलिंग से होते हैं। पॉइंट चेक-इन, रूलेट, विज्ञापन और रेफ़रल से मुफ़्त भी मिलते हैं।',
     'usageGuide.v35Body':
-      '• साजू: इपचुन, 24 सौर अवधियों, चंद्र/सौर रूपांतरण, दस देवताओं और प्रमुख चक्रों को दर्शाने वाला सटीक इंजन, 12 भाषाओं में व्याख्या।\n• सपने: सभी 156 सपनों का अर्थ मुफ़्त — कीवर्ड खोज, थीम फ़िल्टर और आज का सपना भाग्य।\n• बोनस रूलेट: प्रोफ़ाइल पर रोज़ एक बार 8 खाने का गोल्डन रूलेट घुमाकर 10P–50P पाएँ।\n• पॉइंट: दैनिक चेक-इन (रोज़ 20P), विज्ञापन, रूलेट और मित्रों को आमंत्रित करके जमा करें, या Google Play इन-ऐप बिलिंग से रिचार्ज करें।',
+      '• साजू: इपचुन, 24 सौर अवधियों, चंद्र/सौर रूपांतरण, दस देवताओं और प्रमुख चक्रों को दर्शाने वाला सटीक इंजन, 17 भाषाओं में व्याख्या।\n• सपने: सभी 156 सपनों का अर्थ मुफ़्त — कीवर्ड खोज, थीम फ़िल्टर और आज का सपना भाग्य।\n• बोनस रूलेट: प्रोफ़ाइल पर रोज़ एक बार 8 खाने का गोल्डन रूलेट घुमाकर 10P–50P पाएँ।\n• पॉइंट: दैनिक चेक-इन (रोज़ 20P), विज्ञापन, रूलेट और मित्रों को आमंत्रित करके जमा करें, या Google Play इन-ऐप बिलिंग से रिचार्ज करें।',
     'adSponsor.guideBody':
       'यह प्रचार विज्ञापन स्थान है।\n\nस्पॉन्सर एक निश्चित अवधि (जैसे 7 दिन, 1 महीना) के लिए विज्ञापन दर्ज कर सकते हैं।\n\nअभी अगली सूचना तक मुफ़्त है।\n\nअवैध जुआ, वित्त, वयस्क सामग्री, धोखाधड़ी या घृणा से जुड़े विज्ञापन मान्य नहीं और हटा दिए जाएँगे।',
   },
@@ -651,7 +712,7 @@ const PI_TEXT_OVERRIDES: Record<Language, Pack> = {
     'updatePopup.pointsNotice':
       'Lưu ý thanh toán: gói premium và nạp điểm dùng mua hàng trong ứng dụng của Google Play. Điểm cũng được tích miễn phí qua điểm danh, vòng quay, quảng cáo và giới thiệu.',
     'usageGuide.v35Body':
-      '• Saju: công cụ chính xác phản ánh Lập xuân, 24 tiết khí, chuyển đổi âm/dương lịch, Thập thần và đại vận, luận giải bằng 12 ngôn ngữ.\n• Giấc mơ: toàn bộ 156 mục giải mộng miễn phí — tìm theo từ khóa, lọc chủ đề và vận mộng hôm nay.\n• Vòng quay thưởng: mỗi ngày quay một lần vòng quay vàng 8 ô trong hồ sơ để nhận 10P–50P.\n• Điểm: kiếm bằng điểm danh hằng ngày (20P mỗi ngày), quảng cáo, vòng quay và giới thiệu bạn bè, hoặc nạp bằng mua hàng trong ứng dụng Google Play.',
+      '• Saju: công cụ chính xác phản ánh Lập xuân, 24 tiết khí, chuyển đổi âm/dương lịch, Thập thần và đại vận, luận giải bằng 17 ngôn ngữ.\n• Giấc mơ: toàn bộ 156 mục giải mộng miễn phí — tìm theo từ khóa, lọc chủ đề và vận mộng hôm nay.\n• Vòng quay thưởng: mỗi ngày quay một lần vòng quay vàng 8 ô trong hồ sơ để nhận 10P–50P.\n• Điểm: kiếm bằng điểm danh hằng ngày (20P mỗi ngày), quảng cáo, vòng quay và giới thiệu bạn bè, hoặc nạp bằng mua hàng trong ứng dụng Google Play.',
     'adSponsor.guideBody':
       'Đây là khu vực quảng cáo khuyến mại.\n\nNhà tài trợ có thể đăng ký quảng cáo trong một khoảng thời gian (ví dụ 7 ngày, 1 tháng).\n\nHiện đang miễn phí cho đến khi có thông báo.\n\nKhông nhận quảng cáo cờ bạc trái phép, tài chính, nội dung người lớn, lừa đảo hoặc thù địch; sẽ bị xóa nếu phát hiện.',
   },
@@ -662,7 +723,7 @@ const PI_TEXT_OVERRIDES: Record<Language, Pack> = {
     'updatePopup.pointsNotice':
       'หมายเหตุการชำระเงิน: สมาชิกพรีเมียมและการเติมพอยต์ใช้การซื้อในแอปของ Google Play และยังสะสมพอยต์ฟรีจากการเช็คอิน วงล้อ โฆษณา และการแนะนำ',
     'usageGuide.v35Body':
-      '• ซาจู: เอนจินแม่นยำที่สะท้อนหลี่ชุน 24 ปักษ์ ปฏิทินจันทรคติ/สุริยคติ สิบเทพ และมหาวัฏจักร พร้อมคำอ่าน 12 ภาษา\n• ความฝัน: พจนานุกรมความฝัน 156 เรื่องฟรีทั้งหมด — ค้นหาคำ กรองหัวข้อ และดวงความฝันวันนี้\n• วงล้อโบนัส: หมุนวงล้อทอง 8 ช่องในโปรไฟล์วันละครั้งรับ 10P–50P\n• พอยต์: เก็บจากการเช็กชื่อรายวัน (วันละ 20P) โฆษณา วงล้อ และการแนะนำเพื่อน หรือเติมด้วยการซื้อในแอป Google Play',
+      '• ซาจู: เอนจินแม่นยำที่สะท้อนหลี่ชุน 24 ปักษ์ ปฏิทินจันทรคติ/สุริยคติ สิบเทพ และมหาวัฏจักร พร้อมคำอ่าน 17 ภาษา\n• ความฝัน: พจนานุกรมความฝัน 156 เรื่องฟรีทั้งหมด — ค้นหาคำ กรองหัวข้อ และดวงความฝันวันนี้\n• วงล้อโบนัส: หมุนวงล้อทอง 8 ช่องในโปรไฟล์วันละครั้งรับ 10P–50P\n• พอยต์: เก็บจากการเช็กชื่อรายวัน (วันละ 20P) โฆษณา วงล้อ และการแนะนำเพื่อน หรือเติมด้วยการซื้อในแอป Google Play',
     'adSponsor.guideBody':
       'นี่คือพื้นที่โฆษณาโปรโมชัน\n\nผู้สนับสนุนลงโฆษณาได้ตามระยะเวลาที่กำหนด (เช่น 7 วัน 1 เดือน)\n\nปัจจุบันให้ใช้ฟรีจนกว่าจะมีประกาศ\n\nไม่รับโฆษณาการพนันผิดกฎหมาย การเงิน เนื้อหาผู้ใหญ่ หลอกลวง หรือสร้างความเกลียดชัง และจะลบหากพบ',
   },
@@ -673,10 +734,11 @@ const PI_TEXT_OVERRIDES: Record<Language, Pack> = {
     'updatePopup.pointsNotice':
       'Catatan pembayaran: langganan premium dan isi ulang poin memakai pembelian dalam aplikasi Google Play. Poin juga terkumpul gratis lewat check-in, roda, iklan, dan referensi.',
     'usageGuide.v35Body':
-      '• Saju: mesin presisi yang mencerminkan Ipchun, 24 istilah matahari, konversi lunar/solar, Sepuluh Dewa, dan siklus besar, dengan bacaan dalam 12 bahasa.\n• Mimpi: seluruh 156 entri kamus mimpi gratis — pencarian kata kunci, filter tema, dan keberuntungan mimpi hari ini.\n• Roda bonus: putar roda emas 8 kolom di profil sekali sehari untuk mendapat 10P–50P.\n• Poin: kumpulkan lewat absensi harian (20P sehari), iklan, roda, dan referensi teman, atau isi ulang lewat pembelian dalam aplikasi Google Play.',
+      '• Saju: mesin presisi yang mencerminkan Ipchun, 24 istilah matahari, konversi lunar/solar, Sepuluh Dewa, dan siklus besar, dengan bacaan dalam 17 bahasa.\n• Mimpi: seluruh 156 entri kamus mimpi gratis — pencarian kata kunci, filter tema, dan keberuntungan mimpi hari ini.\n• Roda bonus: putar roda emas 8 kolom di profil sekali sehari untuk mendapat 10P–50P.\n• Poin: kumpulkan lewat absensi harian (20P sehari), iklan, roda, dan referensi teman, atau isi ulang lewat pembelian dalam aplikasi Google Play.',
     'adSponsor.guideBody':
       'Ini ruang iklan promosi.\n\nMitra dapat mendaftarkan iklan untuk jangka waktu tertentu (mis. 7 hari, 1 bulan).\n\nSaat ini gratis sampai ada pemberitahuan.\n\nIklan judi ilegal, keuangan, konten dewasa, penipuan, atau kebencian tidak diperbolehkan dan akan dihapus.',
   },
+  ...PI_TEXT_OVERRIDES_NEW,
 }
 
 /** Play 스토어 빌드의 후원 화면은 결제가 없으므로 '문의' 화면으로 부른다. */
@@ -693,6 +755,7 @@ const SUPPORT_TITLES: Record<Language, Pack> = {
   vi: { 'support.title': 'Liên hệ', 'support.thankYou': 'Vui lòng liên hệ qua email' },
   th: { 'support.title': 'ติดต่อ', 'support.thankYou': 'กรุณาติดต่อทางอีเมล' },
   id: { 'support.title': 'Kontak', 'support.thankYou': 'Hubungi kami lewat email' },
+  ...SUPPORT_TITLES_NEW,
 }
 
 /** 포인트(소모품) 결제는 구독 안내 대신 한 번 결제 문구를 쓴다. */
@@ -709,6 +772,7 @@ const ONE_TIME_BODY: Record<Language, Pack> = {
   vi: { 'playstore.billingBodyOneTime': 'Thanh toán qua mua hàng trong ứng dụng của Google Play. Điểm được cộng ngay khi giao dịch được xác minh.' },
   th: { 'playstore.billingBodyOneTime': 'ชำระเงินผ่านการซื้อในแอปของ Google Play พอยต์จะถูกเพิ่มเมื่อตรวจสอบการซื้อแล้ว' },
   id: { 'playstore.billingBodyOneTime': 'Pembayaran melalui pembelian dalam aplikasi Google Play. Poin ditambahkan setelah pembelian terverifikasi.' },
+  ...ONE_TIME_BODY_NEW,
 }
 
 export function getPlaystorePiTextOverrides(language: Language): Pack {

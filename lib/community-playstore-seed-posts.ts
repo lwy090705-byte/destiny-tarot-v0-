@@ -841,6 +841,351 @@ const TH: CommunitySeedPost[] = [
   },
 ]
 
+const TL: CommunitySeedPost[] = [
+  {
+    id: 'seed-tl-1',
+    title: 'Tama ang tarot card ko ngayon',
+    author: 'BituinTarot',
+    content:
+      'Ang card na iginuhit ko kaninang umaga ay Araw, at may dumating na magandang balita ngayong hapon. Ang pagguhit ng isang card bago simulan ang araw ang pinakamagandang ugali ko ngayon.',
+    daysAgo: 1,
+    likes: 24,
+    comments: 3,
+    categoryKey: 'tarot',
+  },
+  {
+    id: 'seed-tl-2',
+    title: 'Mas nakakatuwa ang pagbasa ng swerte sa pera kapag ganito',
+    author: 'Guro sa Silangan',
+    content:
+      'Sa halip na hintayin lang na maging maganda ang swerte sa pera, kapag binasa mo itong panahon para ayusin ang gastos, malaki ang tulong sa totoong buhay. Isang beses akong tumitingin tuwing simula ng buwan, dahan-dahan.',
+    daysAgo: 2,
+    likes: 18,
+    comments: 2,
+    categoryKey: 'saju',
+  },
+  {
+    id: 'seed-tl-3',
+    title: 'Magandang weekend sa lahat',
+    author: 'Bituin ng Pag-asa',
+    content:
+      'Salamat sa isang linggong pagod. Uminom ng maiinit na tsaa at gumuhit ng paborito mong card. Magandang weekend sa iyo.',
+    daysAgo: 3,
+    likes: 31,
+    comments: 5,
+    categoryKey: 'fortune',
+  },
+  {
+    id: 'seed-tl-4',
+    title: 'Nagulat ako sa detalyadong resulta ng compatibility',
+    author: 'Sinulid ng Tadhana',
+    content:
+      'Biro lang namin ng kaibigan ko pero tinukoy pa kung paano kami mag-usap, natatawa kami. Magandang tingnan nang magaan.',
+    daysAgo: 4,
+    likes: 12,
+    comments: 1,
+    categoryKey: 'compatibility',
+  },
+  {
+    id: 'seed-tl-5',
+    title: 'Kung bagong dating ka, ganito ang ayos',
+    author: 'Baguhan sa Swerte',
+    content:
+      'Kung titingnan mo ang swerte ngayong araw, isang tarot card, tapos saju, magaan mong masisimulan ang araw. Akin, 5 minuto lang sa biyahe papasok.',
+    daysAgo: 5,
+    likes: 9,
+    comments: 4,
+    categoryKey: 'other',
+  },
+  {
+    id: 'seed-tl-6',
+    title: 'May eksaktong tugma sa diksyunaryo ng panaginip',
+    author: 'Bruha ng Buwan',
+    content:
+      'Kagabi nanaginip ako ng tubig at sinabi nitong panahon ito ng pag-aayos ng damdamin, natatawa ako. Magandang tingnan para sa kasiyahan.',
+    daysAgo: 6,
+    likes: 15,
+    comments: 2,
+    categoryKey: 'tarot',
+  },
+]
+
+const TR: CommunitySeedPost[] = [
+  {
+    id: 'seed-tr-1',
+    title: 'Bugünün tarot kartı tam denk geldi',
+    author: 'YıldızTarot',
+    content:
+      'Sabah çektiğim kart Güneş’ti ve öğleden sonra gerçekten güzel bir haber geldi. Güne başlarken bir kart çekmek son zamanlardaki en iyi alışkanlığım.',
+    daysAgo: 1,
+    likes: 24,
+    comments: 3,
+    categoryKey: 'tarot',
+  },
+  {
+    id: 'seed-tr-2',
+    title: 'Para uğurunu böyle okumak daha eğlenceli',
+    author: 'Doğu Felsefecisi',
+    content:
+      'Para uğurunun iyi olmasını beklemek yerine, harcamaları düzenlemek için iyi bir dönem olarak okursan günlük hayatta işe yarıyor. Ben her ayın başında bir kez yavaşça bakıyorum.',
+    daysAgo: 2,
+    likes: 18,
+    comments: 2,
+    categoryKey: 'saju',
+  },
+  {
+    id: 'seed-tr-3',
+    title: 'Mutlu bir hafta sonu geçirin',
+    author: 'Umut Yıldızı',
+    content:
+      'Bu hafta da çok emek verdiniz. Sıcak bir çay alın ve sevdiğiniz bir kart çekin. Huzurlu bir hafta sonu dilerim.',
+    daysAgo: 3,
+    likes: 31,
+    comments: 5,
+    categoryKey: 'fortune',
+  },
+  {
+    id: 'seed-tr-4',
+    title: 'Uyum sonucu beklediğimden çok ayrıntılıydı, şaşırdım',
+    author: 'Kader İpi',
+    content:
+      'Arkadaşımla şaka olsun diye baktık, konuşma tarzımıza kadar söyledi, güldük. Hafifçe bakmak için iyi.',
+    daysAgo: 4,
+    likes: 12,
+    comments: 1,
+    categoryKey: 'compatibility',
+  },
+  {
+    id: 'seed-tr-5',
+    title: 'Yeni geldiyseniz bu sırayla bakın',
+    author: 'Fal Acemisi',
+    content:
+      'Günün falı, bir tarot kartı, sonra saju sırasıyla bakarsanız güne rahatça başlayabilirsiniz. Benimki işe giderken 5 dakika sürüyor.',
+    daysAgo: 5,
+    likes: 9,
+    comments: 4,
+    categoryKey: 'other',
+  },
+  {
+    id: 'seed-tr-6',
+    title: 'Rüya tabirinde tam denk gelen bir yorum çıktı',
+    author: 'Ay Işığı Cadısı',
+    content:
+      'Dün gece su gördüğüm bir rüya gördüm ve duyguların toparlandığı bir dönem olduğu yazıyordu, güldüm. Eğlence için bakmak güzel.',
+    daysAgo: 6,
+    likes: 15,
+    comments: 2,
+    categoryKey: 'tarot',
+  },
+]
+
+const AR: CommunitySeedPost[] = [
+  {
+    id: 'seed-ar-1',
+    title: 'بطاقة التاروت اليوم جاءت مطابقة تمامًا',
+    author: 'تاروت النجوم',
+    content:
+      'البطاقة التي سحبتها صباحًا كانت الشمس، وفي العصر وصل خبر جميل حقًا. سحب بطاقة واحدة عند بداية اليوم أفضل عادة عندي هذه الأيام.',
+    daysAgo: 1,
+    likes: 24,
+    comments: 3,
+    categoryKey: 'tarot',
+  },
+  {
+    id: 'seed-ar-2',
+    title: 'قراءة حظ المال بهذه الطريقة أكثر متعة',
+    author: 'فيلسوف شرقي',
+    content:
+      'بدل انتظار أن يكون حظ المال جيدًا فقط، إذا قرأته كوقت مناسب لترتيب المصروفات يفيدك في حياتك اليومية. أنا أنظر إليه مرة كل بداية شهر بهدوء.',
+    daysAgo: 2,
+    likes: 18,
+    comments: 2,
+    categoryKey: 'saju',
+  },
+  {
+    id: 'seed-ar-3',
+    title: 'أتمنى لك عطلة سعيدة',
+    author: 'نجمة الأمل',
+    content:
+      'شكرًا لجهدك هذا الأسبوع أيضًا. اشرب كوب شاي دافئ واسحب بطاقة تحبها. أتمنى لك عطلة مريحة.',
+    daysAgo: 3,
+    likes: 31,
+    comments: 5,
+    categoryKey: 'fortune',
+  },
+  {
+    id: 'seed-ar-4',
+    title: 'تفاجأت بأن نتيجة التوافق أدق مما توقعت',
+    author: 'خيط القدر',
+    content:
+      'جربتها مع صديقي على سبيل المزاح، لكنها ذكرت حتى طريقة كلامنا معًا فضحكنا. أراها مناسبة للنظرة الخفيفة.',
+    daysAgo: 4,
+    likes: 12,
+    comments: 1,
+    categoryKey: 'compatibility',
+  },
+  {
+    id: 'seed-ar-5',
+    title: 'إذا كنت جديدًا فاتبع هذا الترتيب',
+    author: 'مبتدئ في الحظ',
+    content:
+      'إذا نظرت إلى حظ اليوم ثم بطاقة تاروت واحدة ثم ساجو، تبدأ يومك بلا عبء. أنا أنهيها في 5 دقائق في طريق العمل.',
+    daysAgo: 5,
+    likes: 9,
+    comments: 4,
+    categoryKey: 'other',
+  },
+  {
+    id: 'seed-ar-6',
+    title: 'ظهر في تفسير الأحلام كلام مطابق تمامًا',
+    author: 'ساحرة ضوء القمر',
+    content:
+      'حلمت الليلة الماضية بالماء وظهر أنه وقت لترتيب المشاعر فضحكت. جميل للنظر إليه للتسلية.',
+    daysAgo: 6,
+    likes: 15,
+    comments: 2,
+    categoryKey: 'tarot',
+  },
+]
+
+const BN: CommunitySeedPost[] = [
+  {
+    id: 'seed-bn-1',
+    title: 'আজকের ট্যারট কার্ড একেবারে মিলে গেছে',
+    author: 'তারার ট্যারট',
+    content:
+      'সকালে তোলা কার্ডটি ছিল সূর্য, আর বিকেলে সত্যিই সুখবর এল। দিন শুরু করার আগে একটি কার্ড তোলা এখন আমার সবচেয়ে ভালো অভ্যাস।',
+    daysAgo: 1,
+    likes: 24,
+    comments: 3,
+    categoryKey: 'tarot',
+  },
+  {
+    id: 'seed-bn-2',
+    title: 'টাকার ভাগ্য এভাবে পড়লে আরও মজার',
+    author: 'প্রাচ্য দার্শনিক',
+    content:
+      'টাকার ভাগ্য ভালো হবে বলে শুধু অপেক্ষা না করে, খরচ গুছিয়ে নেওয়ার ভালো সময় হিসেবে পড়লে দৈনন্দিন জীবনে কাজে লাগে। আমি প্রতি মাসের শুরুতে একবার ধীরে দেখি।',
+    daysAgo: 2,
+    likes: 18,
+    comments: 2,
+    categoryKey: 'saju',
+  },
+  {
+    id: 'seed-bn-3',
+    title: 'শুভ ছুটির দিন কাটুক',
+    author: 'আশার তারা',
+    content:
+      'এই সপ্তাহেও অনেক পরিশ্রম করেছেন। এক কাপ গরম চা নিয়ে পছন্দের একটি কার্ড তুলুন। আরামদায়ক ছুটি কামনা করি।',
+    daysAgo: 3,
+    likes: 31,
+    comments: 5,
+    categoryKey: 'fortune',
+  },
+  {
+    id: 'seed-bn-4',
+    title: 'মিলের ফলাফল ভাবনার চেয়ে বিস্তারিত, অবাক হয়েছি',
+    author: 'ভাগ্যের সুতো',
+    content:
+      'বন্ধুর সঙ্গে মজা করে দেখেছিলাম, কিন্তু কথা বলার ধরন পর্যন্ত বলে দিল, হেসেছি। হালকাভাবে দেখার জন্য ভালো।',
+    daysAgo: 4,
+    likes: 12,
+    comments: 1,
+    categoryKey: 'compatibility',
+  },
+  {
+    id: 'seed-bn-5',
+    title: 'নতুন এসে থাকলে এই ক্রমে দেখুন',
+    author: 'ভাগ্য নতুন',
+    content:
+      'আজকের ভাগ্য, একটি ট্যারট কার্ড, তারপর সাজু—এই ক্রমে দেখলে সহজে দিন শুরু করা যায়। আমার অফিস যাওয়ার পথে ৫ মিনিট লাগে।',
+    daysAgo: 5,
+    likes: 9,
+    comments: 4,
+    categoryKey: 'other',
+  },
+  {
+    id: 'seed-bn-6',
+    title: 'স্বপ্নের ব্যাখ্যায় একেবারে মিলে যাওয়া কথা পেয়েছি',
+    author: 'চাঁদের ডাইনী',
+    content:
+      'গত রাতে পানির স্বপ্ন দেখেছিলাম আর লেখা ছিল এটি মন গুছিয়ে নেওয়ার সময়, হেসেছি। মজার জন্য দেখার মতো।',
+    daysAgo: 6,
+    likes: 15,
+    comments: 2,
+    categoryKey: 'tarot',
+  },
+]
+
+const RU: CommunitySeedPost[] = [
+  {
+    id: 'seed-ru-1',
+    title: 'Карта дня из таро совпала точно',
+    author: 'Звёздное Таро',
+    content:
+      'Утром я вытянула Солнце, а днём пришла действительно приятная новость. Вытянуть одну карту перед началом дня — моя лучшая привычка последнее время.',
+    daysAgo: 1,
+    likes: 24,
+    comments: 3,
+    categoryKey: 'tarot',
+  },
+  {
+    id: 'seed-ru-2',
+    title: 'О финансовой удаче интереснее читать так',
+    author: 'Восточный философ',
+    content:
+      'Вместо того чтобы просто ждать хорошей финансовой удачи, попробуйте прочитать это как подходящее время для наведения порядка в расходах — в быту это помогает. Я раз в начале месяца смотрю не спеша.',
+    daysAgo: 2,
+    likes: 18,
+    comments: 2,
+    categoryKey: 'saju',
+  },
+  {
+    id: 'seed-ru-3',
+    title: 'Хороших вам выходных',
+    author: 'Звезда надежды',
+    content:
+      'Спасибо за эту неделю. Возьмите чашку тёплого чая и вытяните карту, которая вам нравится. Желаю спокойных выходных.',
+    daysAgo: 3,
+    likes: 31,
+    comments: 5,
+    categoryKey: 'fortune',
+  },
+  {
+    id: 'seed-ru-4',
+    title: 'Удивилась, насколько подробным оказался разбор совместимости',
+    author: 'Нить судьбы',
+    content:
+      'Мы посмотрели с подругой ради шутки, а он указал даже на то, как мы разговариваем, — посмеялись. Хорошо для лёгкого взгляда.',
+    daysAgo: 4,
+    likes: 12,
+    comments: 1,
+    categoryKey: 'compatibility',
+  },
+  {
+    id: 'seed-ru-5',
+    title: 'Если вы здесь впервые, смотрите в таком порядке',
+    author: 'Новичок в гадании',
+    content:
+      'Если посмотреть предсказание на день, одну карту таро, а потом саджу, день начнётся без напряжения. У меня это занимает 5 минут по дороге на работу.',
+    daysAgo: 5,
+    likes: 9,
+    comments: 4,
+    categoryKey: 'other',
+  },
+  {
+    id: 'seed-ru-6',
+    title: 'В толковании снов нашлось точно подходящее объяснение',
+    author: 'Лунная ведьма',
+    content:
+      'Прошлой ночью мне снилась вода, и вышло, что это время, когда чувства приходят в порядок, — я улыбнулась. Приятно смотреть ради интереса.',
+    daysAgo: 6,
+    likes: 15,
+    comments: 2,
+    categoryKey: 'tarot',
+  },
+]
+
 const BY_LANG: Record<Language, CommunitySeedPost[]> = {
   ko: KO,
   en: EN,
@@ -854,6 +1199,11 @@ const BY_LANG: Record<Language, CommunitySeedPost[]> = {
   hi: HI,
   vi: VI,
   th: TH,
+  tl: TL,
+  tr: TR,
+  ar: AR,
+  bn: BN,
+  ru: RU,
 }
 
 /** 이 언어의 씨앗 글. 정의가 없으면 영어. */

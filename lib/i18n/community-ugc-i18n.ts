@@ -1,7 +1,8 @@
 import type { Language } from '../i18n'
+import { COMMUNITY_UGC_NEW } from './community-ugc-new-langs'
 
 /**
- * 커뮤니티 UGC 안전장치(신고·차단) 문구 — 12개 언어.
+ * 커뮤니티 UGC 안전장치(신고·차단) 문구 — 17개 언어.
  *
  * Google Play는 사용자 생성 콘텐츠가 있는 앱에
  *   (1) 부적절한 콘텐츠 신고, (2) 사용자 차단
@@ -273,6 +274,7 @@ const BY_LANG: Record<Language, Record<string, string>> = {
   hi: HI,
   vi: VI,
   th: TH,
+  ...COMMUNITY_UGC_NEW,
 }
 
 export function getCommunityUgcMessages(language: Language): Record<string, string> {

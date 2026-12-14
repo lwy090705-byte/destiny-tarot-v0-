@@ -179,7 +179,7 @@ export function BottomNav() {
             const href = IS_PLAYSTORE && id === 'support' ? APP_ROUTES.pointsShop : baseHref
             const isActive = pathname === href
             const text = IS_PLAYSTORE && id === 'support'
-              ? ({ ko: '충전', en: 'Points', ja: 'チャージ', zh: '充值', es: 'Puntos', fr: 'Points', de: 'Punkte', pt: 'Pontos', hi: 'पॉइंट', vi: 'Điểm', th: 'พอยต์', id: 'Poin' } as Record<string, string>)[language] ?? '포인트'
+              ? ({ ko: '충전', en: 'Points', ja: 'チャージ', zh: '充值', es: 'Puntos', fr: 'Points', de: 'Punkte', pt: 'Pontos', hi: 'पॉइंट', vi: 'Điểm', th: 'พอยต์', id: 'Poin', tl: 'Puntos', tr: 'Puan', ar: 'النقاط', bn: 'পয়েন্ট', ru: 'Баллы' } as Record<string, string>)[language] ?? '포인트'
               : (label as Record<string, string>)[language] ?? label['ko']
 
             return (

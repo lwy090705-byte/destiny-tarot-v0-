@@ -152,7 +152,7 @@ export const tlPackB: Record<string, string> = {
   'community.send': 'Ipadala',
   'community.anonymous': 'Anonymous na gumagamit',
   'support.helperLines':
-    'Malaking tulong ang bawat suporta.\\nKusang-loob ang donasyon.\\nNagiging points din ang donasyon.',
+    'Malaking tulong ang bawat suporta.\nKusang-loob ang donasyon.\nNagiging points din ang donasyon.',
   'support.piPaymentTitle': 'Mag-donate gamit ang Pi',
   'support.piThankAmount': 'Salamat sa pag-donate ng {amount} Pi!',
   'support.piModalIntro': 'Pumili ng halaga o maglagay ng sarili mong halaga.',
@@ -165,7 +165,7 @@ export const tlPackB: Record<string, string> = {
   'support.piModalPayCta': 'Magbayad ng {amount} Pi',
   'support.piModalPayCtaGeneric': 'Magbayad gamit ang Pi',
   'support.piModalFooterHint':
-    'Dapat mas malaki sa zero ang halaga.\\nAgad na magbabago ang balanse pagkatapos ng bayad.',
+    'Dapat mas malaki sa zero ang halaga.\nAgad na magbabago ang balanse pagkatapos ng bayad.',
   'support.piModalComingSoonTitle': 'Malapit nang magkaroon ng Pi checkout',
   'support.piModalComingSoonBody':
     'Malapit nang maging available ang Pi payments. Wala pang tunay na bayad na nangyayari ngayon.',
@@ -208,11 +208,11 @@ export const tlPackB: Record<string, string> = {
   'premium.periodQuarter': '3 buwan',
   'premium.periodYear': 'taon',
   'premium.featuresMonthly':
-    '• Lahat ng premium na fortune\\n• Walang ads\\n• Walang limitasyong tarot\\n• Walang limitasyong compatibility\\n• Premium na MBTI report\\n• Pagsusuri ng estilo sa pag-ibig (MBTI)',
+    '• Lahat ng premium na fortune\n• Walang ads\n• Walang limitasyong tarot\n• Walang limitasyong compatibility\n• Premium na MBTI report\n• Pagsusuri ng estilo sa pag-ibig (MBTI)',
   'premium.featuresQuarterly':
-    '• Lahat ng premium na fortune\\n• Walang ads\\n• Walang limitasyong tarot\\n• Walang limitasyong compatibility\\n• Premium na MBTI report\\n• Pagsusuri ng estilo sa pag-ibig (MBTI)\\n• Prayoridad na suporta',
+    '• Lahat ng premium na fortune\n• Walang ads\n• Walang limitasyong tarot\n• Walang limitasyong compatibility\n• Premium na MBTI report\n• Pagsusuri ng estilo sa pag-ibig (MBTI)\n• Prayoridad na suporta',
   'premium.featuresYearly':
-    '• Lahat ng premium na fortune\\n• Walang ads\\n• Walang limitasyong tarot\\n• Walang limitasyong compatibility\\n• Premium na MBTI report\\n• Pagsusuri ng estilo sa pag-ibig (MBTI)\\n• Premium na MBTI compatibility\\n• Prayoridad na suporta\\n• Eksklusibong nilalaman\\n• Doble ang points',
+    '• Lahat ng premium na fortune\n• Walang ads\n• Walang limitasyong tarot\n• Walang limitasyong compatibility\n• Premium na MBTI report\n• Pagsusuri ng estilo sa pag-ibig (MBTI)\n• Premium na MBTI compatibility\n• Prayoridad na suporta\n• Eksklusibong nilalaman\n• Doble ang points',
   'premium.selectPlan': 'Piliin ang planong ito',
   'premium.checkoutDueLabel': 'Halagang babayaran',
   'premium.checkoutCta': 'Magbayad ng {amount} Pi',
@@ -223,32 +223,32 @@ export const tlPackB: Record<string, string> = {
   'premium.modalPayTitle': 'Kumpirmahin ang bayad',
   'premium.labelPlan': 'Plano',
   'premium.labelAmount': 'Halaga',
-  'premium.modalPayBody': 'Dadalhin ka sa Pi payment flow.\\nItuloy ang bayad?',
+  'premium.modalPayBody': 'Dadalhin ka sa Pi payment flow.\nItuloy ang bayad?',
   'premium.cancel': 'Kanselahin',
   'premium.payNow': 'Magbayad',
   'premium.alertComingSoon': 'Malapit nang maging available ang Pi checkout.',
   'terms.bodySection2':
-    '• Sa paggamit ng serbisyo, sumasang-ayon ka sa mga tuntuning ito.\\n• Kailangan ng pahintulot ng magulang o tagapag-alaga ang mga gumagamit na wala pang 14 taong gulang.\\n• Dapat gamitin ang serbisyo para sa mga legal na layunin lamang.\\n• Hindi ka dapat lumabag sa karapatan ng iba o gumawa ng ilegal na gawain.',
+    '• Sa paggamit ng serbisyo, sumasang-ayon ka sa mga tuntuning ito.\n• Kailangan ng pahintulot ng magulang o tagapag-alaga ang mga gumagamit na wala pang 14 taong gulang.\n• Dapat gamitin ang serbisyo para sa mga legal na layunin lamang.\n• Hindi ka dapat lumabag sa karapatan ng iba o gumawa ng ilegal na gawain.',
   'terms.bodySection3':
-    '• Ikaw ang may pananagutan sa paggamit mo ng serbisyo.\\n• Ikaw ang may pananagutan sa mga desisyong ginagawa mo batay sa nilalaman.\\n• Ang paggamit para sa ilegal na layunin ay maaaring magdulot ng legal na pananagutan.',
+    '• Ikaw ang may pananagutan sa paggamit mo ng serbisyo.\n• Ikaw ang may pananagutan sa mga desisyong ginagawa mo batay sa nilalaman.\n• Ang paggamit para sa ilegal na layunin ay maaaring magdulot ng legal na pananagutan.',
   'terms.bodySection4':
-    '• Ang lahat ng nilalaman (teksto, larawan, icon, at iba pa) ay protektado ng batas sa karapatang-ari.\\n• Puwede mong gamitin ang nilalaman para sa personal at di-komersyal na gamit lamang.\\n• Hindi mo puwedeng kopyahin, ipamahagi, o baguhin ang nilalaman nang walang paunang pahintulot.',
+    '• Ang lahat ng nilalaman (teksto, larawan, icon, at iba pa) ay protektado ng batas sa karapatang-ari.\n• Puwede mong gamitin ang nilalaman para sa personal at di-komersyal na gamit lamang.\n• Hindi mo puwedeng kopyahin, ipamahagi, o baguhin ang nilalaman nang walang paunang pahintulot.',
   'terms.bodySection5':
-    '• Ang serbisyo ay ibinibigay “kung ano ito” nang walang warranty.\\n• Hindi kami mananagot sa direkta, di-direkta, espesyal, o resulta ng mga pinsala.\\n• Hindi kami mananagot sa pinsalang dulot ng paghinto o error ng serbisyo.',
+    '• Ang serbisyo ay ibinibigay “kung ano ito” nang walang warranty.\n• Hindi kami mananagot sa direkta, di-direkta, espesyal, o resulta ng mga pinsala.\n• Hindi kami mananagot sa pinsalang dulot ng paghinto o error ng serbisyo.',
   'terms.bodySection6':
-    '• Maaari naming baguhin ang mga tuntuning ito nang may paunawa.\\n• Ang na-update na tuntunin ay nakalathala sa site at may bisa mula sa petsa ng paglathala.\\n• Kung hindi ka sang-ayon sa mga pagbabago, maaari mong ihinto ang paggamit ng serbisyo.',
+    '• Maaari naming baguhin ang mga tuntuning ito nang may paunawa.\n• Ang na-update na tuntunin ay nakalathala sa site at may bisa mula sa petsa ng paglathala.\n• Kung hindi ka sang-ayon sa mga pagbabago, maaari mong ihinto ang paggamit ng serbisyo.',
   'terms.bodySection7':
-    'Tungkol sa panloob na pera\\n• Pi at points (P) lamang ang ginagamit ng serbisyong ito.\\n• Ang Pi ay premium na pera na maaaring i-top up sa tunay na bayad.\\n• Ang points ay libreng nakukuha sa check-in, event, roulette, at iba pa.\\n• Walang ibang pera o crypto na ginagamit sa app.\\n\\nPaano kumita ng points\\n• Araw-araw na check-in: 20P\\n• Panonood ng ads: 10P\\n• Pag-refer ng kaibigan: 30P\\n• Bonus roulette (isang beses kada araw): 10P–50P\\n\\nSaan gagamitin ang Pi/points\\n• Premium na pagsusuri ng fortune\\n• Espesyal na tarot reading\\n• Malalim na compatibility report\\n\\nPagkawala ng bisa\\n• Ang points ay may bisa ng 1 taon mula nang makuha.\\n• Ang Pi ay may bisa ng 5 taon mula nang ma-top up.\\n• Nawawala ang balanse kapag binura ang account at hindi na maibabalik.\\n• Maaaring bawiin ang balanseng nakuha sa mapanlinlang na paraan.',
+    'Tungkol sa panloob na pera\n• Pi at points (P) lamang ang ginagamit ng serbisyong ito.\n• Ang Pi ay premium na pera na maaaring i-top up sa tunay na bayad.\n• Ang points ay libreng nakukuha sa check-in, event, roulette, at iba pa.\n• Walang ibang pera o crypto na ginagamit sa app.\n\nPaano kumita ng points\n• Araw-araw na check-in: 20P\n• Panonood ng ads: 10P\n• Pag-refer ng kaibigan: 30P\n• Bonus roulette (isang beses kada araw): 10P–50P\n\nSaan gagamitin ang Pi/points\n• Premium na pagsusuri ng fortune\n• Espesyal na tarot reading\n• Malalim na compatibility report\n\nPagkawala ng bisa\n• Ang points ay may bisa ng 1 taon mula nang makuha.\n• Ang Pi ay may bisa ng 5 taon mula nang ma-top up.\n• Nawawala ang balanse kapag binura ang account at hindi na maibabalik.\n• Maaaring bawiin ang balanseng nakuha sa mapanlinlang na paraan.',
   'terms.bodySection8':
-    'Mga prinsipyo sa patalastas\\n• Ipinapakita ang ads nang hindi nasisira ang karanasan ng gumagamit.\\n• Sumusunod ang lahat ng ad sa batas; hindi pinapayagan ang mapanlinlang o mapanligaw na ad.\\n\\nIpinagbabawal na ads at katuwang\\n• Ilegal na sugal: online casino, ilegal na pagtaya, laro ng pagkakataon, at iba pa\\n• Ilegal na pananalapi: ilegal na pautang, pyramid scheme, panloloko, at iba pa\\n• Nilalamang adult o malaswa\\n• Ilegal na gamot o hindi aprubadong medisina\\n• Panloloko o phishing\\n• Pooot o diskriminasyon\\n\\nPakikipagsosyo\\n• Para sa maayos na ad o pakikipagsosyo, mag-email sa lwy2016@naver.com.\\n• Tinatanggihan nang walang pagsusuri ang mga alok sa ipinagbabawal na kategorya.',
+    'Mga prinsipyo sa patalastas\n• Ipinapakita ang ads nang hindi nasisira ang karanasan ng gumagamit.\n• Sumusunod ang lahat ng ad sa batas; hindi pinapayagan ang mapanlinlang o mapanligaw na ad.\n\nIpinagbabawal na ads at katuwang\n• Ilegal na sugal: online casino, ilegal na pagtaya, laro ng pagkakataon, at iba pa\n• Ilegal na pananalapi: ilegal na pautang, pyramid scheme, panloloko, at iba pa\n• Nilalamang adult o malaswa\n• Ilegal na gamot o hindi aprubadong medisina\n• Panloloko o phishing\n• Pooot o diskriminasyon\n\nPakikipagsosyo\n• Para sa maayos na ad o pakikipagsosyo, mag-email sa lwy2016@naver.com.\n• Tinatanggihan nang walang pagsusuri ang mga alok sa ipinagbabawal na kategorya.',
   'privacy.bodySection1Extra':
-    '• Email, palayaw\\n• Talaan ng paggamit ng serbisyo at pag-access\\n• Impormasyon ng device (modelo, OS, at iba pa)',
+    '• Email, palayaw\n• Talaan ng paggamit ng serbisyo at pag-access\n• Impormasyon ng device (modelo, OS, at iba pa)',
   'privacy.bodySection2Extra':
-    '• Pagbibigay at pagpapatakbo ng serbisyo\\n• Pagkilala at pamamahala sa mga gumagamit\\n• Pagbibigay ng points at bonus\\n• Paghahatid ng ads at nilalaman',
+    '• Pagbibigay at pagpapatakbo ng serbisyo\n• Pagkilala at pamamahala sa mga gumagamit\n• Pagbibigay ng points at bonus\n• Paghahatid ng ads at nilalaman',
   'privacy.section3.body':
     'Itinatago ang personal na impormasyon hanggang sa burahin mo ang account at agad itong binubura kapag natapos na ang layunin.',
   'privacy.section4.body':
-    'Sa prinsipyo, hindi namin ibinabahagi sa ikatlong partido ang personal na impormasyon mo.\\nKung kailangan para sa ads o operasyon, maaaring ibahagi ang limitadong impormasyon sa panlabas na serbisyo.',
+    'Sa prinsipyo, hindi namin ibinabahagi sa ikatlong partido ang personal na impormasyon mo.\nKung kailangan para sa ads o operasyon, maaaring ibahagi ang limitadong impormasyon sa panlabas na serbisyo.',
   'privacy.section5.body':
     'Maaaring ipaubaya ang ilang gawain upang mapabuti ang serbisyo; pinamamahalaan ang mga processor ayon sa naaangkop na batas.',
   'privacy.section6.body':
