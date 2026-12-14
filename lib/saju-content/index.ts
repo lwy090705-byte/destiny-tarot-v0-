@@ -12,6 +12,11 @@ import { hiPack } from './hi'
 import { viPack } from './vi'
 import { thPack } from './th'
 import { idPack } from './id'
+import { tlPack } from './tl'
+import { trPack } from './tr'
+import { arPack } from './ar'
+import { bnPack } from './bn'
+import { ruPack } from './ru'
 
 /**
  * 12개국어 사주 해석 문장팩.
@@ -30,6 +35,11 @@ export const SAJU_CONTENT: Record<FortuneContentLanguage, SajuContentPack> = {
   vi: viPack,
   th: thPack,
   id: idPack,
+  tl: tlPack,
+  tr: trPack,
+  ar: arPack,
+  bn: bnPack,
+  ru: ruPack,
 }
 
 export function getSajuContent(language: FortuneContentLanguage): SajuContentPack {

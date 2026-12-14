@@ -56,6 +56,22 @@ import {
   futureAdviceTh,
 } from './compatibility-pools-th'
 
+import {
+  compatibilityElementLabelsTl, p1TraitTl, p2TraitTl, relationshipFlowTl, personalityOtherTl, strengthsCautionsTl, futureAdviceTl,
+} from './compatibility-pools-tl'
+import {
+  compatibilityElementLabelsTr, p1TraitTr, p2TraitTr, relationshipFlowTr, personalityOtherTr, strengthsCautionsTr, futureAdviceTr,
+} from './compatibility-pools-tr'
+import {
+  compatibilityElementLabelsAr, p1TraitAr, p2TraitAr, relationshipFlowAr, personalityOtherAr, strengthsCautionsAr, futureAdviceAr,
+} from './compatibility-pools-ar'
+import {
+  compatibilityElementLabelsBn, p1TraitBn, p2TraitBn, relationshipFlowBn, personalityOtherBn, strengthsCautionsBn, futureAdviceBn,
+} from './compatibility-pools-bn'
+import {
+  compatibilityElementLabelsRu, p1TraitRu, p2TraitRu, relationshipFlowRu, personalityOtherRu, strengthsCautionsRu, futureAdviceRu,
+} from './compatibility-pools-ru'
+
 type CompatContentLanguage = FortuneContentLanguage | 'hi'
 
 function getCompatContentLanguage(lang: Language): CompatContentLanguage {
@@ -68,11 +84,11 @@ export type FiveElementKey = 'wood' | 'fire' | 'earth' | 'metal' | 'water'
 export function compatibilityElementLabel(el: string, language: Language): string {
   const L = getCompatContentLanguage(language)
   const row: Record<FiveElementKey, Record<CompatContentLanguage, string>> = {
-    wood: { ko: '목(木)', en: 'Wood', ja: '木', zh: '木', es: 'Madera', id: 'Kayu', pt: compatibilityElementLabelsPt.wood, fr: compatibilityElementLabelsFr.wood, de: compatibilityElementLabelsDe.wood, vi: compatibilityElementLabelsVi.wood, th: compatibilityElementLabelsTh.wood, hi: compatibilityElementLabelsHi.wood },
-    fire: { ko: '화(火)', en: 'Fire', ja: '火', zh: '火', es: 'Fuego', id: 'Api', pt: compatibilityElementLabelsPt.fire, fr: compatibilityElementLabelsFr.fire, de: compatibilityElementLabelsDe.fire, vi: compatibilityElementLabelsVi.fire, th: compatibilityElementLabelsTh.fire, hi: compatibilityElementLabelsHi.fire },
-    earth: { ko: '토(土)', en: 'Earth', ja: '土', zh: '土', es: 'Tierra', id: 'Tanah', pt: compatibilityElementLabelsPt.earth, fr: compatibilityElementLabelsFr.earth, de: compatibilityElementLabelsDe.earth, vi: compatibilityElementLabelsVi.earth, th: compatibilityElementLabelsTh.earth, hi: compatibilityElementLabelsHi.earth },
-    metal: { ko: '금(金)', en: 'Metal', ja: '金', zh: '金', es: 'Metal', id: 'Logam', pt: compatibilityElementLabelsPt.metal, fr: compatibilityElementLabelsFr.metal, de: compatibilityElementLabelsDe.metal, vi: compatibilityElementLabelsVi.metal, th: compatibilityElementLabelsTh.metal, hi: compatibilityElementLabelsHi.metal },
-    water: { ko: '수(水)', en: 'Water', ja: '水', zh: '水', es: 'Agua', id: 'Air', pt: compatibilityElementLabelsPt.water, fr: compatibilityElementLabelsFr.water, de: compatibilityElementLabelsDe.water, vi: compatibilityElementLabelsVi.water, th: compatibilityElementLabelsTh.water, hi: compatibilityElementLabelsHi.water },
+    wood: { ko: '목(木)', en: 'Wood', ja: '木', zh: '木', es: 'Madera', id: 'Kayu', pt: compatibilityElementLabelsPt.wood, fr: compatibilityElementLabelsFr.wood, de: compatibilityElementLabelsDe.wood, vi: compatibilityElementLabelsVi.wood, th: compatibilityElementLabelsTh.wood, hi: compatibilityElementLabelsHi.wood, tl: compatibilityElementLabelsTl.wood, tr: compatibilityElementLabelsTr.wood, ar: compatibilityElementLabelsAr.wood, bn: compatibilityElementLabelsBn.wood, ru: compatibilityElementLabelsRu.wood },
+    fire: { ko: '화(火)', en: 'Fire', ja: '火', zh: '火', es: 'Fuego', id: 'Api', pt: compatibilityElementLabelsPt.fire, fr: compatibilityElementLabelsFr.fire, de: compatibilityElementLabelsDe.fire, vi: compatibilityElementLabelsVi.fire, th: compatibilityElementLabelsTh.fire, hi: compatibilityElementLabelsHi.fire, tl: compatibilityElementLabelsTl.fire, tr: compatibilityElementLabelsTr.fire, ar: compatibilityElementLabelsAr.fire, bn: compatibilityElementLabelsBn.fire, ru: compatibilityElementLabelsRu.fire },
+    earth: { ko: '토(土)', en: 'Earth', ja: '土', zh: '土', es: 'Tierra', id: 'Tanah', pt: compatibilityElementLabelsPt.earth, fr: compatibilityElementLabelsFr.earth, de: compatibilityElementLabelsDe.earth, vi: compatibilityElementLabelsVi.earth, th: compatibilityElementLabelsTh.earth, hi: compatibilityElementLabelsHi.earth, tl: compatibilityElementLabelsTl.earth, tr: compatibilityElementLabelsTr.earth, ar: compatibilityElementLabelsAr.earth, bn: compatibilityElementLabelsBn.earth, ru: compatibilityElementLabelsRu.earth },
+    metal: { ko: '금(金)', en: 'Metal', ja: '金', zh: '金', es: 'Metal', id: 'Logam', pt: compatibilityElementLabelsPt.metal, fr: compatibilityElementLabelsFr.metal, de: compatibilityElementLabelsDe.metal, vi: compatibilityElementLabelsVi.metal, th: compatibilityElementLabelsTh.metal, hi: compatibilityElementLabelsHi.metal, tl: compatibilityElementLabelsTl.metal, tr: compatibilityElementLabelsTr.metal, ar: compatibilityElementLabelsAr.metal, bn: compatibilityElementLabelsBn.metal, ru: compatibilityElementLabelsRu.metal },
+    water: { ko: '수(水)', en: 'Water', ja: '水', zh: '水', es: 'Agua', id: 'Air', pt: compatibilityElementLabelsPt.water, fr: compatibilityElementLabelsFr.water, de: compatibilityElementLabelsDe.water, vi: compatibilityElementLabelsVi.water, th: compatibilityElementLabelsTh.water, hi: compatibilityElementLabelsHi.water, tl: compatibilityElementLabelsTl.water, tr: compatibilityElementLabelsTr.water, ar: compatibilityElementLabelsAr.water, bn: compatibilityElementLabelsBn.water, ru: compatibilityElementLabelsRu.water },
   }
   const k = el as FiveElementKey
   return row[k]?.[L] ?? row[k]?.en ?? row[k]?.ko ?? el
@@ -147,6 +163,11 @@ const p1Trait: Record<CompatContentLanguage, Record<FiveElementKey, string>> = {
   de: p1TraitDe,
   vi: p1TraitVi,
   th: p1TraitTh,
+  tl: p1TraitTl,
+  tr: p1TraitTr,
+  ar: p1TraitAr,
+  bn: p1TraitBn,
+  ru: p1TraitRu,
 }
 
 const p2Trait: Record<CompatContentLanguage, Record<FiveElementKey, string>> = {
@@ -198,6 +219,11 @@ const p2Trait: Record<CompatContentLanguage, Record<FiveElementKey, string>> = {
   de: p2TraitDe,
   vi: p2TraitVi,
   th: p2TraitTh,
+  tl: p2TraitTl,
+  tr: p2TraitTr,
+  ar: p2TraitAr,
+  bn: p2TraitBn,
+  ru: p2TraitRu,
 }
 
 const relationshipFlow: Record<CompatContentLanguage, [string, string, string]> = {
@@ -237,6 +263,11 @@ const relationshipFlow: Record<CompatContentLanguage, [string, string, string]> 
   de: relationshipFlowDe,
   vi: relationshipFlowVi,
   th: relationshipFlowTh,
+  tl: relationshipFlowTl,
+  tr: relationshipFlowTr,
+  ar: relationshipFlowAr,
+  bn: relationshipFlowBn,
+  ru: relationshipFlowRu,
 }
 
 const personalityOther: Record<CompatContentLanguage, [string, string]> = {
@@ -270,6 +301,11 @@ const personalityOther: Record<CompatContentLanguage, [string, string]> = {
   de: personalityOtherDe,
   vi: personalityOtherVi,
   th: personalityOtherTh,
+  tl: personalityOtherTl,
+  tr: personalityOtherTr,
+  ar: personalityOtherAr,
+  bn: personalityOtherBn,
+  ru: personalityOtherRu,
 }
 
 function personalityLine0(L: CompatContentLanguage, n1: string, n2: string, e1: string, e2: string, el1: FiveElementKey, el2: FiveElementKey): string {
@@ -402,6 +438,11 @@ const strengthsCautions: Record<CompatContentLanguage, { strengths: string; caut
   de: strengthsCautionsDe,
   vi: strengthsCautionsVi,
   th: strengthsCautionsTh,
+  tl: strengthsCautionsTl,
+  tr: strengthsCautionsTr,
+  ar: strengthsCautionsAr,
+  bn: strengthsCautionsBn,
+  ru: strengthsCautionsRu,
 }
 
 const futureAdvice: Record<CompatContentLanguage, [string, string, string]> = {
@@ -441,6 +482,11 @@ const futureAdvice: Record<CompatContentLanguage, [string, string, string]> = {
   de: futureAdviceDe,
   vi: futureAdviceVi,
   th: futureAdviceTh,
+  tl: futureAdviceTl,
+  tr: futureAdviceTr,
+  ar: futureAdviceAr,
+  bn: futureAdviceBn,
+  ru: futureAdviceRu,
 }
 
 const warnedCompatPools = new Set<string>()

@@ -1,4 +1,4 @@
-/** 꿈 소재를 표현하는 11개 언어(한국어 제외) 문구. */
+/** 꿈 소재를 표현하는 16개 언어(한국어 제외) 문구. */
 export type ConceptLang =
   | 'en'
   | 'ja'
@@ -11,6 +11,11 @@ export type ConceptLang =
   | 'vi'
   | 'th'
   | 'id'
+  | 'tl'
+  | 'tr'
+  | 'ar'
+  | 'bn'
+  | 'ru'
 
 export type ConceptLangs = Record<ConceptLang, string>
 
@@ -26,4 +31,9 @@ export const CONCEPT_LANGS: ConceptLang[] = [
   'vi',
   'th',
   'id',
+  'tl',
+  'tr',
+  'ar',
+  'bn',
+  'ru',
 ]

@@ -1,4 +1,5 @@
 import type { Language } from '../i18n'
+import { NEW_LANG_EMPTY_MAP } from './lazy-new-lang'
 
 /**
  * 꿈해몽 카테고리 UI 문구 (12개국어).
@@ -521,6 +522,7 @@ const dreamMessages: Record<Language, Record<string, string>> = {
   vi,
   th,
   id,
+  ...NEW_LANG_EMPTY_MAP,
 }
 
 export function getDreamMessages(language: Language): Record<string, string> {

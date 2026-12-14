@@ -191,6 +191,11 @@ const HISTORY_LOCALES: Record<Language, string> = {
   vi: 'vi-VN',
   th: 'th-TH',
   id: 'id-ID',
+  tl: 'fil-PH',
+  tr: 'tr-TR',
+  ar: 'ar-SA',
+  bn: 'bn-BD',
+  ru: 'ru-RU',
 }
 
 /**

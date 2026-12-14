@@ -1,4 +1,5 @@
 import type { Language } from '../i18n'
+import { NEW_LANG_EMPTY_MAP } from './lazy-new-lang'
 
 /**
  * Tarot period selector labels (12 languages).
@@ -178,6 +179,7 @@ const packs: Record<Language, Record<string, string>> = {
   vi,
   th,
   id,
+  ...NEW_LANG_EMPTY_MAP,
 }
 
 export function getTarotPeriodMessages(language: Language): Record<string, string> {

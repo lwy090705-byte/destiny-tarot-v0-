@@ -59,6 +59,41 @@ const MAJOR_TH = [
   'พระอาทิตย์', 'การพิพากษา', 'โลก',
 ]
 
+const MAJOR_TL = [
+  'Ang Hangal', 'Ang Salamangkero', 'Ang Dakilang Saserdotisa', 'Ang Emperatris', 'Ang Emperador',
+  'Ang Hieropante', 'Ang Magkasintahan', 'Ang Karwahe', 'Ang Lakas', 'Ang Ermitanyo',
+  'Ang Gulong ng Kapalaran', 'Ang Katarungan', 'Ang Nakabitin', 'Ang Kamatayan', 'Ang Pagtitimpi',
+  'Ang Diyablo', 'Ang Tore', 'Ang Bituin', 'Ang Buwan', 'Ang Araw', 'Ang Paghuhukom', 'Ang Mundo',
+]
+
+const MAJOR_TR = [
+  'Deli', 'Büyücü', 'Baş Rahibe', 'İmparatoriçe', 'İmparator', 'Baş Rahip',
+  'Aşıklar', 'Savaş Arabası', 'Güç', 'Ermiş', 'Kader Çarkı', 'Adalet',
+  'Asılmış Adam', 'Ölüm', 'Denge', 'Şeytan', 'Kule', 'Yıldız', 'Ay',
+  'Güneş', 'Mahkeme', 'Dünya',
+]
+
+const MAJOR_AR = [
+  'الأحمق', 'الساحر', 'الكاهنة العليا', 'الإمبراطورة', 'الإمبراطور', 'الحبر الأعظم',
+  'العاشقان', 'العربة', 'القوة', 'الناسك', 'عجلة الحظ', 'العدالة',
+  'المشنوق', 'الموت', 'الاعتدال', 'الشيطان', 'البرج', 'النجمة', 'القمر',
+  'الشمس', 'الحساب', 'العالم',
+]
+
+const MAJOR_BN = [
+  'বোকা', 'জাদুকর', 'প্রধান পুরোহিতা', 'সম্রাজ্ঞী', 'সম্রাট', 'ধর্মগুরু',
+  'প্রেমিকযুগল', 'রথ', 'শক্তি', 'সন্ন্যাসী', 'ভাগ্যচক্র', 'ন্যায়বিচার',
+  'ঝুলন্ত মানুষ', 'মৃত্যু', 'সংযম', 'শয়তান', 'মিনার', 'তারা', 'চাঁদ',
+  'সূর্য', 'বিচার', 'বিশ্ব',
+]
+
+const MAJOR_RU = [
+  'Шут', 'Маг', 'Верховная Жрица', 'Императрица', 'Император', 'Иерофант',
+  'Влюблённые', 'Колесница', 'Сила', 'Отшельник', 'Колесо Фортуны', 'Справедливость',
+  'Повешенный', 'Смерть', 'Умеренность', 'Дьявол', 'Башня', 'Звезда', 'Луна',
+  'Солнце', 'Суд', 'Мир',
+]
+
 const MAJOR_BY_LANG: Partial<Record<TarotCardNameLang, string[]>> = {
   es: MAJOR_ES,
   fr: MAJOR_FR,
@@ -68,6 +103,11 @@ const MAJOR_BY_LANG: Partial<Record<TarotCardNameLang, string[]>> = {
   hi: MAJOR_HI,
   vi: MAJOR_VI,
   th: MAJOR_TH,
+  tl: MAJOR_TL,
+  tr: MAJOR_TR,
+  ar: MAJOR_AR,
+  bn: MAJOR_BN,
+  ru: MAJOR_RU,
 }
 
 type MinorSuits = { Cups: string; Swords: string; Wands: string; Pentacles: string }
@@ -82,6 +122,11 @@ const SUITS: Record<Exclude<TarotCardNameLang, 'ko' | 'ja' | 'zh'>, MinorSuits> 
   hi: { Cups: 'कप', Swords: 'तलवार', Wands: 'छड़ी', Pentacles: 'सिक्का' },
   vi: { Cups: 'Cốc', Swords: 'Kiếm', Wands: 'Gậy', Pentacles: 'Xu' },
   th: { Cups: 'ถ้วย', Swords: 'ดาบ', Wands: 'ไม้เท้า', Pentacles: 'เหรียญ' },
+  tl: { Cups: 'Kopas', Swords: 'Espada', Wands: 'Baston', Pentacles: 'Barya' },
+  tr: { Cups: 'Kupa', Swords: 'Kılıç', Wands: 'Değnek', Pentacles: 'Sikke' },
+  ar: { Cups: 'الكؤوس', Swords: 'السيوف', Wands: 'العصي', Pentacles: 'الدراهم' },
+  bn: { Cups: 'কাপ', Swords: 'তলোয়ার', Wands: 'লাঠি', Pentacles: 'মুদ্রা' },
+  ru: { Cups: 'Кубков', Swords: 'Мечей', Wands: 'Жезлов', Pentacles: 'Пентаклей' },
 }
 
 const RANKS: Record<Exclude<TarotCardNameLang, 'ko' | 'ja' | 'zh'>, readonly string[]> = {
@@ -94,6 +139,11 @@ const RANKS: Record<Exclude<TarotCardNameLang, 'ko' | 'ja' | 'zh'>, readonly str
   hi: ['इक्का', 'दो', 'तीन', 'चार', 'पाँच', 'छह', 'सात', 'आठ', 'नौ', 'दस', 'पेज', 'नाइट', 'रानी', 'राजा'],
   vi: ['Át', 'Hai', 'Ba', 'Bốn', 'Năm', 'Sáu', 'Bảy', 'Tám', 'Chín', 'Mười', 'Tiểu đồng', 'Kỵ sĩ', 'Hoàng hậu', 'Vua'],
   th: ['เอซ', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า', 'สิบ', 'เพจ', 'อัศวิน', 'ราชินี', 'ราชา'],
+  tl: ['As', 'Dalawa', 'Tatlo', 'Apat', 'Lima', 'Anim', 'Pito', 'Walo', 'Siyam', 'Sampu', 'Page', 'Kabalyero', 'Reyna', 'Hari'],
+  tr: ['As', 'İki', 'Üç', 'Dört', 'Beş', 'Altı', 'Yedi', 'Sekiz', 'Dokuz', 'On', 'Uşak', 'Şövalye', 'Kraliçe', 'Kral'],
+  ar: ['آس', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة', 'عشرة', 'صفحة', 'فارس', 'ملكة', 'ملك'],
+  bn: ['এজ', 'দুই', 'তিন', 'চার', 'পাঁচ', 'ছয়', 'সাত', 'আট', 'নয়', 'দশ', 'পেজ', 'নাইট', 'রানি', 'রাজা'],
+  ru: ['Туз', 'Двойка', 'Тройка', 'Четвёрка', 'Пятёрка', 'Шестёрка', 'Семёрка', 'Восьмёрка', 'Девятка', 'Десятка', 'Паж', 'Рыцарь', 'Королева', 'Король'],
 }
 
 function minorFormat(lang: Exclude<TarotCardNameLang, 'ko' | 'ja' | 'zh'>, rank: string, suit: string): string {
@@ -104,6 +154,11 @@ function minorFormat(lang: Exclude<TarotCardNameLang, 'ko' | 'ja' | 'zh'>, rank:
   if (lang === 'hi') return `${suit} का ${rank}`
   if (lang === 'vi') return `${rank} ${suit}`
   if (lang === 'th') return `${rank} ${suit}`
+  if (lang === 'tl') return `${rank} ng ${suit}`
+  if (lang === 'tr') return `${suit} ${rank}`
+  if (lang === 'ar') return `${rank} ${suit}`
+  if (lang === 'bn') return `${suit} ${rank}`
+  if (lang === 'ru') return `${rank} ${suit}`
   return `${rank} of ${suit}`
 }
 
@@ -128,6 +183,11 @@ export function resolveTarotNameLang(language: Language | string): TarotCardName
   if (l === 'hi') return 'hi'
   if (l === 'vi') return 'vi'
   if (l === 'th') return 'th'
+  if (l === 'tl') return 'tl'
+  if (l === 'tr') return 'tr'
+  if (l === 'ar') return 'ar'
+  if (l === 'bn') return 'bn'
+  if (l === 'ru') return 'ru'
   return 'en'
 }
 

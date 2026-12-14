@@ -93,6 +93,41 @@ const SUPPORTERS: Record<Language, SampleSupporter[]> = {
     { id: '4', name: 'แฟนดวงจีน***', amount: '3.14π', date: '2026-03-27' },
     { id: '5', name: 'ไม่ระบุชื่อ***', amount: '314π', date: '2026-03-25', message: 'แอปที่ดีที่สุด!' },
   ],
+  tl: [
+    { id: '1', name: 'MasayangBituin***', amount: '3.14π', date: '2026-03-30', message: 'Salamat sa magandang serbisyo!' },
+    { id: '2', name: 'FortuneFan***', amount: '31.4π', date: '2026-03-29' },
+    { id: '3', name: 'MahiligSaTarot***', amount: '0.314π', date: '2026-03-28', message: 'Lagi kaming sumusuporta!' },
+    { id: '4', name: 'SajuFan***', amount: '3.14π', date: '2026-03-27' },
+    { id: '5', name: 'Anonymous***', amount: '314π', date: '2026-03-25', message: 'Pinakamagandang app!' },
+  ],
+  tr: [
+    { id: '1', name: 'MutluYıldız***', amount: '3.14π', date: '2026-03-30', message: 'Harika hizmet için teşekkürler!' },
+    { id: '2', name: 'FalSever***', amount: '31.4π', date: '2026-03-29' },
+    { id: '3', name: 'TarotAşığı***', amount: '0.314π', date: '2026-03-28', message: 'Her zaman yanınızdayız!' },
+    { id: '4', name: 'SajuFan***', amount: '3.14π', date: '2026-03-27' },
+    { id: '5', name: 'Anonim***', amount: '314π', date: '2026-03-25', message: 'En iyi uygulama!' },
+  ],
+  ar: [
+    { id: '1', name: 'نجم سعيد***', amount: '3.14π', date: '2026-03-30', message: 'شكرًا على هذه الخدمة الرائعة!' },
+    { id: '2', name: 'عاشق الحظ***', amount: '31.4π', date: '2026-03-29' },
+    { id: '3', name: 'محب التاروت***', amount: '0.314π', date: '2026-03-28', message: 'نشجعكم دائمًا!' },
+    { id: '4', name: 'عاشق ساجو***', amount: '3.14π', date: '2026-03-27' },
+    { id: '5', name: 'مجهول***', amount: '314π', date: '2026-03-25', message: 'أفضل تطبيق!' },
+  ],
+  bn: [
+    { id: '1', name: 'সুখী তারা***', amount: '3.14π', date: '2026-03-30', message: 'দারুণ সেবার জন্য ধন্যবাদ!' },
+    { id: '2', name: 'ভাগ্যপ্রেমী***', amount: '31.4π', date: '2026-03-29' },
+    { id: '3', name: 'ট্যারোপ্রেমী***', amount: '0.314π', date: '2026-03-28', message: 'সবসময় পাশে আছি!' },
+    { id: '4', name: 'সাজুপ্রেমী***', amount: '3.14π', date: '2026-03-27' },
+    { id: '5', name: 'নামহীন***', amount: '314π', date: '2026-03-25', message: 'সেরা অ্যাপ!' },
+  ],
+  ru: [
+    { id: '1', name: 'СчастливаяЗвезда***', amount: '3.14π', date: '2026-03-30', message: 'Спасибо за отличный сервис!' },
+    { id: '2', name: 'ФанатФортуны***', amount: '31.4π', date: '2026-03-29' },
+    { id: '3', name: 'ЛюблюТарot***', amount: '0.314π', date: '2026-03-28', message: 'Всегда болеем за вас!' },
+    { id: '4', name: 'ФанатСаджу***', amount: '3.14π', date: '2026-03-27' },
+    { id: '5', name: 'Аноним***', amount: '314π', date: '2026-03-25', message: 'Лучшее приложение!' },
+  ],
 }
 
 export function getSupportSampleSupporters(language: Language): SampleSupporter[] {
@@ -113,6 +148,11 @@ export function getAnonymousSupporterName(language: Language): string {
     hi: 'अज्ञात उपयोगकर्ता',
     vi: 'Người dùng ẩn danh',
     th: 'ผู้ใช้ไม่ระบุชื่อ',
+    tl: 'Anonymous na gumagamit',
+    tr: 'Anonim kullanıcı',
+    ar: 'مستخدم مجهول',
+    bn: 'নামহীন ব্যবহারকারী',
+    ru: 'Анонимный пользователь',
   }
   return names[language] ?? names.en
 }

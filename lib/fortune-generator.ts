@@ -14,6 +14,11 @@ export type FortuneContentLanguage =
   | 'de'
   | 'vi'
   | 'th'
+  | 'tl'
+  | 'tr'
+  | 'ar'
+  | 'bn'
+  | 'ru'
 
 const fortuneContentLanguageMap: Record<Language, FortuneContentLanguage> = {
   ko: 'ko',
@@ -28,6 +33,11 @@ const fortuneContentLanguageMap: Record<Language, FortuneContentLanguage> = {
   vi: 'vi',
   th: 'th',
   id: 'id',
+  tl: 'tl',
+  tr: 'tr',
+  ar: 'ar',
+  bn: 'bn',
+  ru: 'ru',
 }
 
 const warnedMissingPools = new Set<string>()
@@ -137,5 +147,10 @@ export function sameLabelInAllLanguages(text: string): FullLabelRow {
     hi: text,
     vi: text,
     th: text,
+    tl: text,
+    tr: text,
+    ar: text,
+    bn: text,
+    ru: text,
   }
 }

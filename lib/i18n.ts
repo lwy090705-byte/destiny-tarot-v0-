@@ -31,6 +31,11 @@ export const ALL_LANGUAGES = [
   'vi',
   'th',
   'id',
+  'tl',
+  'tr',
+  'ar',
+  'bn',
+  'ru',
 ] as const
 export type Language = (typeof ALL_LANGUAGES)[number]
 
@@ -47,6 +52,11 @@ export const languages: { id: Language; label: string; flag: string }[] = [
   { id: 'vi', label: 'Tiếng Việt', flag: '🇻🇳' },
   { id: 'th', label: 'ไทย', flag: '🇹🇭' },
   { id: 'id', label: 'Indonesia', flag: '🇮🇩' },
+  { id: 'tl', label: 'Filipino', flag: '🇵🇭' },
+  { id: 'tr', label: 'Türkçe', flag: '🇹🇷' },
+  { id: 'ar', label: 'العربية', flag: '🇸🇦' },
+  { id: 'bn', label: 'বাংলা', flag: '🇧🇩' },
+  { id: 'ru', label: 'Русский', flag: '🇷🇺' },
 ]
 
 export const koTranslations: Record<string, string> = {
@@ -728,6 +738,23 @@ const PACK_LOADERS: Record<PackedLanguage, () => Promise<Record<string, string>>
   vi: () => import('./i18n/packs/vi').then((m) => m.viMessages),
   th: () => import('./i18n/packs/th').then((m) => m.thMessages),
   id: () => import('./i18n/packs/id').then((m) => m.idMessages),
+  tl: () => import('./i18n/packs/tl').then((m) => m.tlMessages),
+  tr: () => import('./i18n/packs/tr').then((m) => m.trMessages),
+  ar: () => import('./i18n/packs/ar').then((m) => m.arMessages),
+  bn: () => import('./i18n/packs/bn').then((m) => m.bnMessages),
+  ru: () => import('./i18n/packs/ru').then((m) => m.ruMessages),
+}
+
+/**
+ * 새 5개 언어의 운세·타로 문장 풀. 언어팩과 같은 시점에 동적 import 하여
+ * 첫 화면 번들 크기를 늘리지 않는다(로드 시 스스로 풀에 연결된다).
+ */
+const FORTUNE_POOL_LOADERS: Partial<Record<PackedLanguage, () => Promise<unknown>>> = {
+  tl: () => import('./fortune-pools-tl'),
+  tr: () => import('./fortune-pools-tr'),
+  ar: () => import('./fortune-pools-ar'),
+  bn: () => import('./fortune-pools-bn'),
+  ru: () => import('./fortune-pools-ru'),
 }
 
 function buildLangPack(language: Language, pack: Record<string, string>): Record<string, string> {
@@ -779,6 +806,11 @@ export const translations: Record<Language, Record<string, string>> = {
   vi: {},
   th: {},
   id: {},
+  tl: {},
+  tr: {},
+  ar: {},
+  bn: {},
+  ru: {},
 }
 
 const loadedLanguages = new Set<Language>(['ko'])
@@ -806,7 +838,15 @@ export function loadLanguagePack(language: Language): Promise<void> {
   }
 
   const task = loader()
-    .then((pack) => {
+    .then(async (pack) => {
+      const poolLoader = FORTUNE_POOL_LOADERS[language as PackedLanguage]
+      if (poolLoader) {
+        try {
+          await poolLoader()
+        } catch (err) {
+          console.error('[i18n] fortune pool load failed', language, err)
+        }
+      }
       translations[language] = buildLangPack(language, pack)
       loadedLanguages.add(language)
     })

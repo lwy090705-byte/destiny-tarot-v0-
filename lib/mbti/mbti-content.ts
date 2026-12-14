@@ -14,6 +14,11 @@ import mbtiProfilesDe from './mbti-profiles-de'
 import mbtiProfilesVi from './mbti-profiles-vi'
 import { mbtiProfilesTh } from './mbti-profiles-th'
 import { mbtiProfilesHi } from './mbti-profiles-hi'
+import { mbtiProfilesTl } from './mbti-profiles-tl'
+import { mbtiProfilesTr } from './mbti-profiles-tr'
+import { mbtiProfilesAr } from './mbti-profiles-ar'
+import { mbtiProfilesBn } from './mbti-profiles-bn'
+import { mbtiProfilesRu } from './mbti-profiles-ru'
 import { mbtiProfilesJa } from './mbti-profiles-ja'
 import { mbtiProfilesZh } from './mbti-profiles-zh'
 import { mbtiQuestionRows } from './mbti-questions-data'
@@ -37,6 +42,11 @@ const profileByLang: Record<MbtiContentLanguage, Record<MBTIType, MbtiTypeProfil
   vi: mbtiProfilesVi,
   th: mbtiProfilesTh,
   hi: mbtiProfilesHi,
+  tl: mbtiProfilesTl,
+  tr: mbtiProfilesTr,
+  ar: mbtiProfilesAr,
+  bn: mbtiProfilesBn,
+  ru: mbtiProfilesRu,
 }
 
 function getMbtiContentLanguage(language: Language | string): MbtiContentLanguage {

@@ -223,6 +223,96 @@ const dailyMoods: Record<Language, DailyMood[]> = {
       line: 'Lebih baik untuk fondasi daripada hasil yang terlihat. Mulai bereskan yang selama ini ditunda.',
     },
   ],
+  tl: [
+    {
+      headline: 'Isang araw na dumadaloy tulad ng tubig',
+      line: 'Hayaang lumabas ang mga naka-barang bagay sa pinakamaliit na butas. Mas gumagana ang pagbabago ng direksyon kaysa pagpilit ngayon.',
+    },
+    {
+      headline: 'Isang araw upang panatilihing buhay ang baga',
+      line: 'Dahan-dahang sunugin ang isang maliit na pagnanasa. Mag-focus sa isang bagay at mas malaki ang resulta kaysa inaasahan.',
+    },
+    {
+      headline: 'Isang araw upang basahin ang hangin',
+      line: 'Mas maraming magsasalita ang mga tao ngayon. Pakinggan lahat, ngunit magpasya ayon sa sarili mong pamantayan.',
+    },
+    {
+      headline: 'Isang araw upang patibayin ang lupa',
+      line: 'Mas mabuting araw ito para patibayin ang pundasyon kaysa sa nakikitang resulta. Simulan ngayon ang ipinagpaliban mong pag-aayos.',
+    },
+  ],
+  tr: [
+    {
+      headline: 'Su gibi akan bir gün',
+      line: 'Tıkanan işleri en küçük açıklıktan bırak. Bugün zorlamak yerine yön değiştirmek daha iyi sonuç verir.',
+    },
+    {
+      headline: 'Kor ateşi koruyan bir gün',
+      line: 'Küçük bir tutkuyu yavaşça yak. Tek bir şeye odaklanırsan sonuç beklediğinden büyük olur.',
+    },
+    {
+      headline: 'Rüzgârı okuyan bir gün',
+      line: 'İnsanlar bugün normalden çok konuşacak. Hepsini dinle ama kendi ölçütünle karar ver.',
+    },
+    {
+      headline: 'Toprağı sağlamlaştıran bir gün',
+      line: 'Görünen sonuçtan çok temeli sağlamlaştırmaya uygun bir gün. Ertelediğin düzenlemeye bugün başla.',
+    },
+  ],
+  ar: [
+    {
+      headline: 'يوم يجري كالماء',
+      line: 'دع الأمور المتوقفة تخرج من أصغر فتحة. تغيير الاتجاه أنفع اليوم من الدفع بالقوة.',
+    },
+    {
+      headline: 'يوم تحفظ فيه الجمرة',
+      line: 'أشعل شغفًا صغيرًا ببطء. ركّز على شيء واحد وستكون النتيجة أكبر مما تتوقع.',
+    },
+    {
+      headline: 'يوم تقرأ فيه الريح',
+      line: 'سيتحدث الناس أكثر من المعتاد. اسمع كل شيء، لكن قرّر بمعيارك أنت.',
+    },
+    {
+      headline: 'يوم تثبّت فيه الأرض',
+      line: 'يوم مناسب لتقوية الأساس أكثر من النتائج الظاهرة. ابدأ اليوم ما أجّلته من ترتيب.',
+    },
+  ],
+  bn: [
+    {
+      headline: 'জলের মতো বয়ে যাওয়া দিন',
+      line: 'আটকে থাকা কাজ সবচেয়ে ছোট ফাঁক দিয়ে বের হতে দিন। আজ ঠেলে দেওয়ার চেয়ে দিক বদলালে ভালো হয়।',
+    },
+    {
+      headline: 'কয়লা জিইয়ে রাখার দিন',
+      line: 'ছোট এক টুকরো আবেগ ধীরে জ্বালুন। একটিতেই মন দিলে ফল প্রত্যাশার চেয়ে বড় হয়।',
+    },
+    {
+      headline: 'বাতাস পড়ার দিন',
+      line: 'আজ মানুষ স্বাভাবিকের চেয়ে বেশি বলবে। সব শুনুন, কিন্তু সিদ্ধান্ত নিজের মাপকাঠিতে নিন।',
+    },
+    {
+      headline: 'মাটি দৃঢ় করার দিন',
+      line: 'দৃশ্যমান ফলের চেয়ে ভিত্তি মজবুত করার জন্য ভালো দিন। ফেলে রাখা গোছানো কাজ আজ শুরু করুন।',
+    },
+  ],
+  ru: [
+    {
+      headline: 'День, текущий как вода',
+      line: 'Пусть застрявшее выходит через малейшую щель. Сегодня смена направления работает лучше напора.',
+    },
+    {
+      headline: 'День, где хранят уголёк',
+      line: 'Разжигайте одну небольшую страсть медленно. Сосредоточьтесь на одном деле — результат будет больше ожидаемого.',
+    },
+    {
+      headline: 'День, когда читают ветер',
+      line: 'Люди сегодня будут говорить больше обычного. Слушайте всё, но решайте по своему критерию.',
+    },
+    {
+      headline: 'День, когда укрепляют землю',
+      line: 'Хороший день, чтобы укрепить основу, а не гнаться за видимым результатом. Начните отложенную уборку сегодня.',
+    },
+  ],
 }
 
 export interface DailyDreamFortune {
