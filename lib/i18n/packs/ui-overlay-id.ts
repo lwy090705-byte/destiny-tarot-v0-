@@ -80,7 +80,7 @@ export const uiOverlayId: Record<string, string> = {
   'premium.paymentInfoTitle': 'Info pembayaran',
   'premium.notePi': '• Pembayaran menggunakan mata uang kripto Pi.',
   'premium.noteNoRenew': '• Langganan tidak diperpanjang otomatis setelah berakhir.',
-  'premium.noteContact': '• Kontak: lwy2016@naver.com',
+  'premium.noteContact': '• Kontak: lwy090705@gmail.com',
   'premium.modalPayTitle': 'Konfirmasi pembayaran',
   'premium.labelPlan': 'Paket',
   'premium.labelAmount': 'Jumlah',
@@ -101,7 +101,7 @@ export const uiOverlayId: Record<string, string> = {
   'terms.bodySection7':
     'Mata uang dalam aplikasi\n• Layanan hanya menggunakan Pi dan poin (P).\n• Pi adalah mata uang premium yang dapat diisi dengan pembayaran nyata.\n• Poin diperoleh gratis melalui kehadiran, acara, roulette, dll.\n• Tidak ada mata uang atau kripto lain di aplikasi.\n\nCara mendapat poin\n• Check-in harian: 20P\n• Tonton iklan: 10P\n• Referensikan teman: 30P\n• Roulette bonus (1x/hari): 10P–50P\n\nPenggunaan Pi/poin\n• Analisis ramalan premium\n• Bacaan tarot khusus\n• Laporan kecocokan mendalam\n\nKedaluwarsa\n• Poin kedaluwarsa 1 tahun setelah diperoleh.\n• Pi kedaluwarsa 5 tahun setelah isi ulang.\n• Saldo hangus saat akun dihapus dan tidak dapat dipulihkan.\n• Saldo yang diperoleh curang dapat dicabut.',
   'terms.bodySection8':
-    'Prinsip iklan\n• Iklan ditampilkan tanpa merusak pengalaman pengguna.\n• Iklan mematuhi hukum yang berlaku; iklan palsu atau menyesatkan tidak diizinkan.\n\nIklan dan mitra terlarang\n• Perjudian ilegal: kasino online, taruhan ilegal, permainan untung-untungan, dll.\n• Keuangan ilegal: pinjaman ilegal, skema piramida, penipuan, dll.\n• Konten dewasa/obscene\n• Narkoba ilegal atau obat tanpa izin\n• Penipuan/phishing\n• Kebencian atau diskriminasi\n\nKemitraan\n• Untuk iklan atau kemitraan sehat, email ke lwy2016@naver.com.\n• Proposal dalam kategori terlarang ditolak tanpa tinjauan.',
+    'Prinsip iklan\n• Iklan ditampilkan tanpa merusak pengalaman pengguna.\n• Iklan mematuhi hukum yang berlaku; iklan palsu atau menyesatkan tidak diizinkan.\n\nIklan dan mitra terlarang\n• Perjudian ilegal: kasino online, taruhan ilegal, permainan untung-untungan, dll.\n• Keuangan ilegal: pinjaman ilegal, skema piramida, penipuan, dll.\n• Konten dewasa/obscene\n• Narkoba ilegal atau obat tanpa izin\n• Penipuan/phishing\n• Kebencian atau diskriminasi\n\nKemitraan\n• Untuk iklan atau kemitraan sehat, email ke lwy090705@gmail.com.\n• Proposal dalam kategori terlarang ditolak tanpa tinjauan.',
   'privacy.bodySection1Extra': '• Email, nama panggilan\n• Penggunaan layanan dan log akses\n• Info perangkat (model, OS, dll.)',
   'privacy.bodySection2Extra':
     '• Menyediakan dan mengoperasikan layanan\n• Mengidentifikasi dan mengelola pengguna\n• Memberikan poin dan fitur bonus\n• Menyajikan iklan dan konten',
@@ -116,7 +116,7 @@ export const uiOverlayId: Record<string, string> = {
     'Kami menerapkan perlindungan teknis dan administratif untuk melindungi data pribadi.',
   'privacy.section8.body':
     'Kebijakan ini dapat berubah; kami akan memberi tahu Anda di aplikasi jika berubah.',
-  'privacy.emailContact': 'Email: lwy2016@naver.com',
+  'privacy.emailContact': 'Email: lwy090705@gmail.com',
   'userProfile.checkInBonusHeading': 'Check-in & bonus',
   'userProfile.checkInBonusSub': 'Dapatkan poin setiap hari',
   'userProfile.bonusWatchAdLine': 'Anda bisa klaim bonus 1 kali sehari.',

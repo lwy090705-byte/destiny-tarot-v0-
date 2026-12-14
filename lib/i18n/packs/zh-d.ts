@@ -46,7 +46,7 @@ export const zhPackD: Record<string, string> = {
   'terms.section7.title': '7. Pi 与积分',
   'terms.section8.title': '8. 广告与合作',
   'terms.contact': '有疑问？',
-  'terms.contactDesc': '条款相关咨询：lwy2016@naver.com',
+  'terms.contactDesc': '条款相关咨询：lwy090705@gmail.com',
   'privacy.title': '隐私政策',
   'privacy.intro': '本应用重视您的隐私并遵守相关法律。',
   'privacy.section1.title': '1. 收集的信息',
@@ -71,6 +71,6 @@ export const zhPackD: Record<string, string> = {
   'copyright.section5.title': '5. 侵权举报',
   'copyright.section6.title': '6. 免责声明',
   'copyright.contact': '版权咨询',
-  'copyright.contactDesc': '版权与许可：lwy2016@naver.com',
+  'copyright.contactDesc': '版权与许可：lwy090705@gmail.com',
   'home.guideShowAgain': '再次显示说明',
 }

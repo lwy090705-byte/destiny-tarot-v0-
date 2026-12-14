@@ -46,7 +46,7 @@ export const enPackD: Record<string, string> = {
   'terms.section7.title': '7. Pi & points',
   'terms.section8.title': '8. Ads & partnerships',
   'terms.contact': 'Questions?',
-  'terms.contactDesc': 'For terms-related questions, contact lwy2016@naver.com.',
+  'terms.contactDesc': 'For terms-related questions, contact lwy090705@gmail.com.',
   'privacy.title': 'Privacy policy',
   'privacy.intro': 'We take your privacy seriously and follow applicable laws.',
   'privacy.section1.title': '1. Data we collect',
@@ -71,6 +71,6 @@ export const enPackD: Record<string, string> = {
   'copyright.section5.title': '5. Reporting infringement',
   'copyright.section6.title': '6. Disclaimer',
   'copyright.contact': 'Copyright questions',
-  'copyright.contactDesc': 'Email lwy2016@naver.com for copyright and licensing questions.',
+  'copyright.contactDesc': 'Email lwy090705@gmail.com for copyright and licensing questions.',
   'home.guideShowAgain': 'Show guide again',
 }

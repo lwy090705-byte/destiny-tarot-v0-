@@ -83,7 +83,7 @@ export const uiOverlayZh: Record<string, string> = {
   'premium.paymentInfoTitle': '支付说明',
   'premium.notePi': '• 使用 Pi 加密货币支付。',
   'premium.noteNoRenew': '• 到期后不会自动续订。',
-  'premium.noteContact': '• 咨询：lwy2016@naver.com',
+  'premium.noteContact': '• 咨询：lwy090705@gmail.com',
   'premium.modalPayTitle': '确认支付',
   'premium.labelPlan': '方案',
   'premium.labelAmount': '金额',
@@ -104,7 +104,7 @@ export const uiOverlayZh: Record<string, string> = {
   'terms.bodySection7':
     '应用内货币说明\n• 本服务仅使用 Pi 与积分(P)。\n• Pi 为可通过实际支付充值的高级货币。\n• 积分可通过签到、活动、轮盘等免费获得。\n\n积分获取\n• 每日签到：20P\n• 观看广告：10P\n• 推荐好友：30P\n• 奖励轮盘（每日一次）：10P–50P\n\n使用场景\n• 高级运势分析\n• 特别塔罗解读\n• 深度合盘分析\n\n有效期\n• 积分自获取起 1 年有效\n• Pi 自充值起 5 年有效\n• 注销账户时余额作废且不可恢复\n• 以不正当手段获得的余额可被收回',
   'terms.bodySection8':
-    '广告原则\n• 在不影响体验的前提下展示广告。\n• 遵守法律，禁止虚假或夸大广告。\n\n禁止的广告与合作\n• 非法赌博、非法金融、成人淫秽、非法药品、诈骗钓鱼、仇恨歧视等\n\n合作咨询\n• 健康广告或合作请邮件 lwy2016@naver.com\n• 属于禁止类别的提案恕不审核直接拒绝',
+    '广告原则\n• 在不影响体验的前提下展示广告。\n• 遵守法律，禁止虚假或夸大广告。\n\n禁止的广告与合作\n• 非法赌博、非法金融、成人淫秽、非法药品、诈骗钓鱼、仇恨歧视等\n\n合作咨询\n• 健康广告或合作请邮件 lwy090705@gmail.com\n• 属于禁止类别的提案恕不审核直接拒绝',
   'privacy.bodySection1Extra': '• 电子邮件、昵称\n• 服务使用记录、访问日志\n• 设备信息（型号、操作系统等）',
   'privacy.bodySection2Extra':
     '• 提供与运营服务\n• 识别与管理用户\n• 发放积分与奖励功能\n• 提供广告与内容',
@@ -115,7 +115,7 @@ export const uiOverlayZh: Record<string, string> = {
   'privacy.section6.body': '用户可随时请求查阅、更正或删除个人信息。',
   'privacy.section7.body': '采取技术与管理措施保护个人信息。',
   'privacy.section8.body': '本政策可能变更，变更时将在应用内通知。',
-  'privacy.emailContact': '邮箱：lwy2016@naver.com',
+  'privacy.emailContact': '邮箱：lwy090705@gmail.com',
   'userProfile.checkInBonusHeading': '签到 · 领奖励',
   'userProfile.checkInBonusSub': '每天赚取积分',
   'userProfile.bonusWatchAdLine': '每天可领取1次奖励。',

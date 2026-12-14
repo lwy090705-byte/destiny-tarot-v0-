@@ -62,7 +62,7 @@ export default function AnnouncementsPage() {
             <li>공지는 최신순으로 표시되며, 새 소식에는 NEW 표시가 붙습니다.</li>
             <li>{IS_PLAYSTORE ? '서비스 점검이나 Google Play 정책 변경으로 결제가 일시 중단될 수 있습니다.' : '서비스 점검이나 Pi 네트워크 정책 변경으로 결제가 일시 중단될 수 있습니다.'}</li>
             <li>포인트·행운번호·커뮤니티 운영 기준 변경도 이곳에서 먼저 알립니다.</li>
-            <li>문의: lwy2016@naver.com (평일 10:00~18:00, 한국 시간)</li>
+            <li>문의: lwy090705@gmail.com (평일 10:00~18:00, 한국 시간)</li>
           </ul>
           <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1.5 text-xs">
             <Link href="/privacy" className="text-violet-600 hover:text-violet-800 underline underline-offset-2">

@@ -13,7 +13,7 @@ export const uiOverlayDeLegal: Record<string, string> = {
   'terms.bodySection7':
     'Währungen in der App\n• Der Dienst nutzt nur Pi und Punkte (P).\n• Pi ist eine Premium-Währung, die per echter Zahlung aufgeladen werden kann.\n• Punkte werden kostenlos durch Anwesenheit, Events, Roulette usw. verdient.\n• Keine andere Währung oder Krypto wird in der App verwendet.\n\nPunkte verdienen\n• Täglicher Check-in: 20P\n• Werbung ansehen: 10P\n• Freund werben: 30P\n• Bonus-Roulette (1×/Tag): 10P–50P\n\nPi/Punkte ausgeben\n• Premium-Glücksanalysen\n• Spezielle Tarot-Lesungen\n• Ausführliche Kompatibilitätsberichte\n\nAblauf\n• Punkte verfallen 1 Jahr nach Erhalt.\n• Pi verfällt 5 Jahre nach Aufladung.\n• Guthaben geht bei Kontolöschung verloren und kann nicht wiederhergestellt werden.\n• Betrügerisch erhaltene Guthaben können entzogen werden.',
   'terms.bodySection8':
-    'Werbeprincipien\n• Werbung wird angezeigt, ohne die Nutzung zu stören.\n• Werbung entspricht dem geltenden Recht; falsche oder irreführende Werbung ist nicht erlaubt.\n\nVerbotene Werbung und Partner\n• Illegales Glücksspiel: Online-Casinos, illegale Wetten usw.\n• Illegale Finanzen: illegale Kredite, Schneeballsysteme, Betrug usw.\n• Erwachsenen-/anstößige Inhalte\n• Illegale Drogen oder nicht zugelassene Medikamente\n• Betrug/Phishing\n• Hass oder Diskriminierung\n\nPartnerschaften\n• Für seriöse Werbung oder Partnerschaften: lwy2016@naver.com.\n• Anfragen in verbotenen Kategorien werden ohne Prüfung abgelehnt.',
+    'Werbeprincipien\n• Werbung wird angezeigt, ohne die Nutzung zu stören.\n• Werbung entspricht dem geltenden Recht; falsche oder irreführende Werbung ist nicht erlaubt.\n\nVerbotene Werbung und Partner\n• Illegales Glücksspiel: Online-Casinos, illegale Wetten usw.\n• Illegale Finanzen: illegale Kredite, Schneeballsysteme, Betrug usw.\n• Erwachsenen-/anstößige Inhalte\n• Illegale Drogen oder nicht zugelassene Medikamente\n• Betrug/Phishing\n• Hass oder Diskriminierung\n\nPartnerschaften\n• Für seriöse Werbung oder Partnerschaften: lwy090705@gmail.com.\n• Anfragen in verbotenen Kategorien werden ohne Prüfung abgelehnt.',
   'privacy.bodySection1Extra':
     '• E-Mail, Spitzname\n• Nutzung des Dienstes und Zugriffsprotokolle\n• Geräteinformationen (Modell, Betriebssystem usw.)',
   'privacy.bodySection2Extra':
@@ -30,5 +30,5 @@ export const uiOverlayDeLegal: Record<string, string> = {
     'Wir setzen technische und organisatorische Maßnahmen zum Schutz personenbezogener Daten ein.',
   'privacy.section8.body':
     'Diese Richtlinie kann sich ändern; bei Änderungen informieren wir Sie in der App.',
-  'privacy.emailContact': 'E-Mail: lwy2016@naver.com',
+  'privacy.emailContact': 'E-Mail: lwy090705@gmail.com',
 }

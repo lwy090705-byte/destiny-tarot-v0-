@@ -13,7 +13,7 @@ export const uiOverlayFrLegal: Record<string, string> = {
   'terms.bodySection7':
     'Monnaies dans l’application\n• Le service utilise uniquement Pi et des points (P).\n• Pi est une monnaie premium rechargeable par paiement réel.\n• Les points sont gagnés gratuitement via présence, événements, roulette, etc.\n• Aucune autre monnaie ni crypto n’est utilisée dans l’app.\n\nComment gagner des points\n• Connexion quotidienne : 20P\n• Regarder des publicités : 10P\n• Parrainer un ami : 30P\n• Roulette bonus (1/jour) : 10P–50P\n\nOù dépenser Pi/points\n• Analyses de fortune premium\n• Lectures de tarot spéciales\n• Rapports de compatibilité approfondis\n\nExpiration\n• Les points expirent 1 an après leur obtention.\n• Pi expire 5 ans après recharge.\n• Les soldes sont perdus à la suppression du compte et ne peuvent être restaurés.\n• Les soldes obtenus frauduleusement peuvent être annulés.',
   'terms.bodySection8':
-    'Principes publicitaires\n• Les publicités sont affichées sans nuire à l’expérience.\n• Les publicités respectent la loi applicable ; les publicités fausses ou trompeuses ne sont pas autorisées.\n\nPublicités et partenaires interdits\n• Jeux illégaux : casinos en ligne, paris illégaux, jeux de hasard, etc.\n• Finance illégale : prêts illégaux, systèmes pyramidaux, fraudes, etc.\n• Contenu adulte/obscène\n• Drogues illégales ou médicaments non approuvés\n• Arnaques/hameçonnage\n• Haine ou discrimination\n\nPartenariats\n• Pour des publicités ou partenariats sains : lwy2016@naver.com.\n• Les propositions dans les catégories interdites sont rejetées sans examen.',
+    'Principes publicitaires\n• Les publicités sont affichées sans nuire à l’expérience.\n• Les publicités respectent la loi applicable ; les publicités fausses ou trompeuses ne sont pas autorisées.\n\nPublicités et partenaires interdits\n• Jeux illégaux : casinos en ligne, paris illégaux, jeux de hasard, etc.\n• Finance illégale : prêts illégaux, systèmes pyramidaux, fraudes, etc.\n• Contenu adulte/obscène\n• Drogues illégales ou médicaments non approuvés\n• Arnaques/hameçonnage\n• Haine ou discrimination\n\nPartenariats\n• Pour des publicités ou partenariats sains : lwy090705@gmail.com.\n• Les propositions dans les catégories interdites sont rejetées sans examen.',
   'privacy.bodySection1Extra':
     '• E-mail, pseudonyme\n• Utilisation du service et journaux d’accès\n• Informations sur l’appareil (modèle, OS, etc.)',
   'privacy.bodySection2Extra':
@@ -28,5 +28,5 @@ export const uiOverlayFrLegal: Record<string, string> = {
   'privacy.section7.body': 'Nous appliquons des mesures techniques et administratives pour protéger les données personnelles.',
   'privacy.section8.body':
     'Cette politique peut changer ; nous vous informerons dans l’application en cas de modification.',
-  'privacy.emailContact': 'E-mail : lwy2016@naver.com',
+  'privacy.emailContact': 'E-mail : lwy090705@gmail.com',
 }

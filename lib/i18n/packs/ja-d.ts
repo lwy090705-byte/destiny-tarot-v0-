@@ -46,7 +46,7 @@ export const jaPackD: Record<string, string> = {
   'terms.section7.title': '7. Piとポイント',
   'terms.section8.title': '8. 広告と提携',
   'terms.contact': 'ご質問は？',
-  'terms.contactDesc': '規約に関するお問い合わせ：lwy2016@naver.com',
+  'terms.contactDesc': '規約に関するお問い合わせ：lwy090705@gmail.com',
   'privacy.title': 'プライバシーポリシー',
   'privacy.intro': '当アプリはお客様の個人情報を大切にし、法令を遵守します。',
   'privacy.section1.title': '1. 取得する情報',
@@ -71,6 +71,6 @@ export const jaPackD: Record<string, string> = {
   'copyright.section5.title': '5. 侵害の報告',
   'copyright.section6.title': '6. 免責事項',
   'copyright.contact': '著作権のお問い合わせ',
-  'copyright.contactDesc': '著作権・ライセンス：lwy2016@naver.com',
+  'copyright.contactDesc': '著作権・ライセンス：lwy090705@gmail.com',
   'home.guideShowAgain': '案内をもう一度表示',
 }

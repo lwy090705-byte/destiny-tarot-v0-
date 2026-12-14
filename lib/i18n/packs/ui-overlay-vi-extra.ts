@@ -73,7 +73,7 @@ export const uiOverlayViExtra: Record<string, string> = {
   'premium.paymentInfoTitle': 'Thông tin thanh toán',
   'premium.notePi': '• Thanh toán bằng tiền mã hóa Pi.',
   'premium.noteNoRenew': '• Gói không tự gia hạn sau khi hết hạn.',
-  'premium.noteContact': '• Liên hệ: lwy2016@naver.com',
+  'premium.noteContact': '• Liên hệ: lwy090705@gmail.com',
   'premium.modalPayTitle': 'Xác nhận thanh toán',
   'premium.labelPlan': 'Gói',
   'premium.labelAmount': 'Số tiền',

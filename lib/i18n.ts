@@ -555,7 +555,7 @@ export const koTranslations: Record<string, string> = {
     'terms.section7.title': '7. 파이 및 포인트 시스템',
     'terms.section8.title': '8. 광고 및 협력 정책',
     'terms.contact': '문의사항이 있으신가요?',
-    'terms.contactDesc': '약관과 관련된 문의는 lwy2016@naver.com으로 연락주시기 바랍니다.',
+    'terms.contactDesc': '약관과 관련된 문의는 lwy090705@gmail.com으로 연락주시기 바랍니다.',
 
     // Privacy Page
     'privacy.title': '개인정보처리방침',
@@ -657,7 +657,7 @@ export const koTranslations: Record<string, string> = {
     'premium.paymentInfoTitle': '결제 안내',
     'premium.notePi': '• 결제는 Pi(파이) 암호화폐로 진행됩니다.',
     'premium.noteNoRenew': '• 구독 기간 만료 후 자동 갱신되지 않습니다.',
-    'premium.noteContact': '• 문의: lwy2016@naver.com',
+    'premium.noteContact': '• 문의: lwy090705@gmail.com',
     'premium.modalPayTitle': '결제 확인',
     'premium.labelPlan': '플랜',
     'premium.labelAmount': '결제 금액',
@@ -678,7 +678,7 @@ export const koTranslations: Record<string, string> = {
         'terms.bodySection7':
       '앱 내 재화 안내\n• 본 서비스는 파이(Pi)와 포인트(P) 두 가지 재화로만 운영됩니다.\n• 파이(Pi)는 실제 결제를 통해 충전할 수 있는 프리미엄 재화입니다.\n• 포인트(P)는 출석, 이벤트, 룰렛 등을 통해 무료로 적립되는 재화입니다.\n• 그 외 다른 형태의 재화나 암호화폐는 본 서비스에서 사용되지 않습니다.\n\n포인트 적립 방법\n• 매일 출석 체크: 20P\n• 광고 시청: 10P\n• 친구 추천: 30P\n• 보너스 룰렛 (1일 1회): 10P ~ 50P\n\n파이/포인트 사용처\n• 프리미엄 운세 분석 (상세 해석 포함)\n• 특별 타로 리딩 (프리미엄 카드 덱)\n• 심화 궁합 분석\n\n유효기간 및 소멸\n• 포인트의 유효기간은 적립일로부터 1년입니다.\n• 파이의 유효기간은 충전일로부터 5년입니다.\n• 회원 탈퇴 시 보유 재화는 즉시 소멸되며 복구되지 않습니다.\n• 부정한 방법으로 획득한 재화는 회수될 수 있습니다.',
     'terms.bodySection8':
-      '광고 게재 원칙\n• 본 서비스는 사용자 경험을 해치지 않는 범위 내에서 광고를 게재합니다.\n• 모든 광고는 관련 법령을 준수하며, 허위 또는 과장 광고를 게재하지 않습니다.\n\n금지되는 광고 및 협력 콘텐츠\n• 불법 도박: 온라인 카지노, 불법 스포츠 베팅, 사행성 게임 등\n• 불법 금융: 불법 대출, 유사수신행위, 다단계 사기 등\n• 성인/음란물: 성인 콘텐츠, 음란물 사이트 등\n• 불법 의약품: 무허가 의약품, 마약류 등\n• 허위/사기: 허위 투자 정보, 피싱 사이트 등\n• 혐오/차별: 특정 집단에 대한 혐오 또는 차별 조장 콘텐츠\n\n협력 문의\n• 건전한 광고 및 협력 제안은 lwy2016@naver.com으로 문의해 주세요.\n• 위 금지 항목에 해당하는 제안은 검토 없이 거절됩니다.',
+      '광고 게재 원칙\n• 본 서비스는 사용자 경험을 해치지 않는 범위 내에서 광고를 게재합니다.\n• 모든 광고는 관련 법령을 준수하며, 허위 또는 과장 광고를 게재하지 않습니다.\n\n금지되는 광고 및 협력 콘텐츠\n• 불법 도박: 온라인 카지노, 불법 스포츠 베팅, 사행성 게임 등\n• 불법 금융: 불법 대출, 유사수신행위, 다단계 사기 등\n• 성인/음란물: 성인 콘텐츠, 음란물 사이트 등\n• 불법 의약품: 무허가 의약품, 마약류 등\n• 허위/사기: 허위 투자 정보, 피싱 사이트 등\n• 혐오/차별: 특정 집단에 대한 혐오 또는 차별 조장 콘텐츠\n\n협력 문의\n• 건전한 광고 및 협력 제안은 lwy090705@gmail.com으로 문의해 주세요.\n• 위 금지 항목에 해당하는 제안은 검토 없이 거절됩니다.',
     'privacy.bodySection1Extra': '• 이메일, 닉네임\n• 서비스 이용 기록, 접속 로그\n• 기기 정보(모델명, OS 정보 등)',
     'privacy.bodySection2Extra':
       '• 서비스 제공 및 운영\n• 사용자 식별 및 관리\n• 포인트 지급 및 보너스 기능 제공\n• 광고 및 콘텐츠 제공',
@@ -691,7 +691,7 @@ export const koTranslations: Record<string, string> = {
     'privacy.section6.body': '이용자는 언제든지 자신의 개인정보를 조회, 수정, 삭제 요청할 수 있습니다.',
     'privacy.section7.body': '본 앱은 개인정보 보호를 위해 기술적, 관리적 보호 조치를 적용하고 있습니다.',
     'privacy.section8.body': '본 개인정보처리방침은 변경될 수 있으며, 변경 시 앱 내 공지를 통해 안내합니다.',
-    'privacy.emailContact': '이메일: lwy2016@naver.com',
+    'privacy.emailContact': '이메일: lwy090705@gmail.com',
     'userProfile.checkInBonusHeading': '출석체크 · 보너스 받기',
     'userProfile.checkInBonusSub': '매일 포인트를 적립해보세요',
     'userProfile.bonusWatchAdLine': '하루 1회 보너스를 받을 수 있습니다.',
@@ -716,7 +716,7 @@ export const koTranslations: Record<string, string> = {
     'copyright.section5.title': '5. 저작권 침해 신고',
     'copyright.section6.title': '6. 면책조항',
     'copyright.contact': '저작권 관련 문의',
-    'copyright.contactDesc': '저작권 및 라이선스 관련 문의는 lwy2016@naver.com으로 연락주시기 바랍니다.',
+    'copyright.contactDesc': '저작권 및 라이선스 관련 문의는 lwy090705@gmail.com으로 연락주시기 바랍니다.',
 }
 
 type PackedLanguage = Exclude<Language, 'ko'>

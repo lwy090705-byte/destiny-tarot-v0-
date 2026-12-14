@@ -90,7 +90,7 @@ export const uiOverlayEn: Record<string, string> = {
   'premium.paymentInfoTitle': 'Payment info',
   'premium.notePi': '• Payments are made in Pi cryptocurrency.',
   'premium.noteNoRenew': '• Subscriptions do not auto-renew after they end.',
-  'premium.noteContact': '• Contact: lwy2016@naver.com',
+  'premium.noteContact': '• Contact: lwy090705@gmail.com',
   'premium.modalPayTitle': 'Confirm payment',
   'premium.labelPlan': 'Plan',
   'premium.labelAmount': 'Amount',
@@ -111,7 +111,7 @@ export const uiOverlayEn: Record<string, string> = {
   'terms.bodySection7':
     'In-app currencies\n• The service uses Pi and points (P) only.\n• Pi is a premium currency you can top up with real payment.\n• Points are earned free via attendance, events, roulette, etc.\n• No other currency or crypto is used in the app.\n\nHow to earn points\n• Daily check-in: 20P\n• Watch ads: 10P\n• Refer a friend: 30P\n• Bonus roulette (once/day): 10P–50P\n\nWhere to spend Pi/points\n• Premium fortune analyses\n• Special tarot readings\n• Deep compatibility reports\n\nExpiry\n• Points expire 1 year after they are earned.\n• Pi expires 5 years after top-up.\n• Balances are forfeited on account deletion and cannot be restored.\n• Fraudulently obtained balances may be revoked.',
   'terms.bodySection8':
-    'Advertising principles\n• Ads are shown without ruining the user experience.\n• Ads follow applicable law; false or misleading ads are not allowed.\n\nProhibited ads and partners\n• Illegal gambling: online casinos, illegal betting, games of chance, etc.\n• Illegal finance: illegal loans, pyramid schemes, fraud, etc.\n• Adult/obscene content\n• Illegal drugs or unapproved medicines\n• Scams/phishing\n• Hate or discrimination\n\nPartnerships\n• For healthy ads or partnerships, email lwy2016@naver.com.\n• Proposals in the prohibited categories are rejected without review.',
+    'Advertising principles\n• Ads are shown without ruining the user experience.\n• Ads follow applicable law; false or misleading ads are not allowed.\n\nProhibited ads and partners\n• Illegal gambling: online casinos, illegal betting, games of chance, etc.\n• Illegal finance: illegal loans, pyramid schemes, fraud, etc.\n• Adult/obscene content\n• Illegal drugs or unapproved medicines\n• Scams/phishing\n• Hate or discrimination\n\nPartnerships\n• For healthy ads or partnerships, email lwy090705@gmail.com.\n• Proposals in the prohibited categories are rejected without review.',
   'privacy.bodySection1Extra': '• Email, nickname\n• Service usage and access logs\n• Device information (model, OS, etc.)',
   'privacy.bodySection2Extra':
     '• Provide and operate the service\n• Identify and manage users\n• Grant points and bonus features\n• Deliver ads and content',
@@ -126,7 +126,7 @@ export const uiOverlayEn: Record<string, string> = {
     'We apply technical and administrative safeguards to protect personal data.',
   'privacy.section8.body':
     'This policy may change; we will notify you in the app when it does.',
-  'privacy.emailContact': 'Email: lwy2016@naver.com',
+  'privacy.emailContact': 'Email: lwy090705@gmail.com',
   'userProfile.checkInBonusHeading': 'Check-in & bonus',
   'userProfile.checkInBonusSub': 'Earn points every day',
   'userProfile.bonusWatchAdLine': 'You can claim a bonus once per day.',

@@ -46,7 +46,7 @@ export const ptPackD: Record<string, string> = {
   'terms.section7.title': '7. Pi e pontos',
   'terms.section8.title': '8. Anúncios e parcerias',
   'terms.contact': 'Dúvidas?',
-  'terms.contactDesc': 'Sobre os termos: lwy2016@naver.com',
+  'terms.contactDesc': 'Sobre os termos: lwy090705@gmail.com',
   'privacy.title': 'Política de privacidade',
   'privacy.intro': 'Levamos sua privacidade a sério e cumprimos a lei.',
   'privacy.section1.title': '1. Dados coletados',
@@ -71,6 +71,6 @@ export const ptPackD: Record<string, string> = {
   'copyright.section5.title': '5. Denúncia de infração',
   'copyright.section6.title': '6. Isenção',
   'copyright.contact': 'Dúvidas sobre direitos autorais',
-  'copyright.contactDesc': 'lwy2016@naver.com para licença e direitos autorais.',
+  'copyright.contactDesc': 'lwy090705@gmail.com para licença e direitos autorais.',
   'home.guideShowAgain': 'Mostrar o guia novamente',
 }

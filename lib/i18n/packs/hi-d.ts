@@ -46,7 +46,7 @@ export const hiPackD: Record<string, string> = {
   'terms.section7.title': '7. Pi और अंक',
   'terms.section8.title': '8. विज्ञापन और साझेदारी',
   'terms.contact': 'प्रश्न?',
-  'terms.contactDesc': 'शर्तों के लिए: lwy2016@naver.com',
+  'terms.contactDesc': 'शर्तों के लिए: lwy090705@gmail.com',
   'privacy.title': 'गोपनीयता नीति',
   'privacy.intro': 'हम आपकी गोपनीयता का सम्मान करते हैं और कानून का पालन करते हैं।',
   'privacy.section1.title': '1. एकत्र जानकारी',
@@ -71,6 +71,6 @@ export const hiPackD: Record<string, string> = {
   'copyright.section5.title': '5. उल्लंघन रिपोर्ट',
   'copyright.section6.title': '6. अस्वीकरण',
   'copyright.contact': 'कॉपीराइट प्रश्न',
-  'copyright.contactDesc': 'कॉपीराइट व लाइसेंस: lwy2016@naver.com',
+  'copyright.contactDesc': 'कॉपीराइट व लाइसेंस: lwy090705@gmail.com',
   'home.guideShowAgain': 'गाइड फिर से दिखाएं',
 }

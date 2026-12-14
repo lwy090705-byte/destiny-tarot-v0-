@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react'
 import { IS_PLAYSTORE } from '@/lib/platform'
 
 const SITE_URL = 'https://www.destiny-tarot.kr'
-const CONTACT_EMAIL = 'lwy2016@naver.com'
+const CONTACT_EMAIL = 'lwy090705@gmail.com'
 const EFFECTIVE_DATE = '2026년 12월 12일'
 
 export const metadata: Metadata = {

@@ -46,7 +46,7 @@ export const dePackD: Record<string, string> = {
   'terms.section7.title': '7. Pi & Punkte',
   'terms.section8.title': '8. Werbung & Partnerschaften',
   'terms.contact': 'Fragen?',
-  'terms.contactDesc': 'Zu den AGB: lwy2016@naver.com',
+  'terms.contactDesc': 'Zu den AGB: lwy090705@gmail.com',
   'privacy.title': 'Datenschutz',
   'privacy.intro': 'Wir nehmen Datenschutz ernst und halten uns an geltendes Recht.',
   'privacy.section1.title': '1. Erhobene Daten',
@@ -71,6 +71,6 @@ export const dePackD: Record<string, string> = {
   'copyright.section5.title': '5. Meldung von Verstößen',
   'copyright.section6.title': '6. Haftungsausschluss',
   'copyright.contact': 'Urheberrechtsfragen',
-  'copyright.contactDesc': 'lwy2016@naver.com für Lizenz und Urheberrecht.',
+  'copyright.contactDesc': 'lwy090705@gmail.com für Lizenz und Urheberrecht.',
   'home.guideShowAgain': 'Hinweis erneut anzeigen',
 }

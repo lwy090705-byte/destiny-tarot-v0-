@@ -155,7 +155,7 @@ export default function SupportPage() {
               {t('playstore.supportUnavailable')}
             </p>
             <p className="mt-3 text-sm text-gray-700">
-              lwy2016@naver.com
+              lwy090705@gmail.com
             </p>
           </div>
         )}

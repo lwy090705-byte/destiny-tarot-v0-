@@ -46,7 +46,7 @@ export const viPackD: Record<string, string> = {
   'terms.section7.title': '7. Pi và điểm',
   'terms.section8.title': '8. Quảng cáo và hợp tác',
   'terms.contact': 'Có câu hỏi?',
-  'terms.contactDesc': 'Điều khoản: lwy2016@naver.com',
+  'terms.contactDesc': 'Điều khoản: lwy090705@gmail.com',
   'privacy.title': 'Chính sách quyền riêng tư',
   'privacy.intro': 'Chúng tôi tôn trọng quyền riêng tư và tuân thủ pháp luật.',
   'privacy.section1.title': '1. Dữ liệu thu thập',
@@ -71,6 +71,6 @@ export const viPackD: Record<string, string> = {
   'copyright.section5.title': '5. Báo cáo vi phạm',
   'copyright.section6.title': '6. Miễn trừ',
   'copyright.contact': 'Hỏi về bản quyền',
-  'copyright.contactDesc': 'lwy2016@naver.com cho bản quyền và giấy phép.',
+  'copyright.contactDesc': 'lwy090705@gmail.com cho bản quyền và giấy phép.',
   'home.guideShowAgain': 'Hiện lại hướng dẫn',
 }
