@@ -63,6 +63,13 @@ const PAGE_SIZE = 10
 /** Play 빌드에서 실제 글이 이보다 적으면 씨앗 글을 함께 보여 준다. */
 const SEED_MIN_POSTS = 6
 
+/**
+ * '추천글' 기준 좋아요 수.
+ * 본진은 80 이지만 Play 빌드는 아직 글이 적어 80 을 넘는 글이 없으므로,
+ * 비어 보이지 않게 5 로 낮춰 좋아요 순으로 보여 준다.
+ */
+const RECOMMENDED_MIN_LIKES = IS_PLAYSTORE ? 5 : 80
+
 const REPORT_REASONS: CommunityReportReason[] = [
   'spam',
   'inappropriate',
@@ -102,7 +109,7 @@ function isAuthorMatch(author: string, nickname: string | undefined): boolean {
   return author.trim() === nick
 }
 
-function mapRowToPost(row: CommunityPostRow): Post {
+function mapRowToPost(row: CommunityPostRow, recommendedMinLikes = 80): Post {
   const categoryKey = normalizeCategoryKey(row.category)
   const content = row.content ?? ""
   const likes = Number(row.likes) || 0
@@ -118,7 +125,7 @@ function mapRowToPost(row: CommunityPostRow): Post {
     categoryKey,
     content,
     preview: content.length > 100 ? `${content.substring(0, 100)}...` : content,
-    isRecommended: likes >= 80,
+    isRecommended: likes >= recommendedMinLikes,
     isHidden: row.is_hidden,
   }
 }
@@ -453,13 +460,13 @@ export default function CommunityPage() {
             break
           }
           if (!IS_PLAYSTORE) break
-          if (collected.length >= PAGE_SIZE * 3) break
+          if (collected.length >= COMMUNITY_POSTS_PAGE_SIZE) break
         }
         const rows = collected
 
         const seen = new Set<string>()
         const mapped = rows
-          .map(mapRowToPost)
+          .map((row) => mapRowToPost(row, RECOMMENDED_MIN_LIKES))
           .filter((p) => {
             if (seen.has(p.id)) return false
             seen.add(p.id)
@@ -504,7 +511,7 @@ export default function CommunityPage() {
       })
       const mapped = rows
         .filter((row) => !IS_PLAYSTORE || !isBlockedCommunityText(row))
-        .map(mapRowToPost)
+        .map((row) => mapRowToPost(row, RECOMMENDED_MIN_LIKES))
       setPosts((prev) => {
         const ids = new Set(prev.map((p) => p.id))
         const extras = mapped.filter((p) => !ids.has(p.id))
