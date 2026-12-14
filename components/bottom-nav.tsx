@@ -112,23 +112,23 @@ function IconProfile({ active }: { active: boolean }) {
 const NAV_ITEMS = [
   {
     id: 'home', href: APP_ROUTES.home, Icon: IconHome,
-    label: { ko: '홈화면', en: 'Home', ja: 'ホーム', zh: '主页', es: 'Inicio', fr: 'Accueil', de: 'Startseite', pt: 'Início', hi: 'होम', vi: 'Trang chủ', th: 'หน้าแรก', id: 'Beranda' },
+    label: { ko: '홈화면', en: 'Home', ja: 'ホーム', zh: '主页', es: 'Inicio', fr: 'Accueil', de: 'Startseite', pt: 'Início', hi: 'होम', vi: 'Trang chủ', th: 'หน้าแรก', id: 'Beranda', tl: 'Home', tr: 'Ana sayfa', ar: 'الرئيسية', bn: 'হোম', ru: 'Главная' },
   },
   {
     id: 'community', href: APP_ROUTES.community, Icon: IconCommunity,
-    label: { ko: '커뮤니티', en: 'Community', ja: 'コミュニティ', zh: '社区', es: 'Comunidad', fr: 'Communauté', de: 'Community', pt: 'Comunidade', hi: 'समुदाय', vi: 'Cộng đồng', th: 'ชุมชน', id: 'Komunitas' },
+    label: { ko: '커뮤니티', en: 'Community', ja: 'コミュニティ', zh: '社区', es: 'Comunidad', fr: 'Communauté', de: 'Community', pt: 'Comunidade', hi: 'समुदाय', vi: 'Cộng đồng', th: 'ชุมชน', id: 'Komunitas', tl: 'Komunidad', tr: 'Topluluk', ar: 'المجتمع', bn: 'কমিউনিটি', ru: 'Сообщество' },
   },
   {
     id: 'support', href: APP_ROUTES.support, Icon: IconSupport,
-    label: { ko: '후원', en: 'Support', ja: '支援', zh: '支持', es: 'Apoyo', fr: 'Soutien', de: 'Unterstütz.', pt: 'Apoio', hi: 'सहयोग', vi: 'Hỗ trợ', th: 'สนับสนุน', id: 'Dukungan' },
+    label: { ko: '후원', en: 'Support', ja: '支援', zh: '支持', es: 'Apoyo', fr: 'Soutien', de: 'Unterstütz.', pt: 'Apoio', hi: 'सहयोग', vi: 'Hỗ trợ', th: 'สนับสนุน', id: 'Dukungan', tl: 'Suporta', tr: 'Destek', ar: 'الدعم', bn: 'সহায়তা', ru: 'Поддержка' },
   },
   {
     id: 'share', href: APP_ROUTES.share, Icon: IconShare,
-    label: { ko: '추천', en: 'Refer', ja: '紹介', zh: '推荐', es: 'Referir', fr: 'Référer', de: 'Empfehlen', pt: 'Indicar', hi: 'रेफर', vi: 'Giới thiệu', th: 'แนะนำ', id: 'Referral' },
+    label: { ko: '추천', en: 'Refer', ja: '紹介', zh: '推荐', es: 'Referir', fr: 'Référer', de: 'Empfehlen', pt: 'Indicar', hi: 'रेफर', vi: 'Giới thiệu', th: 'แนะนำ', id: 'Referral', tl: 'I-refer', tr: 'Davet', ar: 'دعوة', bn: 'রেফার', ru: 'Пригласить' },
   },
   {
     id: 'profile', href: APP_ROUTES.userProfile, Icon: IconProfile,
-    label: { ko: '프로필', en: 'Profile', ja: 'プロフィール', zh: '个人资料', es: 'Perfil', fr: 'Profil', de: 'Profil', pt: 'Perfil', hi: 'प्रोफाइल', vi: 'Hồ sơ', th: 'โปรไฟล์', id: 'Profil' },
+    label: { ko: '프로필', en: 'Profile', ja: 'プロフィール', zh: '个人资料', es: 'Perfil', fr: 'Profil', de: 'Profil', pt: 'Perfil', hi: 'प्रोफाइल', vi: 'Hồ sơ', th: 'โปรไฟล์', id: 'Profil', tl: 'Profile', tr: 'Profil', ar: 'الملف', bn: 'প্রোফাইল', ru: 'Профиль' },
   },
 ] as const
 
