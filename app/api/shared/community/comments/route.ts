@@ -1,6 +1,8 @@
 import type { NextRequest } from 'next/server'
 import { createSupabaseAdmin, hasSupabaseServiceRole } from '@/lib/supabase-admin'
 import { createDeleteToken } from '@/lib/shared-delete-token'
+import { IS_PLAYSTORE } from '@/lib/platform'
+import { isBlockedCommunityText } from '@/lib/community-content-filter'
 import {
   allowRequest,
   clientIp,
@@ -49,7 +51,19 @@ export async function GET(request: NextRequest) {
       return sharedError(502, 'Failed to load comments', 'COMMENTS_UNAVAILABLE')
     }
 
-    return sharedJson({ comments: data ?? [] })
+    // Play 빌드: Pi·포인트 항의·스팸 댓글은 응답에 넣지 않는다.
+    const rows = (data ?? []) as Record<string, unknown>[]
+    const comments = IS_PLAYSTORE
+      ? rows.filter(
+          (row) =>
+            !isBlockedCommunityText({
+              content: String(row.content ?? ''),
+              author: String(row.author ?? ''),
+            })
+        )
+      : rows
+
+    return sharedJson({ comments })
   } catch (err) {
     console.error('[shared/comments] error', err instanceof Error ? err.message : 'error')
     return sharedError(500, 'Failed to load comments')

@@ -1,6 +1,8 @@
 import type { NextRequest } from 'next/server'
 import { createSupabaseAdmin, hasSupabaseServiceRole } from '@/lib/supabase-admin'
 import { createDeleteToken } from '@/lib/shared-delete-token'
+import { IS_PLAYSTORE } from '@/lib/platform'
+import { isBlockedCommunityText } from '@/lib/community-content-filter'
 import {
   allowRequest,
   clientIp,
@@ -16,6 +18,11 @@ const CATEGORY_KEYS = ['tarot', 'saju', 'compatibility', 'fortune', 'other'] as 
 const POST_SELECT =
   'id, created_at, title, content, category, author, likes, comments_count, is_hidden, hidden_by, hidden_at'
 
+/** Play 빌드에서 걸러 낸 글을 채우기 위해 훑는 최대 행 수. */
+const PLAYSTORE_MAX_SCAN = 400
+
+type PostRow = Record<string, unknown>
+
 function clampInt(value: string | null, fallback: number, min: number, max: number): number {
   const n = Number(value)
   if (!Number.isFinite(n)) return fallback
@@ -24,6 +31,48 @@ function clampInt(value: string | null, fallback: number, min: number, max: numb
 
 function unauthorized(): ReturnType<typeof sharedError> {
   return sharedError(503, 'Shared community API is not configured', 'SERVICE_ROLE_MISSING')
+}
+
+type PostQueryOptions = {
+  recommended: boolean
+  includeHidden: boolean
+  limit: number
+  offset: number
+}
+
+function isAllowedPost(row: PostRow): boolean {
+  return !isBlockedCommunityText({
+    title: String(row.title ?? ''),
+    content: String(row.content ?? ''),
+    author: String(row.author ?? ''),
+  })
+}
+
+async function loadPostPage(
+  admin: ReturnType<typeof createSupabaseAdmin>,
+  options: PostQueryOptions
+): Promise<{ rows: PostRow[]; error: string | null }> {
+  let query = admin
+    .from('community_posts')
+    .select(POST_SELECT)
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+
+  if (options.recommended) {
+    query = query
+      .gte('likes', 80)
+      .order('likes', { ascending: false })
+      .limit(options.limit)
+  } else {
+    query = query.range(options.offset, options.offset + options.limit - 1)
+  }
+  if (!options.includeHidden) {
+    query = query.or('is_hidden.is.null,is_hidden.eq.false')
+  }
+
+  const { data, error } = await query
+  if (error) return { rows: [], error: error.message }
+  return { rows: (data ?? []) as PostRow[], error: null }
 }
 
 /** GET /api/shared/community/posts — shared post list (same rows as www.destiny-tarot.kr). */
@@ -38,28 +87,58 @@ export async function GET(request: NextRequest) {
 
   try {
     const admin = createSupabaseAdmin()
-    let query = admin
-      .from('community_posts')
-      .select(POST_SELECT)
-      .order('created_at', { ascending: false })
-      .order('id', { ascending: false })
 
-    if (recommended) {
-      query = query.gte('likes', 80).order('likes', { ascending: false }).limit(limit)
-    } else {
-      query = query.range(offset, offset + limit - 1)
-    }
-    if (!includeHidden) {
-      query = query.or('is_hidden.is.null,is_hidden.eq.false')
-    }
-
-    const { data, error } = await query
-    if (error) {
-      console.error('[shared/posts] select failed', error.message)
-      return sharedError(502, 'Failed to load posts', 'POSTS_UNAVAILABLE')
+    // Pi 빌드(본진): 지금과 똑같이 그대로 돌려준다.
+    if (!IS_PLAYSTORE) {
+      const { rows, error } = await loadPostPage(admin, {
+        recommended,
+        includeHidden,
+        limit,
+        offset,
+      })
+      if (error) {
+        console.error('[shared/posts] select failed', error)
+        return sharedError(502, 'Failed to load posts', 'POSTS_UNAVAILABLE')
+      }
+      return sharedJson({ posts: rows, limit, offset })
     }
 
-    return sharedJson({ posts: data ?? [], limit, offset })
+    // Play 빌드: Pi·포인트 항의·스팸 글은 응답에 넣지 않는다.
+    // 걸러 낸 만큼 다음 행을 더 읽어 요청한 개수를 채운다.
+    const posts: PostRow[] = []
+    let scanned = 0
+    let cursor = offset
+
+    while (posts.length < limit && scanned < PLAYSTORE_MAX_SCAN) {
+      const remaining = PLAYSTORE_MAX_SCAN - scanned
+      const pageSize = Math.min(limit, remaining)
+      const { rows, error } = await loadPostPage(admin, {
+        recommended,
+        includeHidden,
+        limit: recommended ? Math.min(limit * 3, 100) : pageSize,
+        offset: recommended ? 0 : cursor,
+      })
+      if (error) {
+        console.error('[shared/posts] select failed', error)
+        if (posts.length === 0) {
+          return sharedError(502, 'Failed to load posts', 'POSTS_UNAVAILABLE')
+        }
+        break
+      }
+
+      scanned += rows.length
+      if (!recommended) cursor += rows.length
+
+      for (const row of rows) {
+        if (posts.length >= limit) break
+        if (isAllowedPost(row)) posts.push(row)
+      }
+
+      if (rows.length < (recommended ? Math.min(limit * 3, 100) : pageSize)) break
+      if (recommended) break
+    }
+
+    return sharedJson({ posts: posts.slice(0, limit), limit, offset })
   } catch (err) {
     console.error('[shared/posts] error', err instanceof Error ? err.message : 'error')
     return sharedError(500, 'Failed to load posts')

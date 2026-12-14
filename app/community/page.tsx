@@ -2,7 +2,7 @@
 import { AdSlot } from '@/components/ad-slot'
 
 import { useState, useRef, useCallback, useEffect } from "react"
-import { ArrowLeft, Heart, MessageCircle, ThumbsUp, Star, Flame, Plus, Search, X, Trash2, EyeOff, Eye } from "lucide-react"
+import { ArrowLeft, Heart, MessageCircle, ThumbsUp, Star, Flame, Plus, Search, X, Trash2, EyeOff, Eye, MoreVertical, Flag, Ban, ShieldAlert, UserX } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { useLanguage } from "@/lib/language-context"
@@ -43,8 +43,32 @@ import {
   unhideCommunityPost,
   type CommunityPostRow,
 } from "@/lib/supabase-community-posts"
+import { IS_PLAYSTORE } from "@/lib/platform"
+import { isBlockedCommunityText } from "@/lib/community-content-filter"
+import {
+  getCommunitySeedPosts,
+  type CommunitySeedPost,
+} from "@/lib/community-playstore-seed-posts"
+import {
+  addBlockedAuthor,
+  isAuthorBlocked,
+  loadBlockedAuthors,
+  removeBlockedAuthor,
+  reportCommunityContent,
+  type CommunityReportReason,
+} from "@/lib/community-ugc-client"
 
 const PAGE_SIZE = 10
+
+/** Play 빌드에서 실제 글이 이보다 적으면 씨앗 글을 함께 보여 준다. */
+const SEED_MIN_POSTS = 6
+
+const REPORT_REASONS: CommunityReportReason[] = [
+  'spam',
+  'inappropriate',
+  'abuse',
+  'privacy',
+]
 
 type Post = {
   id: string
@@ -59,6 +83,15 @@ type Post = {
   content: string
   isRecommended?: boolean
   isHidden?: boolean
+  /** Play 빌드의 씨앗 글(서버 저장 없음) */
+  isSeed?: boolean
+}
+
+type ReportTarget = {
+  type: 'post' | 'comment'
+  id: string
+  author: string
+  preview?: string
 }
 
 type SearchField = "title" | "author"
@@ -90,6 +123,23 @@ function mapRowToPost(row: CommunityPostRow): Post {
   }
 }
 
+function mapSeedToPost(seed: CommunitySeedPost): Post {
+  const created = new Date(Date.now() - seed.daysAgo * 86_400_000).toISOString()
+  return {
+    id: seed.id,
+    title: seed.title,
+    author: seed.author,
+    date: created.slice(0, 10),
+    createdAt: created,
+    likes: seed.likes,
+    comments: seed.comments,
+    categoryKey: seed.categoryKey,
+    content: seed.content,
+    preview: seed.content.length > 100 ? `${seed.content.substring(0, 100)}...` : seed.content,
+    isSeed: true,
+  }
+}
+
 function canDeletePost(
   post: Post,
   appNickname: string | null | undefined,
@@ -110,11 +160,87 @@ function canDeleteComment(
   return isAuthorMatch(comment.author, appNickname)
 }
 
+function ContentActionsMenu({
+  labelMore,
+  labelReport,
+  labelBlock,
+  onReport,
+  onBlock,
+  align = 'right',
+}: {
+  labelMore: string
+  labelReport: string
+  labelBlock: string
+  onReport: () => void
+  onBlock: () => void
+  align?: 'left' | 'right'
+}) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
+      <button
+        type="button"
+        aria-label={labelMore}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="p-1 -m-1 rounded-full text-gray-400 hover:text-gray-600 active:scale-95"
+      >
+        <MoreVertical className="h-4 w-4" />
+      </button>
+      {open && (
+        <>
+          <button
+            type="button"
+            aria-label={labelMore}
+            tabIndex={-1}
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-20 cursor-default"
+          />
+          <div
+            role="menu"
+            className={`absolute top-6 z-30 w-36 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-lg ${
+              align === 'right' ? 'right-0' : 'left-0'
+            }`}
+          >
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false)
+                onReport()
+              }}
+              className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-gray-700 hover:bg-gray-50"
+            >
+              <Flag className="h-3.5 w-3.5 text-amber-500" />
+              {labelReport}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false)
+                onBlock()
+              }}
+              className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-gray-700 hover:bg-gray-50"
+            >
+              <Ban className="h-3.5 w-3.5 text-red-500" />
+              {labelBlock}
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
 function PostCard({
   post,
   authorMeta,
   onLike,
   onSelect,
+  onReport,
+  onBlock,
   isUserLiked,
   t,
 }: {
@@ -122,6 +248,8 @@ function PostCard({
   authorMeta: AuthorDisplayMeta
   onLike: (id: string) => void
   onSelect: (post: Post) => void
+  onReport: (post: Post) => void
+  onBlock: (post: Post) => void
   isUserLiked: boolean
   t: (k: string) => string
 }) {
@@ -152,6 +280,13 @@ function PostCard({
           />
           <h3 className="font-bold text-gray-800 text-sm leading-snug line-clamp-2">{post.title}</h3>
         </div>
+        <ContentActionsMenu
+          labelMore={t('community.more')}
+          labelReport={t('community.report')}
+          labelBlock={t('community.block')}
+          onReport={() => onReport(post)}
+          onBlock={() => onBlock(post)}
+        />
       </div>
       <p className="text-gray-500 text-xs line-clamp-2 mb-3">{post.preview}</p>
       <div className="flex items-center justify-end">
@@ -186,10 +321,19 @@ function getPostAuthorName(nickname: string | undefined, anonymousLabel: string)
 }
 
 export default function CommunityPage() {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   const { user } = useUser()
   const { isMaster, isLoading: masterLoading } = useMasterAccess()
   const [mutateNotice, setMutateNotice] = useState<string | null>(null)
+  // Google Play UGC: 신고·차단
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false)
+  const [blockedAuthors, setBlockedAuthors] = useState<string[]>([])
+  const [seedPosts, setSeedPosts] = useState<Post[]>([])
+  const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null)
+  const [reportReason, setReportReason] = useState<CommunityReportReason | null>(null)
+  const [reportSubmitting, setReportSubmitting] = useState(false)
+  const [ugcNotice, setUgcNotice] = useState<string | null>(null)
+  const [showBlockedModal, setShowBlockedModal] = useState(false)
   const { points } = usePoints()
   const postAuthor = getPostAuthorName(user?.nickname, t("community.anonymous"))
   const currentNickname = user?.nickname?.trim() ?? ""
@@ -227,6 +371,18 @@ export default function CommunityPage() {
   const POSTS_REFETCH_COOLDOWN_MS = 60_000
 
   const defaultLevelTitle = getLevelTitleKo(6)
+
+  // 이 기기에서 차단한 작성자 불러오기
+  useEffect(() => {
+    setBlockedAuthors(loadBlockedAuthors())
+  }, [])
+
+  // 신고·차단 안내는 잠시 뒤 사라진다
+  useEffect(() => {
+    if (!ugcNotice) return
+    const timer = window.setTimeout(() => setUgcNotice(null), 5000)
+    return () => window.clearTimeout(timer)
+  }, [ugcNotice])
 
   const getAuthorMeta = useCallback(
     (author: string): AuthorDisplayMeta => {
@@ -276,11 +432,31 @@ export default function CommunityPage() {
 
       try {
         const offset = mode === "replace" ? 0 : postsOffsetRef.current
-        const rows = await fetchCommunityPosts({
-          includeHidden: isMaster,
-          limit: COMMUNITY_POSTS_PAGE_SIZE,
-          offset,
-        })
+        // Play 빌드: Pi 언급·포인트 항의·스팸 글은 화면에 올리지 않는다.
+        // 걸러 낸 만큼 다음 페이지를 더 읽어 목록을 채운다.
+        const collected: CommunityPostRow[] = []
+        let cursor = offset
+        let exhausted = false
+        const maxPages = IS_PLAYSTORE ? 6 : 1
+        for (let page = 0; page < maxPages; page += 1) {
+          const batch = await fetchCommunityPosts({
+            includeHidden: isMaster,
+            limit: COMMUNITY_POSTS_PAGE_SIZE,
+            offset: cursor,
+          })
+          cursor += batch.length
+          for (const row of batch) {
+            if (!IS_PLAYSTORE || !isBlockedCommunityText(row)) collected.push(row)
+          }
+          if (batch.length < COMMUNITY_POSTS_PAGE_SIZE) {
+            exhausted = true
+            break
+          }
+          if (!IS_PLAYSTORE) break
+          if (collected.length >= PAGE_SIZE * 3) break
+        }
+        const rows = collected
+
         const seen = new Set<string>()
         const mapped = rows
           .map(mapRowToPost)
@@ -290,9 +466,10 @@ export default function CommunityPage() {
             return true
           })
 
-        setServerHasMore(rows.length >= COMMUNITY_POSTS_PAGE_SIZE)
-        serverHasMoreRef.current = rows.length >= COMMUNITY_POSTS_PAGE_SIZE
-        postsOffsetRef.current = offset + rows.length
+        const hasMorePosts = !exhausted
+        setServerHasMore(hasMorePosts)
+        serverHasMoreRef.current = hasMorePosts
+        postsOffsetRef.current = cursor
 
         if (mode === "append") {
           setPosts((prev) => {
@@ -306,7 +483,10 @@ export default function CommunityPage() {
       } catch {
         if (mode === "replace") setPosts([])
       } finally {
-        if (mode === "replace") setPostsLoading(false)
+        if (mode === "replace") {
+          setPostsLoading(false)
+          setHasLoadedOnce(true)
+        }
         softRefreshRef.current = false
         postsLoadingMoreRef.current = false
       }
@@ -322,7 +502,9 @@ export default function CommunityPage() {
         includeHidden: isMaster,
         limit: COMMUNITY_POSTS_PAGE_SIZE,
       })
-      const mapped = rows.map(mapRowToPost)
+      const mapped = rows
+        .filter((row) => !IS_PLAYSTORE || !isBlockedCommunityText(row))
+        .map(mapRowToPost)
       setPosts((prev) => {
         const ids = new Set(prev.map((p) => p.id))
         const extras = mapped.filter((p) => !ids.has(p.id))
@@ -413,7 +595,16 @@ export default function CommunityPage() {
         const rows = await fetchCommunityCommentsByPostId(postId, {
           includeHidden: isMaster,
         })
-        setComments(rows.map(mapCommentRowToView))
+        const visibleRows = IS_PLAYSTORE
+          ? rows.filter(
+              (row) =>
+                !isBlockedCommunityText({
+                  content: row.content,
+                  author: row.author,
+                })
+            )
+          : rows
+        setComments(visibleRows.map(mapCommentRowToView))
       } catch {
         setComments([])
       }
@@ -426,16 +617,52 @@ export default function CommunityPage() {
       setComments([])
       return
     }
+    // 씨앗 글은 서버에 없으므로 댓글을 불러오지 않는다
+    if (selectedPost.isSeed) {
+      setComments([])
+      return
+    }
     void loadCommentsForPost(selectedPost.id)
   }, [selectedPost?.id, loadCommentsForPost, isMaster])
 
+  // Play 빌드에서 남은 글이 너무 적으면 씨앗 글을 채운다(서버 저장 없음)
+  const seedSourceRef = useRef('')
+  useEffect(() => {
+    if (!IS_PLAYSTORE) {
+      if (seedSourceRef.current !== '') {
+        seedSourceRef.current = ''
+        setSeedPosts([])
+      }
+      return
+    }
+    const needSeeds = hasLoadedOnce && posts.length < SEED_MIN_POSTS
+    const key = needSeeds ? language : ''
+    if (seedSourceRef.current === key) return
+    seedSourceRef.current = key
+    setSeedPosts(needSeeds ? getCommunitySeedPosts(language).map(mapSeedToPost) : [])
+  }, [posts.length, hasLoadedOnce, language])
+
   const updatePostLikesInState = (postId: string, likes: number) => {
     setPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, likes } : p)))
+    setSeedPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, likes } : p)))
     setSelectedPost((prev) => (prev?.id === postId ? { ...prev, likes } : prev))
   }
 
   const handleLike = async (id: string) => {
     if (!currentNickname && !currentUserCode) return
+
+    // 씨앗 글은 서버에 없으니 이 화면에서만 좋아요를 센다
+    const seed = seedPosts.find((p) => p.id === id)
+    if (seed) {
+      if (isPostLikedByUser(id)) {
+        setLikeNotice(t("community.alreadyLiked"))
+        return
+      }
+      setLikedPostIds((prev) => new Set([...prev, id]))
+      updatePostLikesInState(id, seed.likes + 1)
+      setLikeNotice(null)
+      return
+    }
 
     const post = posts.find((p) => p.id === id)
 
@@ -598,6 +825,57 @@ export default function CommunityPage() {
     }
   }
 
+  const openReport = (target: ReportTarget) => {
+    setReportTarget(target)
+    setReportReason(null)
+  }
+
+  const closeReport = () => {
+    if (reportSubmitting) return
+    setReportTarget(null)
+    setReportReason(null)
+  }
+
+  const submitReport = async () => {
+    if (!reportTarget || !reportReason || reportSubmitting) return
+    setReportSubmitting(true)
+    const ok = await reportCommunityContent({
+      targetType: reportTarget.type,
+      targetId: reportTarget.id,
+      author: reportTarget.author,
+      reason: reportReason,
+      contentPreview: reportTarget.preview,
+    })
+    setReportSubmitting(false)
+    setReportTarget(null)
+    setReportReason(null)
+    setUgcNotice(ok ? t('community.reportDone') : t('community.reportFailed'))
+  }
+
+  const blockAuthor = (author: string) => {
+    const next = addBlockedAuthor(author)
+    setBlockedAuthors(next)
+    setUgcNotice(t('community.blockDone').replace('{name}', author))
+    if (selectedPost && isAuthorBlocked(selectedPost.author, next)) {
+      setSelectedPost(null)
+      setComments([])
+      setCommentText('')
+    }
+  }
+
+  const unblockAuthor = (author: string) => {
+    const next = removeBlockedAuthor(author)
+    setBlockedAuthors(next)
+    setUgcNotice(t('community.unblockDone'))
+  }
+
+  const reasonLabel = (reason: CommunityReportReason): string => {
+    if (reason === 'spam') return t('community.reportSpam')
+    if (reason === 'inappropriate') return t('community.reportInappropriate')
+    if (reason === 'abuse') return t('community.reportAbuse')
+    return t('community.reportPrivacy')
+  }
+
   const matchesSearch = (post: Post) => {
     const q = searchQuery.trim()
     if (!q) return true
@@ -650,6 +928,23 @@ export default function CommunityPage() {
     const text = commentText.trim()
     if (!text || !selectedPost) return
 
+    if (selectedPost.isSeed) {
+      const localComment: CommunityCommentView = {
+        id: `seed-comment-${Date.now()}`,
+        author: postAuthor,
+        date: formatCommunityPostDate(new Date().toISOString()),
+        text,
+        isHidden: false,
+      }
+      setComments((prev) => [...prev, localComment])
+      setCommentText('')
+      setSelectedPost((prev) => (prev ? { ...prev, comments: prev.comments + 1 } : null))
+      setSeedPosts((prev) =>
+        prev.map((p) => (p.id === selectedPost.id ? { ...p, comments: p.comments + 1 } : p))
+      )
+      return
+    }
+
     isSubmittingCommentRef.current = true
     setIsSubmittingComment(true)
 
@@ -684,15 +979,26 @@ export default function CommunityPage() {
     }
   }
 
-  const latestPosts = posts
+  // 차단한 작성자의 글은 목록에서 뺀다(해제하면 다시 보인다)
+  const visibleSourcePosts = posts.filter((p) => !isAuthorBlocked(p.author, blockedAuthors))
+  const visibleComments = comments.filter((c) => !isAuthorBlocked(c.author, blockedAuthors))
+
+  const latestPosts = visibleSourcePosts
     .filter(matchesSearch)
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
 
-  const recommendedPosts = posts
+  const recommendedPosts = visibleSourcePosts
     .filter((p) => p.isRecommended && matchesSearch(p))
     .sort((a, b) => b.likes - a.likes)
 
-  const allDisplayPosts = activeTab === 'latest' ? latestPosts : recommendedPosts
+  // Play 빌드에서 실제 글이 적을 때만 맨 아래에 씨앗 글을 붙인다
+  const seedPostsForDisplay =
+    activeTab === 'latest' && searchQuery.trim() === ''
+      ? seedPosts.filter((p) => !isAuthorBlocked(p.author, blockedAuthors))
+      : []
+
+  const allDisplayPosts =
+    activeTab === 'latest' ? [...latestPosts, ...seedPostsForDisplay] : recommendedPosts
   const displayPosts = allDisplayPosts.slice(0, visibleCount)
   const hasMoreLocal = visibleCount < allDisplayPosts.length
   const hasMore = hasMoreLocal || (activeTab === 'latest' && serverHasMore)
@@ -751,9 +1057,37 @@ export default function CommunityPage() {
         <AdSlot placement="community_list" className="!px-0" />
 
         {/* 안내 */}
-        <p className="text-xs text-gray-500 px-1 leading-relaxed">
-          {t("community.guidelineWarning")}
-        </p>
+        <div className="space-y-1.5 px-1">
+          <p className="text-xs text-gray-500 leading-relaxed">
+            {t("community.guidelineWarning")}
+          </p>
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => setShowBlockedModal(true)}
+              data-testid="blocked-users-open"
+              className="flex items-center gap-1 text-[11px] text-gray-500 hover:text-gray-700"
+            >
+              <UserX className="h-3.5 w-3.5" />
+              {t('community.blockedTitle')}
+              {blockedAuthors.length > 0 && (
+                <span className="rounded-full bg-gray-200 px-1.5 text-[10px] text-gray-700">
+                  {blockedAuthors.length}
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {ugcNotice && (
+          <p
+            role="status"
+            data-testid="ugc-notice"
+            className="rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-700"
+          >
+            {ugcNotice}
+          </p>
+        )}
 
         {/* 검색 */}
         <div className="flex gap-2 items-stretch">
@@ -826,6 +1160,15 @@ export default function CommunityPage() {
                 authorMeta={getAuthorMeta(post.author)}
                 onLike={(id) => void handleLike(id)}
                 onSelect={setSelectedPost}
+                onReport={(target) =>
+                  openReport({
+                    type: 'post',
+                    id: target.id,
+                    author: target.author,
+                    preview: target.content.slice(0, 120),
+                  })
+                }
+                onBlock={(target) => blockAuthor(target.author)}
                 isUserLiked={isPostLikedByUser(post.id)}
                 t={t}
               />
@@ -915,6 +1258,20 @@ export default function CommunityPage() {
                 <X className="h-6 w-6" />
               </button>
               <div className="flex items-center gap-2 shrink-0">
+                <ContentActionsMenu
+                  labelMore={t('community.more')}
+                  labelReport={t('community.report')}
+                  labelBlock={t('community.block')}
+                  onReport={() =>
+                    openReport({
+                      type: 'post',
+                      id: selectedPost.id,
+                      author: selectedPost.author,
+                      preview: selectedPost.content.slice(0, 120),
+                    })
+                  }
+                  onBlock={() => blockAuthor(selectedPost.author)}
+                />
                 {masterLoading && (
                   <span className="text-[10px] text-gray-400">권한 확인 중…</span>
                 )}
@@ -1013,9 +1370,9 @@ export default function CommunityPage() {
             </div>
 
             {/* 댓글 목록 */}
-            {comments.length > 0 && (
+            {visibleComments.length > 0 && (
               <div className="space-y-3 border-t pt-4">
-                {comments.map((comment) => (
+                {visibleComments.map((comment) => (
                   <div
                     key={comment.id}
                     className={`p-3 rounded-lg ${comment.isHidden ? 'bg-amber-50 border border-amber-100' : 'bg-gray-50'}`}
@@ -1036,6 +1393,20 @@ export default function CommunityPage() {
                         }
                       />
                       <div className="flex items-center gap-2 shrink-0">
+                        <ContentActionsMenu
+                          labelMore={t('community.more')}
+                          labelReport={t('community.report')}
+                          labelBlock={t('community.block')}
+                          onReport={() =>
+                            openReport({
+                              type: 'comment',
+                              id: comment.id,
+                              author: comment.author,
+                              preview: comment.text.slice(0, 120),
+                            })
+                          }
+                          onBlock={() => blockAuthor(comment.author)}
+                        />
                         {!masterLoading && isMaster && (
                           <button
                             type="button"
@@ -1060,6 +1431,109 @@ export default function CommunityPage() {
                       </div>
                     </div>
                     <p className="text-sm text-gray-700">{comment.text}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* 신고 모달 (Google Play UGC) */}
+      {reportTarget && (
+        <div className="fixed inset-0 bg-black/50 flex items-end z-[60]" data-testid="report-modal">
+          <div className="bg-white w-full rounded-t-3xl p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="flex items-center gap-2 text-lg font-bold text-gray-800">
+                <ShieldAlert className="h-5 w-5 text-amber-500" />
+                {t('community.reportTitle')}
+              </h2>
+              <button
+                type="button"
+                onClick={closeReport}
+                disabled={reportSubmitting}
+                className="text-gray-400 hover:text-gray-600 disabled:opacity-40"
+              >
+                <X className="h-6 w-6" />
+              </button>
+            </div>
+            <p className="text-xs text-gray-500">{t('community.reportReasonLabel')}</p>
+            <div className="space-y-2">
+              {REPORT_REASONS.map((reason) => (
+                <label
+                  key={reason}
+                  className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 text-sm ${
+                    reportReason === reason
+                      ? 'border-purple-400 bg-purple-50 text-purple-700'
+                      : 'border-gray-200 text-gray-700'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="community-report-reason"
+                    value={reason}
+                    checked={reportReason === reason}
+                    onChange={() => setReportReason(reason)}
+                    className="accent-purple-600"
+                  />
+                  <span>{reasonLabel(reason)}</span>
+                </label>
+              ))}
+            </div>
+            <Button
+              type="button"
+              onClick={() => void submitReport()}
+              disabled={!reportReason || reportSubmitting}
+              className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold disabled:opacity-60 disabled:pointer-events-none"
+            >
+              {reportSubmitting ? '...' : t('community.reportSubmit')}
+            </Button>
+            <button
+              type="button"
+              onClick={closeReport}
+              disabled={reportSubmitting}
+              className="w-full text-sm text-gray-500 disabled:opacity-40"
+            >
+              {t('community.cancel')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 차단한 사용자 관리 */}
+      {showBlockedModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-end z-[60]" data-testid="blocked-modal">
+          <div className="bg-white w-full rounded-t-3xl p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="flex items-center gap-2 text-lg font-bold text-gray-800">
+                <UserX className="h-5 w-5 text-gray-500" />
+                {t('community.blockedTitle')}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowBlockedModal(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <X className="h-6 w-6" />
+              </button>
+            </div>
+            {blockedAuthors.length === 0 ? (
+              <p className="py-6 text-center text-sm text-gray-400">{t('community.blockedEmpty')}</p>
+            ) : (
+              <div className="max-h-[50vh] space-y-2 overflow-y-auto">
+                {blockedAuthors.map((author) => (
+                  <div
+                    key={author}
+                    className="flex items-center justify-between gap-2 rounded-xl bg-gray-50 px-3 py-2"
+                  >
+                    <span className="truncate text-sm text-gray-700">{author}</span>
+                    <button
+                      type="button"
+                      onClick={() => unblockAuthor(author)}
+                      className="shrink-0 rounded-lg border border-purple-200 bg-white px-3 py-1 text-xs font-medium text-purple-600"
+                    >
+                      {t('community.unblock')}
+                    </button>
                   </div>
                 ))}
               </div>

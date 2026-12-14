@@ -16,6 +16,7 @@ import { getNewYear2027Messages } from './i18n/new-year-2027-i18n'
 import { getDeepReadingMessages } from './i18n/deep-reading-i18n'
 import { getTarotPeriodMessages } from './i18n/tarot-period-i18n'
 import { getPlaystoreMessages } from './i18n/playstore-i18n'
+import { getCommunityUgcMessages } from './i18n/community-ugc-i18n'
 
 export { resolveTranslation } from './i18n/resolve-translation'
 
@@ -747,6 +748,7 @@ function buildLangPack(language: Language, pack: Record<string, string>): Record
     ...getTarotPeriodMessages(language),
     // Play 스토어 빌드에서만 Pi 결제 문구를 Google Play 결제 문구로 바꾼다.
     ...getPlaystoreMessages(language),
+    ...getCommunityUgcMessages(language),
   }
 }
 
@@ -771,6 +773,7 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getDeepReadingMessages('ko'),
     ...getTarotPeriodMessages('ko'),
     ...getPlaystoreMessages('ko'),
+    ...getCommunityUgcMessages('ko'),
   },
   en: {},
   ja: {},
