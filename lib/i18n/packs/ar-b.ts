@@ -120,7 +120,7 @@ export const arPackB: Record<string, string> = {
   'copyright.section5.title': '5. الإبلاغ عن الانتهاك',
   'copyright.section6.title': '6. إخلاء المسؤولية',
   'copyright.contact': 'أسئلة حقوق النشر',
-  'copyright.contactDesc': 'راسل copyright@example.com لأسئلة حقوق النشر والترخيص.',
+  'copyright.contactDesc': 'راسل lwy2016@naver.com لأسئلة حقوق النشر والترخيص.',
   'home.guideShowAgain': 'إظهار الدليل مرة أخرى',
   'profile.basicInfoTitle': 'المعلومات الأساسية',
   'profile.loading': 'جارٍ التحميل…',

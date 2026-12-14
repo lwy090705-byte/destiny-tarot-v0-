@@ -120,7 +120,7 @@ export const bnPackB: Record<string, string> = {
   'copyright.section5.title': '৫. লঙ্ঘন রিপোর্ট',
   'copyright.section6.title': '৬. দায়বদ্ধতার অস্বীকৃতি',
   'copyright.contact': 'কপিরাইট প্রশ্ন',
-  'copyright.contactDesc': 'কপিরাইট ও লাইসেন্স প্রশ্নে copyright@example.com-এ লিখুন।',
+  'copyright.contactDesc': 'কপিরাইট ও লাইসেন্স প্রশ্নে lwy2016@naver.com-এ লিখুন।',
   'home.guideShowAgain': 'নির্দেশনা আবার দেখান',
   'profile.basicInfoTitle': 'মৌলিক তথ্য',
   'profile.loading': 'লোড হচ্ছে…',

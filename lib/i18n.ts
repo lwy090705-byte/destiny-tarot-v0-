@@ -716,7 +716,7 @@ export const koTranslations: Record<string, string> = {
     'copyright.section5.title': '5. 저작권 침해 신고',
     'copyright.section6.title': '6. 면책조항',
     'copyright.contact': '저작권 관련 문의',
-    'copyright.contactDesc': '저작권 및 라이선스 관련 문의는 copyright@example.com으로 연락주시기 바랍니다.',
+    'copyright.contactDesc': '저작권 및 라이선스 관련 문의는 lwy2016@naver.com으로 연락주시기 바랍니다.',
 }
 
 type PackedLanguage = Exclude<Language, 'ko'>

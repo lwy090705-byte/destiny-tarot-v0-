@@ -71,6 +71,6 @@ export const idPackD: Record<string, string> = {
   'copyright.section5.title': '5. Pelaporan pelanggaran',
   'copyright.section6.title': '6. Penafian',
   'copyright.contact': 'Pertanyaan hak cipta',
-  'copyright.contactDesc': 'copyright@example.com untuk lisensi dan hak cipta.',
+  'copyright.contactDesc': 'lwy2016@naver.com untuk lisensi dan hak cipta.',
   'home.guideShowAgain': 'Tampilkan panduan lagi',
 }
