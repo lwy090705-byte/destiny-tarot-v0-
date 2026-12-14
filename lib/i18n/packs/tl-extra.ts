@@ -5,17 +5,17 @@
 export const tlExtraMessages: Record<string, string> = {
   // ── copyright-bodies ─────────────────────────────────────────────
   'copyright.section1.body':
-    'Ang lahat ng nilalaman sa site at serbisyong ito (teksto, larawan, grapiko, logo, icon, video, audio, software, at iba pa) ay protektado ng batas sa karapatang-ari at ng mga internasyonal na kasunduan.\\n\\n© 2026 Fortune & Tarot Services. Nakalaan ang lahat ng karapatan.\\n\\nHindi maaaring kopyahin, ipamahagi, ipadala, ipakita, o gamitin ang nilalaman nang walang malinaw na pahintulot.',
+    'Ang lahat ng nilalaman sa site at serbisyong ito (teksto, larawan, grapiko, logo, icon, video, audio, software, at iba pa) ay protektado ng batas sa karapatang-ari at ng mga internasyonal na kasunduan.\n\n© 2026 Fortune & Tarot Services. Nakalaan ang lahat ng karapatan.\n\nHindi maaaring kopyahin, ipamahagi, ipadala, ipakita, o gamitin ang nilalaman nang walang malinaw na pahintulot.',
   'copyright.section2.body':
-    'Binibigyan ka namin ng limitado at di-eksklusibong lisensya:\\n\\n• Maaari mong gamitin ang serbisyo para sa personal at di-komersyal na layunin.\\n• Maaari mong gamitin ang serbisyo sa isang device.\\n• Maaari mong tingnan lamang ang sarili mong profile at personal na impormasyon.\\n• Maaaring bawiin ang lisensya anumang oras.',
+    'Binibigyan ka namin ng limitado at di-eksklusibong lisensya:\n\n• Maaari mong gamitin ang serbisyo para sa personal at di-komersyal na layunin.\n• Maaari mong gamitin ang serbisyo sa isang device.\n• Maaari mong tingnan lamang ang sarili mong profile at personal na impormasyon.\n• Maaaring bawiin ang lisensya anumang oras.',
   'copyright.section3.body':
-    'Hindi mo maaaring:\\n\\n• Kopyahin, baguhin, ipamahagi, o ipagbili ang nilalaman\\n• Gamitin ang serbisyo para sa komersyal na layunin\\n• I-reverse engineer o i-hack ang serbisyo\\n• Gamitin ang serbisyo gamit ang automated na tool o bot\\n• Alisin ang paunawa sa karapatang-ari o intelektwal na ari-arian',
+    'Hindi mo maaaring:\n\n• Kopyahin, baguhin, ipamahagi, o ipagbili ang nilalaman\n• Gamitin ang serbisyo para sa komersyal na layunin\n• I-reverse engineer o i-hack ang serbisyo\n• Gamitin ang serbisyo gamit ang automated na tool o bot\n• Alisin ang paunawa sa karapatang-ari o intelektwal na ari-arian',
   'copyright.section4.body':
-    'Gumagamit ang serbisyong ito ng mga sumusunod na open-source library:\\n\\n• Next.js - MIT License\\n• React - MIT License\\n• Tailwind CSS - MIT License\\n• Radix UI - MIT License\\n\\nTingnan ang repository ng proyekto para sa lisensya ng bawat library.',
+    'Gumagamit ang serbisyong ito ng mga sumusunod na open-source library:\n\n• Next.js - MIT License\n• React - MIT License\n• Tailwind CSS - MIT License\n• Radix UI - MIT License\n\nTingnan ang repository ng proyekto para sa lisensya ng bawat library.',
   'copyright.section5.body':
-    'Kung sa palagay mo ay nilabag ang karapatang-ari mo, mag-ulat kasama ang:\\n\\n• Paglalarawan ng nilabag na nilalaman\\n• Pangalan at kontak ng may-ari ng karapatang-ari\\n• Lokasyon ng lumalabag na nilalaman (URL)\\n• Pahayag na ikaw ang may-ari ng karapatang-ari\\n\\nIpadala ang ulat sa copyright@example.com.',
+    'Kung sa palagay mo ay nilabag ang karapatang-ari mo, mag-ulat kasama ang:\n\n• Paglalarawan ng nilabag na nilalaman\n• Pangalan at kontak ng may-ari ng karapatang-ari\n• Lokasyon ng lumalabag na nilalaman (URL)\n• Pahayag na ikaw ang may-ari ng karapatang-ari\n\nIpadala ang ulat sa lwy090705@gmail.com.',
   'copyright.section6.body':
-    '• Hindi kami mananagot sa paglabag ng karapatang-ari ng ikatlong partido.\\n• Ang mga gumagamit ang may pananagutan sa nilalamang ina-upload nila.\\n• Maaaring hindi kami agad kumilos sa mga ulat ng paglabag.',
+    '• Hindi kami mananagot sa paglabag ng karapatang-ari ng ikatlong partido.\n• Ang mga gumagamit ang may pananagutan sa nilalamang ina-upload nila.\n• Maaaring hindi kami agad kumilos sa mga ulat ng paglabag.',
 
   // ── pages-misc-i18n ──────────────────────────────────────────────
   'community.category.tarot': 'Tarot',
@@ -26,7 +26,7 @@ export const tlExtraMessages: Record<string, string> = {
   'adSponsor.adSlotPlaceholder': 'Slot ng ad {n}',
   'adSponsor.expiresUntil': 'Hanggang {date}',
   'adSponsor.guideBody':
-    'Ito ay lugar para sa promotional na ad.\\n\\nMaaaring magrehistro ng ad ang mga katuwang sa takdang panahon (hal. 7 araw, 1 buwan) pagkatapos ng Pi payment.\\n\\nLibre muna ngayon hanggang sa susunod na abiso.\\n\\nIpinagbabawal ang ilegal na sugal, scam sa pananalapi, nilalamang adult, panloloko, o ad na may poot at maaalis agad.',
+    'Ito ay lugar para sa promotional na ad.\n\nMaaaring magrehistro ng ad ang mga katuwang sa takdang panahon (hal. 7 araw, 1 buwan) pagkatapos ng Pi payment.\n\nLibre muna ngayon hanggang sa susunod na abiso.\n\nIpinagbabawal ang ilegal na sugal, scam sa pananalapi, nilalamang adult, panloloko, o ad na may poot at maaalis agad.',
   'common.confirm': 'OK',
   'share.appName': 'Fortune & Tarot',
   'share.kakaoButton': 'Buksan na',
@@ -57,7 +57,7 @@ export const tlExtraMessages: Record<string, string> = {
   'pointsShop.bonusLabel': 'Bonus',
   'pointsShop.totalPoints': 'Kabuuang points',
   'pointsShop.payAmount': 'Halaga',
-  'pointsShop.payConfirm': 'Magbayad gamit ang Pi.\\nItuloy ang bayad?',
+  'pointsShop.payConfirm': 'Magbayad gamit ang Pi.\nItuloy ang bayad?',
   'pointsShop.pay': 'Magbayad',
   'pointsShop.selectAd': 'Pumili ng ad',
   'pointsShop.close': 'Isara',
@@ -99,7 +99,7 @@ export const tlExtraMessages: Record<string, string> = {
   'business.submitting': 'Ipinapadala…',
   'business.privacyNote': 'Gagamitin lamang ang impormasyon mo upang suriin ang mga kahilingan sa pakikipagsosyo.',
   'business.submittedTitle': 'Natanggap ang pagtatanong',
-  'business.submittedDesc': 'Kokontakin ka ng aming team sa lalong madaling panahon.\\nSalamat.',
+  'business.submittedDesc': 'Kokontakin ka ng aming team sa lalong madaling panahon.\nSalamat.',
   'business.home': 'Balik sa home',
   'business.errorSubmit': 'Hindi naipadala. Subukan muli.',
   'business.errorNetwork': 'Error sa network. Subukan muli.',
@@ -195,7 +195,7 @@ export const tlExtraMessages: Record<string, string> = {
   'category.desc.mbti': 'Pagsusuri ng uri ng personalidad',
   'usageGuide.v35Title': 'Paano gamitin ang mga bagong feature ng v3.5',
   'usageGuide.v35Body':
-    '• Saju: precision engine na sumasalamin sa Ipchun, 24 solar terms, lunar/solar conversion, Ten Gods at major luck cycles, may pagbasa sa 12 wika.\\n• Panaginip: libre ang lahat ng 156 entry — keyword search, theme filter at swerteng pangarap ngayong araw.\\n• Bonus roulette: paikutin nang isang beses sa isang araw ang golden 8-slot wheel sa profile para sa 10P–50P.\\n• Test-Pi payments: donasyon, premium subscription at point top-up, lahat mababayaran gamit ang Test-Pi.',
+    '• Saju: precision engine na sumasalamin sa Ipchun, 24 solar terms, lunar/solar conversion, Ten Gods at major luck cycles, may pagbasa sa 12 wika.\n• Panaginip: libre ang lahat ng 156 entry — keyword search, theme filter at swerteng pangarap ngayong araw.\n• Bonus roulette: paikutin nang isang beses sa isang araw ang golden 8-slot wheel sa profile para sa 10P–50P.\n• Test-Pi payments: donasyon, premium subscription at point top-up, lahat mababayaran gamit ang Test-Pi.',
 
   // ── lucky-i18n ───────────────────────────────────────────────────
   'category.lotto': 'Mapalad na numero ngayong linggo',

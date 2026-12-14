@@ -71,6 +71,6 @@ export const esPackD: Record<string, string> = {
   'copyright.section5.title': '5. Denuncia de infracción',
   'copyright.section6.title': '6. Exención',
   'copyright.contact': 'Consultas de copyright',
-  'copyright.contactDesc': 'copyright@example.com para licencias y copyright.',
+  'copyright.contactDesc': 'lwy090705@gmail.com para licencias y copyright.',
   'home.guideShowAgain': 'Mostrar la guía de nuevo',
 }

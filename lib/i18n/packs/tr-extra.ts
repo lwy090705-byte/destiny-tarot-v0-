@@ -5,17 +5,17 @@
  */
 export const trExtraMessages: Record<string, string> = {
   'copyright.section1.body':
-    'Bu web sitesi ve hizmetteki tüm içerik (metin, görsel, grafik, logo, simge, video, ses, yazılım vb.) telif hakkı yasaları ve uluslararası sözleşmelerle korunmaktadır.\\n\\n© 2026 Fortune & Tarot Services. Tüm hakları saklıdır.\\n\\nİçerik, açık izin olmadan kopyalanamaz, dağıtılamaz, iletilemez, gösterilemez veya kullanılamaz.',
+    'Bu web sitesi ve hizmetteki tüm içerik (metin, görsel, grafik, logo, simge, video, ses, yazılım vb.) telif hakkı yasaları ve uluslararası sözleşmelerle korunmaktadır.\n\n© 2026 Fortune & Tarot Services. Tüm hakları saklıdır.\n\nİçerik, açık izin olmadan kopyalanamaz, dağıtılamaz, iletilemez, gösterilemez veya kullanılamaz.',
   'copyright.section2.body':
-    'Kullanıcılara sınırlı ve münhasır olmayan bir lisans veriyoruz:\\n\\n• Hizmeti kişisel, ticari olmayan amaçlarla kullanabilirsiniz.\\n• Hizmete bir cihazdan erişebilirsiniz.\\n• Yalnızca kendi profilinizi ve kişisel bilgilerinizi görüntüleyebilirsiniz.\\n• Lisans her zaman geri alınabilir.',
+    'Kullanıcılara sınırlı ve münhasır olmayan bir lisans veriyoruz:\n\n• Hizmeti kişisel, ticari olmayan amaçlarla kullanabilirsiniz.\n• Hizmete bir cihazdan erişebilirsiniz.\n• Yalnızca kendi profilinizi ve kişisel bilgilerinizi görüntüleyebilirsiniz.\n• Lisans her zaman geri alınabilir.',
   'copyright.section3.body':
-    'Şunları yapamazsınız:\\n\\n• İçeriği kopyalamak, değiştirmek, dağıtmak veya satmak\\n• Hizmeti ticari amaçlarla kullanmak\\n• Hizmetin tersine mühendisliğini yapmak veya hacklemek\\n• Hizmete otomatik araçlar ya da botlarla erişmek\\n• Telif hakkı veya fikri mülkiyet bildirimlerini kaldırmak',
+    'Şunları yapamazsınız:\n\n• İçeriği kopyalamak, değiştirmek, dağıtmak veya satmak\n• Hizmeti ticari amaçlarla kullanmak\n• Hizmetin tersine mühendisliğini yapmak veya hacklemek\n• Hizmete otomatik araçlar ya da botlarla erişmek\n• Telif hakkı veya fikri mülkiyet bildirimlerini kaldırmak',
   'copyright.section4.body':
-    'Bu hizmet şu açık kaynak kütüphaneleri kullanır:\\n\\n• Next.js - MIT License\\n• React - MIT License\\n• Tailwind CSS - MIT License\\n• Radix UI - MIT License\\n\\nHer kütüphanenin lisansı için proje deposuna bakın.',
+    'Bu hizmet şu açık kaynak kütüphaneleri kullanır:\n\n• Next.js - MIT License\n• React - MIT License\n• Tailwind CSS - MIT License\n• Radix UI - MIT License\n\nHer kütüphanenin lisansı için proje deposuna bakın.',
   'copyright.section5.body':
-    'Telif hakkınızın ihlal edildiğini düşünüyorsanız şunlarla birlikte bildirin:\\n\\n• İhlal edilen içeriğin açıklaması\\n• Telif sahibinin adı ve iletişimi\\n• İhlal eden içeriğin konumu (URL)\\n• Telif sahibi olduğunuza dair beyan\\n\\nBildirimleri copyright@example.com adresine gönderin.',
+    'Telif hakkınızın ihlal edildiğini düşünüyorsanız şunlarla birlikte bildirin:\n\n• İhlal edilen içeriğin açıklaması\n• Telif sahibinin adı ve iletişimi\n• İhlal eden içeriğin konumu (URL)\n• Telif sahibi olduğunuza dair beyan\n\nBildirimleri lwy090705@gmail.com adresine gönderin.',
   'copyright.section6.body':
-    '• Üçüncü tarafların telif ihlallerinden sorumlu değiliz.\\n• Kullanıcılar yükledikleri içerikten sorumludur.\\n• İhlal bildirimlerine hemen müdahale etmeyebiliriz.',
+    '• Üçüncü tarafların telif ihlallerinden sorumlu değiliz.\n• Kullanıcılar yükledikleri içerikten sorumludur.\n• İhlal bildirimlerine hemen müdahale etmeyebiliriz.',
 
   'community.category.tarot': 'Tarot',
   'community.category.saju': 'Saju',
@@ -25,7 +25,7 @@ export const trExtraMessages: Record<string, string> = {
   'adSponsor.adSlotPlaceholder': 'Reklam alanı {n}',
   'adSponsor.expiresUntil': '{date} tarihine kadar',
   'adSponsor.guideBody':
-    'Burası tanıtım amaçlı reklam alanıdır.\\n\\nOrtaklar, Pi ödemesinden sonra belirli bir süre (örn. 7 gün, 1 ay) için reklam kaydedebilir.\\n\\nŞu anda duyuruya kadar ücretsizdir.\\n\\nYasa dışı kumar, finans dolandırıcılığı, yetişkin içerik, sahtekârlık veya nefret içeren reklamlar yasaktır ve kaldırılır.',
+    'Burası tanıtım amaçlı reklam alanıdır.\n\nOrtaklar, Pi ödemesinden sonra belirli bir süre (örn. 7 gün, 1 ay) için reklam kaydedebilir.\n\nŞu anda duyuruya kadar ücretsizdir.\n\nYasa dışı kumar, finans dolandırıcılığı, yetişkin içerik, sahtekârlık veya nefret içeren reklamlar yasaktır ve kaldırılır.',
   'common.confirm': 'Tamam',
   'share.appName': 'Fortune & Tarot',
   'share.kakaoButton': 'Hemen aç',
@@ -56,7 +56,7 @@ export const trExtraMessages: Record<string, string> = {
   'pointsShop.bonusLabel': 'Bonus',
   'pointsShop.totalPoints': 'Toplam puan',
   'pointsShop.payAmount': 'Tutar',
-  'pointsShop.payConfirm': 'Pi ile ödeme yapılacak.\\nÖdemeye devam edilsin mi?',
+  'pointsShop.payConfirm': 'Pi ile ödeme yapılacak.\nÖdemeye devam edilsin mi?',
   'pointsShop.pay': 'Öde',
   'pointsShop.selectAd': 'Bir reklam seç',
   'pointsShop.close': 'Kapat',
@@ -98,7 +98,7 @@ export const trExtraMessages: Record<string, string> = {
   'business.submitting': 'Gönderiliyor…',
   'business.privacyNote': 'Bilgileriniz yalnızca iş birliği taleplerini değerlendirmek için kullanılır.',
   'business.submittedTitle': 'Talep alındı',
-  'business.submittedDesc': 'Ekibimiz yakında sizinle iletişime geçecek.\\nTeşekkürler.',
+  'business.submittedDesc': 'Ekibimiz yakında sizinle iletişime geçecek.\nTeşekkürler.',
   'business.home': 'Ana sayfaya dön',
   'business.errorSubmit': 'Gönderilemedi. Lütfen tekrar deneyin.',
   'business.errorNetwork': 'Ağ hatası. Lütfen tekrar deneyin.',
@@ -190,7 +190,7 @@ export const trExtraMessages: Record<string, string> = {
   'category.desc.mbti': 'Kişilik tipi analizi',
   'usageGuide.v35Title': 'Yeni v3.5 özellikleri nasıl kullanılır',
   'usageGuide.v35Body':
-    '• Saju: Ipchun, 24 güneş terimi, ay/güneş dönüşümü, On Tanrı ve büyük şans döngülerini yansıtan hassas motor, 12 dilde yorum.\\n• Rüyalar: 156 rüya girişinin tamamı ücretsiz — anahtar kelime arama, tema filtresi ve günün rüya falı.\\n• Bonus çarkı: profilinizdeki altın 8 dilimli çarkı günde bir kez çevirip 10P–50P kazanın.\\n• Test-Pi ödemeleri: bahşiş, premium abonelik ve puan yükleme Test-Pi ile ödenebilir.',
+    '• Saju: Ipchun, 24 güneş terimi, ay/güneş dönüşümü, On Tanrı ve büyük şans döngülerini yansıtan hassas motor, 12 dilde yorum.\n• Rüyalar: 156 rüya girişinin tamamı ücretsiz — anahtar kelime arama, tema filtresi ve günün rüya falı.\n• Bonus çarkı: profilinizdeki altın 8 dilimli çarkı günde bir kez çevirip 10P–50P kazanın.\n• Test-Pi ödemeleri: bahşiş, premium abonelik ve puan yükleme Test-Pi ile ödenebilir.',
 
   'category.lotto': 'Haftanın şanslı numaraları',
   'category.desc.lotto': 'Bugünün enerjisinden şanslı numaralar',

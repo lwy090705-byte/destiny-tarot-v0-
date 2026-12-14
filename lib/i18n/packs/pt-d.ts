@@ -71,6 +71,6 @@ export const ptPackD: Record<string, string> = {
   'copyright.section5.title': '5. Denúncia de infração',
   'copyright.section6.title': '6. Isenção',
   'copyright.contact': 'Dúvidas sobre direitos autorais',
-  'copyright.contactDesc': 'copyright@example.com para licença e direitos autorais.',
+  'copyright.contactDesc': 'lwy090705@gmail.com para licença e direitos autorais.',
   'home.guideShowAgain': 'Mostrar o guia novamente',
 }

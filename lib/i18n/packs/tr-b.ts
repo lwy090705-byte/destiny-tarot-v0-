@@ -126,7 +126,7 @@ export const trPackB: Record<string, string> = {
   'copyright.section5.title': '5. İhlal bildirimi',
   'copyright.section6.title': '6. Sorumluluk reddi',
   'copyright.contact': 'Telif hakkı soruları',
-  'copyright.contactDesc': 'Telif hakkı ve lisans soruları için copyright@example.com adresine yazın.',
+  'copyright.contactDesc': 'Telif hakkı ve lisans soruları için lwy090705@gmail.com adresine yazın.',
   'home.guideShowAgain': 'Rehberi tekrar göster',
   'profile.basicInfoTitle': 'Temel bilgiler',
   'profile.loading': 'Yükleniyor…',
@@ -150,7 +150,7 @@ export const trPackB: Record<string, string> = {
   'community.send': 'Gönder',
   'community.anonymous': 'Anonim kullanıcı',
   'support.helperLines':
-    'Her destek büyük bir güçtür.\\nBağışlar gönüllüdür.\\nBağışlar puan olarak da yansır.',
+    'Her destek büyük bir güçtür.\nBağışlar gönüllüdür.\nBağışlar puan olarak da yansır.',
   'support.piPaymentTitle': 'Pi ile bağış yap',
   'support.piThankAmount': '{amount} Pi bağışınız için teşekkürler!',
   'support.piModalIntro': 'Bir tutar seçin veya kendi tutarınızı girin.',
@@ -163,7 +163,7 @@ export const trPackB: Record<string, string> = {
   'support.piModalPayCta': '{amount} Pi öde',
   'support.piModalPayCtaGeneric': 'Pi ile öde',
   'support.piModalFooterHint':
-    'Tutar sıfırdan büyük olmalıdır.\\nÖdeme sonrası bakiyeniz hemen güncellenir.',
+    'Tutar sıfırdan büyük olmalıdır.\nÖdeme sonrası bakiyeniz hemen güncellenir.',
   'support.piModalComingSoonTitle': 'Pi ödemesi yakında',
   'support.piModalComingSoonBody':
     'Pi ödemeleri yakında kullanıma açılacak. Şu anda gerçek ödeme alınmaz.',
@@ -206,11 +206,11 @@ export const trPackB: Record<string, string> = {
   'premium.periodQuarter': '3 ay',
   'premium.periodYear': 'yıl',
   'premium.featuresMonthly':
-    '• Tüm premium fallar\\n• Reklamsız\\n• Sınırsız tarot\\n• Sınırsız uyum analizi\\n• MBTI premium raporu\\n• MBTI aşk tarzı analizi',
+    '• Tüm premium fallar\n• Reklamsız\n• Sınırsız tarot\n• Sınırsız uyum analizi\n• MBTI premium raporu\n• MBTI aşk tarzı analizi',
   'premium.featuresQuarterly':
-    '• Tüm premium fallar\\n• Reklamsız\\n• Sınırsız tarot\\n• Sınırsız uyum analizi\\n• MBTI premium raporu\\n• MBTI aşk tarzı analizi\\n• Öncelikli destek',
+    '• Tüm premium fallar\n• Reklamsız\n• Sınırsız tarot\n• Sınırsız uyum analizi\n• MBTI premium raporu\n• MBTI aşk tarzı analizi\n• Öncelikli destek',
   'premium.featuresYearly':
-    '• Tüm premium fallar\\n• Reklamsız\\n• Sınırsız tarot\\n• Sınırsız uyum analizi\\n• MBTI premium raporu\\n• MBTI aşk tarzı analizi\\n• MBTI uyum premium\\n• Öncelikli destek\\n• Özel içerik\\n• Çift puan',
+    '• Tüm premium fallar\n• Reklamsız\n• Sınırsız tarot\n• Sınırsız uyum analizi\n• MBTI premium raporu\n• MBTI aşk tarzı analizi\n• MBTI uyum premium\n• Öncelikli destek\n• Özel içerik\n• Çift puan',
   'premium.selectPlan': 'Bu planı seç',
   'premium.checkoutDueLabel': 'Ödenecek tutar',
   'premium.checkoutCta': '{amount} Pi öde',
@@ -221,32 +221,32 @@ export const trPackB: Record<string, string> = {
   'premium.modalPayTitle': 'Ödemeyi onayla',
   'premium.labelPlan': 'Plan',
   'premium.labelAmount': 'Tutar',
-  'premium.modalPayBody': 'Pi ödeme akışına yönlendirileceksiniz.\\nÖdemeye devam edilsin mi?',
+  'premium.modalPayBody': 'Pi ödeme akışına yönlendirileceksiniz.\nÖdemeye devam edilsin mi?',
   'premium.cancel': 'İptal',
   'premium.payNow': 'Öde',
   'premium.alertComingSoon': 'Pi ödemesi yakında kullanıma açılacak.',
   'terms.bodySection2':
-    '• Hizmeti kullanarak bu koşulları kabul etmiş olursunuz.\\n• 14 yaş altı kullanıcılar için ebeveyn veya vasi izni gerekir.\\n• Hizmeti yalnızca yasal amaçlarla kullanmalısınız.\\n• Başkalarının haklarını ihlal etmemeli veya yasa dışı faaliyette bulunmamalısınız.',
+    '• Hizmeti kullanarak bu koşulları kabul etmiş olursunuz.\n• 14 yaş altı kullanıcılar için ebeveyn veya vasi izni gerekir.\n• Hizmeti yalnızca yasal amaçlarla kullanmalısınız.\n• Başkalarının haklarını ihlal etmemeli veya yasa dışı faaliyette bulunmamalısınız.',
   'terms.bodySection3':
-    '• Hizmeti kullanımınızdan siz sorumlusunuz.\\n• İçeriğe dayanarak verdiğiniz kararlardan siz sorumlusunuz.\\n• Yasa dışı amaçlarla kullanım hukuki sorumluluk doğurabilir.',
+    '• Hizmeti kullanımınızdan siz sorumlusunuz.\n• İçeriğe dayanarak verdiğiniz kararlardan siz sorumlusunuz.\n• Yasa dışı amaçlarla kullanım hukuki sorumluluk doğurabilir.',
   'terms.bodySection4':
-    '• Tüm içerik (metin, görsel, simge vb.) telif hakkıyla korunur.\\n• İçeriği yalnızca kişisel, ticari olmayan amaçlarla kullanabilirsiniz.\\n• Önceden izin almadan içeriği kopyalayamaz, dağıtamaz veya değiştiremezsiniz.',
+    '• Tüm içerik (metin, görsel, simge vb.) telif hakkıyla korunur.\n• İçeriği yalnızca kişisel, ticari olmayan amaçlarla kullanabilirsiniz.\n• Önceden izin almadan içeriği kopyalayamaz, dağıtamaz veya değiştiremezsiniz.',
   'terms.bodySection5':
-    '• Hizmet “olduğu gibi” sunulur, hiçbir garanti verilmez.\\n• Doğrudan, dolaylı, özel veya sonuç olarak doğan zararlardan sorumlu değiliz.\\n• Kesinti veya hatalardan doğan zararlardan sorumlu değiliz.',
+    '• Hizmet “olduğu gibi” sunulur, hiçbir garanti verilmez.\n• Doğrudan, dolaylı, özel veya sonuç olarak doğan zararlardan sorumlu değiliz.\n• Kesinti veya hatalardan doğan zararlardan sorumlu değiliz.',
   'terms.bodySection6':
-    '• Bu koşulları bildirimde bulunarak değiştirebiliriz.\\n• Güncellenen koşullar sitede yayımlanır ve yayım tarihinden itibaren geçerli olur.\\n• Değişiklikleri kabul etmiyorsanız hizmeti kullanmayı bırakabilirsiniz.',
+    '• Bu koşulları bildirimde bulunarak değiştirebiliriz.\n• Güncellenen koşullar sitede yayımlanır ve yayım tarihinden itibaren geçerli olur.\n• Değişiklikleri kabul etmiyorsanız hizmeti kullanmayı bırakabilirsiniz.',
   'terms.bodySection7':
-    'Uygulama içi para birimleri\\n• Bu hizmet yalnızca Pi ve puan (P) ile çalışır.\\n• Pi, gerçek ödemeyle yüklenebilen premium para birimidir.\\n• Puanlar giriş, etkinlik, çark vb. ile ücretsiz kazanılır.\\n• Uygulamada başka bir para birimi veya kripto kullanılmaz.\\n\\nPuan kazanma\\n• Günlük giriş: 20P\\n• Reklam izleme: 10P\\n• Arkadaş daveti: 30P\\n• Bonus çarkı (günde 1): 10P–50P\\n\\nPi/puan kullanım yerleri\\n• Premium fal analizleri\\n• Özel tarot yorumları\\n• Derin uyum raporları\\n\\nGeçerlilik\\n• Puanlar kazanıldıktan 1 yıl sonra geçersiz olur.\\n• Pi, yüklemeden 5 yıl sonra geçersiz olur.\\n• Hesap silindiğinde bakiyeler kaybolur ve geri getirilemez.\\n• Hileyle elde edilen bakiyeler iptal edilebilir.',
+    'Uygulama içi para birimleri\n• Bu hizmet yalnızca Pi ve puan (P) ile çalışır.\n• Pi, gerçek ödemeyle yüklenebilen premium para birimidir.\n• Puanlar giriş, etkinlik, çark vb. ile ücretsiz kazanılır.\n• Uygulamada başka bir para birimi veya kripto kullanılmaz.\n\nPuan kazanma\n• Günlük giriş: 20P\n• Reklam izleme: 10P\n• Arkadaş daveti: 30P\n• Bonus çarkı (günde 1): 10P–50P\n\nPi/puan kullanım yerleri\n• Premium fal analizleri\n• Özel tarot yorumları\n• Derin uyum raporları\n\nGeçerlilik\n• Puanlar kazanıldıktan 1 yıl sonra geçersiz olur.\n• Pi, yüklemeden 5 yıl sonra geçersiz olur.\n• Hesap silindiğinde bakiyeler kaybolur ve geri getirilemez.\n• Hileyle elde edilen bakiyeler iptal edilebilir.',
   'terms.bodySection8':
-    'Reklam ilkeleri\\n• Reklamlar kullanıcı deneyimini bozmadan gösterilir.\\n• Reklamlar yürürlükteki yasalara uyar; yanıltıcı reklamlara izin verilmez.\\n\\nYasak reklamlar ve ortaklar\\n• Yasa dışı kumar: çevrimiçi kumarhane, yasa dışı bahis, şans oyunları vb.\\n• Yasa dışı finans: yasa dışı kredi, piramit sistem, dolandırıcılık vb.\\n• Yetişkin/müstehcen içerik\\n• Yasa dışı ilaçlar veya onaysız tıbbi ürünler\\n• Dolandırıcılık/oltalama\\n• Nefret veya ayrımcılık\\n\\nİş birlikleri\\n• Sağlıklı reklam veya iş birliği için lwy2016@naver.com adresine yazın.\\n• Yasak kategorilerdeki teklifler incelenmeden reddedilir.',
+    'Reklam ilkeleri\n• Reklamlar kullanıcı deneyimini bozmadan gösterilir.\n• Reklamlar yürürlükteki yasalara uyar; yanıltıcı reklamlara izin verilmez.\n\nYasak reklamlar ve ortaklar\n• Yasa dışı kumar: çevrimiçi kumarhane, yasa dışı bahis, şans oyunları vb.\n• Yasa dışı finans: yasa dışı kredi, piramit sistem, dolandırıcılık vb.\n• Yetişkin/müstehcen içerik\n• Yasa dışı ilaçlar veya onaysız tıbbi ürünler\n• Dolandırıcılık/oltalama\n• Nefret veya ayrımcılık\n\nİş birlikleri\n• Sağlıklı reklam veya iş birliği için lwy2016@naver.com adresine yazın.\n• Yasak kategorilerdeki teklifler incelenmeden reddedilir.',
   'privacy.bodySection1Extra':
-    '• E-posta, takma ad\\n• Hizmet kullanım ve erişim kayıtları\\n• Cihaz bilgileri (model, işletim sistemi vb.)',
+    '• E-posta, takma ad\n• Hizmet kullanım ve erişim kayıtları\n• Cihaz bilgileri (model, işletim sistemi vb.)',
   'privacy.bodySection2Extra':
-    '• Hizmetin sunulması ve işletilmesi\\n• Kullanıcıların tanımlanması ve yönetimi\\n• Puan ve bonus verilmesi\\n• Reklam ve içerik sunumu',
+    '• Hizmetin sunulması ve işletilmesi\n• Kullanıcıların tanımlanması ve yönetimi\n• Puan ve bonus verilmesi\n• Reklam ve içerik sunumu',
   'privacy.section3.body':
     'Kişisel veriler hesabınızı silene kadar saklanır ve amaç gerçekleştiğinde gecikmeksizin silinir.',
   'privacy.section4.body':
-    'Kişisel verilerinizi kural olarak üçüncü taraflarla paylaşmayız.\\nReklam veya operasyon için gerektiğinde sınırlı bilgi harici hizmetlerle paylaşılabilir.',
+    'Kişisel verilerinizi kural olarak üçüncü taraflarla paylaşmayız.\nReklam veya operasyon için gerektiğinde sınırlı bilgi harici hizmetlerle paylaşılabilir.',
   'privacy.section5.body':
     'Hizmeti geliştirmek için bazı işler dışarıya verilebilir; hizmet sağlayıcılar yürürlükteki yasalara göre yönetilir.',
   'privacy.section6.body':

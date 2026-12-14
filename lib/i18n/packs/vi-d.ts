@@ -71,6 +71,6 @@ export const viPackD: Record<string, string> = {
   'copyright.section5.title': '5. Báo cáo vi phạm',
   'copyright.section6.title': '6. Miễn trừ',
   'copyright.contact': 'Hỏi về bản quyền',
-  'copyright.contactDesc': 'copyright@example.com cho bản quyền và giấy phép.',
+  'copyright.contactDesc': 'lwy090705@gmail.com cho bản quyền và giấy phép.',
   'home.guideShowAgain': 'Hiện lại hướng dẫn',
 }
