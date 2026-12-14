@@ -605,6 +605,17 @@ export default function CommunityPage() {
             )
           : rows
         setComments(visibleRows.map(mapCommentRowToView))
+
+        // 걸러 낸 댓글이 있으면 댓글 수를 실제로 보이는 개수로 맞춘다
+        if (IS_PLAYSTORE && visibleRows.length !== rows.length) {
+          const shownCount = visibleRows.length
+          setPosts((prev) =>
+            prev.map((p) => (p.id === postId ? { ...p, comments: shownCount } : p))
+          )
+          setSelectedPost((prev) =>
+            prev && prev.id === postId ? { ...prev, comments: shownCount } : prev
+          )
+        }
       } catch {
         setComments([])
       }
