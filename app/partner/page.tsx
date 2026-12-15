@@ -8,7 +8,7 @@ import { useLanguage } from "@/lib/language-context"
 import { IS_PLAYSTORE } from "@/lib/platform"
 
 export default function PartnerPage() {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   const [formData, setFormData] = useState({
     companyName: '',
     contactName: '',
@@ -37,7 +37,7 @@ export default function PartnerPage() {
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, lang: language, source: 'partner' }),
       })
       if (response.ok) {
         setIsSubmitted(true)
