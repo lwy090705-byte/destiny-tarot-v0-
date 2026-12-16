@@ -19,6 +19,22 @@ let initError: string | null = null
 let sdkLoadMs = -1
 let initMs = -1
 
+/**
+ * 이 모듈은 화면(청크)마다 사본이 생길 수 있다(실서버에서 확인: `points-shop`·
+ * `premium`·`support` 번들이 각각 `lib/pi-client` 사본을 가진다). 사본마다
+ * `initialised`·`authInFlight` 가 따로 놀면 `Pi.init` 이 두 번 불리고, 최악의 경우
+ * `Pi.authenticate` 가 두 창에서 동시에 열려 브릿지가 멈춘다. 그래서 "이 문서에서
+ * 한 번" 이어야 하는 상태는 `window` 에 둔다.
+ */
+type PiDocumentState = {
+  __piSdkInitialised?: boolean
+  __piAuthInFlight?: Promise<PiAuthResult> | null
+}
+
+function documentState(): PiDocumentState {
+  return window as unknown as PiDocumentState
+}
+
 function waitForPiObject(timeoutMs = 15_000): Promise<PiSDK> {
   return new Promise((resolve, reject) => {
     if (typeof window === 'undefined') {
@@ -131,6 +147,12 @@ export async function ensurePiInitialized(trace?: PiStepTrace): Promise<PiSDK> {
     throw new Error('Pi SDK is not available')
   }
 
+  const docState = documentState()
+  if (docState.__piSdkInitialised) {
+    // 다른 청크 사본이 이미 동기 호출했다.
+    initialised = true
+  }
+
   if (!initialised) {
     const initStarted = typeof performance !== 'undefined' ? performance.now() : Date.now()
     try {
@@ -149,6 +171,7 @@ export async function ensurePiInitialized(trace?: PiStepTrace): Promise<PiSDK> {
         })
       }
       initialised = true
+      docState.__piSdkInitialised = true
     } catch (error) {
       // 동기 throw 는 SDK 가 이미 초기화된 경우 등 — 결제 자체는 계속 진행한다.
       initError = error instanceof Error ? error.message : String(error)
@@ -349,7 +372,11 @@ export function authenticateWithPi(
   // iframe(8위 셸 미리보기) 안이면 Pi가 안 되므로, 사용자가 누른 제스처로 최상위 창을 본진으로 넘긴다.
   if (options?.escape && escapeToTopIfFramed()) return new Promise<PiAuthResult>(() => {}) // 문서가 곧 이동한다
   // 이미 열려 있는 인증이 있으면 그 한 번에 합류한다(중복 호출 금지).
+  // 다른 청크 사본이 연 인증도 포함한다(`window` 문서 상태).
+  const docState = documentState()
+  const shared = docState.__piAuthInFlight
   if (authInFlight) return authInFlight
+  if (shared) return shared
 
   const attempt: Promise<PiAuthResult> = (async () => {
     // `Pi.init` 은 기다리지 않는다(햄찌팡 방식) — 동기 호출 후 바로 authenticate.
@@ -359,8 +386,10 @@ export function authenticateWithPi(
     return auth
   })()
   authInFlight = attempt
+  docState.__piAuthInFlight = attempt
   const release = () => {
     if (authInFlight === attempt) authInFlight = null
+    if (docState.__piAuthInFlight === attempt) docState.__piAuthInFlight = null
   }
   attempt.then(release, release)
   return attempt
@@ -374,6 +403,7 @@ export function authenticateWithPi(
  */
 export function abandonPiAuth(): void {
   authInFlight = null
+  if (typeof window !== 'undefined') documentState().__piAuthInFlight = null
 }
 
 /* ------------------------------------------------------------------ */
