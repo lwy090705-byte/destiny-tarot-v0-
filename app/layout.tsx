@@ -9,6 +9,7 @@ import { AnnouncementProvider } from '@/lib/announcement-context'
 import { UserProvider } from '@/lib/user-context'
 import { PremiumProvider } from '@/lib/premium-context'
 import { VisitLogTracker } from '@/components/visit-log-tracker'
+import { PinetShellMarker } from '@/components/pinet-shell-marker'
 import { PiAuthProvider } from '@/lib/pi-auth-context'
 import './globals.css'
 
@@ -95,6 +96,7 @@ export default function RootLayout({
           <UserProvider>
             <PremiumProvider>
             <VisitLogTracker />
+            <PinetShellMarker />
             <PointsProvider>
               <AnnouncementProvider>
                 <IntroGate>

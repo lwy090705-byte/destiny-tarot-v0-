@@ -241,9 +241,82 @@ export async function ensurePiInitialized(trace?: PiStepTrace): Promise<PiSDK> {
   return Pi
 }
 
+/** `*.pinet.com` — 8위 App Studio 앱 셸(PiNet)의 호스트인가. */
+function isPinetHost(host: string | null | undefined): boolean {
+  return Boolean(host) && /(^|\.)pinet\.com$/i.test(host as string)
+}
+
+/** `*.minepi.com`(Pi Browser 컨테이너 `app-cdn.minepi.com` 등)인가. */
+function isMinePiHost(host: string | null | undefined): boolean {
+  return Boolean(host) && /(^|\.)minepi\.com$/i.test(host as string)
+}
+
+function hostnameOf(url: string | null | undefined): string | null {
+  if (!url) return null
+  try {
+    return new URL(url).hostname.toLowerCase() || null
+  } catch {
+    return null
+  }
+}
+
+/** 지금 프레임을 감싼 상위 창들의 origin host 목록 (Chromium/Android WebView 지원). */
+function ancestorHostnames(): string[] {
+  if (typeof window === 'undefined') return []
+  try {
+    const origins = window.location.ancestorOrigins
+    if (!origins || typeof origins.length !== 'number') return []
+    const hosts: string[] = []
+    for (let i = 0; i < origins.length; i += 1) {
+      const host = hostnameOf(origins[i])
+      if (host) hosts.push(host)
+    }
+    return hosts
+  } catch {
+    return []
+  }
+}
+
 /**
- * `document.referrer` 가 `*.pinet.com` 이면 **8위 App Studio 앱 셸(`*.pinet.com`)의
- * iframe 안**이다 — 즉 결제가 막히는 그 자리다.
+ * 8위 셸 iframe 안이라는 사실을 같은 탭의 sessionStorage 에 남기는 키.
+ *
+ * 셸 안에서 화면을 옮기면(referrer 가 비거나 우리 주소로 바뀜) referrer 만으로는
+ * 다시 알아볼 수 없으므로, 한 번이라도 셸 iframe 으로 확인되면 이 표식을 남긴다.
+ */
+export const PINET_SHELL_STORAGE_KEY = 'pinet-shell'
+
+function readPinetShellMarker(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    return window.sessionStorage.getItem(PINET_SHELL_STORAGE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function rememberPinetShell(): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.sessionStorage.setItem(PINET_SHELL_STORAGE_KEY, '1')
+  } catch {
+    /* storage 차단 — 이번 문서의 판정만으로 진행한다 */
+  }
+}
+
+/** 지금 주소에 셸 흐름 표식(`?from=appstudio` · `?shell=1`)이 붙어 있는가. */
+function hasShellQueryFlag(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    const params = new URLSearchParams(window.location.search)
+    return params.get('from') === 'appstudio' || params.get('shell') === '1'
+  } catch {
+    return false
+  }
+}
+
+/**
+ * 지금 화면이 **8위 App Studio 앱 셸(`*.pinet.com`)의 iframe 안**인가 — 결제가 막히는
+ * 바로 그 자리다.
  *
  * 그 셸은 SDK 메시지를 Pi Browser 로 중계하지 않고 `Pi.createPayment` 도
  * 'Method unsupported in PiNet' 로 거절하므로, 여기서는 지갑이 절대 열리지 않는다.
@@ -251,21 +324,57 @@ export async function ensurePiInitialized(trace?: PiStepTrace): Promise<PiSDK> {
  * **최상위 창**을 본진(`www.destiny-tarot.kr`)의 같은 화면으로 넘긴다. 넘어간 창은
  * Pi Browser 가 직접 띄운 본진이라 인증·결제가 그대로 된다.
  *
- * ⚠️ 이 검사가 **참일 때만** 최상위 이동을 한다(절대 회귀 금지).
- * - `www.destiny-tarot.kr` 직접 접속: referrer 가 비었거나 우리 주소 → false.
- * - `Destiny and Tarot (M)`/Pi Browser 컨테이너(`app-cdn.minepi.com`) iframe:
- *   referrer 가 `app-cdn.minepi.com` → false. 여기서 최상위로 나가면 Pi 브릿지가
- *   끊겨 45초 무응답이 된다(2026-12-16 /pi-test 실측). 그래서 절대 넘기지 않는다.
+ * 2026-12-17 수정: 예전에는 `document.referrer` 가 `*.pinet.com` 인지만 봤는데,
+ * 셸 iframe 안에서 홈 → `/support` 처럼 **화면을 옮기면** referrer 가 비거나
+ * `www.destiny-tarot.kr` 로 바뀌어 판정이 false 가 되었고, 그대로 결제를 시도해
+ * `PI_AUTH_FAILED [step=auth 45.0s]`(인증 창 무응답)로 끝났다. 그래서 아래 순서로
+ * 판정한다.
+ *
+ * ① **최상위 창(`window === window.top`)은 언제나 false.** 이미 본진으로 나왔거나
+ *    직접 접속한 화면이다 — `?from=appstudio&shell=1` 이 남아 있어도 다시 넘기지 않는다.
+ * ② **`*.minepi.com` 가드(절대 회귀 금지).** 상위 창이나 referrer 가 `*.minepi.com`
+ *    (`app-cdn.minepi.com` 컨테이너 iframe — `Destiny and Tarot (M)`·일반 Pi Browser
+ *    접속)이면 무조건 false. 여기서 최상위로 나가면 Pi 브릿지가 끊겨 45초 무응답이
+ *    된다(2026-12-16 `/pi-test` 실측).
+ * ③ iframe 안에서 아래 중 하나라도 맞으면 true:
+ *    - `location.ancestorOrigins` 중 `*.pinet.com`
+ *    - `document.referrer` 의 host 가 `*.pinet.com`
+ *    - 주소에 `from=appstudio` 또는 `shell=1`
+ *    - sessionStorage `pinet-shell = '1'`(셸 안에서 화면을 옮겨도 유지)
+ *    true 를 돌려줄 때는 표식을 sessionStorage 에 남긴다.
+ *
+ * 클라이언트 마운트 뒤(모달·헤더의 effect/클릭)에만 불리므로 SSR 과 어긋나지 않고,
+ * 값을 캐시하지 않아 매 호출이 지금 상태를 그대로 반영한다.
  */
 export function isPiNetShellPage(): boolean {
-  if (typeof document === 'undefined') return false
-  const referrer = document.referrer
-  if (!referrer) return false
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false
+
+  // ① 최상위 창은 셸이 아니다(쿼리 표식이 남아 있어도 다시 넘기지 않는다).
+  let isTopWindow = true
   try {
-    return /(^|\.)pinet\.com$/i.test(new URL(referrer).hostname)
+    isTopWindow = window === window.top
   } catch {
-    return false
+    /* cross-origin 으로 top 접근이 막히면 iframe 안이다 */
+    isTopWindow = false
   }
+  if (isTopWindow) return false
+
+  const ancestors = ancestorHostnames()
+  const referrerHost = hostnameOf(document.referrer)
+
+  // ② Pi Browser 컨테이너(`*.minepi.com`) iframe 안에서는 절대 true 가 되지 않는다.
+  if (isMinePiHost(referrerHost)) return false
+  if (ancestors.some(isMinePiHost)) return false
+
+  // ③ 8위 셸 iframe 안인가 — 네 가지 단서 중 하나.
+  const inPinetShell =
+    ancestors.some(isPinetHost) ||
+    isPinetHost(referrerHost) ||
+    hasShellQueryFlag() ||
+    readPinetShellMarker()
+
+  if (inPinetShell) rememberPinetShell()
+  return inPinetShell
 }
 
 /* ------------------------------------------------------------------ */
