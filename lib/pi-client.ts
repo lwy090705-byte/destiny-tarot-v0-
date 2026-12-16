@@ -129,6 +129,50 @@ export function piInitSnapshot(): {
  * 사용자가 누른 제스처 안에서 `init` → `authenticate` 가 **await 없이** 이어져야
  * 하므로 이 함수는 async 가 아니다(호출부 `authenticateWithPi` 참고).
  */
+function readStorageSnapshot(): Record<string, string> {
+  const out: Record<string, string> = {}
+  try {
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const key = window.localStorage.key(i)
+      if (!key) continue
+      const value = window.localStorage.getItem(key)
+      if (value !== null) out[key] = value
+    }
+  } catch {
+    /* storage 차단(사생활 보호 모드) — 지킬 것이 없다 */
+  }
+  return out
+}
+
+/**
+ * `Pi.init` 이 **이 문서의 `window.localStorage` 를 호스트 저장소로 갈아끼우기**
+ * 때문에, 그 전에 읽어 둔 우리 키를 되살린다.
+ *
+ * SDK `runInit` 은 Pi 호스트(컨테이너)의 `local_storage_sync` 스냅샷을 받은 뒤
+ * `Object.defineProperty(window,'localStorage',…)` 로 전역 localStorage 를
+ * 호스트 맵으로 바꿔 버린다(sdk.minepi.com/pi-sdk.js, 2026-12-16 확인). Pi
+ * Browser 1.19 는 본진을 컨테이너 iframe 안에 띄우므로 그 교체가 일어나는 쪽이고,
+ * 그 스냅샷에 우리 앱 키(닉네임·포인트 캐시·인트로 플래그)가 없다면 화면이
+ * "닉네임 없음 / 0P" 처럼 보이고 결제도 `PROFILE_NOT_LINKED`로 막힌다.
+ * 그래서 사라진 키만 **곱게 되돌려 넣는다**(있던 값은 건드리지 않는다).
+ */
+function keepOurStorageAcrossPiInit(snapshot: Record<string, string>): void {
+  if (Object.keys(snapshot).length === 0) return
+  const restore = () => {
+    try {
+      for (const [key, value] of Object.entries(snapshot)) {
+        if (window.localStorage.getItem(key) === null) window.localStorage.setItem(key, value)
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+  // 호스트 스냅샷 응답은 브릿지 왕복이라 늦게 도착할 수 있어 몇 번 더 확인한다.
+  for (const delay of [0, 400, 1_200, 3_000]) {
+    window.setTimeout(restore, delay)
+  }
+}
+
 function initPiInThisDocument(Pi: PiSDK, trace?: PiStepTrace): void {
   const docState = documentState()
   if (docState.__piSdkInitialised) {
@@ -142,6 +186,7 @@ function initPiInThisDocument(Pi: PiSDK, trace?: PiStepTrace): void {
   }
 
   const initStarted = typeof performance !== 'undefined' ? performance.now() : Date.now()
+  const storageBefore = readStorageSnapshot()
   try {
     // 햄찌팡!·/pi-test 와 동일: 기다리지 않고 한 번만 동기 호출한다.
     const pending = Pi.init({
@@ -167,6 +212,7 @@ function initPiInThisDocument(Pi: PiSDK, trace?: PiStepTrace): void {
   initMs = Math.round(
     (typeof performance !== 'undefined' ? performance.now() : Date.now()) - initStarted
   )
+  keepOurStorageAcrossPiInit(storageBefore)
   trace?.mark('init')
 }
 
