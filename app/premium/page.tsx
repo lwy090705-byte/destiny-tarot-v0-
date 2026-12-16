@@ -8,7 +8,6 @@ import { useUser } from "@/lib/user-context"
 import { PremiumPaymentModal, type PremiumPlanModalView } from "@/components/premium-payment-modal"
 import {
   PREMIUM_PLANS,
-  PREMIUM_PLANS_BY_ID,
   DEFAULT_PREMIUM_PLAN_ID,
   resolvePremiumCheckout,
   formatPlanPrice,
@@ -18,10 +17,8 @@ import {
 } from "@/lib/premium-plans"
 import { fetchProfilePremium } from "@/lib/supabase-premium"
 import { usePremium } from "@/lib/use-premium"
-import { escapePiNetShellToMainSite } from "@/lib/pi-client"
 import { appStudioReturnUrl, isAppStudioEntry } from "@/lib/appstudio-bridge"
 import { AppStudioBackGuard } from "@/components/appstudio-back-guard"
-import { consumeAutoPayIntent, type AutoPayIntent } from "@/lib/auto-pay"
 
 type PremiumPlanView = ReturnType<typeof buildPlanViews>[number]
 
@@ -223,17 +220,6 @@ function buildModalData(
   }
 }
 
-/** `autoPay=1` 로 넘어온 플랜 표식에서 프리미엄 플랜을 고른다(모르면 null). */
-function resolveAutoPayPlanId(intent: AutoPayIntent): PlanId | null {
-  const byId = PREMIUM_PLANS.find((plan) => plan.id === intent.planId)
-  if (byId) return byId.id
-  if (intent.months) {
-    const byMonths = PREMIUM_PLANS.find((plan) => plan.durationMonths === intent.months)
-    if (byMonths) return byMonths.id
-  }
-  return null
-}
-
 export default function PremiumPage() {
   const { t } = useLanguage()
   const { user } = useUser()
@@ -244,8 +230,6 @@ export default function PremiumPage() {
   const [modalData, setModalData] = useState<PremiumModalData | null>(null)
   /** 8위 App Studio 앱에서 넘어온 화면인가 (뒤로가기·결제 후 복귀를 앱 주소로) */
   const [fromAppStudio, setFromAppStudio] = useState(false)
-  /** 8위 셸에서 넘어온 플랜으로 모달을 열고 결제를 1회 자동 실행할지 */
-  const [autoStart, setAutoStart] = useState(false)
 
   useEffect(() => {
     setFromAppStudio(isAppStudioEntry())
@@ -285,19 +269,6 @@ export default function PremiumPage() {
   const openPaymentModal = useCallback(
     async (planId: PlanId) => {
       setSelectedPlanId(planId)
-
-      // 8위 App Studio 셸(pinet.com) iframe 안이면 이 자리에서 지갑이 열리지 않는다 —
-      // 누른 이 제스처 안에서 최상위 창을 본진 같은 화면으로 넘기고 끝낸다.
-      // 고른 플랜을 함께 실어 보내 본진 `/premium` 이 **추가 클릭 없이** 그 플랜으로
-      // 결제 모달을 열고 지갑까지 이어진다(autoPay=1).
-      if (
-        escapePiNetShellToMainSite({
-          autoPay: '1',
-          plan: planId,
-          months: String(PREMIUM_PLANS_BY_ID[planId]?.durationMonths ?? ''),
-        })
-      )
-        return
 
       let expiresAt = existingExpiresAtRef.current
       if (user?.nickname) {
@@ -339,26 +310,6 @@ export default function PremiumPage() {
     },
     [refreshPremium]
   )
-
-  /**
-   * 8위 셸에서 고른 플랜으로 넘어왔으면(`?autoPay=1&plan=yearly&months=12`) 그 플랜의
-   * 결제 모달을 열고 결제를 한 번만 자동 실행한다. 플랜을 알 수 없으면 아무것도
-   * 자동 결제하지 않는다(금액이 정해지지 않은 결제를 임의로 시작하지 않는다).
-   */
-  const autoPayCheckedRef = useRef(false)
-  const openPaymentModalRef = useRef(openPaymentModal)
-  openPaymentModalRef.current = openPaymentModal
-  useEffect(() => {
-    if (autoPayCheckedRef.current) return
-    autoPayCheckedRef.current = true
-    const intent = consumeAutoPayIntent()
-    if (!intent) return
-    const planId = resolveAutoPayPlanId(intent)
-    if (!planId) return
-    setSelectedPlanId(planId)
-    setAutoStart(true)
-    void openPaymentModalRef.current(planId)
-  }, [])
 
   return (
     <div
@@ -745,8 +696,6 @@ export default function PremiumPage() {
           onPayment={handlePayment}
           nickname={user?.nickname}
           appStudioReturn={fromAppStudio}
-          autoStart={autoStart}
-          onAutoStarted={() => setAutoStart(false)}
         />
       )}
     </div>

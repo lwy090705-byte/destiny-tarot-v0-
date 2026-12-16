@@ -1,17 +1,16 @@
 "use client"
 
-import { useState, useCallback, useEffect, useRef } from "react"
+import { useState, useCallback, useEffect } from "react"
 import { X, Zap, Check, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useLanguage } from "@/lib/language-context"
 import { usePiAuth } from "@/lib/pi-auth-context"
 import { PiSignInButton } from "@/components/pi-sign-in-button"
 import type { PlanId, PremiumPaymentPayload } from "@/lib/premium-plans"
-import { formatPlanPrice, PREMIUM_PLANS_BY_ID } from "@/lib/premium-plans"
+import { formatPlanPrice } from "@/lib/premium-plans"
 import { piProductIdForPremium } from "@/lib/pi-products"
 import { payWithPi, piPaymentDiagnostic, piPaymentErrorKey } from "@/lib/pi-payment-client"
 import { escapePiNetShellToMainSite, isPiNetShellPage } from "@/lib/pi-client"
-import { markAutoPayStarted } from "@/lib/auto-pay"
 import { returnToAppStudio } from "@/lib/appstudio-bridge"
 
 export type PremiumPlanModalView = {
@@ -33,13 +32,6 @@ interface PremiumPaymentModalProps {
   nickname?: string
   /** 8위 App Studio 앱에서 넘어왔으면 결제 완료 화면에 '앱으로 돌아가기'를 둔다. */
   appStudioReturn?: boolean
-  /**
-   * 8위 셸에서 `결제하기` 한 번으로 넘어온 흐름(`?autoPay=1&plan=…`).
-   * 페이지가 모달을 열어 주면 열린 순간 결제를 **1회 자동 실행**한다.
-   */
-  autoStart?: boolean
-  /** 자동 실행을 시작했다고 페이지에 알린다(같은 모달을 다시 열 때 또 결제하지 않게). */
-  onAutoStarted?: () => void
 }
 
 export function PremiumPaymentModal({
@@ -50,8 +42,6 @@ export function PremiumPaymentModal({
   onPayment,
   nickname,
   appStudioReturn = false,
-  autoStart = false,
-  onAutoStarted,
 }: PremiumPaymentModalProps) {
   const { t } = useLanguage()
   const { piUser, status: piStatus, signIn } = usePiAuth()
@@ -82,16 +72,7 @@ export function PremiumPaymentModal({
 
     // 8위 App Studio 셸(pinet.com) iframe 안이면 이 자리에서 지갑이 열리지 않는다 —
     // 결제하기를 누른 이 제스처 안에서 최상위 창을 본진 같은 화면으로 넘기고 끝낸다.
-    // 고른 플랜을 함께 실어 보내 본진 `/premium` 이 **추가 클릭 없이** 그 플랜으로
-    // 지갑을 열게 한다(autoPay=1).
-    if (
-      escapePiNetShellToMainSite({
-        autoPay: '1',
-        plan: plan.id,
-        months: String(PREMIUM_PLANS_BY_ID[plan.id]?.durationMonths ?? ''),
-      })
-    )
-      return
+    if (escapePiNetShellToMainSite()) return
 
     setIsProcessing(true)
     setErrorKey(null)
@@ -146,16 +127,6 @@ export function PremiumPaymentModal({
     nickname,
     signIn,
   ])
-
-  /** 8위 셸에서 넘어온 흐름: 모달이 열린 순간 결제를 한 번만 자동 실행한다. */
-  const autoStartedRef = useRef(false)
-  useEffect(() => {
-    if (!isOpen || !autoStart || autoStartedRef.current) return
-    autoStartedRef.current = true
-    markAutoPayStarted()
-    onAutoStarted?.()
-    void handlePayment()
-  }, [autoStart, handlePayment, isOpen, onAutoStarted])
 
   const handleClose = useCallback(() => {
     if (isProcessing) return

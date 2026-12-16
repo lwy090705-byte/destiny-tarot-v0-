@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback, useEffect, useRef } from "react"
+import { useState, useCallback, useEffect } from "react"
 import { X, Zap, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -15,13 +15,9 @@ import {
 } from "@/lib/pi-products"
 import { payWithPi, piPaymentDiagnostic, piPaymentErrorKey } from "@/lib/pi-payment-client"
 import { escapePiNetShellToMainSite, isPiNetShellPage } from "@/lib/pi-client"
-import { markAutoPayStarted } from "@/lib/auto-pay"
 import { returnToAppStudio } from "@/lib/appstudio-bridge"
 
 type PaymentMode = 'donation' | 'points'
-
-/** 빠른 선택 버튼 금액(Pi). 직접 입력은 이 밖의 값도 받는다. */
-const PI_AMOUNTS = [1, 5, 10, 20]
 
 interface PiPaymentModalProps {
   isOpen: boolean
@@ -36,11 +32,6 @@ interface PiPaymentModalProps {
   mode?: PaymentMode
   /** 8위 App Studio 앱에서 넘어왔으면 결제 완료 화면에 '앱으로 돌아가기'를 둔다. */
   appStudioReturn?: boolean
-  /**
-   * 8위 셸에서 `결제하기` 한 번으로 넘어온 금액(`?autoPay=1&amount=5`).
-   * 주어지면 모달이 열린 순간 그 금액을 선택해 두고 결제를 **1회 자동 실행**한다.
-   */
-  autoStartAmount?: number | null
 }
 
 export function PiPaymentModal({
@@ -50,7 +41,6 @@ export function PiPaymentModal({
   title,
   mode = 'donation',
   appStudioReturn = false,
-  autoStartAmount = null,
 }: PiPaymentModalProps) {
   const { t } = useLanguage()
   const { user } = useUser()
@@ -76,7 +66,7 @@ export function PiPaymentModal({
     setPinetShell(isPiNetShellPage())
   }, [])
 
-  const piOptions = PI_AMOUNTS
+  const piOptions = [1, 5, 10, 20]
 
   // 현재 선택된 금액 가져오기
   const getFinalAmount = useCallback((): number | null => {
@@ -117,16 +107,13 @@ export function PiPaymentModal({
 
   // 실제 Pi 결제 — (미로그인 시) 같은 클릭 안에서 Pi 로그인 → Pi.createPayment →
   // /api/pi/approve → /api/pi/complete.
-  // `amountOverride` 는 `autoPay` 자동 실행처럼 화면 state 가 아직 반영되기 전에
-  // 을 호출할 때 쓴다(셸에서 고른 금액을 그대로 지갑까지 넘긴다).
-  const handlePayment = useCallback(async (amountOverride?: number) => {
-    const amount = amountOverride ?? getFinalAmount()
+  const handlePayment = useCallback(async () => {
+    const amount = getFinalAmount()
     if (!amount || isProcessing) return
 
     // 8위 App Studio 셸(pinet.com) iframe 안이면 이 자리에서 지갑이 열리지 않는다 —
     // 결제하기를 누른 이 제스처 안에서 최상위 창을 본진 같은 화면으로 넘기고 끝낸다.
-    // 고른 금액을 함께 실어 보내 본진이 **추가 클릭 없이** 지갑을 열게 한다(autoPay=1).
-    if (escapePiNetShellToMainSite({ autoPay: '1', amount: String(amount) })) return
+    if (escapePiNetShellToMainSite()) return
 
     setIsProcessing(true)
     setErrorKey(null)
@@ -168,26 +155,6 @@ export function PiPaymentModal({
     setErrorDetail(piPaymentDiagnostic(result))
     console.warn('[pi-payment] failed', result.code, result.detail ?? '')
   }, [getFinalAmount, isProcessing, isSignedIn, mode, onPayment, pinetShell, signIn, user?.nickname])
-
-  /**
-   * 8위 셸에서 넘어온 흐름: 모달이 열린 순간 고른 금액을 선택해 두고 결제를 1회 실행한다.
-   * (주소의 `autoPay` 는 페이지가 이미 지웠다 — `lib/auto-pay.ts` 참고.)
-   */
-  const autoStartedRef = useRef(false)
-  useEffect(() => {
-    if (!isOpen || !autoStartAmount || autoStartedRef.current) return
-    autoStartedRef.current = true
-    // 남겨 둔 사본을 지워, 마운트가 반복돼도 결제가 두 번 시작되지 않게 한다.
-    markAutoPayStarted()
-    if (PI_AMOUNTS.includes(autoStartAmount)) {
-      setSelectedAmount(autoStartAmount)
-      setCustomAmount("")
-    } else {
-      setSelectedAmount(null)
-      setCustomAmount(String(autoStartAmount))
-    }
-    void handlePayment(autoStartAmount)
-  }, [autoStartAmount, handlePayment, isOpen])
 
   const handleClose = useCallback(() => {
     if (isProcessing) return
@@ -319,7 +286,8 @@ export function PiPaymentModal({
 
         {/* 결제 버튼 */}
         <Button
-          onClick={() => void handlePayment()}          disabled={!finalAmount || isProcessing || paidAmount !== null}
+          onClick={() => void handlePayment()}
+          disabled={!finalAmount || isProcessing || paidAmount !== null}
           className="w-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-3 rounded-xl transition-all"
         >
           {isProcessing
