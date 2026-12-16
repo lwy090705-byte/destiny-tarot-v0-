@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback } from "react"
+import { useState, useCallback, useEffect } from "react"
 import { X, Zap, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,6 +14,7 @@ import {
   PI_POINTS_PER_PI,
 } from "@/lib/pi-products"
 import { payWithPi, piPaymentDiagnostic, piPaymentErrorKey } from "@/lib/pi-payment-client"
+import { isPiNetShellPage } from "@/lib/pi-client"
 import { returnToAppStudio } from "@/lib/appstudio-bridge"
 
 type PaymentMode = 'donation' | 'points'
@@ -54,6 +55,15 @@ export function PiPaymentModal({
   const [paidAmount, setPaidAmount] = useState<number | null>(null)
   /** 본진이 결제를 적립한 프로필 닉네임 — 앱으로 돌아갈 때 함께 넘긴다. */
   const [paidNickname, setPaidNickname] = useState<string | null>(null)
+  /**
+   * PiNet 앱 셸(pinet.com) iframe 안인가 — 거기서는 Pi 브릿지가 부모 셸에 끊겨
+   * 인증 창도 지갑도 열리지 않는다. 그 자리에서 로그인 버튼을 보여 주면
+   * "눌러도 무반응"이 되므로 안내 문구로 바꾼다(effect 에서 판단해 하이드레이션 차이 방지).
+   */
+  const [pinetShell, setPinetShell] = useState(false)
+  useEffect(() => {
+    setPinetShell(isPiNetShellPage())
+  }, [])
 
   const piOptions = [1, 5, 10, 20]
 
@@ -240,12 +250,18 @@ export function PiPaymentModal({
 
         {/* 로그인 안내 */}
         {!isSignedIn && piStatus !== 'loading' && (
-          <div className="mb-4 p-3 bg-blue-50 rounded-xl border border-blue-200 flex items-center justify-between gap-3">
-            <p className="text-xs text-blue-700 leading-relaxed">
-              {t('payment.authRequired')}
-            </p>
-            <PiSignInButton />
-          </div>
+          pinetShell ? (
+            <div className="mb-4 p-3 bg-amber-50 rounded-xl border border-amber-200">
+              <p className="text-xs text-amber-800 leading-relaxed">{t('payment.pinetBlocked')}</p>
+            </div>
+          ) : (
+            <div className="mb-4 p-3 bg-blue-50 rounded-xl border border-blue-200 flex items-center justify-between gap-3">
+              <p className="text-xs text-blue-700 leading-relaxed">
+                {t('payment.authRequired')}
+              </p>
+              <PiSignInButton />
+            </div>
+          )
         )}
 
         {/* 결제 버튼 */}
