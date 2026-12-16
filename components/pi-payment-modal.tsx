@@ -14,7 +14,6 @@ import {
   PI_POINTS_PER_PI,
 } from "@/lib/pi-products"
 import { payWithPi, piPaymentDiagnostic, piPaymentErrorKey } from "@/lib/pi-payment-client"
-import { escapeToTopIfFramed } from "@/lib/iframe-escape"
 import { returnToAppStudio } from "@/lib/appstudio-bridge"
 
 type PaymentMode = 'donation' | 'points'
@@ -97,12 +96,6 @@ export function PiPaymentModal({
 
   // 실제 Pi 결제 — Pi.createPayment → /api/pi/approve → /api/pi/complete
   const handlePayment = useCallback(async () => {
-    // 8위 셸(destinytarot7161.pinet.com) iframe 안이면 부팅 자동 로그인이 안 되어
-    // isSignedIn이 false다. 그 상태에서 '결제하기'를 누르면 예전에는 로그인 안내만
-    // 띄우고 제자리걸음했다. 지금 누른 제스처로 최상위 창을 본진으로 넘긴다.
-    // (await 없는 동기 구간이어야 교차 오리진 iframe의 최상위 이동이 허용된다.)
-    if (escapeToTopIfFramed()) return
-
     const amount = getFinalAmount()
     if (!amount || isProcessing) return
 

@@ -225,11 +225,11 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
       setError(null)
 
       try {
-        // `escape` — 사용자가 직접 누른 로그인이라 iframe(8위 셸) 밖 최상위로 나간다.
         // 인증은 `햄찌팡!`처럼 이 제스처 안에서 **단독 1회**만 연다(`authenticateWithPi`가
-        // 이미 열린 시도가 있으면 그 한 번에 합류한다).
+        // 이미 열린 시도가 있으면 그 한 번에 합류한다). 실제로 `Pi.init`·`Pi.authenticate`
+        // 는 이 클릭 구간 안에서 동기로 이어진다 — /pi-test 와 같은 순서다.
         const auth = await withClientTimeout(
-          authenticateWithPi({ escape: true }),
+          authenticateWithPi(),
           SIGN_IN_STEP_MS
         )
         if (signInTokenRef.current !== token) return

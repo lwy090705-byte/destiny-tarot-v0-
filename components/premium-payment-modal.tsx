@@ -10,7 +10,6 @@ import type { PlanId, PremiumPaymentPayload } from "@/lib/premium-plans"
 import { formatPlanPrice } from "@/lib/premium-plans"
 import { piProductIdForPremium } from "@/lib/pi-products"
 import { payWithPi, piPaymentDiagnostic, piPaymentErrorKey } from "@/lib/pi-payment-client"
-import { escapeToTopIfFramed } from "@/lib/iframe-escape"
 import { returnToAppStudio } from "@/lib/appstudio-bridge"
 
 export type PremiumPlanModalView = {
@@ -58,11 +57,6 @@ export function PremiumPaymentModal({
   const isSignedIn = piStatus === 'authenticated' && Boolean(piUser)
 
   const handlePayment = useCallback(async () => {
-    // 8위 셸 iframe 안에서는 부팅 자동 로그인이 안 되어 isSignedIn이 false다.
-    // 로그인 안내만 띄우고 제자리걸음하지 않도록, 누른 제스처로 최상위 창을 먼저 넘긴다.
-    // (await 없는 동기 구간이어야 교차 오리진 iframe의 최상위 이동이 허용된다.)
-    if (escapeToTopIfFramed()) return
-
     if (isProcessing || isPaid) return
 
     if (!isSignedIn) {

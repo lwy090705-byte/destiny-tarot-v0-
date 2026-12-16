@@ -28,11 +28,11 @@ import {
   ensurePiPaymentsConsent,
   ensurePiInitialized,
   getIncompletePaymentCount,
+  isPiNetShellPage,
   settlePendingIncompletePayments,
 } from '@/lib/pi-client'
 import { createPiStepTrace, type PiStepTrace } from '@/lib/pi-step-trace'
 import { isPiBrowserEnvironment } from '@/lib/pi-browser'
-import { escapeToTopIfFramed } from '@/lib/iframe-escape'
 import { linkPiToAppNickname } from '@/lib/link-pi-client'
 import { piAuthHeaders, setPiSessionToken } from '@/lib/pi-session-client'
 import {
@@ -157,16 +157,14 @@ export function piPaymentDiagnostic(outcome: PiPaymentOutcome): string {
  * SDK as a PiNet-hosted app: `createPayment` throws 'Method unsupported in
  * PiNet' regardless of scopes, so the checkout must not open the wallet there.
  * (Verified against sdk.minepi.com/pi-sdk.js on 2026-12-11.)
+ *
+ * Pi Browser 1.19 실측(2026-12-16): 본진을 주소창으로 열면 `document.referrer`
+ * 는 app-cdn 컨테이너라 이 검사에 걸리지 않고, PiNet 앱 셸의 iframe 으로 들어온
+ * 경우에만 걸린다. 어느 쪽이든 `window.top` 을 직접 넘기지 않는다 — 컨테이너를
+ * 벗어나면 Pi 브릿지 자체가 끊긴다.
  */
 function isPiNetReferrer(): boolean {
-  if (typeof document === 'undefined') return false
-  const referrer = document.referrer
-  if (!referrer) return false
-  try {
-    return /(^|\.)pinet\.com$/i.test(new URL(referrer).hostname)
-  } catch {
-    return false
-  }
+  return isPiNetShellPage()
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
@@ -478,18 +476,6 @@ export function resolvePaymentAmount(
 export async function payWithPi(params: StartPiPaymentParams): Promise<PiPaymentOutcome> {
   // 단계별 경과 시간 — 실패하면 이 기록이 그대로 `detail` 에 들어간다.
   const trace = createPiStepTrace()
-
-  // iframe 안(8위 셸)이면 Pi 결제가 안 되므로, 지금 누른 제스처로 최상위 창을 본진으로 넘긴다.
-  // (첫 await 앞이어야 제스처가 살아 있다.)
-  if (escapeToTopIfFramed()) {
-    // 화면은 곧 최상위로 이동한다
-    return {
-      ok: false,
-      code: 'PI_BROWSER_REQUIRED',
-      status: 0,
-      detail: trace.fail('iframe-escape', 'iframe 안에서 눌러 최상위 창으로 이동 중'),
-    }
-  }
 
   const product = resolvePiProduct(params.productId)
   if (!product) {

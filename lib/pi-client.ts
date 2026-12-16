@@ -1,7 +1,6 @@
 'use client'
 
 import { piAuthFetch } from '@/lib/pi-session-client'
-import { escapeToTopIfFramed } from '@/lib/iframe-escape'
 import type { PiStepTrace } from '@/lib/pi-step-trace'
 
 const PI_SDK_URL = 'https://sdk.minepi.com/pi-sdk.js'
@@ -119,20 +118,65 @@ export function piInitSnapshot(): {
 }
 
 /**
- * Pi SDK 를 준비하고 `Pi` 를 돌려준다 — **`Pi.init` 을 기다리지 않는다**.
+ * `Pi.init` 을 이 문서에서 **한 번, 동기로** 부른다(`/pi-test` 와 같은 방식).
  *
- * `햄찌팡!`(`repos/Hamjjipang/lib/pi-sdk.ts` `initPi()`) 과 같은 방식이다:
- * `Pi.init({ version: '2.0', sandbox })` 을 **한 번 동기 호출**하고 바로 `Pi` 를
- * 쓴다. Pi SDK 의 `authenticate`/`createPayment` 는 내부에서 자기 초기화 상태를
- * 확인하므로 init 의 Promise 를 기다릴 필요가 없다.
+ * `Pi.init` 은 Promise 를 돌려주지만 `authenticate`/`createPayment` 가 내부에서
+ * 자기 초기화 상태를 확인하므로 그 Promise 를 기다릴 필요가 없다. 예전에는
+ * `await Pi.init(...)` 을 20초 한도로 기다렸는데, Pi Browser 브릿지가 init 응답을
+ * 돌려주지 않는 단말에서는 이 Promise 가 영영 끝나지 않아 결제가
+ * `PI_AUTH_FAILED · Pi sign-in timed out` 로 멈췄다(2026-12-16 실측).
  *
- * 예전에는 `await Pi.init(...)` 을 20초 한도로 기다렸는데, Pi Browser 브릿지가
- * init 응답을 돌려주지 않는 단말에서는 이 Promise 가 영영 끝나지 않아 결제 버튼이
- * `PI_AUTH_FAILED · Pi sign-in timed out` 로 멈췄다(2026-12-16 실측). 같은 폰에서
- * `햄찌팡!`(기다리지 않음)은 정상 결제됐다 — 차이는 여기였다.
+ * 사용자가 누른 제스처 안에서 `init` → `authenticate` 가 **await 없이** 이어져야
+ * 하므로 이 함수는 async 가 아니다(호출부 `authenticateWithPi` 참고).
+ */
+function initPiInThisDocument(Pi: PiSDK, trace?: PiStepTrace): void {
+  const docState = documentState()
+  if (docState.__piSdkInitialised) {
+    // 다른 청크 사본이 이미 동기 호출했다.
+    initialised = true
+  }
+
+  if (initialised) {
+    trace?.mark('init-cached')
+    return
+  }
+
+  const initStarted = typeof performance !== 'undefined' ? performance.now() : Date.now()
+  try {
+    // 햄찌팡!·/pi-test 와 동일: 기다리지 않고 한 번만 동기 호출한다.
+    const pending = Pi.init({
+      version: '2.0',
+      // Testnet (sandbox) is opt-in: NEXT_PUBLIC_PI_SANDBOX=true in the
+      // deployment that talks to the Pi sandbox app. Default stays as before.
+      sandbox: process.env.NEXT_PUBLIC_PI_SANDBOX === 'true',
+    }) as unknown as Promise<void> | undefined
+    // 기다리지 않되, 거부된 Promise 가 콘솔에 unhandled rejection 으로 뜨지 않게만 한다.
+    if (pending && typeof pending.catch === 'function') {
+      pending.catch((error: unknown) => {
+        initError = error instanceof Error ? error.message : String(error)
+        console.warn('[pi] Pi.init rejected (ignored, SDK keeps its own state):', initError)
+      })
+    }
+    initialised = true
+    docState.__piSdkInitialised = true
+  } catch (error) {
+    // 동기 throw 는 SDK 가 이미 초기화된 경우 등 — 결제 자체는 계속 진행한다.
+    initError = error instanceof Error ? error.message : String(error)
+    console.warn('[pi] Pi.init threw (ignored):', initError)
+  }
+  initMs = Math.round(
+    (typeof performance !== 'undefined' ? performance.now() : Date.now()) - initStarted
+  )
+  trace?.mark('init')
+}
+
+/**
+ * Pi SDK 스크립트를 준비하고 `Pi` 를 돌려준다(`Pi.init` 은 동기 1회).
  *
- * SDK 스크립트 로딩만은 기다린다(네트워크). 보통은 `app/layout.tsx` 의 Pi Browser
- * 전용 early 로더와 부팅 `loadPiSdk()` 가 이미 받아 두어 즉시 끝난다.
+ * 보통은 `app/layout.tsx` 의 Pi Browser 전용 early 로더가 이미 `window.Pi` 를
+ * 만들어 두어 스크립트 로딩이 즉시 끝난다(`sdk-load 0.0s` 실측). 인증·결제는
+ * `authenticateWithPi` 가 이 함수를 거치지 않고 곧장 `initPiInThisDocument` 로
+ * 가는 경로를 쓴다 — 제스처 안에서 await 가 끼지 않게 하기 위해서다.
  */
 export async function ensurePiInitialized(trace?: PiStepTrace): Promise<PiSDK> {
   const loadStarted = typeof performance !== 'undefined' ? performance.now() : Date.now()
@@ -147,45 +191,30 @@ export async function ensurePiInitialized(trace?: PiStepTrace): Promise<PiSDK> {
     throw new Error('Pi SDK is not available')
   }
 
-  const docState = documentState()
-  if (docState.__piSdkInitialised) {
-    // 다른 청크 사본이 이미 동기 호출했다.
-    initialised = true
-  }
-
-  if (!initialised) {
-    const initStarted = typeof performance !== 'undefined' ? performance.now() : Date.now()
-    try {
-      // 햄찌팡! 과 동일: 기다리지 않고 한 번만 동기 호출한다.
-      const pending = Pi.init({
-        version: '2.0',
-        // Testnet (sandbox) is opt-in: NEXT_PUBLIC_PI_SANDBOX=true in the
-        // deployment that talks to the Pi sandbox app. Default stays as before.
-        sandbox: process.env.NEXT_PUBLIC_PI_SANDBOX === 'true',
-      }) as unknown as Promise<void> | undefined
-      // 기다리지 않되, 거부된 Promise 가 콘솔에 unhandled rejection 으로 뜨지 않게만 한다.
-      if (pending && typeof pending.catch === 'function') {
-        pending.catch((error: unknown) => {
-          initError = error instanceof Error ? error.message : String(error)
-          console.warn('[pi] Pi.init rejected (ignored, SDK keeps its own state):', initError)
-        })
-      }
-      initialised = true
-      docState.__piSdkInitialised = true
-    } catch (error) {
-      // 동기 throw 는 SDK 가 이미 초기화된 경우 등 — 결제 자체는 계속 진행한다.
-      initError = error instanceof Error ? error.message : String(error)
-      console.warn('[pi] Pi.init threw (ignored):', initError)
-    }
-    initMs = Math.round(
-      (typeof performance !== 'undefined' ? performance.now() : Date.now()) - initStarted
-    )
-    trace?.mark('init')
-  } else {
-    trace?.mark('init-cached')
-  }
-
+  initPiInThisDocument(Pi, trace)
   return Pi
+}
+
+/**
+ * `document.referrer` 가 `*.pinet.com` 이면 PiNet 앱 셸의 iframe 안이다.
+ *
+ * 그 셸은 SDK 메시지를 Pi Browser 로 중계하지 않아 인증 창이 뜨지 않고 응답도
+ * 오지 않는다. 예전에는 이때 `window.top` 을 본진으로 넘겼는데(iframe 탈출),
+ * Pi Browser 1.19 는 외부 주소를 `app-cdn.minepi.com` 컨테이너 iframe 안에
+ * 띄우고 브릿지도 그 컨테이너에만 있으므로, 최상위로 나가면 오히려 다리가 끊겨
+ * 45초 무응답이 됐다(2026-12-16 /pi-test 실측: `window.top === window.self` = 아니오,
+ * 그 iframe 안에서 인증 0초·1.0 Pi 결제 성공). 그래서 지금은 이동하지 않고
+ * 그 자리에서 멈춘다.
+ */
+export function isPiNetShellPage(): boolean {
+  if (typeof document === 'undefined') return false
+  const referrer = document.referrer
+  if (!referrer) return false
+  try {
+    return /(^|\.)pinet\.com$/i.test(new URL(referrer).hostname)
+  } catch {
+    return false
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -357,11 +386,6 @@ function onIncompletePaymentFound(payment: PiIncompletePayment): void {
 let authInFlight: Promise<PiAuthResult> | null = null
 
 export type AuthenticateWithPiOptions = {
-  /**
-   * 사용자가 Pi 버튼을 누른 흐름인가. iframe(8위 셸) 안이면 그 제스처로 최상위 창을
-   * 본진으로 넘긴다. 부팅에서는 인증을 부르지 않으므로 지금은 항상 사용자의 클릭이다.
-   */
-  escape?: boolean
   /** 단계별 경과 시간 기록 — 결제 실패 `detail` 에 그대로 실린다. */
   trace?: PiStepTrace
 }
@@ -369,8 +393,13 @@ export type AuthenticateWithPiOptions = {
 export function authenticateWithPi(
   options?: AuthenticateWithPiOptions
 ): Promise<PiAuthResult> {
-  // iframe(8위 셸 미리보기) 안이면 Pi가 안 되므로, 사용자가 누른 제스처로 최상위 창을 본진으로 넘긴다.
-  if (options?.escape && escapeToTopIfFramed()) return new Promise<PiAuthResult>(() => {}) // 문서가 곧 이동한다
+  // PiNet 셸(pinet.com) iframe 안이면 브릿지가 없어 창이 뜨지 않는다 → 기다리지 않고 안내.
+  if (isPiNetShellPage()) {
+    return Promise.reject(
+      new Error('Method unsupported in PiNet (PiNet 셸 iframe 안) — www.destiny-tarot.kr 에서 열어 주세요')
+    )
+  }
+
   // 이미 열려 있는 인증이 있으면 그 한 번에 합류한다(중복 호출 금지).
   // 다른 청크 사본이 연 인증도 포함한다(`window` 문서 상태).
   const docState = documentState()
@@ -378,12 +407,30 @@ export function authenticateWithPi(
   if (authInFlight) return authInFlight
   if (shared) return shared
 
-  const attempt: Promise<PiAuthResult> = (async () => {
-    // `Pi.init` 은 기다리지 않는다(햄찌팡 방식) — 동기 호출 후 바로 authenticate.
-    const Pi = await ensurePiInitialized(options?.trace)
-    const auth = await Pi.authenticate(SCOPES, onIncompletePaymentFound)
-    options?.trace?.mark('auth')
-    return auth
+  // `/pi-test` 와 **같은 순서**: `Pi.init` 동기 1회 → 같은 제스처 안에서 곧바로
+  // `Pi.authenticate`. 사이에 await 를 두지 않는다(스크립트가 없을 때만 로딩을 기다린다).
+  const attempt: Promise<PiAuthResult> = (() => {
+    const existing = typeof window !== 'undefined' ? window.Pi : undefined
+    if (!existing) {
+      return (async () => {
+        const Pi = await ensurePiInitialized(options?.trace)
+        const auth = await Pi.authenticate(SCOPES, onIncompletePaymentFound)
+        options?.trace?.mark('auth')
+        return auth
+      })()
+    }
+
+    try {
+      initPiInThisDocument(existing, options?.trace)
+      return Promise.resolve(
+        existing.authenticate(SCOPES, onIncompletePaymentFound)
+      ).then((auth) => {
+        options?.trace?.mark('auth')
+        return auth
+      })
+    } catch (error) {
+      return Promise.reject(error)
+    }
   })()
   authInFlight = attempt
   docState.__piAuthInFlight = attempt
