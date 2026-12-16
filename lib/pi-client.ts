@@ -251,6 +251,11 @@ function isMinePiHost(host: string | null | undefined): boolean {
   return Boolean(host) && /(^|\.)minepi\.com$/i.test(host as string)
 }
 
+/** `*.vusercontent.net` — 8위 앱 프리뷰/중계 호스트인가. */
+function isVusercontentHost(host: string | null | undefined): boolean {
+  return Boolean(host) && /(^|\.)vusercontent\.net$/i.test(host as string)
+}
+
 function hostnameOf(url: string | null | undefined): string | null {
   if (!url) return null
   try {
@@ -332,13 +337,18 @@ function hasShellQueryFlag(): boolean {
  *
  * ① **최상위 창(`window === window.top`)은 언제나 false.** 이미 본진으로 나왔거나
  *    직접 접속한 화면이다 — `?from=appstudio&shell=1` 이 남아 있어도 다시 넘기지 않는다.
- * ② **`*.minepi.com` 가드(절대 회귀 금지).** 상위 창이나 referrer 가 `*.minepi.com`
- *    (`app-cdn.minepi.com` 컨테이너 iframe — `Destiny and Tarot (M)`·일반 Pi Browser
- *    접속)이면 무조건 false. 여기서 최상위로 나가면 Pi 브릿지가 끊겨 45초 무응답이
+ * ② **8위 셸/프리뷰 호스트 우선 판정.** iframe 안에서 `ancestorOrigins` 또는
+ *    `document.referrer` 에 `*.pinet.com` 이나 `*.vusercontent.net` 이 하나라도 있으면
+ *    **`*.minepi.com` 이 ancestor 에 함께 있어도 무조건 true** (+ `pinet-shell` 표식).
+ *    실기기(2026-12-17 07:02) 3단 iframe: `app-cdn.minepi.com` >
+ *    `destinytarot7161.pinet.com` > `www.destiny-tarot.kr` — ancestorOrigins 에
+ *    pinet.com 과 minepi.com 이 **함께** 들어 있어, minepi 가드를 먼저 두면 셸을
+ *    놓쳐 그 자리에서 `PI_AUTH_FAILED [step=auth 45.0s]` 로 끝났다.
+ * ③ **정식 메인넷 가드(절대 회귀 금지).** ②에 해당하지 않으면서 상위 창이나 referrer 가
+ *    `*.minepi.com`(`app-cdn.minepi.com` 컨테이너 iframe — `Destiny and Tarot (M)`·일반
+ *    Pi Browser 접속)이면 false. 여기서 최상위로 나가면 Pi 브릿지가 끊겨 45초 무응답이
  *    된다(2026-12-16 `/pi-test` 실측).
- * ③ iframe 안에서 아래 중 하나라도 맞으면 true:
- *    - `location.ancestorOrigins` 중 `*.pinet.com`
- *    - `document.referrer` 의 host 가 `*.pinet.com`
+ * ④ ②·③에 해당하지 않을 때 iframe 안에서 아래 중 하나라도 맞으면 true:
  *    - 주소에 `from=appstudio` 또는 `shell=1`
  *    - sessionStorage `pinet-shell = '1'`(셸 안에서 화면을 옮겨도 유지)
  *    true 를 돌려줄 때는 표식을 sessionStorage 에 남긴다.
@@ -362,19 +372,27 @@ export function isPiNetShellPage(): boolean {
   const ancestors = ancestorHostnames()
   const referrerHost = hostnameOf(document.referrer)
 
-  // ② Pi Browser 컨테이너(`*.minepi.com`) iframe 안에서는 절대 true 가 되지 않는다.
-  if (isMinePiHost(referrerHost)) return false
-  if (ancestors.some(isMinePiHost)) return false
-
-  // ③ 8위 셸 iframe 안인가 — 네 가지 단서 중 하나.
-  const inPinetShell =
+  // ② 8위 셸/프리뷰 호스트를 먼저 본다. 3단 iframe 에서는 pinet.com 과 minepi.com 이
+  //    ancestorOrigins 에 함께 들어 있으므로 minepi 가드보다 이 판정이 먼저여야 한다.
+  const inShellOrPreviewFrame =
     ancestors.some(isPinetHost) ||
     isPinetHost(referrerHost) ||
-    hasShellQueryFlag() ||
-    readPinetShellMarker()
+    ancestors.some(isVusercontentHost) ||
+    isVusercontentHost(referrerHost)
+  if (inShellOrPreviewFrame) {
+    rememberPinetShell()
+    return true
+  }
 
-  if (inPinetShell) rememberPinetShell()
-  return inPinetShell
+  // ③ 정식 메인넷 가드 — ②가 아닌 `*.minepi.com` 컨테이너 iframe 은 절대 true 가 아니다.
+  if (isMinePiHost(referrerHost) || ancestors.some(isMinePiHost)) return false
+
+  // ④ 쿼리/세션 표식 — 셸 안에서 화면을 옮겨 referrer·ancestor 단서가 사라져도 유지한다.
+  if (hasShellQueryFlag() || readPinetShellMarker()) {
+    rememberPinetShell()
+    return true
+  }
+  return false
 }
 
 /* ------------------------------------------------------------------ */
