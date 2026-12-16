@@ -10,7 +10,7 @@ import type { PlanId, PremiumPaymentPayload } from "@/lib/premium-plans"
 import { formatPlanPrice } from "@/lib/premium-plans"
 import { piProductIdForPremium } from "@/lib/pi-products"
 import { payWithPi, piPaymentDiagnostic, piPaymentErrorKey } from "@/lib/pi-payment-client"
-import { isPiNetShellPage } from "@/lib/pi-client"
+import { escapePiNetShellToMainSite, isPiNetShellPage } from "@/lib/pi-client"
 import { returnToAppStudio } from "@/lib/appstudio-bridge"
 
 export type PremiumPlanModalView = {
@@ -57,9 +57,10 @@ export function PremiumPaymentModal({
   const priceLabel = formatPlanPrice({ pricePi: amount })
   const isSignedIn = piStatus === 'authenticated' && Boolean(piUser)
   /**
-   * PiNet 앱 셸(pinet.com) iframe 안인가 — 거기서는 Pi 브릿지가 부모 셸에 끊겨
-   * 인증 창도 지갑도 열리지 않는다. 그런 자리에서 누를 수 있는 로그인 버튼을 보여 주면
-   * "눌러도 무반응"이 되므로, 안내 문구로 바꾼다(SSR 하이드레이션 차이 방지를 위해 effect 에서 판단).
+   * 8위 App Studio 셸(pinet.com) iframe 안인가 — 거기서는 Pi 브릿지가 부모 셸에 끊겨
+   * 인증 창도 지갑도 열리지 않는다. 그래서 그 자리에서는 안내 문구 대신 **누르면 본진
+   * 결제 화면으로 넘긴다**(`escapePiNetShellToMainSite`). effect 에서 판단해
+   * 하이드레이션 차이를 피한다.
    */
   const [pinetShell, setPinetShell] = useState(false)
   useEffect(() => {
@@ -68,6 +69,10 @@ export function PremiumPaymentModal({
 
   const handlePayment = useCallback(async () => {
     if (isProcessing || isPaid) return
+
+    // 8위 App Studio 셸(pinet.com) iframe 안이면 이 자리에서 지갑이 열리지 않는다 —
+    // 결제하기를 누른 이 제스처 안에서 최상위 창을 본진 같은 화면으로 넘기고 끝낸다.
+    if (escapePiNetShellToMainSite()) return
 
     setIsProcessing(true)
     setErrorKey(null)
@@ -196,7 +201,7 @@ export function PremiumPaymentModal({
         {!isSignedIn && piStatus !== 'loading' && (
           pinetShell ? (
             <div className="mb-4 p-3 bg-amber-50 rounded-xl border border-amber-200">
-              <p className="text-xs text-amber-800 leading-relaxed">{t('payment.pinetBlocked')}</p>
+              <p className="text-xs text-amber-800 leading-relaxed">{t('payment.pinetRedirect')}</p>
             </div>
           ) : (
             <div className="mb-4 p-3 bg-blue-50 rounded-xl border border-blue-200">

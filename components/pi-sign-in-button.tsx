@@ -3,6 +3,7 @@
 import { useLanguage } from '@/lib/language-context'
 import { usePiAuth } from '@/lib/pi-auth-context'
 import { useUser } from '@/lib/user-context'
+import { escapePiNetShellToMainSite } from '@/lib/pi-client'
 
 /**
  * Pi 로그인 캡슐 — 럭셔리 다크 글래스 + 금테두리.
@@ -12,6 +13,8 @@ import { useUser } from '@/lib/user-context'
  * - `loading`은 부팅 세션 복원 중에만 잠깐이고(pi-auth-context의
  *   BOOT_SESSION_TIMEOUT_MS = 5초), 부팅에서 `Pi.authenticate`는 부르지 않는다.
  *   Pi 인증 창은 이 버튼을 누른 제스처 안에서만 열린다.
+ * - 8위 App Studio 셸(`*.pinet.com`) iframe 안에서는 이 자리에서 인증이 열리지 않으므로,
+ *   누르면 **본진(www.destiny-tarot.kr)의 같은 화면으로 최상위 이동**해 거기서 로그인한다.
  */
 export function PiSignInButton() {
   const { t } = useLanguage()
@@ -22,6 +25,12 @@ export function PiSignInButton() {
   const nickname = user?.nickname?.trim() ?? ''
   // π 글리프가 이미 'Pi'를 말하므로 'Pi 로그인'이 두 번 읽히지 않게 한다.
   const signInLabel = (t('pi.signIn') || '로그인').replace(/^pi\s+/i, '')
+
+  /** 8위 셸 안이면 인증 창을 열지 않고 본진 같은 화면으로 넘긴다(거기서 로그인·결제). */
+  const startSignIn = () => {
+    if (escapePiNetShellToMainSite()) return
+    void signIn()
+  }
 
   const glassStyle = {
     background: 'linear-gradient(180deg, rgba(21,32,82,0.72) 0%, rgba(9,14,42,0.78) 100%)',
@@ -55,7 +64,7 @@ export function PiSignInButton() {
   return (
     <button
       type="button"
-      onClick={() => void signIn()}
+      onClick={startSignIn}
       disabled={isLoading}
       className="flex items-center gap-1 rounded-full font-bold transition-all active:scale-95 disabled:opacity-60 max-w-[186px] min-w-0"
       style={{

@@ -242,15 +242,20 @@ export async function ensurePiInitialized(trace?: PiStepTrace): Promise<PiSDK> {
 }
 
 /**
- * `document.referrer` 가 `*.pinet.com` 이면 PiNet 앱 셸의 iframe 안이다.
+ * `document.referrer` 가 `*.pinet.com` 이면 **8위 App Studio 앱 셸(`*.pinet.com`)의
+ * iframe 안**이다 — 즉 결제가 막히는 그 자리다.
  *
- * 그 셸은 SDK 메시지를 Pi Browser 로 중계하지 않아 인증 창이 뜨지 않고 응답도
- * 오지 않는다. 예전에는 이때 `window.top` 을 본진으로 넘겼는데(iframe 탈출),
- * Pi Browser 1.19 는 외부 주소를 `app-cdn.minepi.com` 컨테이너 iframe 안에
- * 띄우고 브릿지도 그 컨테이너에만 있으므로, 최상위로 나가면 오히려 다리가 끊겨
- * 45초 무응답이 됐다(2026-12-16 /pi-test 실측: `window.top === window.self` = 아니오,
- * 그 iframe 안에서 인증 0초·1.0 Pi 결제 성공). 그래서 지금은 이동하지 않고
- * 그 자리에서 멈춘다.
+ * 그 셸은 SDK 메시지를 Pi Browser 로 중계하지 않고 `Pi.createPayment` 도
+ * 'Method unsupported in PiNet' 로 거절하므로, 여기서는 지갑이 절대 열리지 않는다.
+ * 그래서 셸 안에서 `결제하기`·`π 로그인`을 누르면 `escapePiNetShellToMainSite()` 가
+ * **최상위 창**을 본진(`www.destiny-tarot.kr`)의 같은 화면으로 넘긴다. 넘어간 창은
+ * Pi Browser 가 직접 띄운 본진이라 인증·결제가 그대로 된다.
+ *
+ * ⚠️ 이 검사가 **참일 때만** 최상위 이동을 한다(절대 회귀 금지).
+ * - `www.destiny-tarot.kr` 직접 접속: referrer 가 비었거나 우리 주소 → false.
+ * - `Destiny and Tarot (M)`/Pi Browser 컨테이너(`app-cdn.minepi.com`) iframe:
+ *   referrer 가 `app-cdn.minepi.com` → false. 여기서 최상위로 나가면 Pi 브릿지가
+ *   끊겨 45초 무응답이 된다(2026-12-16 /pi-test 실측). 그래서 절대 넘기지 않는다.
  */
 export function isPiNetShellPage(): boolean {
   if (typeof document === 'undefined') return false
@@ -258,6 +263,117 @@ export function isPiNetShellPage(): boolean {
   if (!referrer) return false
   try {
     return /(^|\.)pinet\.com$/i.test(new URL(referrer).hostname)
+  } catch {
+    return false
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 8위 셸(pinet.com) → 본진 최상위 이동                                 */
+/* ------------------------------------------------------------------ */
+
+/** 본진 주소 — 인증·결제가 실제로 되는 곳. */
+export const MAIN_SITE_ORIGIN = 'https://www.destiny-tarot.kr'
+
+/** 최상위로 넘긴 시각(같은 탭) — 같은 화면을 반복해서 새로 여는 일을 막는다. */
+const PINET_ESCAPE_AT_KEY = 'pinet-escape-at'
+/**
+ * 넘긴 직후 이 시간 동안은 다시 넘기지 않는다.
+ *
+ * 정상 흐름에서는 넘어간 문서의 referrer 가 본진 주소라 다시 걸리지 않지만,
+ * 어떤 래퍼가 referrer 를 계속 pinet.com 으로 남기는 예외 환경에서도
+ * '이동 → 로드 → 이동' 무한 새로고침이 되지 않게 하는 안전장치다.
+ */
+const PINET_ESCAPE_COOLDOWN_MS = 10_000
+
+/**
+ * 지금 화면과 같은 경로의 본진 주소(`?from=appstudio` 유지).
+ * 예) `/support?from=appstudio&shell=1` → `https://www.destiny-tarot.kr/support?from=appstudio&shell=1`
+ */
+export function mainSiteUrlForCurrentPage(): string {
+  if (typeof window === 'undefined') return MAIN_SITE_ORIGIN
+  const path = window.location.pathname || '/'
+  let search = window.location.search
+  try {
+    const params = new URLSearchParams(search)
+    // 8위 앱에서 넘어온 흐름 표식은 유지한다(결제 후 '앱으로 돌아가기'가 이 값을 본다).
+    params.set('from', 'appstudio')
+    const qs = params.toString()
+    search = qs ? `?${qs}` : ''
+  } catch {
+    /* malformed query — 경로만 넘긴다 */
+    search = ''
+  }
+  return `${MAIN_SITE_ORIGIN}${path}${search}`
+}
+
+function escapedRecently(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    const raw = window.sessionStorage.getItem(PINET_ESCAPE_AT_KEY)
+    if (!raw) return false
+    const at = Number(raw)
+    if (!Number.isFinite(at) || Date.now() - at >= PINET_ESCAPE_COOLDOWN_MS) {
+      window.sessionStorage.removeItem(PINET_ESCAPE_AT_KEY)
+      return false
+    }
+    return true
+  } catch {
+    /* storage 차단 — 표식 없이 진행한다 */
+    return false
+  }
+}
+
+/**
+ * **8위 App Studio 셸(`*.pinet.com`) iframe 안일 때만** 최상위 창을 본진의 같은 화면으로
+ * 넘긴다. 반환값이 `true` 면 이동을 시작한 것이므로 호출부는 곧바로 `return` 한다.
+ *
+ * 왜 필요한가 (2026-12-16): 8위 앱 셸 안에서는 `Pi.authenticate` 창도, `Pi.createPayment`
+ * 지갑도 뜨지 않는다(셸이 브릿지 메시지를 중계하지 않음). 그동안 이 자리에서는
+ * 'Pi Browser에서 다시 열어 주세요' 안내만 띄웠는데, 사용자에게는 **결제 버튼이
+ * 눌리지 않는 것**으로 보였다. 이제 누르는 즉시 본진 결제 화면으로 넘겨 그 창에서
+ * 로그인·결제를 끝낸다.
+ *
+ * 이동 순서: ① `window.top.location.href` ② `window.open(url, '_top')`
+ * ③ `window.location.href`(셸이 최상위 이동을 막는 환경의 마지막 수단).
+ *
+ * 셸이 아닌 화면(직접 접속·`app-cdn.minepi.com` 컨테이너 iframe)에서는 `isPiNetShellPage()`
+ * 가 false 라 **아무 일도 하지 않고 false 를 돌려준다** — 그 자리에서 인증·결제가 이어진다.
+ */
+export function escapePiNetShellToMainSite(): boolean {
+  if (typeof window === 'undefined') return false
+  if (!isPiNetShellPage()) return false
+  if (escapedRecently()) return false
+
+  const url = mainSiteUrlForCurrentPage()
+  try {
+    window.sessionStorage.setItem(PINET_ESCAPE_AT_KEY, String(Date.now()))
+  } catch {
+    /* ignore */
+  }
+
+  // ① 최상위 창(파이 브라우저가 띄운 창)으로 이동 — 본진에서 지갑이 열리는 자리.
+  try {
+    if (window.top) {
+      window.top.location.href = url
+      return true
+    }
+  } catch {
+    /* sandbox 등으로 막힘 → 다음 수단 */
+  }
+
+  // ② 최상위 창을 이름으로 열기.
+  try {
+    const opened = window.open(url, '_top')
+    if (opened) return true
+  } catch {
+    /* ignore */
+  }
+
+  // ③ 마지막 수단: 이 프레임만 이동(셸이 남아 있으면 결제는 다시 막힌다).
+  try {
+    window.location.href = url
+    return true
   } catch {
     return false
   }

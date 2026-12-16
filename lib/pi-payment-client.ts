@@ -160,9 +160,12 @@ export function piPaymentDiagnostic(outcome: PiPaymentOutcome): string {
  * (Verified against sdk.minepi.com/pi-sdk.js on 2026-12-11.)
  *
  * Pi Browser 1.19 실측(2026-12-16): 본진을 주소창으로 열면 `document.referrer`
- * 는 app-cdn 컨테이너라 이 검사에 걸리지 않고, PiNet 앱 셸의 iframe 으로 들어온
- * 경우에만 걸린다. 어느 쪽이든 `window.top` 을 직접 넘기지 않는다 — 컨테이너를
- * 벗어나면 Pi 브릿지 자체가 끊긴다.
+ * 는 app-cdn 컨테이너라 이 검사에 걸리지 않고, 8위 App Studio 셸의 iframe 으로 들어온
+ * 경우에만 걸린다. 셸 안이면 `결제하기`·`π 로그인`을 누를 때 UI 단에서
+ * `escapePiNetShellToMainSite()` 가 최상위 창을 본진으로 넘기므로, 이 검사는
+ * "셸이 남아 있는데 결제가 들어온 경우"의 마지막 안전망이다.
+ * 컨테이너(`app-cdn.minepi.com`) iframe 에서는 절대 최상위로 나가지 않는다 — 나가면
+ * Pi 브릿지가 끊긴다.
  */
 function isPiNetReferrer(): boolean {
   return isPiNetShellPage()

@@ -13,6 +13,7 @@ import { useUser } from "@/lib/user-context"
 import { POINT_PACKAGES, POINTS_PER_PI, totalPointsOfPackage } from "@/lib/points-packages"
 import { piProductIdForPoints, CUSTOM_POINTS_PRODUCT_ID, RANGED_MIN_PI } from "@/lib/pi-products"
 import { payWithPi, piPaymentDiagnostic, piPaymentErrorKey } from "@/lib/pi-payment-client"
+import { escapePiNetShellToMainSite, isPiNetShellPage } from "@/lib/pi-client"
 import { fetchRecentPointTransactions, type PointLedgerEntry } from "@/lib/supabase-points"
 import {
   appStudioReturnUrl,
@@ -65,9 +66,15 @@ export default function PointsShopPage() {
   const [paidNickname, setPaidNickname] = useState<string | null>(null)
   /** 8위 App Studio 앱에서 넘어온 화면인가 (뒤로가기를 앱 주소로 보낸다) */
   const [fromAppStudio, setFromAppStudio] = useState(false)
+  /**
+   * 8위 App Studio 셸(pinet.com) iframe 안인가 — 거기서는 Pi 지갑이 열리지 않는다.
+   * 그 자리에서는 결제하기를 누를 때 본진 결제 화면으로 넘긴다(안내 문구를 따로 띄운다).
+   */
+  const [pinetShell, setPinetShell] = useState(false)
 
   useEffect(() => {
     setFromAppStudio(isAppStudioEntry())
+    setPinetShell(isPiNetShellPage())
   }, [])
   const [history, setHistory] = useState<PointLedgerEntry[]>([])
   const [showAdReward, setShowAdReward] = useState(false)
@@ -157,6 +164,11 @@ export default function PointsShopPage() {
 
   const handlePayment = useCallback(async () => {
     if (!finalAmountPi || isProcessing) return
+
+    // 8위 App Studio 셸(pinet.com) iframe 안이면 이 자리에서 지갑이 열리지 않는다 —
+    // 결제하기를 누른 이 제스처 안에서 최상위 창을 본진 같은 화면으로 넘기고 끝낸다.
+    if (escapePiNetShellToMainSite()) return
+
     setPaymentErrorKey(null)
     setPaymentErrorDetail(null)
     setPaidPoints(null)
@@ -439,6 +451,14 @@ export default function PointsShopPage() {
                   ? t('pointsShop.payNow').replace('{amount}', String(finalAmountPi))
                   : t('pointsShop.pay')}
             </Button>
+
+            {pinetShell && (
+              <div className="mt-3 rounded-xl border border-amber-300/60 bg-amber-300/10 px-3 py-2.5">
+                <p className="text-[12px] leading-relaxed text-amber-100">
+                  {t('payment.pinetRedirect')}
+                </p>
+              </div>
+            )}
 
             {paymentErrorKey && (
               <div className="mt-3 rounded-xl border border-amber-300/60 bg-amber-300/10 px-3 py-2.5">
