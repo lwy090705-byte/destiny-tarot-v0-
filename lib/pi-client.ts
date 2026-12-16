@@ -416,8 +416,15 @@ const PINET_ESCAPE_COOLDOWN_MS = 10_000
 /**
  * 지금 화면과 같은 경로의 본진 주소(`?from=appstudio` 유지).
  * 예) `/support?from=appstudio&shell=1` → `https://www.destiny-tarot.kr/support?from=appstudio&shell=1`
+ *
+ * `extraParams` 는 **셸에서 넘길 선택 정보**다(2026-12-17). 예를 들어 셸에서
+ * `5 Pi`를 고르고 `결제하기`를 한 번 누르면 `autoPay=1&amount=5`가 함께 실려
+ * 본진에 도착하고, 본진이 그 자리에서 지갑을 연다(두 번 누르지 않게).
+ * 같은 이름의 기존 쿼리는 넘겨받은 값으로 덮어쓴다(사용자가 방금 고른 값이 우선).
  */
-export function mainSiteUrlForCurrentPage(): string {
+export function mainSiteUrlForCurrentPage(
+  extraParams?: Record<string, string | number | null | undefined>
+): string {
   if (typeof window === 'undefined') return MAIN_SITE_ORIGIN
   const path = window.location.pathname || '/'
   let search = window.location.search
@@ -425,6 +432,12 @@ export function mainSiteUrlForCurrentPage(): string {
     const params = new URLSearchParams(search)
     // 8위 앱에서 넘어온 흐름 표식은 유지한다(결제 후 '앱으로 돌아가기'가 이 값을 본다).
     params.set('from', 'appstudio')
+    if (extraParams) {
+      for (const [key, raw] of Object.entries(extraParams)) {
+        if (raw === null || raw === undefined || raw === '') continue
+        params.set(key, String(raw))
+      }
+    }
     const qs = params.toString()
     search = qs ? `?${qs}` : ''
   } catch {
@@ -432,6 +445,26 @@ export function mainSiteUrlForCurrentPage(): string {
     search = ''
   }
   return `${MAIN_SITE_ORIGIN}${path}${search}`
+}
+
+/**
+ * 지금 화면이 **본진 그 자체(최상위 창)** 인가 — 8위 셸 iframe 안이 아닌 곳.
+ *
+ * 결제를 마친 뒤에는 사용자가 언제나 이 자리에 있다(셸에서 넘어온 흐름도 최상위
+ * 창을 본진으로 옮긴다). 여기서 앱 주소(`*.pinet.com`)로 되돌리면 'Download Pi Browser'
+ * 바 + 양옆 흰 공백 + 검은 화면의 8위 셸이 다시 열리므로, 복귀·뒤로가기·홈은
+ * 본진 홈(`/`)으로만 보낸다(`appStudioReturnUrl`).
+ */
+export function isMainSiteTopLevel(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    if (window !== window.top) return false
+  } catch {
+    return false
+  }
+  const host = (window.location.hostname || '').toLowerCase()
+  if (!host) return false
+  return !isPinetHost(host) && !isMinePiHost(host)
 }
 
 function escapedRecently(): boolean {
@@ -466,13 +499,19 @@ function escapedRecently(): boolean {
  *
  * 셸이 아닌 화면(직접 접속·`app-cdn.minepi.com` 컨테이너 iframe)에서는 `isPiNetShellPage()`
  * 가 false 라 **아무 일도 하지 않고 false 를 돌려준다** — 그 자리에서 인증·결제가 이어진다.
+ *
+ * `extraParams`(2026-12-17): 셸에서 사용자가 고른 값을 본진까지 실어 보낸다. 넘겨받은
+ * 본진 화면은 `autoPay=1`을 보고 그 자리에서 지갑을 열어, 사용자는 `결제하기`를 두 번
+ * 누르지 않는다(예: `/support` → `autoPay=1&amount=5`).
  */
-export function escapePiNetShellToMainSite(): boolean {
+export function escapePiNetShellToMainSite(
+  extraParams?: Record<string, string | number | null | undefined>
+): boolean {
   if (typeof window === 'undefined') return false
   if (!isPiNetShellPage()) return false
   if (escapedRecently()) return false
 
-  const url = mainSiteUrlForCurrentPage()
+  const url = mainSiteUrlForCurrentPage(extraParams)
   try {
     window.sessionStorage.setItem(PINET_ESCAPE_AT_KEY, String(Date.now()))
   } catch {

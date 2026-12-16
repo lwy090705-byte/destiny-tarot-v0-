@@ -3,7 +3,7 @@
 
 export const dynamic = 'force-dynamic'
 
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Heart, Gift, UserCircle2, CheckCircle, Star } from "lucide-react"
@@ -19,7 +19,9 @@ import {
   returnToAppStudio,
 } from "@/lib/appstudio-bridge"
 import { AppStudioBackGuard } from "@/components/appstudio-back-guard"
+import { consumeAutoPayIntent } from "@/lib/auto-pay"
 import { getAnonymousSupporterName, getSupportSampleSupporters } from "@/lib/support-sample-supporters"
+import { POINTS_PER_PI } from "@/lib/points-packages"
 
 interface Supporter {
   id: string
@@ -51,9 +53,25 @@ export default function SupportPage() {
   const [fromAppStudio, setFromAppStudio] = useState(false)
   /** 본진이 결제를 적립한 프로필 닉네임 */
   const [paidNickname, setPaidNickname] = useState<string | null>(null)
+  /** 8위 셸에서 `결제하기` 한 번으로 넘어온 금액 — 모달이 열리자마자 결제를 1회 연다. */
+  const [autoPayAmount, setAutoPayAmount] = useState<number | null>(null)
 
   useEffect(() => {
     setFromAppStudio(isAppStudioEntry())
+  }, [])
+
+  // 8위 셸에서 고른 금액으로 넘어왔으면(`?autoPay=1&amount=5`) 모달을 연 채로 시작한다.
+  // `autoPay` 는 consumeAutoPayIntent 가 주소에서 즉시 지운다(새로고침 중복 실행 방지).
+  const autoPayCheckedRef = useRef(false)
+  useEffect(() => {
+    if (autoPayCheckedRef.current) return
+    autoPayCheckedRef.current = true
+    const intent = consumeAutoPayIntent()
+    if (!intent) return
+    const amount = intent.amountPi ?? (intent.points ? intent.points / POINTS_PER_PI : null)
+    if (!amount) return
+    setAutoPayAmount(amount)
+    setShowPiModal(true)
   }, [])
 
   // Detect language changes
@@ -272,6 +290,7 @@ export default function SupportPage() {
         title={t('support.piPaymentTitle')}
         mode="donation"
         appStudioReturn={fromAppStudio}
+        autoStartAmount={autoPayAmount}
       />
     </div>
   )

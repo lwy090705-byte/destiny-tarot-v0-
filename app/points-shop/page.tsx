@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo, useEffect, useCallback } from "react"
+import { useState, useMemo, useEffect, useCallback, useRef } from "react"
 import { Coins, Gift, History, Play, Sparkles, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -11,6 +11,7 @@ import { useLanguage } from "@/lib/language-context"
 import { usePremium } from "@/lib/use-premium"
 import { useUser } from "@/lib/user-context"
 import { POINT_PACKAGES, POINTS_PER_PI, totalPointsOfPackage } from "@/lib/points-packages"
+import type { PointsPackage } from "@/lib/points-packages"
 import { piProductIdForPoints, CUSTOM_POINTS_PRODUCT_ID, RANGED_MIN_PI } from "@/lib/pi-products"
 import { payWithPi, piPaymentDiagnostic, piPaymentErrorKey } from "@/lib/pi-payment-client"
 import { escapePiNetShellToMainSite, isPiNetShellPage } from "@/lib/pi-client"
@@ -21,6 +22,7 @@ import {
   returnToAppStudio,
 } from "@/lib/appstudio-bridge"
 import { AppStudioBackGuard } from "@/components/appstudio-back-guard"
+import { consumeAutoPayIntent, markAutoPayStarted } from "@/lib/auto-pay"
 
 /**
  * 포인트 충전 — 럭셔리 다크 글래스.
@@ -162,26 +164,30 @@ export default function PointsShopPage() {
     setSelection({ kind: 'custom' })
   }, [])
 
-  const handlePayment = useCallback(async () => {
-    if (!finalAmountPi || isProcessing) return
-
-    // 8위 App Studio 셸(pinet.com) iframe 안이면 이 자리에서 지갑이 열리지 않는다 —
-    // 결제하기를 누른 이 제스처 안에서 최상위 창을 본진 같은 화면으로 넘기고 끝낸다.
-    if (escapePiNetShellToMainSite()) return
-
+  /**
+   * 실제 결제 실행 — `결제하기` 버튼과 `autoPay` 자동 실행이 같은 길을 쓴다.
+   * 금액·패키지를 인자로 받아, 화면 state 가 아직 반영되지 않은 자동 실행에서도
+   * 셸에서 고른 금액 그대로 지갑까지 이어진다.
+   */
+  const runPayment = useCallback(async (amountPi: number, pkg: PointsPackage | null) => {
+    if (!amountPi || amountPi <= 0 || isProcessing) return
     setPaymentErrorKey(null)
     setPaymentErrorDetail(null)
     setPaidPoints(null)
+
+    // 8위 App Studio 셸(pinet.com) iframe 안이면 이 자리에서 지갑이 열리지 않는다 —
+    // 결제하기를 누른 이 제스처 안에서 최상위 창을 본진 같은 화면으로 넘기고 끝낸다.
+    // 고른 금액을 함께 실어 보내 본진이 **추가 클릭 없이** 지갑을 열게 한다(autoPay=1).
+    if (escapePiNetShellToMainSite({ autoPay: '1', amount: String(amountPi) })) return
+
     setPaidNickname(null)
     setIsProcessing(true)
 
     try {
       // 포인트는 /api/pi/complete 가 서버에서 지급한다 — 여기서는 결과만 받는다.
       const result = await payWithPi({
-        productId: selectedPackage
-          ? piProductIdForPoints(selectedPackage.id)
-          : CUSTOM_POINTS_PRODUCT_ID,
-        amountPi: selectedPackage ? undefined : finalAmountPi,
+        productId: pkg ? piProductIdForPoints(pkg.id) : CUSTOM_POINTS_PRODUCT_ID,
+        amountPi: pkg ? undefined : amountPi,
         nickname: nickname || undefined,
       })
 
@@ -206,7 +212,39 @@ export default function PointsShopPage() {
     } finally {
       setIsProcessing(false)
     }
-  }, [finalAmountPi, isProcessing, nickname, pointsPreview, refreshPoints, loadHistory, selectedPackage])
+  }, [isProcessing, nickname, pointsPreview, refreshPoints, loadHistory])
+
+  const handlePayment = useCallback(() => {
+    if (!finalAmountPi) return
+    void runPayment(finalAmountPi, selectedPackage)
+  }, [finalAmountPi, runPayment, selectedPackage])
+
+  /**
+   * 8위 셸에서 `결제하기` 한 번으로 넘어온 흐름: 그 금액을 선택으로 세우고
+   * 도착하자마자 결제(로그인 → 지갑)를 **1회** 자동 실행한다.
+   * (`autoPay` 는 consumeAutoPayIntent 가 주소에서 이미 지웠다 — 새로고침 중복 방지.)
+   */
+  const autoPayCheckedRef = useRef(false)
+  useEffect(() => {
+    if (autoPayCheckedRef.current) return
+    autoPayCheckedRef.current = true
+    const intent = consumeAutoPayIntent()
+    if (!intent) return
+    const wanted = intent.amountPi ?? (intent.points ? intent.points / POINTS_PER_PI : null)
+    if (!wanted) return
+    const asPackage =
+      POINT_PACKAGES.find((pkg) => Math.abs(pkg.pricePi - wanted) < 0.001) ?? null
+    if (asPackage) {
+      setSelection({ kind: 'package', id: asPackage.id })
+      setCustomAmount('')
+    } else {
+      setSelection({ kind: 'custom' })
+      setCustomAmount(String(wanted))
+    }
+    setHasAutoFocus(true)
+    markAutoPayStarted()
+    void runPayment(wanted, asPackage)
+  }, [runPayment])
 
   const handleWatchAd = () => {
     const ad = AD_REWARDS.find((item) => item.id === selectedAd)
