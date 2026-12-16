@@ -307,8 +307,18 @@ function onIncompletePaymentFound(payment: PiIncompletePayment): void {
  * ask for a Pi session. Calling `Pi.authenticate` twice while the first request
  * is still open makes the SDK wait forever, so the second caller joins the
  * first instead of starting its own.
+ *
+ * 2026-12-16 (8위 앱 실측): 부팅이 시작한 `Pi.authenticate`가 Pi Browser 브릿지
+ * 무응답으로 뻗으면 이 슬롯이 그 Promise를 영구히 붙잡아, 결제 버튼을 눌러도
+ * 새 인증을 시작하지 못하고 15초 뒤 `PI_AUTH_FAILED · Pi sign-in timed out`로
+ * 끝났다. 그래서 (a) 이 시간이 지난 시도는 버리고 새 시도를 시작하며,
+ * (b) 뒤늦게 합류하는 호출자(결제 동의)는 `withPendingPiAuth()`로 짧게만 기다린다.
  */
 let authInFlight: Promise<PiAuthResult> | null = null
+/** `authInFlight`가 시작된 시각 (뻗은 시도를 구분하기 위해). */
+let authInFlightStartedAt = 0
+/** 이 시간이 지난 인증 시도는 응답이 없다고 보고 버린다. */
+const AUTH_INFLIGHT_STALE_MS = 6_000
 
 export type AuthenticateWithPiOptions = {
   /**
@@ -331,13 +341,19 @@ export function authenticateWithPi(
 ): Promise<PiAuthResult> {
   // iframe(8위 셸 미리보기) 안이면 Pi가 안 되므로, 사용자가 누른 제스처로 최상위 창을 본진으로 넘긴다.
   if (options?.escape && escapeToTopIfFramed()) return new Promise<PiAuthResult>(() => {}) // 문서가 곧 이동한다
-  if (authInFlight && !options?.fresh) return authInFlight
+  if (authInFlight && !options?.fresh) {
+    // 방금 시작한 시도면 함께 기다린다.
+    if (Date.now() - authInFlightStartedAt < AUTH_INFLIGHT_STALE_MS) return authInFlight
+    // 브릿지가 응답하지 않는 뻗은 시도는 버린다 — 붙잡고 있으면 그 뒤의 모든 인증·결제가 막힌다.
+    authInFlight = null
+  }
 
   const attempt: Promise<PiAuthResult> = (async () => {
     const Pi = await ensurePiInitialized()
     return Pi.authenticate(SCOPES, onIncompletePaymentFound)
   })()
   authInFlight = attempt
+  authInFlightStartedAt = Date.now()
   // Only this attempt may clear the shared slot (a fresh retry may have
   // replaced it in the meantime).
   attempt.then(
@@ -390,6 +406,35 @@ export function rememberPiConsent(auth: PiAuthResult): void {
   sdkConsent = auth
 }
 
+/** 이미 떠 있는 인증 시도를 이만큼만 기다린다(넘기면 버리고 새로 시작). */
+const AUTH_JOIN_MS = 5_000
+const AUTH_JOIN_TIMEOUT = 'pi-auth-join-timeout'
+
+/**
+ * 다른 곳(부팅 자동 로그인 등)이 이미 시작해 둔 인증 시도가 아직 살아 있는가.
+ * 살아 있으면 `Pi.authenticate`를 또 열지 말고 그 결과를 기다려야 한다.
+ */
+function hasFreshAuthInFlight(): boolean {
+  return authInFlight !== null && Date.now() - authInFlightStartedAt < AUTH_INFLIGHT_STALE_MS
+}
+
+/**
+ * 새 `Pi.authenticate`를 최소한으로만 연다:
+ *  - 떠 있는 시도가 없으면 그냥 시작한다(이 문서의 첫 인증).
+ *  - 떠 있는 시도가 있으면 **짧게만** 기다리고, 답이 없으면 그 시도를 버리고 새로 시작한다.
+ *    (Pi.authenticate를 나란히 두 번 열면 SDK가 응답하지 않으므로, 기다린 뒤에만 새로 연다.)
+ */
+async function withPendingPiAuth(): Promise<PiAuthResult> {
+  if (!hasFreshAuthInFlight()) return authenticateWithPi()
+  try {
+    return await withTimeout(authenticateWithPi(), AUTH_JOIN_MS, AUTH_JOIN_TIMEOUT)
+  } catch (error) {
+    if (!(error instanceof Error) || error.message !== AUTH_JOIN_TIMEOUT) throw error
+    console.warn('[pi] pending Pi sign-in did not answer — retrying with a fresh attempt')
+    return authenticateWithPi({ fresh: true })
+  }
+}
+
 export type PiConsentOutcome = {
   ok: boolean
   accessToken: string | null
@@ -410,7 +455,9 @@ export async function ensurePiPaymentsConsent(): Promise<PiConsentOutcome> {
   }
 
   try {
-    const auth = await authenticateWithPi()
+    // 부팅이 시작한 인증이 브릿지 무응답으로 뻗어 있어도 결제가 여기서 멈추지 않게,
+    // 오래된 시도는 버리고 새 인증으로 넘어간다(`withPendingPiAuth`).
+    const auth = await withPendingPiAuth()
     const accessToken = auth?.accessToken?.trim() ?? ''
     if (!accessToken) {
       return { ok: false, accessToken: null, scopes: [], error: 'Pi access token missing' }
