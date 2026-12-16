@@ -24,11 +24,13 @@
  * throws 'Method unsupported in PiNet" for createPayment.
  */
 import {
+  abandonPiAuth,
   ensurePiPaymentsConsent,
   ensurePiInitialized,
   getIncompletePaymentCount,
   settlePendingIncompletePayments,
 } from '@/lib/pi-client'
+import { createPiStepTrace, type PiStepTrace } from '@/lib/pi-step-trace'
 import { isPiBrowserEnvironment } from '@/lib/pi-browser'
 import { escapeToTopIfFramed } from '@/lib/iframe-escape'
 import { linkPiToAppNickname } from '@/lib/link-pi-client'
@@ -138,11 +140,15 @@ export function piPaymentErrorKey(code: string): string {
 
 /**
  * Short, language-neutral diagnostic shown under the error message so the next
- * failure can be identified at a glance: `PI_ERROR · Method unsupported in PiNet`.
+ * failure can be identified at a glance:
+ *
+ *   PI_AUTH_FAILED · [step=auth 45.0s] Pi sign-in timed out (45s 한도) · 경과 sdk-load 0.2s → init 0.0s
+ *
+ * 단계 이름·경과 시간이 들어가므로 스크린샷 한 장으로 어느 줄에서 멈췄는지 알 수 있다.
  */
 export function piPaymentDiagnostic(outcome: PiPaymentOutcome): string {
   if (outcome.ok) return ''
-  const detail = (outcome.detail ?? '').replace(/\s+/g, ' ').trim().slice(0, 140)
+  const detail = (outcome.detail ?? '').replace(/\s+/g, ' ').trim().slice(0, 300)
   return detail ? `${outcome.code} · ${detail}` : outcome.code
 }
 
@@ -220,6 +226,13 @@ async function readJson(response: Response): Promise<Record<string, unknown> | n
   return null
 }
 
+/** 인증 단계 이름 — 어느 하위 단계에서 막혔는지 `detail` 에 그대로 쓴다. */
+function authStepLabel(step: 'sdk-load' | 'init' | 'auth' | 'none'): string {
+  if (step === 'auth') return 'authenticate'
+  if (step === 'none') return 'scope'
+  return step
+}
+
 /**
  * Make sure this document can run `Pi.createPayment`:
  *
@@ -234,22 +247,34 @@ async function readJson(response: Response): Promise<Record<string, unknown> | n
  *
  * Returns the failure to show, or null when the checkout may continue.
  */
-async function preparePaymentSession(): Promise<PiPaymentFailure | null> {
+async function preparePaymentSession(trace: PiStepTrace): Promise<PiPaymentFailure | null> {
   if (isPiNetReferrer()) {
     return {
       ok: false,
       code: 'PI_PINET_PAGE',
       status: 0,
-      detail: 'PiNet-hosted page (document.referrer is pinet.com)',
+      detail: trace.fail('pinet', 'PiNet-hosted page (document.referrer is pinet.com)'),
     }
   }
+  trace.mark('precheck')
 
   // `ensurePiPaymentsConsent` returns the consent already granted in this
   // document without asking again, so this costs nothing on a retry — and it
   // hands back the access token we mirror into our own session below.
-  const consent = await withTimeout(ensurePiPaymentsConsent(), AUTH_STEP_MS, null)
+  // 결제 직전 인증은 **단독 1회** — `Pi.authenticate(['username', 'payments'], …)`.
+  const consent = await withTimeout(ensurePiPaymentsConsent(trace), AUTH_STEP_MS, null)
   if (!consent) {
-    return { ok: false, code: 'PI_AUTH_FAILED', status: 0, detail: 'Pi sign-in timed out' }
+    // 응답 없이 끝난 인증 시도가 다음 시도를 막지 않게 슬롯을 비운다.
+    abandonPiAuth()
+    return {
+      ok: false,
+      code: 'PI_AUTH_FAILED',
+      status: 0,
+      detail: trace.fail(
+        'auth',
+        `Pi sign-in timed out (${Math.round(AUTH_STEP_MS / 1000)}s 한도, Pi Browser 응답 없음)`
+      ),
+    }
   }
 
   if (!consent.ok) {
@@ -265,9 +290,10 @@ async function preparePaymentSession(): Promise<PiPaymentFailure | null> {
       ok: false,
       code,
       status: 0,
-      detail: message || 'payments scope not granted',
+      detail: trace.fail(authStepLabel(consent.step), message || 'payments scope not granted'),
     }
   }
+  trace.mark('consent')
 
   // Refresh our own session with the token that just came back, so the approve
   // route sees the same user (Pi Browser WebViews often drop Set-Cookie).
@@ -284,7 +310,9 @@ async function preparePaymentSession(): Promise<PiPaymentFailure | null> {
       )
       const data = response ? ((await readJson(response)) as { sessionToken?: string } | null) : null
       if (data?.sessionToken) setPiSessionToken(data.sessionToken)
+      trace.mark(data?.sessionToken ? 'session' : 'session-empty')
     } catch {
+      trace.mark('session-fail')
       /* approve will answer PI_SESSION_REQUIRED if this really failed */
     }
   }
@@ -310,7 +338,8 @@ async function cancelOnServer(paymentId: string): Promise<void> {
 
 async function requestApproval(
   paymentId: string,
-  finish: (outcome: PiPaymentOutcome) => void
+  finish: (outcome: PiPaymentOutcome) => void,
+  trace: PiStepTrace
 ): Promise<void> {
   try {
     const response = await fetchWithTimeout(
@@ -328,7 +357,10 @@ async function requestApproval(
       console.warn('[pi-payment] approval request timed out, SDK will retry')
       return
     }
-    if (response.ok) return
+    if (response.ok) {
+      trace.mark('approve')
+      return
+    }
 
     const data = await readJson(response)
     const code = typeof data?.code === 'string' ? data.code : 'APPROVE_FAILED'
@@ -336,7 +368,12 @@ async function requestApproval(
 
     if (FATAL_APPROVAL_CODES.has(code) || response.status === 401 || response.status === 403) {
       void cancelOnServer(paymentId)
-      finish({ ok: false, code, status: response.status, detail })
+      finish({
+        ok: false,
+        code,
+        status: response.status,
+        detail: trace.fail(`approve-${response.status}`, detail ?? code),
+      })
       return
     }
 
@@ -353,7 +390,8 @@ async function requestApproval(
 async function requestCompletion(
   paymentId: string,
   txid: string,
-  finish: (outcome: PiPaymentOutcome) => void
+  finish: (outcome: PiPaymentOutcome) => void,
+  trace: PiStepTrace
 ): Promise<void> {
   try {
     const response = await fetchWithTimeout(
@@ -373,6 +411,7 @@ async function requestCompletion(
     const data = await readJson(response)
 
     if (response.ok && data?.ok === true) {
+      trace.mark('complete+grant')
       finish({
         ok: true,
         paymentId,
@@ -399,7 +438,12 @@ async function requestCompletion(
       return
     }
 
-    finish({ ok: false, code, status: response.status, detail })
+    finish({
+      ok: false,
+      code,
+      status: response.status,
+      detail: trace.fail(`complete-${response.status}`, detail ?? code),
+    })
   } catch (error) {
     console.warn(
       '[pi-payment] completion request error, SDK will retry',
@@ -432,30 +476,59 @@ export function resolvePaymentAmount(
 
 /** Opens the Pi Wallet payment flow and resolves once the server delivered. */
 export async function payWithPi(params: StartPiPaymentParams): Promise<PiPaymentOutcome> {
+  // 단계별 경과 시간 — 실패하면 이 기록이 그대로 `detail` 에 들어간다.
+  const trace = createPiStepTrace()
+
   // iframe 안(8위 셸)이면 Pi 결제가 안 되므로, 지금 누른 제스처로 최상위 창을 본진으로 넘긴다.
   // (첫 await 앞이어야 제스처가 살아 있다.)
   if (escapeToTopIfFramed()) {
-    return { ok: false, code: 'PI_BROWSER_REQUIRED', status: 0 } // 화면은 곧 최상위로 이동한다
+    // 화면은 곧 최상위로 이동한다
+    return {
+      ok: false,
+      code: 'PI_BROWSER_REQUIRED',
+      status: 0,
+      detail: trace.fail('iframe-escape', 'iframe 안에서 눌러 최상위 창으로 이동 중'),
+    }
   }
 
   const product = resolvePiProduct(params.productId)
   if (!product) {
-    return { ok: false, code: 'UNKNOWN_PRODUCT', status: 400 }
+    return {
+      ok: false,
+      code: 'UNKNOWN_PRODUCT',
+      status: 400,
+      detail: trace.fail('product', `unknown productId=${params.productId}`),
+    }
   }
 
   const amount = resolvePaymentAmount(product, params.amountPi)
   if (amount === null) {
-    return { ok: false, code: 'AMOUNT_INVALID', status: 400 }
+    return {
+      ok: false,
+      code: 'AMOUNT_INVALID',
+      status: 400,
+      detail: trace.fail('amount', `amountPi=${String(params.amountPi ?? '')} 허용 범위 밖`),
+    }
   }
+  trace.mark('product')
 
   if (!isPiBrowserEnvironment()) {
-    return { ok: false, code: 'PI_BROWSER_REQUIRED', status: 0 }
+    return {
+      ok: false,
+      code: 'PI_BROWSER_REQUIRED',
+      status: 0,
+      detail: trace.fail(
+        'pi-browser',
+        `Pi Browser가 아님 (window.Pi=${typeof window !== 'undefined' && window.Pi ? 'yes' : 'no'}, ua=${(typeof navigator !== 'undefined' ? navigator.userAgent : '').slice(0, 40)})`
+      ),
+    }
   }
+  trace.mark('pi-browser')
 
   // Ensure the Pi SDK itself can start a payment here (payments scope consent,
   // not a PiNet page), then link the Pi uid to the profile so the server can
   // deliver the product.
-  const sessionFailure = await preparePaymentSession()
+  const sessionFailure = await preparePaymentSession(trace)
   if (sessionFailure) return sessionFailure
 
   // The profile already bound to this Pi uid is the one that receives points,
@@ -477,11 +550,18 @@ export async function payWithPi(params: StartPiPaymentParams): Promise<PiPayment
       if (linked) nickname = linked
     }
   } catch {
+    trace.mark('link-status-fail')
     /* fall back to the nickname handed in */
   }
+  trace.mark('link-status')
 
   if (!nickname) {
-    return { ok: false, code: 'PROFILE_NOT_LINKED', status: 409 }
+    return {
+      ok: false,
+      code: 'PROFILE_NOT_LINKED',
+      status: 409,
+      detail: trace.fail('profile', '이 Pi 계정에 연결된 앱 닉네임이 없음'),
+    }
   }
 
   const link = await withTimeout(linkPiToAppNickname(nickname), SERVER_STEP_MS + 2_000, {
@@ -507,23 +587,38 @@ export async function payWithPi(params: StartPiPaymentParams): Promise<PiPayment
       ok: false,
       code,
       status: link.status,
-      detail: link.error,
+      detail: trace.fail('link', link.error || link.code || '프로필 연결 실패'),
     }
   }
+  trace.mark('link')
 
   // Anything the SDK already reported as paid-but-not-completed has to be
   // closed first: while it is open the SDK will not start a new payment.
   await withTimeout(settlePendingIncompletePayments(8_000), 9_000, undefined)
+  trace.mark('settle')
 
   let Pi: PiSDK
   try {
-    Pi = await withTimeout(ensurePiInitialized(), AUTH_STEP_MS, null as unknown as PiSDK)
-    if (!Pi) {
-      return { ok: false, code: 'PI_SDK_UNAVAILABLE', status: 0 }
-    }
+    Pi = await ensurePiInitialized(trace)
   } catch (error) {
     console.warn('[pi-payment] SDK unavailable', error)
-    return { ok: false, code: 'PI_SDK_UNAVAILABLE', status: 0 }
+    return {
+      ok: false,
+      code: 'PI_SDK_UNAVAILABLE',
+      status: 0,
+      detail: trace.fail(
+        'sdk-load',
+        error instanceof Error ? error.message : 'Pi SDK를 불러오지 못했습니다'
+      ),
+    }
+  }
+  if (!Pi) {
+    return {
+      ok: false,
+      code: 'PI_SDK_UNAVAILABLE',
+      status: 0,
+      detail: trace.fail('sdk-load', 'Pi SDK is not available'),
+    }
   }
 
   return new Promise<PiPaymentOutcome>((resolve) => {
@@ -543,13 +638,15 @@ export async function payWithPi(params: StartPiPaymentParams): Promise<PiPayment
     // Safety nets: the wallet has 20s to open (a payment that never opens is
     // the hang the operator reported), then the user gets 2 minutes to pay.
     // Either way the button never stays on "처리하는 중" without a reason.
-    const arm = (ms: number, code: string) => {
+    const arm = (ms: number, code: string, detail: () => string) => {
       window.clearTimeout(timeoutId)
       timeoutId = window.setTimeout(() => {
-        finish({ ok: false, code, status: 0 })
+        finish({ ok: false, code, status: 0, detail: detail() })
       }, ms)
     }
-    arm(WALLET_OPEN_MS, 'STALLED')
+    arm(WALLET_OPEN_MS, 'STALLED', () =>
+      trace.fail('wallet', `Pi Wallet이 ${WALLET_OPEN_MS / 1000}초 안에 열리지 않음 (createPayment 호출됨)`)
+    )
 
     const startPayment = () => {
       const incompleteBefore = getIncompletePaymentCount()
@@ -559,9 +656,13 @@ export async function payWithPi(params: StartPiPaymentParams): Promise<PiPayment
         if (walletOpened) return
         walletOpened = true
         window.clearTimeout(firstCallbackTimer)
-        arm(TOTAL_MS, 'TIMEOUT')
+        trace.mark('wallet-open')
+        arm(TOTAL_MS, 'TIMEOUT', () =>
+          trace.fail('pay', `결제 완료 대기 ${TOTAL_MS / 1000}초 초과 (월렛은 열렸음)`)
+        )
       }
 
+      trace.mark('createPayment')
       try {
         Pi.createPayment(
           {
@@ -572,15 +673,22 @@ export async function payWithPi(params: StartPiPaymentParams): Promise<PiPayment
           {
             onReadyForServerApproval: (paymentId) => {
               markWalletOpened()
-              void requestApproval(paymentId, finish)
+              trace.mark('approve-cb')
+              void requestApproval(paymentId, finish, trace)
             },
             onReadyForServerCompletion: (paymentId, txid) => {
               markWalletOpened()
-              void requestCompletion(paymentId, txid, finish)
+              trace.mark('complete-cb')
+              void requestCompletion(paymentId, txid, finish, trace)
             },
             onCancel: () => {
               markWalletOpened()
-              finish({ ok: false, code: 'CANCELLED', status: 0 })
+              finish({
+                ok: false,
+                code: 'CANCELLED',
+                status: 0,
+                detail: trace.fail('wallet', '사용자가 결제를 취소함'),
+              })
             },
             onError: (error) => {
               markWalletOpened()
@@ -588,7 +696,10 @@ export async function payWithPi(params: StartPiPaymentParams): Promise<PiPayment
                 ok: false,
                 code: 'PI_ERROR',
                 status: 0,
-                detail: error instanceof Error ? error.message : undefined,
+                detail: trace.fail(
+                  'createPayment',
+                  error instanceof Error ? error.message : 'Pi SDK onError (이유 없음)'
+                ),
               })
             },
           }
@@ -598,7 +709,10 @@ export async function payWithPi(params: StartPiPaymentParams): Promise<PiPayment
           ok: false,
           code: 'PI_ERROR',
           status: 0,
-          detail: error instanceof Error ? error.message : undefined,
+          detail: trace.fail(
+            'createPayment',
+            error instanceof Error ? error.message : 'Pi.createPayment가 동기 throw'
+          ),
         })
         return
       }

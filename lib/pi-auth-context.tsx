@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react'
 import {
+  abandonPiAuth,
   authenticateWithPi,
   clearPiConsentCache,
   loadPiSdk,
@@ -49,6 +50,12 @@ const SESSION_TTL_MS = 5 * 60 * 1000
  * `π 로그인 중…`에 영구히 가두지 않도록 이 시간이 지나면 버튼을 풀어 준다.
  */
 const BOOT_SESSION_TIMEOUT_MS = 5_000
+/**
+ * 사용자가 누른 `π 로그인` 이 Pi Browser 응답을 기다리는 한도.
+ * 넘기면 버튼을 풀고(`로그인 중…` 에 갇히지 않게) 다음 시도가 새 인증을 열 수 있게
+ * 인증 슬롯을 비운다(`abandonPiAuth`).
+ */
+const SIGN_IN_STEP_MS = 45_000
 
 type SessionCache = {
   user: PiAuthUser | null
@@ -219,8 +226,12 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
 
       try {
         // `escape` — 사용자가 직접 누른 로그인이라 iframe(8위 셸) 밖 최상위로 나간다.
-        // 오래전에 뻗어 남은 인증 시도는 `authenticateWithPi`가 스스로 버리고 새로 시작한다.
-        const auth = await authenticateWithPi({ escape: true })
+        // 인증은 `햄찌팡!`처럼 이 제스처 안에서 **단독 1회**만 연다(`authenticateWithPi`가
+        // 이미 열린 시도가 있으면 그 한 번에 합류한다).
+        const auth = await withClientTimeout(
+          authenticateWithPi({ escape: true }),
+          SIGN_IN_STEP_MS
+        )
         if (signInTokenRef.current !== token) return
         if (!auth.accessToken?.trim()) {
           throw new Error('Pi access token missing')
@@ -242,8 +253,13 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
         }
       } catch (err) {
         if (signInTokenRef.current !== token) return
+        // 응답 없이 끝난 시도가 다음 로그인·결제를 막지 않게 슬롯을 비운다.
+        abandonPiAuth()
+        const raw = err instanceof Error ? err.message : ''
         const message =
-          err instanceof Error ? err.message : 'Pi authentication failed'
+          raw === 'Request timed out'
+            ? `Pi 인증 응답이 없습니다 (${SIGN_IN_STEP_MS / 1000}초) — Pi Browser에서 다시 시도해 주세요.`
+            : raw || 'Pi authentication failed'
         setError(message)
         applyPiUser(null)
         setStatus('unauthenticated')

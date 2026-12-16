@@ -2,6 +2,7 @@
 
 import { piAuthFetch } from '@/lib/pi-session-client'
 import { escapeToTopIfFramed } from '@/lib/iframe-escape'
+import type { PiStepTrace } from '@/lib/pi-step-trace'
 
 const PI_SDK_URL = 'https://sdk.minepi.com/pi-sdk.js'
 /** `payments` is required for Pi.createPayment. */
@@ -10,7 +11,13 @@ const SCOPES: PiScope[] = ['username', 'payments']
 const INCOMPLETE_QUEUE_KEY = 'pi_incomplete_payments'
 
 let sdkLoadPromise: Promise<void> | null = null
-let initPromise: Promise<void> | null = null
+/** `Pi.init` 을 이미 동기 호출했는지 (한 문서에서 한 번만). */
+let initialised = false
+/** `Pi.init` 이 즉시 던진 오류(있다면) — 진단용으로만 보관한다. */
+let initError: string | null = null
+/** 진단용: SDK 스크립트 로딩·init 에 걸린 시간(ms, -1 = 아직 안 함). */
+let sdkLoadMs = -1
+let initMs = -1
 
 function waitForPiObject(timeoutMs = 15_000): Promise<PiSDK> {
   return new Promise((resolve, reject) => {
@@ -85,78 +92,77 @@ export function loadPiSdk(): Promise<void> {
   return attempt
 }
 
+/** 진단용 스냅샷 — 실패 `detail` 에 단계별로 실을 수 있게 남긴다. */
+export function piInitSnapshot(): {
+  initialised: boolean
+  initError: string | null
+  sdkLoadMs: number
+  initMs: number
+} {
+  return { initialised, initError, sdkLoadMs, initMs }
+}
+
 /**
- * `Pi.init` talks to the Pi Browser bridge. When that bridge does not answer
- * (Pi Browser still starting, wrong domain, plain browser) the promise never
- * settles and every later auth/payment call waits on it forever — which is how
- * the header button used to sit on "로그인 중…". Fail after this long instead,
- * and let the next call start a fresh init.
+ * Pi SDK 를 준비하고 `Pi` 를 돌려준다 — **`Pi.init` 을 기다리지 않는다**.
  *
- * `햄찌팡!`은 `Pi.init`을 기다리지 않고 바로 `Pi.authenticate`로 넘어가는데,
- * 우리는 init 실패를 결제 실패 사유로 보여 주기 위해 기다린다. 대신 느린 단말의
- * 첫 초기화를 버리지 않도록 20초까지 기다린다(예전 6초는 너무 짧았다).
+ * `햄찌팡!`(`repos/Hamjjipang/lib/pi-sdk.ts` `initPi()`) 과 같은 방식이다:
+ * `Pi.init({ version: '2.0', sandbox })` 을 **한 번 동기 호출**하고 바로 `Pi` 를
+ * 쓴다. Pi SDK 의 `authenticate`/`createPayment` 는 내부에서 자기 초기화 상태를
+ * 확인하므로 init 의 Promise 를 기다릴 필요가 없다.
+ *
+ * 예전에는 `await Pi.init(...)` 을 20초 한도로 기다렸는데, Pi Browser 브릿지가
+ * init 응답을 돌려주지 않는 단말에서는 이 Promise 가 영영 끝나지 않아 결제 버튼이
+ * `PI_AUTH_FAILED · Pi sign-in timed out` 로 멈췄다(2026-12-16 실측). 같은 폰에서
+ * `햄찌팡!`(기다리지 않음)은 정상 결제됐다 — 차이는 여기였다.
+ *
+ * SDK 스크립트 로딩만은 기다린다(네트워크). 보통은 `app/layout.tsx` 의 Pi Browser
+ * 전용 early 로더와 부팅 `loadPiSdk()` 가 이미 받아 두어 즉시 끝난다.
  */
-const PI_INIT_TIMEOUT_MS = 20_000
-
-export async function ensurePiInitialized(): Promise<PiSDK> {
+export async function ensurePiInitialized(trace?: PiStepTrace): Promise<PiSDK> {
+  const loadStarted = typeof performance !== 'undefined' ? performance.now() : Date.now()
   await loadPiSdk()
+  sdkLoadMs = Math.round(
+    (typeof performance !== 'undefined' ? performance.now() : Date.now()) - loadStarted
+  )
+  trace?.mark('sdk-load')
 
-  if (!initPromise) {
-    const attempt = (async () => {
-      const Pi = window.Pi
-      if (!Pi) {
-        throw new Error('Pi SDK is not available')
-      }
-      await Pi.init({
+  const Pi = window.Pi
+  if (!Pi) {
+    throw new Error('Pi SDK is not available')
+  }
+
+  if (!initialised) {
+    const initStarted = typeof performance !== 'undefined' ? performance.now() : Date.now()
+    try {
+      // 햄찌팡! 과 동일: 기다리지 않고 한 번만 동기 호출한다.
+      const pending = Pi.init({
         version: '2.0',
         // Testnet (sandbox) is opt-in: NEXT_PUBLIC_PI_SANDBOX=true in the
         // deployment that talks to the Pi sandbox app. Default stays as before.
         sandbox: process.env.NEXT_PUBLIC_PI_SANDBOX === 'true',
-      })
-    })()
-    initPromise = attempt
-    // A rejected init must not be cached: a failed attempt would otherwise
-    // poison every retry for the rest of the document.
-    attempt.catch(() => {
-      if (initPromise === attempt) initPromise = null
-    })
-  }
-
-  const pending = initPromise
-  try {
-    await withTimeout(pending, PI_INIT_TIMEOUT_MS, 'Pi SDK init timed out')
-  } catch (error) {
-    if (initPromise === pending) initPromise = null
-    throw error
-  }
-
-  const Pi = window.Pi
-  if (!Pi) {
-    throw new Error('Pi SDK is not available after init')
-  }
-  return Pi
-}
-
-/** Resolves/rejects with `promise`, or rejects after `timeoutMs`. */
-function withTimeout<T>(
-  promise: Promise<T>,
-  timeoutMs: number,
-  message: string
-): Promise<T> {
-  if (!timeoutMs || timeoutMs <= 0) return promise
-  return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(message)), timeoutMs)
-    promise.then(
-      (value) => {
-        clearTimeout(timer)
-        resolve(value)
-      },
-      (error) => {
-        clearTimeout(timer)
-        reject(error)
+      }) as unknown as Promise<void> | undefined
+      // 기다리지 않되, 거부된 Promise 가 콘솔에 unhandled rejection 으로 뜨지 않게만 한다.
+      if (pending && typeof pending.catch === 'function') {
+        pending.catch((error: unknown) => {
+          initError = error instanceof Error ? error.message : String(error)
+          console.warn('[pi] Pi.init rejected (ignored, SDK keeps its own state):', initError)
+        })
       }
+      initialised = true
+    } catch (error) {
+      // 동기 throw 는 SDK 가 이미 초기화된 경우 등 — 결제 자체는 계속 진행한다.
+      initError = error instanceof Error ? error.message : String(error)
+      console.warn('[pi] Pi.init threw (ignored):', initError)
+    }
+    initMs = Math.round(
+      (typeof performance !== 'undefined' ? performance.now() : Date.now()) - initStarted
     )
-  })
+    trace?.mark('init')
+  } else {
+    trace?.mark('init-cached')
+  }
+
+  return Pi
 }
 
 /* ------------------------------------------------------------------ */
@@ -315,36 +321,26 @@ function onIncompletePaymentFound(payment: PiIncompletePayment): void {
 
 /**
  * Shared in-flight auth: the sign-in button (`PiAuthProvider.signIn`) and the
- * checkout both ask for a Pi session. Calling `Pi.authenticate` twice while the
- * first request is still open makes the SDK wait forever, so the second caller
- * joins the first instead of starting its own.
+ * checkout both ask for a Pi session. `Pi.authenticate` 를 나란히 두 번 열면
+ * SDK 가 응답하지 않으므로, 두 번째 호출자는 새 인증을 열지 않고 **진행 중인
+ * 한 번**을 그대로 기다린다.
  *
- * 2026-12-16 (8위 앱 실측): 부팅이 시작한 `Pi.authenticate`가 Pi Browser 브릿지
- * 무응답으로 뻗으면 이 슬롯이 그 Promise를 영구히 붙잡아, 결제 버튼을 눌러도
- * 새 인증을 시작하지 못하고 15초 뒤 `PI_AUTH_FAILED · Pi sign-in timed out`로
- * 끝났다. 그래서 (a) 부팅에서는 인증을 아예 시작하지 않고(`lib/pi-auth-context.tsx`
- * boot effect), (b) 이 시간이 지난 시도는 버리고 새 시도를 시작하며,
- * (c) 뒤늦게 합류하는 호출자(결제 동의)는 `withPendingPiAuth()`로 짧게만 기다린다.
+ * 2026-12-16: 예전에는 6초 지난 시도를 버리고(`AUTH_INFLIGHT_STALE_MS`),
+ * 5초만 합류한 뒤(`withPendingPiAuth`) `fresh` 로 재시도하는 3중 로직이 있었는데
+ * 그 로직 자체가 `Pi.authenticate` 를 중복 호출해 꼬이게 만들 수 있었다.
+ * `햄찌팡!`(`repos/Hamjjipang/lib/pi-sdk.ts`)처럼 **한 번만, 단독으로** 로 정리했다.
+ * 응답 없이 끝난 시도는 결제 쪽에서 `abandonPiAuth()` 로 비운 뒤 새로 한 번 연다.
  */
 let authInFlight: Promise<PiAuthResult> | null = null
-/** `authInFlight`가 시작된 시각 (뻗은 시도를 구분하기 위해). */
-let authInFlightStartedAt = 0
-/** 이 시간이 지난 인증 시도는 응답이 없다고 보고 버린다. */
-const AUTH_INFLIGHT_STALE_MS = 6_000
 
 export type AuthenticateWithPiOptions = {
-  /**
-   * Start a new attempt even while an earlier one is still waiting for the Pi
-   * bridge. Only for a retry the app has already given up on (an attempt that
-   * never answered): calling `Pi.authenticate` twice while the first is still
-   * open makes the SDK wait forever.
-   */
-  fresh?: boolean
   /**
    * 사용자가 Pi 버튼을 누른 흐름인가. iframe(8위 셸) 안이면 그 제스처로 최상위 창을
    * 본진으로 넘긴다. 부팅에서는 인증을 부르지 않으므로 지금은 항상 사용자의 클릭이다.
    */
   escape?: boolean
+  /** 단계별 경과 시간 기록 — 결제 실패 `detail` 에 그대로 실린다. */
+  trace?: PiStepTrace
 }
 
 export function authenticateWithPi(
@@ -352,30 +348,32 @@ export function authenticateWithPi(
 ): Promise<PiAuthResult> {
   // iframe(8위 셸 미리보기) 안이면 Pi가 안 되므로, 사용자가 누른 제스처로 최상위 창을 본진으로 넘긴다.
   if (options?.escape && escapeToTopIfFramed()) return new Promise<PiAuthResult>(() => {}) // 문서가 곧 이동한다
-  if (authInFlight && !options?.fresh) {
-    // 방금 시작한 시도면 함께 기다린다.
-    if (Date.now() - authInFlightStartedAt < AUTH_INFLIGHT_STALE_MS) return authInFlight
-    // 브릿지가 응답하지 않는 뻗은 시도는 버린다 — 붙잡고 있으면 그 뒤의 모든 인증·결제가 막힌다.
-    authInFlight = null
-  }
+  // 이미 열려 있는 인증이 있으면 그 한 번에 합류한다(중복 호출 금지).
+  if (authInFlight) return authInFlight
 
   const attempt: Promise<PiAuthResult> = (async () => {
-    const Pi = await ensurePiInitialized()
-    return Pi.authenticate(SCOPES, onIncompletePaymentFound)
+    // `Pi.init` 은 기다리지 않는다(햄찌팡 방식) — 동기 호출 후 바로 authenticate.
+    const Pi = await ensurePiInitialized(options?.trace)
+    const auth = await Pi.authenticate(SCOPES, onIncompletePaymentFound)
+    options?.trace?.mark('auth')
+    return auth
   })()
   authInFlight = attempt
-  authInFlightStartedAt = Date.now()
-  // Only this attempt may clear the shared slot (a fresh retry may have
-  // replaced it in the meantime).
-  attempt.then(
-    () => {
-      if (authInFlight === attempt) authInFlight = null
-    },
-    () => {
-      if (authInFlight === attempt) authInFlight = null
-    }
-  )
+  const release = () => {
+    if (authInFlight === attempt) authInFlight = null
+  }
+  attempt.then(release, release)
   return attempt
+}
+
+/**
+ * 응답 없이 끝난 인증 시도를 버린다.
+ *
+ * 진행 중인 `Pi.authenticate` 를 취소할 수는 없지만, 슬롯을 비워 두면 다음 시도가
+ * 새 인증을 열 수 있다. 결제 쪽에서 인증 타임아웃(`AUTH_STEP_MS`) 직후에 부른다.
+ */
+export function abandonPiAuth(): void {
+  authInFlight = null
 }
 
 /* ------------------------------------------------------------------ */
@@ -417,71 +415,63 @@ export function rememberPiConsent(auth: PiAuthResult): void {
   sdkConsent = auth
 }
 
-/** 이미 떠 있는 인증 시도를 이만큼만 기다린다(넘기면 버리고 새로 시작). */
-const AUTH_JOIN_MS = 5_000
-const AUTH_JOIN_TIMEOUT = 'pi-auth-join-timeout'
-
-/**
- * 다른 곳(예: 방금 누른 `π 로그인`)이 이미 시작해 둔 인증 시도가 아직 살아 있는가.
- * 살아 있으면 `Pi.authenticate`를 또 열지 말고 그 결과를 기다려야 한다.
- */
-function hasFreshAuthInFlight(): boolean {
-  return authInFlight !== null && Date.now() - authInFlightStartedAt < AUTH_INFLIGHT_STALE_MS
-}
-
-/**
- * 새 `Pi.authenticate`를 최소한으로만 연다:
- *  - 떠 있는 시도가 없으면 그냥 시작한다(이 문서의 첫 인증).
- *  - 떠 있는 시도가 있으면 **짧게만** 기다리고, 답이 없으면 그 시도를 버리고 새로 시작한다.
- *    (Pi.authenticate를 나란히 두 번 열면 SDK가 응답하지 않으므로, 기다린 뒤에만 새로 연다.)
- */
-async function withPendingPiAuth(): Promise<PiAuthResult> {
-  if (!hasFreshAuthInFlight()) return authenticateWithPi()
-  try {
-    return await withTimeout(authenticateWithPi(), AUTH_JOIN_MS, AUTH_JOIN_TIMEOUT)
-  } catch (error) {
-    if (!(error instanceof Error) || error.message !== AUTH_JOIN_TIMEOUT) throw error
-    console.warn('[pi] pending Pi sign-in did not answer — retrying with a fresh attempt')
-    return authenticateWithPi({ fresh: true })
-  }
-}
-
 export type PiConsentOutcome = {
   ok: boolean
   accessToken: string | null
   scopes: string[]
   /** Raw SDK message when the consent request failed (used for diagnostics). */
   error: string | null
+  /** 어느 하위 단계에서 막혔는지 (`sdk-load`·`init`·`auth`). */
+  step: 'sdk-load' | 'init' | 'auth' | 'none'
 }
 
 /**
  * Runs `Pi.authenticate` for this document once and reports whether the
  * `payments` scope is in place. Pi only shows its consent sheet when the
  * consent is not recorded yet, so calling this again is silent.
+ *
+ * 이 문서의 인증은 **단독 1회**다: 이미 받은 동의가 있으면 다시 부르지 않고,
+ * 진행 중인 인증(예: 방금 누른 `π 로그인`)이 있으면 그 한 번에 합류한다.
  */
-export async function ensurePiPaymentsConsent(): Promise<PiConsentOutcome> {
+export async function ensurePiPaymentsConsent(
+  trace?: PiStepTrace
+): Promise<PiConsentOutcome> {
   if (sdkConsent?.accessToken) {
     const scopes = scopesOf(sdkConsent)
-    return { ok: scopes.includes('payments'), accessToken: sdkConsent.accessToken, scopes, error: null }
+    trace?.mark('consent-cached')
+    return {
+      ok: scopes.includes('payments'),
+      accessToken: sdkConsent.accessToken,
+      scopes,
+      error: null,
+      step: 'none',
+    }
   }
 
   try {
-    // 떠 있는 인증(방금 누른 `π 로그인` 등)이 브릿지 무응답으로 뻗어 있어도 결제가 여기서 멈추지 않게,
-    // 오래된 시도는 버리고 새 인증으로 넘어간다(`withPendingPiAuth`).
-    const auth = await withPendingPiAuth()
+    const auth = await authenticateWithPi({ trace })
     const accessToken = auth?.accessToken?.trim() ?? ''
     if (!accessToken) {
-      return { ok: false, accessToken: null, scopes: [], error: 'Pi access token missing' }
+      return {
+        ok: false,
+        accessToken: null,
+        scopes: [],
+        error: 'Pi access token missing',
+        step: 'auth',
+      }
     }
     sdkConsent = auth
     const scopes = scopesOf(auth)
-    return { ok: scopes.includes('payments'), accessToken, scopes, error: null }
+    return { ok: scopes.includes('payments'), accessToken, scopes, error: null, step: 'none' }
   } catch (error) {
-    return {
-      ok: false,
-      accessToken: null,
-      scopes: [],
-      error: error instanceof Error ? error.message : 'Pi authentication failed',
-    }
+    const message = error instanceof Error ? error.message : 'Pi authentication failed'
+    // 이 오류가 어느 하위 단계에서 났는지 — trace 에 남은 마지막 단계로 판단한다.
+    const done = trace?.steps() ?? []
+    const step: PiConsentOutcome['step'] = /Pi SDK is not available/i.test(message)
+      ? 'sdk-load'
+      : done.some((m) => m.startsWith('init'))
+        ? 'auth'
+        : 'sdk-load'
+    return { ok: false, accessToken: null, scopes: [], error: message, step }
   }
 }

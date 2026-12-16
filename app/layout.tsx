@@ -52,6 +52,18 @@ export const viewport: Viewport = {
   userScalable: false,
 }
 
+/**
+ * Pi SDK 조기 로더 — **Pi Browser UA 일 때만** `sdk.minepi.com/pi-sdk.js` 를
+ * 문서 파싱 단계에서 바로 받는다(`햄찌팡!` 의 `app/layout.tsx` `<Script … afterInteractive>`
+ * 와 같은 목적: 결제 버튼을 누른 순간 스크립트 로딩까지 기다리지 않게).
+ *
+ * 모든 방문자에게 `<Script>` 를 넣지 않는 이유: 일반 웹에서도 `window.Pi` 가 생기면
+ * `isPiBrowserEnvironment()`(`lib/pi-browser.ts`) 의 `window.Pi` 검사가 참이 되어
+ * 웹 방문자에게 Pi 결제/로그인 UI 가 열린다. 그래서 UA 로 거른다 —
+ * 일반 브라우저에서는 `sdk.minepi.com` 요청 자체가 0건이다.
+ */
+const PI_SDK_EARLY_LOADER = `(function(){try{var u=navigator.userAgent||'';if(!/PiBrowser|PiNetwork/i.test(u))return;if(document.querySelector('script[src="https://sdk.minepi.com/pi-sdk.js"]'))return;var s=document.createElement('script');s.src='https://sdk.minepi.com/pi-sdk.js';s.async=true;s.setAttribute('data-pi-sdk','early');(document.head||document.documentElement).appendChild(s);}catch(e){}})();`
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -71,6 +83,11 @@ export default function RootLayout({
           crossOrigin="anonymous"
           suppressHydrationWarning
         ></script>
+        {/* Pi SDK — Pi Browser 에서만, 문서 파싱 단계에서 바로 받는다. */}
+        <script
+          dangerouslySetInnerHTML={{ __html: PI_SDK_EARLY_LOADER }}
+          suppressHydrationWarning
+        />
       </head>
       <body className={`${notoSansKR.variable} font-sans antialiased`} suppressHydrationWarning>
         <LanguageProvider>
