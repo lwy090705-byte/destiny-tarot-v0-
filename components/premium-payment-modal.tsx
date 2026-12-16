@@ -44,7 +44,7 @@ export function PremiumPaymentModal({
   appStudioReturn = false,
 }: PremiumPaymentModalProps) {
   const { t } = useLanguage()
-  const { piUser, status: piStatus } = usePiAuth()
+  const { piUser, status: piStatus, signIn } = usePiAuth()
   const [isProcessing, setIsProcessing] = useState(false)
   const [errorKey, setErrorKey] = useState<string | null>(null)
   /** 진단용 오류 코드·SDK 원문 (작게 표시) */
@@ -69,18 +69,29 @@ export function PremiumPaymentModal({
   const handlePayment = useCallback(async () => {
     if (isProcessing || isPaid) return
 
-    if (!isSignedIn) {
-      setErrorKey('payment.authRequired')
-      return
-    }
-
     setIsProcessing(true)
     setErrorKey(null)
     setErrorDetail(null)
 
+    // 미로그인 상태에서도 막지 않는다: 이 클릭 안에서 Pi 로그인을 먼저 열고,
+    // 성공하면 그 인증(동의)을 그대로 결제에 넘겨 **곧바로 지갑 창**까지 이어간다.
+    // (`Pi.authenticate` 는 결제 전체에서 한 번뿐 — payWithPi 가 넘겨받은 동의를 재사용)
+    let consent: PiAuthResult | null = null
+    if (!isSignedIn) {
+      const signedIn = await signIn()
+      if (!signedIn.ok) {
+        setIsProcessing(false)
+        setErrorKey(pinetShell ? 'payment.pinetBlocked' : 'payment.authRequired')
+        setErrorDetail(signedIn.error ? `LOGIN · ${signedIn.error}` : 'LOGIN · cancelled')
+        return
+      }
+      consent = signedIn.auth
+    }
+
     const result = await payWithPi({
       productId: piProductIdForPremium(plan.id),
       nickname,
+      auth: consent,
     })
 
     setIsProcessing(false)
@@ -99,7 +110,18 @@ export function PremiumPaymentModal({
     setErrorKey(piPaymentErrorKey(result.code))
     setErrorDetail(piPaymentDiagnostic(result))
     console.warn('[premium] Pi payment failed', result.code, result.detail ?? '')
-  }, [isProcessing, isPaid, isSignedIn, onPayment, paymentPayload, plan.id, plan.pricePi, nickname])
+  }, [
+    isProcessing,
+    isPaid,
+    isSignedIn,
+    onPayment,
+    paymentPayload,
+    pinetShell,
+    plan.id,
+    plan.pricePi,
+    nickname,
+    signIn,
+  ])
 
   const handleClose = useCallback(() => {
     if (isProcessing) return
@@ -177,9 +199,11 @@ export function PremiumPaymentModal({
               <p className="text-xs text-amber-800 leading-relaxed">{t('payment.pinetBlocked')}</p>
             </div>
           ) : (
-            <div className="mb-4 p-3 bg-blue-50 rounded-xl border border-blue-200 flex items-center justify-between gap-3">
-              <p className="text-xs text-blue-700 leading-relaxed">{t('payment.authRequired')}</p>
-              <PiSignInButton />
+            <div className="mb-4 p-3 bg-blue-50 rounded-xl border border-blue-200">
+              <p className="text-xs text-blue-700 leading-relaxed">{t('payment.loginThenPay')}</p>
+              <div className="mt-2 flex justify-end">
+                <PiSignInButton />
+              </div>
             </div>
           )
         )}

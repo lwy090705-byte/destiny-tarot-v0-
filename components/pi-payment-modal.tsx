@@ -44,7 +44,7 @@ export function PiPaymentModal({
 }: PiPaymentModalProps) {
   const { t } = useLanguage()
   const { user } = useUser()
-  const { piUser, status: piStatus } = usePiAuth()
+  const { piUser, status: piStatus, signIn } = usePiAuth()
   const headerTitle = title ?? t('support.piPaymentTitle')
   const [selectedAmount, setSelectedAmount] = useState<number | null>(1)
   const [customAmount, setCustomAmount] = useState<string>("")
@@ -104,24 +104,37 @@ export function PiPaymentModal({
     ? Math.floor(finalAmount * PI_POINTS_PER_PI + 1e-9)
     : 0
 
-  // 실제 Pi 결제 — Pi.createPayment → /api/pi/approve → /api/pi/complete
+  // 실제 Pi 결제 — (미로그인 시) 같은 클릭 안에서 Pi 로그인 → Pi.createPayment →
+  // /api/pi/approve → /api/pi/complete.
   const handlePayment = useCallback(async () => {
     const amount = getFinalAmount()
     if (!amount || isProcessing) return
-
-    if (!isSignedIn) {
-      setErrorKey('payment.authRequired')
-      return
-    }
 
     setIsProcessing(true)
     setErrorKey(null)
     setErrorDetail(null)
 
+    // 미로그인 상태에서도 막지 않는다: 이 클릭 안에서 Pi 로그인을 먼저 열고,
+    // 성공하면 그 인증(동의)을 그대로 결제에 넘겨 **곧바로 지갑 창**까지 이어간다.
+    // (Pi.authenticate 는 결제 전체에서 이 한 번뿐이다 — payWithPi 의
+    //  ensurePiPaymentsConsent 가 넘겨받은 동의를 재사용한다.)
+    let consent: PiAuthResult | null = null
+    if (!isSignedIn) {
+      const signedIn = await signIn()
+      if (!signedIn.ok) {
+        setIsProcessing(false)
+        setErrorKey(pinetShell ? 'payment.pinetBlocked' : 'payment.authRequired')
+        setErrorDetail(signedIn.error ? `LOGIN · ${signedIn.error}` : 'LOGIN · cancelled')
+        return
+      }
+      consent = signedIn.auth
+    }
+
     const result = await payWithPi({
       productId: mode === 'points' ? CUSTOM_POINTS_PRODUCT_ID : DONATION_PRODUCT_ID,
       amountPi: amount,
       nickname: user?.nickname,
+      auth: consent,
     })
 
     setIsProcessing(false)
@@ -136,7 +149,7 @@ export function PiPaymentModal({
     setErrorKey(piPaymentErrorKey(result.code))
     setErrorDetail(piPaymentDiagnostic(result))
     console.warn('[pi-payment] failed', result.code, result.detail ?? '')
-  }, [getFinalAmount, isProcessing, isSignedIn, mode, onPayment, user?.nickname])
+  }, [getFinalAmount, isProcessing, isSignedIn, mode, onPayment, pinetShell, signIn, user?.nickname])
 
   const handleClose = useCallback(() => {
     if (isProcessing) return
@@ -255,11 +268,13 @@ export function PiPaymentModal({
               <p className="text-xs text-amber-800 leading-relaxed">{t('payment.pinetBlocked')}</p>
             </div>
           ) : (
-            <div className="mb-4 p-3 bg-blue-50 rounded-xl border border-blue-200 flex items-center justify-between gap-3">
+            <div className="mb-4 p-3 bg-blue-50 rounded-xl border border-blue-200">
               <p className="text-xs text-blue-700 leading-relaxed">
-                {t('payment.authRequired')}
+                {t('payment.loginThenPay')}
               </p>
-              <PiSignInButton />
+              <div className="mt-2 flex justify-end">
+                <PiSignInButton />
+              </div>
             </div>
           )
         )}

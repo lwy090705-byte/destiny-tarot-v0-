@@ -29,6 +29,7 @@ import {
   ensurePiInitialized,
   getIncompletePaymentCount,
   isPiNetShellPage,
+  rememberPiConsent,
   settlePendingIncompletePayments,
 } from '@/lib/pi-client'
 import { createPiStepTrace, type PiStepTrace } from '@/lib/pi-step-trace'
@@ -457,6 +458,15 @@ export type StartPiPaymentParams = {
   amountPi?: number
   /** App nickname — linked to the Pi uid before paying so the server can deliver. */
   nickname?: string
+  /**
+   * 방금 이 클릭 안에서 끝난 Pi 인증 결과(`signIn()` 의 `auth`).
+   *
+   * `결제하기` 한 번으로 로그인 → 결제가 이어지게 만들면서 `Pi.authenticate`를
+   * 두 번 열지 않기 위한 값이다. 넘어오면 그 동의를 이 모듈의 `lib/pi-client`
+   * 사본에 기억시켜 `preparePaymentSession` 이 인증을 다시 열지 않고 곧바로
+   * 서버 세션 동기화 → `Pi.createPayment`로 간다.
+   */
+  auth?: PiAuthResult | null
 }
 
 export function resolvePaymentAmount(
@@ -510,6 +520,14 @@ export async function payWithPi(params: StartPiPaymentParams): Promise<PiPayment
     }
   }
   trace.mark('pi-browser')
+
+  // 같은 클릭 안에서 이미 끝난 인증이 있으면 그 동의를 그대로 쓴다 — 이게 없으면
+  // 방금 로그인한 사용자에게 인증 창이 한 번 더 뜨거나(사본이 달라 동의를 모름)
+  // 브릿지가 꼬인다. `Pi.authenticate`는 결제 전체에서 **이 한 번** 뿐이다.
+  if (params.auth?.accessToken) {
+    rememberPiConsent(params.auth)
+    trace.mark('consent-reused')
+  }
 
   // Ensure the Pi SDK itself can start a payment here (payments scope consent,
   // not a PiNet page), then link the Pi uid to the profile so the server can

@@ -31,11 +31,26 @@ export type PiAuthStatus =
   | 'unauthenticated'
   | 'error'
 
+export type PiSignInResult = {
+  ok: boolean
+  /** 실패 이유(사용자에게 보여 줄 원문) — 성공하면 null. */
+  error: string | null
+  /**
+   * 이 문서에서 방금 받은 SDK 인증 결과(`Pi.authenticate` 1회).
+   *
+   * 결제(`payWithPi`)가 **같은 동의를 그대로 재사용**하도록 넘겨 준다 — `결제하기`를
+   * 누르면 이 결과로 로그인하고 곧바로 결제창까지 이어지는데, 이 값을 넘기지 않으면
+   * 결제 쪽(다른 청크의 `lib/pi-client` 사본)이 동의를 모른 채 `Pi.authenticate`를
+   * 한 번 더 열어 인증 창이 두 번 뜨거나 브릿지가 꼬인다.
+   */
+  auth: PiAuthResult | null
+}
+
 type PiAuthContextValue = {
   piUser: PiAuthUser | null
   status: PiAuthStatus
   error: string | null
-  signIn: () => Promise<void>
+  signIn: () => Promise<PiSignInResult>
   signOut: () => Promise<void>
 }
 
@@ -196,6 +211,8 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null)
   const bootRanRef = useRef(false)
   const signInInFlightRef = useRef(false)
+  /** 진행 중인 로그인 한 번 — 두 번째 호출자는 이 약속의 결과를 그대로 받는다. */
+  const signInRunRef = useRef<Promise<PiSignInResult> | null>(null)
   const piUserRef = useRef<PiAuthUser | null>(null)
   /** Identifies the newest sign-in attempt; older results are ignored. */
   const signInTokenRef = useRef(0)
@@ -206,18 +223,21 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   // 사용자가 직접 누른 로그인만 여기로 온다(부팅 자동 로그인 없음).
-  const runSignIn = useCallback(
-    async () => {
-      if (signInInFlightRef.current) {
-        logDevRequest({
-          url: '/api/pi/auth',
-          source: 'pi-auth.signIn.blocked-inflight',
-          method: 'POST',
-          inFlight: true,
-        })
-        return
-      }
+  // `결제하기`도 여기로 온다 — 그 클릭 안에서 로그인 → 결제로 이어진다.
+  const runSignIn = useCallback((): Promise<PiSignInResult> => {
+    // 이미 열려 있는 로그인이 있으면 새로 열지 않고 그 한 번의 결과를 그대로 받는다.
+    const joined = signInRunRef.current
+    if (joined) {
+      logDevRequest({
+        url: '/api/pi/auth',
+        source: 'pi-auth.signIn.join-inflight',
+        method: 'POST',
+        inFlight: true,
+      })
+      return joined
+    }
 
+    const attempt = (async (): Promise<PiSignInResult> => {
       const token = signInTokenRef.current + 1
       signInTokenRef.current = token
       signInInFlightRef.current = true
@@ -232,13 +252,17 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
           authenticateWithPi(),
           SIGN_IN_STEP_MS
         )
-        if (signInTokenRef.current !== token) return
+        if (signInTokenRef.current !== token) {
+          return { ok: false, error: null, auth: null }
+        }
         if (!auth.accessToken?.trim()) {
           throw new Error('Pi access token missing')
         }
         rememberPiConsent(auth)
         const verified = await verifyAccessTokenOnServer(auth.accessToken)
-        if (signInTokenRef.current !== token) return
+        if (signInTokenRef.current !== token) {
+          return { ok: false, error: null, auth: null }
+        }
         applyPiUser(verified)
         setStatus('authenticated')
         void flushIncompletePayments()
@@ -251,8 +275,9 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
           // Await so Authorization header from sessionToken is already stored
           await linkPiToAppNickname(nick)
         }
+        // 이 인증 결과를 결제가 그대로 재사용한다(아래 `PiSignInResult.auth`).
+        return { ok: true, error: null, auth }
       } catch (err) {
-        if (signInTokenRef.current !== token) return
         // 응답 없이 끝난 시도가 다음 로그인·결제를 막지 않게 슬롯을 비운다.
         abandonPiAuth()
         const raw = err instanceof Error ? err.message : ''
@@ -260,22 +285,29 @@ export function PiAuthProvider({ children }: { children: ReactNode }) {
           raw === 'Request timed out'
             ? `Pi 인증 응답이 없습니다 (${SIGN_IN_STEP_MS / 1000}초) — Pi Browser에서 다시 시도해 주세요.`
             : raw || 'Pi authentication failed'
+        if (signInTokenRef.current !== token) {
+          return { ok: false, error: null, auth: null }
+        }
         setError(message)
         applyPiUser(null)
         setStatus('unauthenticated')
         memorySessionCache = { user: null, checkedAt: Date.now() }
+        return { ok: false, error: message, auth: null }
       } finally {
         if (signInTokenRef.current === token) {
           signInInFlightRef.current = false
         }
       }
-    },
-    [applyPiUser]
-  )
+    })()
 
-  const signIn = useCallback(async () => {
-    await runSignIn()
-  }, [runSignIn])
+    signInRunRef.current = attempt
+    void attempt.finally(() => {
+      if (signInRunRef.current === attempt) signInRunRef.current = null
+    })
+    return attempt
+  }, [applyPiUser])
+
+  const signIn = useCallback(async (): Promise<PiSignInResult> => runSignIn(), [runSignIn])
 
   const signOut = useCallback(async () => {
     // Invalidate anything still waiting for the Pi bridge before signing out.
