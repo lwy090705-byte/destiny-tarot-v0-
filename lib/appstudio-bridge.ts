@@ -18,6 +18,8 @@
  *    복귀 신호로 본다(v17). 여기서는 예전 버전 앱과의 호환을 위해 `p`·`paid`도 함께 보낸다.
  */
 
+import { isMainSiteTopLevel } from '@/lib/pi-client'
+
 /** 8위 App Studio 앱(PiNet) 주소. */
 export const APPSTUDIO_APP_URL = 'https://destinytarot7161.pinet.com/'
 
@@ -93,31 +95,12 @@ export type AppStudioReturnOptions = {
   paid?: boolean
 }
 
-/**
- * 지금 화면이 **본진 그 자체(최상위 창)** 인가 — 8위 셸 iframe 안이 아닌 곳.
- *
- * 2026-12-17: 결제는 언제나 본진 최상위 창에서 끝난다(셸에서 넘어온 흐름도
- * `escapePiNetShellToMainSite()` 가 최상위를 본진으로 옮긴다). 그 자리에서 앱 주소로
- * 되돌리면 'Download Pi Browser' 바 + 양옆 하얀 공백 + 검은 화면의 8위 셸이 다시 열린다.
- */
-function isMainSiteTopLevel(): boolean {
-  if (typeof window === 'undefined') return false
-  try {
-    if (window.top !== window) return false
-  } catch {
-    return false
-  }
-  const host = (window.location.hostname || '').toLowerCase()
-  if (!host) return false
-  if (/(^|\.)pinet\.com$/i.test(host)) return false
-  if (/(^|\.)minepi\.com$/i.test(host)) return false
-  return true
-}
-
 /** 앱으로 돌아갈 주소. 셸 앱이나 본진 최상위 창에서는 본진 홈(=`/`)이다. */
 export function appStudioReturnUrl(options: AppStudioReturnOptions = {}): string {
   // 셸 앱(v21): 본진이 곧 앱이므로 앱 주소로 되돌리지 않는다(같은 화면을 두 번 여는 일 방지).
-  // 본진 최상위: 결제를 마친 자리다 — 앱 주소로 보내면 깨진 셸이 다시 열리므로 홈으로 보낸다.
+  // 본진 최상위(2026-12-17): 결제는 언제나 이 자리에서 끝난다(셸에서 넘어온 흐름도
+  // `escapePiNetShellToMainSite()` 가 최상위를 본진으로 옮긴다). 여기서 앱 주소로 되돌리면
+  // 'Download Pi Browser' 바 + 양옆 하얀 공백 + 검은 화면의 8위 셸이 다시 열린다 → 홈으로.
   if (isShellEntry() || isMainSiteTopLevel()) return '/'
 
 
