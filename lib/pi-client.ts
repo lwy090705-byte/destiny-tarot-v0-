@@ -52,7 +52,7 @@ export function loadPiSdk(): Promise<void> {
     return sdkLoadPromise
   }
 
-  sdkLoadPromise = new Promise((resolve, reject) => {
+  const attempt = new Promise<void>((resolve, reject) => {
     const existing = document.querySelector<HTMLScriptElement>(
       `script[src="${PI_SDK_URL}"]`
     )
@@ -75,7 +75,14 @@ export function loadPiSdk(): Promise<void> {
     document.head.appendChild(script)
   })
 
-  return sdkLoadPromise
+  sdkLoadPromise = attempt
+  // 로드 실패(느린 회선·일시 오류)를 문서 전체에 고정하지 않는다 — 다음 버튼
+  // 누름에서 다시 받아 볼 수 있어야 한다.
+  attempt.catch(() => {
+    if (sdkLoadPromise === attempt) sdkLoadPromise = null
+  })
+
+  return attempt
 }
 
 /**
@@ -84,8 +91,12 @@ export function loadPiSdk(): Promise<void> {
  * settles and every later auth/payment call waits on it forever — which is how
  * the header button used to sit on "로그인 중…". Fail after this long instead,
  * and let the next call start a fresh init.
+ *
+ * `햄찌팡!`은 `Pi.init`을 기다리지 않고 바로 `Pi.authenticate`로 넘어가는데,
+ * 우리는 init 실패를 결제 실패 사유로 보여 주기 위해 기다린다. 대신 느린 단말의
+ * 첫 초기화를 버리지 않도록 20초까지 기다린다(예전 6초는 너무 짧았다).
  */
-const PI_INIT_TIMEOUT_MS = 6_000
+const PI_INIT_TIMEOUT_MS = 20_000
 
 export async function ensurePiInitialized(): Promise<PiSDK> {
   await loadPiSdk()
@@ -303,16 +314,17 @@ function onIncompletePaymentFound(payment: PiIncompletePayment): void {
 }
 
 /**
- * Shared in-flight auth: the app boot (`PiAuthProvider`) and the checkout both
- * ask for a Pi session. Calling `Pi.authenticate` twice while the first request
- * is still open makes the SDK wait forever, so the second caller joins the
- * first instead of starting its own.
+ * Shared in-flight auth: the sign-in button (`PiAuthProvider.signIn`) and the
+ * checkout both ask for a Pi session. Calling `Pi.authenticate` twice while the
+ * first request is still open makes the SDK wait forever, so the second caller
+ * joins the first instead of starting its own.
  *
  * 2026-12-16 (8위 앱 실측): 부팅이 시작한 `Pi.authenticate`가 Pi Browser 브릿지
  * 무응답으로 뻗으면 이 슬롯이 그 Promise를 영구히 붙잡아, 결제 버튼을 눌러도
  * 새 인증을 시작하지 못하고 15초 뒤 `PI_AUTH_FAILED · Pi sign-in timed out`로
- * 끝났다. 그래서 (a) 이 시간이 지난 시도는 버리고 새 시도를 시작하며,
- * (b) 뒤늦게 합류하는 호출자(결제 동의)는 `withPendingPiAuth()`로 짧게만 기다린다.
+ * 끝났다. 그래서 (a) 부팅에서는 인증을 아예 시작하지 않고(`lib/pi-auth-context.tsx`
+ * boot effect), (b) 이 시간이 지난 시도는 버리고 새 시도를 시작하며,
+ * (c) 뒤늦게 합류하는 호출자(결제 동의)는 `withPendingPiAuth()`로 짧게만 기다린다.
  */
 let authInFlight: Promise<PiAuthResult> | null = null
 /** `authInFlight`가 시작된 시각 (뻗은 시도를 구분하기 위해). */
@@ -323,15 +335,14 @@ const AUTH_INFLIGHT_STALE_MS = 6_000
 export type AuthenticateWithPiOptions = {
   /**
    * Start a new attempt even while an earlier one is still waiting for the Pi
-   * bridge. Only for a retry the app has already given up on (the boot attempt
-   * that never answered): calling `Pi.authenticate` twice while the first is
-   * still open makes the SDK wait forever.
+   * bridge. Only for a retry the app has already given up on (an attempt that
+   * never answered): calling `Pi.authenticate` twice while the first is still
+   * open makes the SDK wait forever.
    */
   fresh?: boolean
   /**
    * 사용자가 Pi 버튼을 누른 흐름인가. iframe(8위 셸) 안이면 그 제스처로 최상위 창을
-   * 본진으로 넘긴다. 부팅 자동 로그인(`auto`)은 넘기지 않는다 — 화면을 열자마자
-   * 저절로 다른 주소로 이동하면 안 되기 때문이다.
+   * 본진으로 넘긴다. 부팅에서는 인증을 부르지 않으므로 지금은 항상 사용자의 클릭이다.
    */
   escape?: boolean
 }
@@ -411,7 +422,7 @@ const AUTH_JOIN_MS = 5_000
 const AUTH_JOIN_TIMEOUT = 'pi-auth-join-timeout'
 
 /**
- * 다른 곳(부팅 자동 로그인 등)이 이미 시작해 둔 인증 시도가 아직 살아 있는가.
+ * 다른 곳(예: 방금 누른 `π 로그인`)이 이미 시작해 둔 인증 시도가 아직 살아 있는가.
  * 살아 있으면 `Pi.authenticate`를 또 열지 말고 그 결과를 기다려야 한다.
  */
 function hasFreshAuthInFlight(): boolean {
@@ -455,7 +466,7 @@ export async function ensurePiPaymentsConsent(): Promise<PiConsentOutcome> {
   }
 
   try {
-    // 부팅이 시작한 인증이 브릿지 무응답으로 뻗어 있어도 결제가 여기서 멈추지 않게,
+    // 떠 있는 인증(방금 누른 `π 로그인` 등)이 브릿지 무응답으로 뻗어 있어도 결제가 여기서 멈추지 않게,
     // 오래된 시도는 버리고 새 인증으로 넘어간다(`withPendingPiAuth`).
     const auth = await withPendingPiAuth()
     const accessToken = auth?.accessToken?.trim() ?? ''

@@ -81,8 +81,16 @@ const FATAL_APPROVAL_CODES = new Set([
 
 /** How long one server call may take before we stop waiting for it. */
 const SERVER_STEP_MS = 10_000
-/** Pi.authenticate may wait for the Pi Browser consent sheet. */
-const AUTH_STEP_MS = 15_000
+/**
+ * How long `Pi.authenticate` may wait for the Pi Browser consent sheet / bridge.
+ *
+ * 15초는 너무 짧았다 — Pi Browser가 인증 창을 띄우고 응답을 돌려주기까지 그보다
+ * 오래 걸리는 단말이 있어 `PI_AUTH_FAILED · Pi sign-in timed out`로 끝났다.
+ * `햄찌팡!`(`repos/Hamjjipang/lib/pi-sdk.ts`)은 인증에 120초를 두고 기다린다.
+ * (부팅에서는 이제 인증을 아예 시작하지 않으므로, 이 시간은 사용자가 결제 버튼을
+ *  누른 그 제스처 안에서만 흐른다.)
+ */
+const AUTH_STEP_MS = 45_000
 /** Whole checkout, from tap to outcome. */
 const TOTAL_MS = 120_000
 /** How long the wallet may take to open before we call it unresponsive. */

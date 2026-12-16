@@ -9,8 +9,9 @@ import { useUser } from '@/lib/user-context'
  *
  * - Pi 계정이 확인되면 `π @username` (로그아웃 버튼).
  * - 아직 없으면 앱 닉네임을 함께 보여 준다 (`π Asssdff · 로그인`).
- * - `loading`은 부팅 5초까지만 유지되므로(pi-auth-context의 BOOT_AUTH_TIMEOUT_MS)
- *   Pi Browser 인증 응답이 없어도 버튼이 영구히 잠기지 않고 바로 다시 누를 수 있다.
+ * - `loading`은 부팅 세션 복원 중에만 잠깐이고(pi-auth-context의
+ *   BOOT_SESSION_TIMEOUT_MS = 5초), 부팅에서 `Pi.authenticate`는 부르지 않는다.
+ *   Pi 인증 창은 이 버튼을 누른 제스처 안에서만 열린다.
  */
 export function PiSignInButton() {
   const { t } = useLanguage()
