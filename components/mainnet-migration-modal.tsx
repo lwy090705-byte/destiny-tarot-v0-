@@ -22,6 +22,20 @@ const HERO_IMAGE_SRC = '/images/mainnet-wizard-bg.jpg'
 const KO_ASPECT_RATIO = 1000 / 1164
 
 /**
+ * 한국어 완성본 v7 그림 안의 **해커톤 즐겨찾기(크림색) 배너** 영역(%%, 1162×1353 기준 실측).
+ *
+ * 그 자리에만 `pointer-events-none` 반짝임 오버레이를 얹는다 — 그림이 바뀌어도
+ * 좌표는 그림 비율이라 어떤 화면 폭에서도 배너 위에 정확히 겹친다.
+ */
+const KO_BANNER_OVERLAY = {
+  left: '24.96%',
+  top: '57.50%',
+  width: '62.48%',
+  height: '15.52%',
+  borderRadius: 'clamp(5px, 2.1vw, 9px)',
+} as const
+
+/**
  * 한국어 완성본 이미지 위의 **투명 버튼 좌표(%)**.
  *
  * 좌표는 그림에서 실제로 그려진 버튼 영역을 픽셀로 재서 백분율로 옮긴 값이다
@@ -170,6 +184,24 @@ export function MainnetMigrationModal() {
             className="rounded-2xl object-contain shadow-[0_0_50px_rgba(251,191,36,0.35)]"
             onError={() => setImageFailed(true)}
           />
+          {/*
+            해커톤 즐겨찾기 배너 위의 반짝임 — 강한 황금 네온 테두리 맥박,
+            진한 금빛 + 백색 코어 이중 대각선 빛줄기, 모서리 별빛(✦).
+            `pointer-events-none` 이라 아래 투명 버튼 클릭을 가로막지 않는다.
+          */}
+          <div
+            aria-hidden="true"
+            data-testid="mainnet-migration-banner-glow"
+            className="mm-banner-frame pointer-events-none absolute overflow-hidden"
+            style={KO_BANNER_OVERLAY}
+          >
+            <span className="mm-banner-sheen mm-banner-sheen-a" />
+            <span className="mm-banner-sheen mm-banner-sheen-b" />
+            <span className="mm-spark mm-spark-1">✦</span>
+            <span className="mm-spark mm-spark-2">✦</span>
+            <span className="mm-spark mm-spark-3">✦</span>
+            <span className="mm-spark mm-spark-4">✦</span>
+          </div>
           {/* 보이는 그림과 똑같은 자리에 놓이는 투명 버튼 3개 */}
           <button
             type="button"
@@ -300,11 +332,7 @@ function MigrationCard({
         </p>
 
         <ul className="mt-3.5 space-y-2">
-          {[
-            { icon: '⭐', title: 'mm.b1t', sub: 'mm.b1s' },
-            { icon: '▶️', title: 'mm.b2t', sub: 'mm.b2s' },
-            { icon: '🎁', title: 'mm.b3t', sub: 'mm.b3s' },
-          ].map((row) => (
+          {[{ icon: '▶️', title: 'mm.b2t', sub: 'mm.b2s' }].map((row) => (
             <li
               key={row.title}
               className="flex items-start gap-2.5 rounded-xl border border-amber-300/25 bg-white/[0.045] px-2.5 py-2"
@@ -323,6 +351,28 @@ function MigrationCard({
             </li>
           ))}
         </ul>
+
+        {/*
+          해커톤 즐겨찾기 안내 — 한국어 v7 그림의 크림색 배너와 같은 모양·같은 반짝임.
+          (첫 줄 `+100P 보너스 지급` 안내 행은 그림과 같이 뺐고, 보너스는 아래 이동 버튼에 붙였다.)
+        */}
+        <div
+          data-testid="mainnet-migration-hack-banner"
+          className="mm-banner-frame relative mt-2.5 overflow-hidden rounded-xl bg-[linear-gradient(180deg,#fffdf3_0%,#fdf3d0_55%,#f7e4b0_100%)] px-2.5 py-2 text-center"
+        >
+          <span aria-hidden="true" className="mm-banner-sheen mm-banner-sheen-a" />
+          <span aria-hidden="true" className="mm-banner-sheen mm-banner-sheen-b" />
+          <span aria-hidden="true" className="mm-spark mm-spark-1">✦</span>
+          <span aria-hidden="true" className="mm-spark mm-spark-2">✦</span>
+          <span aria-hidden="true" className="mm-spark mm-spark-3">✦</span>
+          <span aria-hidden="true" className="mm-spark mm-spark-4">✦</span>
+          <span className="relative z-10 block text-[clamp(12px,3.4vw,14px)] font-extrabold leading-tight tracking-tight text-[#241505] break-words">
+            {t('mm.b3t')}
+          </span>
+          <span className="relative z-10 mt-0.5 block text-[clamp(12.5px,3.6vw,15px)] font-extrabold leading-tight tracking-tight text-[#b91c1c] break-words">
+            {t('mm.b3s')}
+          </span>
+        </div>
 
         <button
           type="button"

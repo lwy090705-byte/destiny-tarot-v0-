@@ -1308,3 +1308,140 @@
   }
 }
 
+
+/* ════════════════════════════════════════════════════════════════
+   8위 셸 메인넷 안내 팝업 — 해커톤 즐겨찾기 배너의 강한 황금 반짝임
+   · 강한 황금 네온 테두리 맥박(box-shadow + border-color)
+   · 진한 금빛 + 백색 코어 이중 대각선 빛줄기(sheen) 2겹
+   · 모서리 별빛 스파클(✦) 4개
+   모두 `pointer-events-none` 자식이라 아래 투명 버튼 클릭을 가로막지 않는다.
+   ════════════════════════════════════════════════════════════════ */
+@keyframes mmBannerPulse {
+  0%,
+  100% {
+    border-color: #ffc93c;
+    box-shadow: 0 0 10px rgba(255, 196, 60, 0.72), 0 0 24px rgba(255, 150, 0, 0.5),
+      inset 0 0 0 1.5px rgba(255, 255, 255, 0.45), inset 0 0 12px rgba(255, 205, 80, 0.35);
+  }
+  50% {
+    border-color: #fff3b0;
+    box-shadow: 0 0 20px rgba(255, 220, 100, 1), 0 0 46px rgba(255, 150, 0, 0.95),
+      0 0 80px rgba(255, 90, 0, 0.55), inset 0 0 0 2px rgba(255, 255, 255, 0.9),
+      inset 0 0 22px rgba(255, 195, 60, 0.6);
+  }
+}
+
+.mm-banner-frame {
+  border: 2px solid #ffc93c;
+  animation: mmBannerPulse 1.9s ease-in-out infinite;
+}
+
+@keyframes mmBannerSheen {
+  0% {
+    transform: translateX(-170%) skewX(-16deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.95;
+  }
+  55% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(260%) skewX(-16deg);
+    opacity: 0;
+  }
+}
+
+.mm-banner-sheen {
+  position: absolute;
+  top: -70%;
+  left: 0;
+  width: 54%;
+  height: 240%;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 170, 20, 0) 0%,
+    rgba(255, 150, 0, 0.55) 33%,
+    rgba(255, 205, 60, 0.92) 45%,
+    rgba(255, 255, 255, 1) 50%,
+    rgba(255, 205, 60, 0.92) 55%,
+    rgba(255, 150, 0, 0.55) 67%,
+    rgba(255, 170, 20, 0) 100%
+  );
+  filter: blur(0.3px);
+  animation: mmBannerSheen 3s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.mm-banner-sheen-b {
+  animation-delay: 1.5s;
+}
+
+@keyframes mmSparkTwinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: scale(0.5) rotate(-8deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.2) rotate(16deg);
+  }
+  70% {
+    opacity: 0.6;
+    transform: scale(0.86) rotate(4deg);
+  }
+}
+
+.mm-spark {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  line-height: 1;
+  font-size: clamp(10px, 3.6vw, 15px);
+  color: #ff8a00;
+  text-shadow: 0 0 3px #fff, 0 0 9px rgba(255, 209, 102, 0.95), 0 0 18px rgba(255, 140, 0, 0.95);
+  animation: mmSparkTwinkle 1.9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.mm-spark-1 {
+  left: 0;
+  top: -3px;
+  animation-delay: 0s;
+}
+
+.mm-spark-2 {
+  right: 0;
+  top: -3px;
+  animation-delay: 0.45s;
+}
+
+.mm-spark-3 {
+  left: 0;
+  bottom: -3px;
+  animation-delay: 0.9s;
+}
+
+.mm-spark-4 {
+  right: 0;
+  bottom: -3px;
+  animation-delay: 1.35s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-banner-frame,
+  .mm-banner-sheen,
+  .mm-spark {
+    animation: none !important;
+  }
+  .mm-banner-sheen {
+    opacity: 0;
+  }
+  .mm-spark {
+    opacity: 0.7;
+  }
+}
