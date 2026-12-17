@@ -125,7 +125,7 @@ export const trExtraMessages: Record<string, string> = {
   'pointsShop.youGet': 'Alacağınız puan',
   'pointsShop.payNow': '{amount} Pi öde',
 
-  'updatePopup.title': '🎉 v3.5 Büyük Güncelleme — Hassas Saju Motoru · Rüya Sözlüğü · Altın Çark · Test-Pi',
+  'updatePopup.title': '🎉 v3.5 Büyük Güncelleme — Hassas Saju Motoru · Rüya Sözlüğü · Altın Çark · Pi Ödemeleri',
   'updatePopup.featuresTitle': 'v3.5’te yeni neler var',
   'updatePopup.feature1':
     '① Hassas Saju motoru tamamen yenilendi — Ipchun, 24 güneş terimi, ay/güneş takvimi dönüşümü, On Tanrı ve büyük şans döngüleri; doğum haritanızdan çok daha zengin 12 dilli okumalar!',
@@ -134,11 +134,11 @@ export const trExtraMessages: Record<string, string> = {
   'updatePopup.feature3':
     '③ Altın bonus çarkı — lüks 8 dilimli çark, daha büyük ve daha keskin!',
   'updatePopup.feature4':
-    '④ Test-Pi ödemeleri açıldı — bahşiş, premium abonelik ve puan yükleme Test-Pi ile destekleniyor!',
+    '④ Pi ödemeleri açıldı — bahşiş, premium abonelik ve puan yükleme Mainnet’teki gerçek Pi coinleriyle ödeniyor!',
   'updatePopup.feature5':
     '⑤ Altı kategori artık tek bir dengeli 2×3 kart ızgarasını paylaşıyor ve kullanım rehberi v3.5 için yenilendi.',
   'updatePopup.pointsNotice':
-    'Ödeme notu: bahşiş, premium abonelik ve puan yükleme hemen Test-Pi ile ödenebilir. Puanlar ayrıca giriş, çark ve davetlerle ücretsiz kazanılır.',
+    'Ödeme notu: bahşiş, premium abonelik ve puan yükleme Pi Browser’da hemen Pi coinleriyle ödenebilir. Puanlar ayrıca giriş, çark ve davetlerle ücretsiz kazanılır.',
   'updatePopup.closing':
     'v3.5’te hassas Saju motorunu, 156 rüya yorumunu ve altın çarkı deneyin.',
   'updatePopup.thanks': 'Teşekkürler',
@@ -190,7 +190,7 @@ export const trExtraMessages: Record<string, string> = {
   'category.desc.mbti': 'Kişilik tipi analizi',
   'usageGuide.v35Title': 'Yeni v3.5 özellikleri nasıl kullanılır',
   'usageGuide.v35Body':
-    '• Saju: Ipchun, 24 güneş terimi, ay/güneş dönüşümü, On Tanrı ve büyük şans döngülerini yansıtan hassas motor, 12 dilde yorum.\n• Rüyalar: 156 rüya girişinin tamamı ücretsiz — anahtar kelime arama, tema filtresi ve günün rüya falı.\n• Bonus çarkı: profilinizdeki altın 8 dilimli çarkı günde 3 kez çevirip 10P–50P kazanın.\n• Test-Pi ödemeleri: bahşiş, premium abonelik ve puan yükleme Test-Pi ile ödenebilir.',
+    '• Saju: Ipchun, 24 güneş terimi, ay/güneş dönüşümü, On Tanrı ve büyük şans döngülerini yansıtan hassas motor, 12 dilde yorum.\n• Rüyalar: 156 rüya girişinin tamamı ücretsiz — anahtar kelime arama, tema filtresi ve günün rüya falı.\n• Bonus çarkı: profilinizdeki altın 8 dilimli çarkı günde 3 kez çevirip 10P–50P kazanın.\n• Pi ödemeleri: bahşiş, premium abonelik ve puan yükleme Pi Browser’da Pi coinleriyle ödenebilir.',
 
   'category.lotto': 'Haftanın şanslı numaraları',
   'category.desc.lotto': 'Bugünün enerjisinden şanslı numaralar',

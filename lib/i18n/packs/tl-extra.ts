@@ -128,7 +128,7 @@ export const tlExtraMessages: Record<string, string> = {
   'pointsShop.payNow': 'Magbayad ng {amount} Pi',
 
   // ── modal-overlay ────────────────────────────────────────────────
-  'updatePopup.title': '🎉 Malaking update v3.5 — Precision Saju Engine · Dream Dictionary · Golden Roulette · Test-Pi',
+  'updatePopup.title': '🎉 Malaking update v3.5 — Precision Saju Engine · Dream Dictionary · Golden Roulette · Pi Payments',
   'updatePopup.featuresTitle': 'Ano ang bago sa v3.5',
   'updatePopup.feature1':
     '① Ganap na naayos ang Precision Saju engine — Ipchun, 24 solar terms, lunar/solar conversion, Ten Gods at major luck cycles, kasama ang mas mayamang 12-wikang pagbasa mula sa birth chart mo!',
@@ -137,11 +137,11 @@ export const tlExtraMessages: Record<string, string> = {
   'updatePopup.feature3':
     '③ Golden bonus roulette — marangyang 8-slot na gulong, mas malaki at mas matalas!',
   'updatePopup.feature4':
-    '④ Bukas na ang Test-Pi payments — donasyon, premium subscription at point top-up, lahat sinusuportahan ng Test-Pi!',
+    '④ Bukas na ang Pi payments — donasyon, premium subscription at point top-up, lahat bayad sa totoong Pi coins sa Mainnet!',
   'updatePopup.feature5':
     '⑤ Ang anim na kategorya ay may isang balanseng 2×3 card grid, at na-refresh ang gabay sa paggamit para sa v3.5.',
   'updatePopup.pointsNotice':
-    'Paalala sa bayad: ang donasyon, premium subscription at point top-up ay mababayaran agad gamit ang Test-Pi. Nakukuha rin ang points nang libre sa check-in, roulette at referrals.',
+    'Paalala sa bayad: ang donasyon, premium subscription at point top-up ay mababayaran agad gamit ang Pi coins sa Pi Browser. Nakukuha rin ang points nang libre sa check-in, roulette at referrals.',
   'updatePopup.closing':
     'Subukan sa v3.5 ang precision Saju engine, 156 dream readings at ang golden roulette.',
   'updatePopup.thanks': 'Salamat',
@@ -195,7 +195,7 @@ export const tlExtraMessages: Record<string, string> = {
   'category.desc.mbti': 'Pagsusuri ng uri ng personalidad',
   'usageGuide.v35Title': 'Paano gamitin ang mga bagong feature ng v3.5',
   'usageGuide.v35Body':
-    '• Saju: precision engine na sumasalamin sa Ipchun, 24 solar terms, lunar/solar conversion, Ten Gods at major luck cycles, may pagbasa sa 12 wika.\n• Panaginip: libre ang lahat ng 156 entry — keyword search, theme filter at swerteng pangarap ngayong araw.\n• Bonus roulette: paikutin hanggang 3 beses kada araw ang golden 8-slot wheel sa profile para sa 10P–50P.\n• Test-Pi payments: donasyon, premium subscription at point top-up, lahat mababayaran gamit ang Test-Pi.',
+    '• Saju: precision engine na sumasalamin sa Ipchun, 24 solar terms, lunar/solar conversion, Ten Gods at major luck cycles, may pagbasa sa 12 wika.\n• Panaginip: libre ang lahat ng 156 entry — keyword search, theme filter at swerteng pangarap ngayong araw.\n• Bonus roulette: paikutin hanggang 3 beses kada araw ang golden 8-slot wheel sa profile para sa 10P–50P.\n• Pi payments: ang donasyon, premium subscription at point top-up ay mababayaran gamit ang Pi coins sa Pi Browser.',
 
   // ── lucky-i18n ───────────────────────────────────────────────────
   'category.lotto': 'Mapalad na numero ngayong linggo',
