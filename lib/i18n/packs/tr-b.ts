@@ -236,7 +236,7 @@ export const trPackB: Record<string, string> = {
   'terms.bodySection6':
     '• Bu koşulları bildirimde bulunarak değiştirebiliriz.\n• Güncellenen koşullar sitede yayımlanır ve yayım tarihinden itibaren geçerli olur.\n• Değişiklikleri kabul etmiyorsanız hizmeti kullanmayı bırakabilirsiniz.',
   'terms.bodySection7':
-    'Uygulama içi para birimleri\n• Bu hizmet yalnızca Pi ve puan (P) ile çalışır.\n• Pi, gerçek ödemeyle yüklenebilen premium para birimidir.\n• Puanlar giriş, etkinlik, çark vb. ile ücretsiz kazanılır.\n• Uygulamada başka bir para birimi veya kripto kullanılmaz.\n\nPuan kazanma\n• Günlük giriş: 20P\n• Reklam izleme: 10P\n• Arkadaş daveti: 30P\n• Bonus çarkı (günde 1): 10P–50P\n\nPi/puan kullanım yerleri\n• Premium fal analizleri\n• Özel tarot yorumları\n• Derin uyum raporları\n\nGeçerlilik\n• Puanlar kazanıldıktan 1 yıl sonra geçersiz olur.\n• Pi, yüklemeden 5 yıl sonra geçersiz olur.\n• Hesap silindiğinde bakiyeler kaybolur ve geri getirilemez.\n• Hileyle elde edilen bakiyeler iptal edilebilir.',
+    'Uygulama içi para birimleri\n• Bu hizmet yalnızca Pi ve puan (P) ile çalışır.\n• Pi, gerçek ödemeyle yüklenebilen premium para birimidir.\n• Puanlar giriş, etkinlik, çark vb. ile ücretsiz kazanılır.\n• Uygulamada başka bir para birimi veya kripto kullanılmaz.\n\nPuan kazanma\n• Günlük giriş: 20P\n• Reklam izleme: 10P\n• Arkadaş daveti: 30P\n• Bonus çarkı (günde 3): 10P–50P\n\nPi/puan kullanım yerleri\n• Premium fal analizleri\n• Özel tarot yorumları\n• Derin uyum raporları\n\nGeçerlilik\n• Puanlar kazanıldıktan 1 yıl sonra geçersiz olur.\n• Pi, yüklemeden 5 yıl sonra geçersiz olur.\n• Hesap silindiğinde bakiyeler kaybolur ve geri getirilemez.\n• Hileyle elde edilen bakiyeler iptal edilebilir.',
   'terms.bodySection8':
     'Reklam ilkeleri\n• Reklamlar kullanıcı deneyimini bozmadan gösterilir.\n• Reklamlar yürürlükteki yasalara uyar; yanıltıcı reklamlara izin verilmez.\n\nYasak reklamlar ve ortaklar\n• Yasa dışı kumar: çevrimiçi kumarhane, yasa dışı bahis, şans oyunları vb.\n• Yasa dışı finans: yasa dışı kredi, piramit sistem, dolandırıcılık vb.\n• Yetişkin/müstehcen içerik\n• Yasa dışı ilaçlar veya onaysız tıbbi ürünler\n• Dolandırıcılık/oltalama\n• Nefret veya ayrımcılık\n\nİş birlikleri\n• Sağlıklı reklam veya iş birliği için lwy090705@gmail.com adresine yazın.\n• Yasak kategorilerdeki teklifler incelenmeden reddedilir.',
   'privacy.bodySection1Extra':
@@ -258,11 +258,11 @@ export const trPackB: Record<string, string> = {
   'privacy.emailContact': 'E-posta: lwy090705@gmail.com',
   'userProfile.checkInBonusHeading': 'Giriş ve bonus',
   'userProfile.checkInBonusSub': 'Her gün puan kazanın',
-  'userProfile.bonusWatchAdLine': 'Günde bir kez bonus alabilirsiniz.',
+  'userProfile.bonusWatchAdLine': 'Reklam izleyin ve günde 3 kez bonus alın.',
   'userProfile.bonusDailyHint': 'Puanınızı artırmak için bonusunuzu alın.',
   'userProfile.dailyRewardWithMax': 'Günlük ödül ({current}/{max})',
-  'userProfile.dailyRewardCompleteToday': 'Bugün tamamlandı (1/1)',
-  'userProfile.bonusAllClaimedToday': 'Bugünün bonusunu zaten aldınız.',
+  'userProfile.dailyRewardCompleteToday': 'Bugün tamamlandı (3/3)',
+  'userProfile.bonusAllClaimedToday': 'Bugünün 3 bonusunu da aldınız.',
   'userProfile.pickDrawTitle': 'Şanslı çekiliş',
   'userProfile.pickDrawSubtitle': 'Beş hediye kutusundan birini seçin!',
   'common.congrats': 'Tebrikler!',

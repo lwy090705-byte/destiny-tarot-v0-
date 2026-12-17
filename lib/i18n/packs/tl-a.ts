@@ -255,7 +255,7 @@ export const tlPackA: Record<string, string> = {
   'userProfile.watchAd': 'Manood ng ad',
   'userProfile.watchAdReward': '+10P',
   'userProfile.bonus': '🎁 Kumuha ng bonus',
-  'userProfile.onceDaily': 'Isang beses kada araw',
+  'userProfile.onceDaily': '3 beses kada araw',
   'userProfile.availableTomorrow': 'Bukas na ulit',
   'userProfile.achievements': 'Mga tagumpay',
   'userProfile.levelSystem': 'Sistema ng antas',

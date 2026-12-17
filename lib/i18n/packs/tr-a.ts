@@ -255,7 +255,7 @@ export const trPackA: Record<string, string> = {
   'userProfile.watchAd': 'Reklam izle',
   'userProfile.watchAdReward': '+10P',
   'userProfile.bonus': '🎁 Bonus al',
-  'userProfile.onceDaily': 'Günde bir kez',
+  'userProfile.onceDaily': 'Günde 3 kez',
   'userProfile.availableTomorrow': 'Yarın tekrar kullanılabilir',
   'userProfile.achievements': 'Başarılar',
   'userProfile.levelSystem': 'Seviye sistemi',

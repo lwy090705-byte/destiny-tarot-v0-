@@ -13,7 +13,7 @@ export const esPackC: Record<string, string> = {
   'userProfile.watchAd': 'Ver anuncio',
   'userProfile.watchAdReward': '+10P',
   'userProfile.bonus': '🎁 Bonus',
-  'userProfile.onceDaily': '1 vez al día',
+  'userProfile.onceDaily': '3 veces al día',
   'userProfile.availableTomorrow': 'Disponible mañana',
   'userProfile.achievements': 'Logros',
   'userProfile.levelSystem': 'Niveles',

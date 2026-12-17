@@ -13,7 +13,7 @@ export const jaPackC: Record<string, string> = {
   'userProfile.watchAd': '広告を見る',
   'userProfile.watchAdReward': '+10P',
   'userProfile.bonus': '🎁 ボーナスを受け取る',
-  'userProfile.onceDaily': '1日1回',
+  'userProfile.onceDaily': '1日3回',
   'userProfile.availableTomorrow': '明日から可能',
   'userProfile.achievements': '実績',
   'userProfile.levelSystem': 'レベル',

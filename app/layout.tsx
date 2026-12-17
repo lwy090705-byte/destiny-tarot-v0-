@@ -10,6 +10,8 @@ import { UserProvider } from '@/lib/user-context'
 import { PremiumProvider } from '@/lib/premium-context'
 import { VisitLogTracker } from '@/components/visit-log-tracker'
 import { PinetShellMarker } from '@/components/pinet-shell-marker'
+import { AdsenseGuard } from '@/components/adsense-guard'
+import { ADSENSE_HEAD_LOADER } from '@/lib/adsense-policy'
 import { MainnetMigrationModal } from '@/components/mainnet-migration-modal'
 import { MainnetBonusClaimer } from '@/components/mainnet-bonus-claimer'
 import { PiAuthProvider } from '@/lib/pi-auth-context'
@@ -76,16 +78,18 @@ export default function RootLayout({
     <html lang="ko" suppressHydrationWarning className="bg-[#1e0a3c]">
       <head>
         {/*
-         * AdSense is injected here and ONLY here. The build-time injector
-         * (scripts/inject-adsense-head.mjs) was removed so the tag is never
-         * duplicated in served HTML. Keep this the single source of truth.
+         * 애드센스는 **일반 웹에서만** 붙는다(Pi Browser·*.pinet.com·Pi 프레임에서는 0건).
+         *
+         * 예전처럼 정적 `<script src=".../adsbygoogle.js">` 를 두면 Pi Browser 로 열어도
+         * 그 요청이 나가 Pi Developer Ad Network 의 "sole usage on Pi Browser" 조건에 걸린다.
+         * 그래서 문서 파싱 중(본문 이전)에 UA·호스트·프레임을 보고 그 자리에서 붙이거나 막는
+         * 인라인 로더를 쓴다 — 판정·주입 규칙은 `lib/adsense-policy.ts` 한 곳에 있다.
+         * (Googlebot·Mediapartners-Google 등 일반 크롤러는 Pi 가 아니므로 기존과 같이 로드된다.)
          */}
         <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3800755907918334"
-          crossOrigin="anonymous"
+          dangerouslySetInnerHTML={{ __html: ADSENSE_HEAD_LOADER }}
           suppressHydrationWarning
-        ></script>
+        />
         {/* Pi SDK — Pi Browser 에서만, 문서 파싱 단계에서 바로 받는다. */}
         <script
           dangerouslySetInnerHTML={{ __html: PI_SDK_EARLY_LOADER }}
@@ -99,6 +103,8 @@ export default function RootLayout({
             <PremiumProvider>
             <VisitLogTracker />
             <PinetShellMarker />
+            {/* 애드센스 1차 판정(파스 로더)을 마운트 뒤 Pi 상태로 한 번 더 확인한다. */}
+            <AdsenseGuard />
             <PointsProvider>
               <AnnouncementProvider>
                 <IntroGate>

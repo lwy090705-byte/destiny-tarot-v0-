@@ -38,6 +38,7 @@ import {
   incrementAdRewardWatch,
   loadAdRewardState,
 } from "@/lib/ad-reward-storage"
+import { showPiRewardedAd } from "@/lib/pi-ads"
 import {
   computeAchievements,
   computeLevelFromPoints,
@@ -329,10 +330,19 @@ export default function UserProfilePage() {
     })
   }
 
-  const spinRoulette = () => {
+  const spinRoulette = async () => {
     if (!canWatchAdReward() || isSpinning) return
     setIsSpinning(true)
     setRouletteResult(null)
+
+    // ① Pi Browser 라면 먼저 보상형 광고를 띄운다(Pi Developer Ad Network).
+    //    일반 웹·광고 미지원·미준비·닫힘·오류는 모두 즉시 돌아오므로 기존 흐름 그대로 진행한다.
+    await showPiRewardedAd()
+    if (!canWatchAdReward()) {
+      // 광고를 보는 사이 다른 창에서 오늘 몫을 썼을 수 있다.
+      setIsSpinning(false)
+      return
+    }
 
     // 가중치(기존과 동일): 10P 60% · 20P 30% · 40P 6% · 50P 4%
     const rand = Math.random()
@@ -370,10 +380,17 @@ export default function UserProfilePage() {
     }, ROULETTE_SPIN_MS)
   }
 
-  const handlePickDraw = (boxIndex: number) => {
+  const handlePickDraw = async (boxIndex: number) => {
     if (!canWatchAdReward() || isDrawing) return
     setIsDrawing(true)
-    
+
+    // ① Pi Browser 라면 먼저 보상형 광고(Pi.Ads). 실패해도 아래 보상은 그대로 지급한다.
+    await showPiRewardedAd()
+    if (!canWatchAdReward()) {
+      setIsDrawing(false)
+      return
+    }
+
     setTimeout(() => {
       setIsDrawing(false)
       setDrawResult(10) // 각 상자는 10포인트

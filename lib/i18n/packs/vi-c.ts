@@ -13,7 +13,7 @@ export const viPackC: Record<string, string> = {
   'userProfile.watchAd': 'Xem quảng cáo',
   'userProfile.watchAdReward': '+10P',
   'userProfile.bonus': '🎁 Nhận thưởng',
-  'userProfile.onceDaily': 'Mỗi ngày 1 lần',
+  'userProfile.onceDaily': 'Mỗi ngày 3 lần',
   'userProfile.availableTomorrow': 'Ngày mai mới được',
   'userProfile.achievements': 'Thành tích',
   'userProfile.levelSystem': 'Cấp độ',

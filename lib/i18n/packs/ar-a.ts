@@ -254,7 +254,7 @@ export const arPackA: Record<string, string> = {
   'userProfile.watchAd': 'شاهد إعلانًا',
   'userProfile.watchAdReward': '+10P',
   'userProfile.bonus': '🎁 احصل على مكافأة',
-  'userProfile.onceDaily': 'مرة واحدة يوميًا',
+  'userProfile.onceDaily': '3 مرات يوميًا',
   'userProfile.availableTomorrow': 'متاح غدًا',
   'userProfile.achievements': 'الإنجازات',
   'userProfile.levelSystem': 'نظام المستويات',

@@ -195,7 +195,7 @@ export const tlExtraMessages: Record<string, string> = {
   'category.desc.mbti': 'Pagsusuri ng uri ng personalidad',
   'usageGuide.v35Title': 'Paano gamitin ang mga bagong feature ng v3.5',
   'usageGuide.v35Body':
-    '• Saju: precision engine na sumasalamin sa Ipchun, 24 solar terms, lunar/solar conversion, Ten Gods at major luck cycles, may pagbasa sa 12 wika.\n• Panaginip: libre ang lahat ng 156 entry — keyword search, theme filter at swerteng pangarap ngayong araw.\n• Bonus roulette: paikutin nang isang beses sa isang araw ang golden 8-slot wheel sa profile para sa 10P–50P.\n• Test-Pi payments: donasyon, premium subscription at point top-up, lahat mababayaran gamit ang Test-Pi.',
+    '• Saju: precision engine na sumasalamin sa Ipchun, 24 solar terms, lunar/solar conversion, Ten Gods at major luck cycles, may pagbasa sa 12 wika.\n• Panaginip: libre ang lahat ng 156 entry — keyword search, theme filter at swerteng pangarap ngayong araw.\n• Bonus roulette: paikutin hanggang 3 beses kada araw ang golden 8-slot wheel sa profile para sa 10P–50P.\n• Test-Pi payments: donasyon, premium subscription at point top-up, lahat mababayaran gamit ang Test-Pi.',
 
   // ── lucky-i18n ───────────────────────────────────────────────────
   'category.lotto': 'Mapalad na numero ngayong linggo',

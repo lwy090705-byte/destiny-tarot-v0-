@@ -190,7 +190,7 @@ export const trExtraMessages: Record<string, string> = {
   'category.desc.mbti': 'Kişilik tipi analizi',
   'usageGuide.v35Title': 'Yeni v3.5 özellikleri nasıl kullanılır',
   'usageGuide.v35Body':
-    '• Saju: Ipchun, 24 güneş terimi, ay/güneş dönüşümü, On Tanrı ve büyük şans döngülerini yansıtan hassas motor, 12 dilde yorum.\n• Rüyalar: 156 rüya girişinin tamamı ücretsiz — anahtar kelime arama, tema filtresi ve günün rüya falı.\n• Bonus çarkı: profilinizdeki altın 8 dilimli çarkı günde bir kez çevirip 10P–50P kazanın.\n• Test-Pi ödemeleri: bahşiş, premium abonelik ve puan yükleme Test-Pi ile ödenebilir.',
+    '• Saju: Ipchun, 24 güneş terimi, ay/güneş dönüşümü, On Tanrı ve büyük şans döngülerini yansıtan hassas motor, 12 dilde yorum.\n• Rüyalar: 156 rüya girişinin tamamı ücretsiz — anahtar kelime arama, tema filtresi ve günün rüya falı.\n• Bonus çarkı: profilinizdeki altın 8 dilimli çarkı günde 3 kez çevirip 10P–50P kazanın.\n• Test-Pi ödemeleri: bahşiş, premium abonelik ve puan yükleme Test-Pi ile ödenebilir.',
 
   'category.lotto': 'Haftanın şanslı numaraları',
   'category.desc.lotto': 'Bugünün enerjisinden şanslı numaralar',

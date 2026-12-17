@@ -255,7 +255,7 @@ export const bnPackA: Record<string, string> = {
   'userProfile.watchAd': 'বিজ্ঞাপন দেখুন',
   'userProfile.watchAdReward': '+10P',
   'userProfile.bonus': '🎁 বোনাস নিন',
-  'userProfile.onceDaily': 'দিনে একবার',
+  'userProfile.onceDaily': 'দিনে 3 বার',
   'userProfile.availableTomorrow': 'আগামীকাল আবার',
   'userProfile.achievements': 'অর্জন',
   'userProfile.levelSystem': 'লেভেল সিস্টেম',

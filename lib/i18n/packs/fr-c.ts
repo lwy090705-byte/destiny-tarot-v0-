@@ -13,7 +13,7 @@ export const frPackC: Record<string, string> = {
   'userProfile.watchAd': 'Voir une pub',
   'userProfile.watchAdReward': '+10P',
   'userProfile.bonus': '🎁 Bonus',
-  'userProfile.onceDaily': '1 fois par jour',
+  'userProfile.onceDaily': '3 fois par jour',
   'userProfile.availableTomorrow': 'Disponible demain',
   'userProfile.achievements': 'Succès',
   'userProfile.levelSystem': 'Niveaux',

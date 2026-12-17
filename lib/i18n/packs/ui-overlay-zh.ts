@@ -102,7 +102,7 @@ export const uiOverlayZh: Record<string, string> = {
   'terms.bodySection6':
     '• 运营方可公告变更条款。\n• 变更条款自网站公布之日起生效。\n• 若不同意变更，可停止使用。',
   'terms.bodySection7':
-    '应用内货币说明\n• 本服务仅使用 Pi 与积分(P)。\n• Pi 为可通过实际支付充值的高级货币。\n• 积分可通过签到、活动、轮盘等免费获得。\n\n积分获取\n• 每日签到：20P\n• 观看广告：10P\n• 推荐好友：30P\n• 奖励轮盘（每日一次）：10P–50P\n\n使用场景\n• 高级运势分析\n• 特别塔罗解读\n• 深度合盘分析\n\n有效期\n• 积分自获取起 1 年有效\n• Pi 自充值起 5 年有效\n• 注销账户时余额作废且不可恢复\n• 以不正当手段获得的余额可被收回',
+    '应用内货币说明\n• 本服务仅使用 Pi 与积分(P)。\n• Pi 为可通过实际支付充值的高级货币。\n• 积分可通过签到、活动、轮盘等免费获得。\n\n积分获取\n• 每日签到：20P\n• 观看广告：10P\n• 推荐好友：30P\n• 奖励轮盘（每日三次）：10P–50P\n\n使用场景\n• 高级运势分析\n• 特别塔罗解读\n• 深度合盘分析\n\n有效期\n• 积分自获取起 1 年有效\n• Pi 自充值起 5 年有效\n• 注销账户时余额作废且不可恢复\n• 以不正当手段获得的余额可被收回',
   'terms.bodySection8':
     '广告原则\n• 在不影响体验的前提下展示广告。\n• 遵守法律，禁止虚假或夸大广告。\n\n禁止的广告与合作\n• 非法赌博、非法金融、成人淫秽、非法药品、诈骗钓鱼、仇恨歧视等\n\n合作咨询\n• 健康广告或合作请邮件 lwy090705@gmail.com\n• 属于禁止类别的提案恕不审核直接拒绝',
   'privacy.bodySection1Extra': '• 电子邮件、昵称\n• 服务使用记录、访问日志\n• 设备信息（型号、操作系统等）',
@@ -118,11 +118,11 @@ export const uiOverlayZh: Record<string, string> = {
   'privacy.emailContact': '邮箱：lwy090705@gmail.com',
   'userProfile.checkInBonusHeading': '签到 · 领奖励',
   'userProfile.checkInBonusSub': '每天赚取积分',
-  'userProfile.bonusWatchAdLine': '每天可领取1次奖励。',
+  'userProfile.bonusWatchAdLine': '观看广告，每天最多可领取3次奖励。',
   'userProfile.bonusDailyHint': '领取奖励为您的积分充值吧。',
   'userProfile.dailyRewardWithMax': '每日奖励 ({current}/{max})',
-  'userProfile.dailyRewardCompleteToday': '今日已完成（1/1）',
-  'userProfile.bonusAllClaimedToday': '今日奖励已全部领取。',
+  'userProfile.dailyRewardCompleteToday': '今日已完成（3/3）',
+  'userProfile.bonusAllClaimedToday': '今日的3次奖励已全部领取。',
   'userProfile.pickDrawTitle': '抽奖',
   'userProfile.pickDrawSubtitle': '请从 5 个礼盒中选择一个！',
   'common.congrats': '恭喜！',

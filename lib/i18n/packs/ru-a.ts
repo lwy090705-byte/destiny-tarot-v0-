@@ -255,7 +255,7 @@ export const ruPackA: Record<string, string> = {
   'userProfile.watchAd': 'Смотреть рекламу',
   'userProfile.watchAdReward': '+10P',
   'userProfile.bonus': '🎁 Получить бонус',
-  'userProfile.onceDaily': 'Раз в день',
+  'userProfile.onceDaily': '3 раза в день',
   'userProfile.availableTomorrow': 'Доступно завтра',
   'userProfile.achievements': 'Достижения',
   'userProfile.levelSystem': 'Система уровней',

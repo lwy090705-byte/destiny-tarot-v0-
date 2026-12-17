@@ -1,5 +1,11 @@
-/** Daily ad-reward watch limit (profile bonus roulette / pick draw). */
-export const DAILY_AD_REWARD_LIMIT = 1
+/**
+ * 룰렛 보상 광고 시청 한도 — **하루 3회**(2026-12-17 오빠 지시: 1회 → 3회).
+ *
+ * 회전할 때마다 Pi Browser 에서는 `Pi.Ads.showAd('rewarded')` 광고가 먼저 뜨고,
+ * 광고가 없거나 실패해도 룰렛은 그대로 돌아간다(`lib/pi-ads.ts` 의 안전 폴백).
+ * `adRewardWatchCount`(localStorage)는 날짜가 바뀌면 0으로 초기화된다.
+ */
+export const DAILY_AD_REWARD_LIMIT = 3
 
 const KEYS = {
   date: 'adRewardDate',

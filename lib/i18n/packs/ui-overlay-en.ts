@@ -109,7 +109,7 @@ export const uiOverlayEn: Record<string, string> = {
   'terms.bodySection6':
     '• We may change these terms with notice.\n• Updated terms are posted on the site and effective from the posted date.\n• If you disagree with changes, you may stop using the service.',
   'terms.bodySection7':
-    'In-app currencies\n• The service uses Pi and points (P) only.\n• Pi is a premium currency you can top up with real payment.\n• Points are earned free via attendance, events, roulette, etc.\n• No other currency or crypto is used in the app.\n\nHow to earn points\n• Daily check-in: 20P\n• Watch ads: 10P\n• Refer a friend: 30P\n• Bonus roulette (once/day): 10P–50P\n\nWhere to spend Pi/points\n• Premium fortune analyses\n• Special tarot readings\n• Deep compatibility reports\n\nExpiry\n• Points expire 1 year after they are earned.\n• Pi expires 5 years after top-up.\n• Balances are forfeited on account deletion and cannot be restored.\n• Fraudulently obtained balances may be revoked.',
+    'In-app currencies\n• The service uses Pi and points (P) only.\n• Pi is a premium currency you can top up with real payment.\n• Points are earned free via attendance, events, roulette, etc.\n• No other currency or crypto is used in the app.\n\nHow to earn points\n• Daily check-in: 20P\n• Watch ads: 10P\n• Refer a friend: 30P\n• Bonus roulette (3 times/day): 10P–50P\n\nWhere to spend Pi/points\n• Premium fortune analyses\n• Special tarot readings\n• Deep compatibility reports\n\nExpiry\n• Points expire 1 year after they are earned.\n• Pi expires 5 years after top-up.\n• Balances are forfeited on account deletion and cannot be restored.\n• Fraudulently obtained balances may be revoked.',
   'terms.bodySection8':
     'Advertising principles\n• Ads are shown without ruining the user experience.\n• Ads follow applicable law; false or misleading ads are not allowed.\n\nProhibited ads and partners\n• Illegal gambling: online casinos, illegal betting, games of chance, etc.\n• Illegal finance: illegal loans, pyramid schemes, fraud, etc.\n• Adult/obscene content\n• Illegal drugs or unapproved medicines\n• Scams/phishing\n• Hate or discrimination\n\nPartnerships\n• For healthy ads or partnerships, email lwy090705@gmail.com.\n• Proposals in the prohibited categories are rejected without review.',
   'privacy.bodySection1Extra': '• Email, nickname\n• Service usage and access logs\n• Device information (model, OS, etc.)',
@@ -129,11 +129,11 @@ export const uiOverlayEn: Record<string, string> = {
   'privacy.emailContact': 'Email: lwy090705@gmail.com',
   'userProfile.checkInBonusHeading': 'Check-in & bonus',
   'userProfile.checkInBonusSub': 'Earn points every day',
-  'userProfile.bonusWatchAdLine': 'You can claim a bonus once per day.',
+  'userProfile.bonusWatchAdLine': 'Watch an ad and claim a bonus up to 3 times a day.',
   'userProfile.bonusDailyHint': 'Claim your bonus to top up your points.',
   'userProfile.dailyRewardWithMax': 'Daily reward ({current}/{max})',
-  'userProfile.dailyRewardCompleteToday': 'Completed today (1/1)',
-  'userProfile.bonusAllClaimedToday': "You've already claimed today's bonus.",
+  'userProfile.dailyRewardCompleteToday': 'Completed today (3/3)',
+  'userProfile.bonusAllClaimedToday': "You've claimed all 3 bonuses today.",
   'userProfile.pickDrawTitle': 'Lucky pick',
   'userProfile.pickDrawSubtitle': 'Choose one of five gift boxes!',
   'common.congrats': 'Congratulations!',
