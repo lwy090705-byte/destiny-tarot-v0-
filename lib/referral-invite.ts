@@ -14,7 +14,7 @@ export function normalizeShareReferralCode(raw: string | null | undefined): stri
 
 /**
  * Base URL for invite links (no trailing slash). Example: https://destinytarot2286.pinet.com/share
- * (2026-12-17 정식 메인넷 주소로 교체 — 옛 V3.5 `destinytarotvhzd3226.pinet.com` 은 폐기)
+ * (2026-12-17 정식 메인넷 주소로 교체 — 옛 V3.5 PiNet 주소는 폐기)
  * Override with NEXT_PUBLIC_SHARE_INVITE_BASE if needed.
  */
 export function getShareInviteBaseUrl(): string {
