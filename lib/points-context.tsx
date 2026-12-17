@@ -26,6 +26,12 @@ interface PointsContextType {
   isHydrated: boolean
   refreshPoints: () => Promise<void>
   refetchPointsAndAchievements: () => Promise<void>
+  /**
+   * 서버가 알려 준 **확정 잔액**을 화면에 바로 반영한다(로컬 캐시도 함께 갱신).
+   * 정식 메인넷 이동 보너스(+100P) 지급 직후처럼, 다시 조회하지 않고도 새 값을
+   * 보여 줘야 하는 자리에서 쓴다.
+   */
+  applyServerPoints: (next: number) => void
 }
 
 const PointsContext = createContext<PointsContextType | undefined>(undefined)
@@ -100,6 +106,15 @@ export function PointsProvider({ children }: { children: ReactNode }) {
     setPoints(total)
     writePointsCache(nickname, total)
   }, [nickname, isUnlimitedPoints])
+
+  const applyServerPoints = useCallback(
+    (next: number) => {
+      if (!Number.isFinite(next)) return
+      setPoints(next)
+      writePointsCache(nickname, next)
+    },
+    [nickname]
+  )
 
   const runAchievementGrants = useCallback(async () => {
     if (isUnlimitedPoints) {
@@ -242,6 +257,7 @@ export function PointsProvider({ children }: { children: ReactNode }) {
         isHydrated,
         refreshPoints,
         refetchPointsAndAchievements,
+        applyServerPoints,
       }}
     >
       {children}

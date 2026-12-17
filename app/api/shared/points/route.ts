@@ -215,6 +215,11 @@ export async function GET(request: NextRequest) {
 
   const key = nickname.toLowerCase()
 
+  // `?fresh=1` — 캐시를 건너뛰고 지금 잔액을 다시 계산한다.
+  // (+100P 지급 직후 화면 숫자를 바로 맞추기 위해 `/claim` 이 쓰는 경로다.)
+  const fresh = (new URL(request.url).searchParams.get('fresh') ?? '') === '1'
+  if (fresh) cache.delete(key)
+
   try {
     const hit = readCache(key)
     if (hit && hit.age < FRESH_MS) {

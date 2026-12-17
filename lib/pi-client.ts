@@ -246,6 +246,24 @@ function isPinetHost(host: string | null | undefined): boolean {
   return Boolean(host) && /(^|\.)pinet\.com$/i.test(host as string)
 }
 
+/**
+ * **정식 메인넷** PiNet 래퍼 호스트 — 8위 셸과 똑같이 `*.pinet.com` 이지만 셸이 아니다.
+ *
+ * 2026-12-17 실측: `destinytarot2286.pinet.com` 은
+ * `<iframe title="PiNet" src="https://www.destiny-tarot.kr/?promo=...">` 로 본진을 감싸는
+ * 래퍼다(8위 셸 `destinytarot7161.pinet.com` 은 같은 자리에 `*.vusercontent.net` 을 넣는다).
+ * 그래서 본진 문서의 `ancestorOrigins` 에는 `app-cdn.minepi.com` 과 이 pinet 호스트가
+ * **함께** 잡혀, 아래 ②(셸 우선 판정)만 보면 정식 메인넷을 8위 셸로 오판한다.
+ * 그 오판은 결제를 최상위로 튕겨 내고(45초 무응답) 안내 팝업을 잘못 띄우므로,
+ * ②보다 먼저 이 호스트를 걸러 낸다.
+ */
+const MAINNET_PINET_HOSTS = ['destinytarot2286.pinet.com']
+
+function isMainnetPinetHost(host: string | null | undefined): boolean {
+  if (!host) return false
+  return MAINNET_PINET_HOSTS.includes(host.toLowerCase())
+}
+
 /** `*.minepi.com`(Pi Browser 컨테이너 `app-cdn.minepi.com` 등)인가. */
 function isMinePiHost(host: string | null | undefined): boolean {
   return Boolean(host) && /(^|\.)minepi\.com$/i.test(host as string)
@@ -371,6 +389,10 @@ export function isPiNetShellPage(): boolean {
 
   const ancestors = ancestorHostnames()
   const referrerHost = hostnameOf(document.referrer)
+
+  // ①-2 정식 메인넷 PiNet 래퍼(`destinytarot2286.pinet.com`)는 셸이 아니다.
+  //      (pinet.com 이 ancestor 에 있어도 8위 셸이 아닌 경우 — 주석 `isMainnetPinetHost` 참고)
+  if (ancestors.some(isMainnetPinetHost) || isMainnetPinetHost(referrerHost)) return false
 
   // ② 8위 셸/프리뷰 호스트를 먼저 본다. 3단 iframe 에서는 pinet.com 과 minepi.com 이
   //    ancestorOrigins 에 함께 들어 있으므로 minepi 가드보다 이 판정이 먼저여야 한다.

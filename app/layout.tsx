@@ -10,6 +10,8 @@ import { UserProvider } from '@/lib/user-context'
 import { PremiumProvider } from '@/lib/premium-context'
 import { VisitLogTracker } from '@/components/visit-log-tracker'
 import { PinetShellMarker } from '@/components/pinet-shell-marker'
+import { MainnetMigrationModal } from '@/components/mainnet-migration-modal'
+import { MainnetBonusClaimer } from '@/components/mainnet-bonus-claimer'
 import { PiAuthProvider } from '@/lib/pi-auth-context'
 import './globals.css'
 
@@ -104,6 +106,13 @@ export default function RootLayout({
                     {children}
                   </OnboardingGate>
                 </IntroGate>
+                {/*
+                 * 8위 App Studio 셸에서만 자동으로 열리는 정식 메인넷 안내 팝업과,
+                 * 정식 메인넷에서 +100P 이동 보너스를 자동 지급하는 배너.
+                 * 둘 다 `isPiNetShellPage()` 로 자리를 가른다(셸 ↔ 정식 메인넷).
+                 */}
+                <MainnetMigrationModal />
+                <MainnetBonusClaimer />
                 <Analytics />
               </AnnouncementProvider>
             </PointsProvider>

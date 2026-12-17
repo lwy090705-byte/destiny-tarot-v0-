@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { usePathname } from 'next/navigation'
 import { IntroVideoOverlay } from '@/components/intro-video-overlay'
 import { shouldShowIntroToday } from '@/lib/intro-storage'
+import { isPiNetShellPage } from '@/lib/pi-client'
 
 type IntroGateContextValue = {
   introFinished: boolean
@@ -25,6 +26,11 @@ const PAYMENT_PATHS = ['/points-shop', '/support', '/premium']
  */
 function shouldSkipIntro(pathname: string | null): boolean {
   if (typeof window === 'undefined') return false
+  // 8위 App Studio 셸(`*.pinet.com` iframe)에서는 마법사 인트로 영상을 절대 재생하지 않는다.
+  // 셸에서는 그 자리에 **정식 메인넷 안내 팝업**(`MainnetMigrationModal`)이 먼저 뜬다.
+  // 정식 메인넷(`destinytarot2286.pinet.com`·`www.destiny-tarot.kr`)은 false 라
+  // 인트로가 그대로 재생된다(`?promo=mainnet100` 으로 들어와도 그대로다).
+  if (isPiNetShellPage()) return true
   if (pathname && PAYMENT_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
     return true
   }

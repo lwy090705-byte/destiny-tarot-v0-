@@ -75,6 +75,32 @@ export function invalidatePointsTotalCache(nickname: string): void {
   invalidateCachedFetch(pointsTotalCacheKey(nickname.trim()))
 }
 
+/**
+ * 서버·클라이언트 캐시를 모두 건너뛰고 지금 잔액을 읽는다.
+ * 정식 메인넷 이동 보너스(+100P) 지급 직후 헤더 숫자를 바로 맞출 때 쓴다.
+ * 실패하면 `null`(화면은 마지막 값을 그대로 유지).
+ */
+export async function fetchPointsTotalFresh(nickname: string): Promise<number | null> {
+  const nick = nickname.trim()
+  if (!nick) return null
+  try {
+    const res = await fetch(
+      `/api/shared/points?nickname=${encodeURIComponent(nick)}&fresh=1`,
+      { cache: 'no-store' }
+    )
+    if (!res.ok) return null
+    const data = (await res.json()) as { points?: number | string | null }
+    const total = Number(data?.points)
+    if (!Number.isFinite(total)) return null
+    // 서버가 새 값을 캐시에 넣었으므로 클라이언트 캐시만 비우면 다음 조회가 새 값이다.
+    invalidatePointsTotalCache(nick)
+    return total
+  } catch (err) {
+    console.warn('[points] fresh fetch failed', err)
+    return null
+  }
+}
+
 /** True if this nickname already received the one-time referral input bonus. */
 export async function refereeBonusAlreadyPaid(nickname: string): Promise<boolean> {
   const nick = nickname.trim()
