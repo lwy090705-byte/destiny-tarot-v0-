@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '@/lib/language-context'
+import { useIntroFinished } from '@/components/intro-gate'
 import { usePoints } from '@/lib/points-context'
 import { useUser } from '@/lib/user-context'
 import { usePiAuth } from '@/lib/pi-auth-context'
@@ -33,7 +34,10 @@ export function MainnetBonusClaimer() {
   const { user, isHydrated } = useUser()
   const { piUser } = usePiAuth()
   const { refreshPoints, applyServerPoints } = usePoints()
+  // 인트로 영상(z-9999)이 재생 중이면 배너가 그 뒤에 가려진다 — 인트로가 끝난 뒤에 띄운다.
+  const introFinished = useIntroFinished()
   const [notice, setNotice] = useState<'success' | 'already' | null>(null)
+  const [pendingNotice, setPendingNotice] = useState<'success' | 'already' | null>(null)
   const ranRef = useRef(false)
 
   const nickname = user?.nickname?.trim() ?? ''
@@ -64,7 +68,7 @@ export function MainnetBonusClaimer() {
         const fresh = await fetchPointsTotalFresh(nickname)
         if (typeof fresh === 'number') applyServerPoints(fresh)
         else await refreshPoints()
-        if (!cancelled) setNotice('success')
+        if (!cancelled) setPendingNotice('success')
         return
       }
 
@@ -73,7 +77,7 @@ export function MainnetBonusClaimer() {
         markMainnetBonusChecked(nickname)
         clearMainnetPromoParam()
         // promo 로 들어온 경우에만 안내한다(평소 방문마다 띄우지 않는다).
-        if (promo) setNotice('already')
+        if (promo) setPendingNotice('already')
         return
       }
 
@@ -84,6 +88,13 @@ export function MainnetBonusClaimer() {
       cancelled = true
     }
   }, [isHydrated, nickname, piUid, refreshPoints, applyServerPoints])
+
+  // 인트로 영상이 끝난 뒤에 배너를 띄운다(가려지지 않게).
+  useEffect(() => {
+    if (!pendingNotice || !introFinished) return
+    setNotice(pendingNotice)
+    setPendingNotice(null)
+  }, [pendingNotice, introFinished])
 
   // 10초 뒤 스스로 사라진다.
   useEffect(() => {

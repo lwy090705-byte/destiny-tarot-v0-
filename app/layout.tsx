@@ -105,14 +105,16 @@ export default function RootLayout({
                   <OnboardingGate>
                     {children}
                   </OnboardingGate>
+                  {/*
+                   * 8위 App Studio 셸에서만 자동으로 열리는 정식 메인넷 안내 팝업과,
+                   * 정식 메인넷에서 +100P 이동 보너스를 자동 지급하는 배너.
+                   * 둘 다 `isPiNetShellPage()` 로 자리를 가른다(셸 ↔ 정식 메인넷).
+                   * `IntroGate` **안쪽**에 두는 이유: 배너가 인트로 영상이 끝난 뒤에 뜨도록
+                   * `useIntroFinished()`(IntroGateContext)를 읽기 때문이다.
+                   */}
+                  <MainnetMigrationModal />
+                  <MainnetBonusClaimer />
                 </IntroGate>
-                {/*
-                 * 8위 App Studio 셸에서만 자동으로 열리는 정식 메인넷 안내 팝업과,
-                 * 정식 메인넷에서 +100P 이동 보너스를 자동 지급하는 배너.
-                 * 둘 다 `isPiNetShellPage()` 로 자리를 가른다(셸 ↔ 정식 메인넷).
-                 */}
-                <MainnetMigrationModal />
-                <MainnetBonusClaimer />
                 <Analytics />
               </AnnouncementProvider>
             </PointsProvider>
