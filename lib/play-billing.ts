@@ -283,16 +283,23 @@ export type PlayPurchaseVerifyResult = {
   productId?: string
   purchaseState?: number
   message?: string
+  /** 서버가 지급까지 마쳤는가(포인트 적립 / 구독 활성화) */
+  granted?: boolean
+  pointsAdded?: number
+  premiumType?: string
+  premiumExpiresAt?: string | null
+  alreadyGranted?: boolean
 }
 
 /**
- * Google Play 영수증을 서버에서 확인한다.
- * 지급(grant)은 이 확인이 성공한 뒤에만 일어나야 하므로, 확인과 지급을 분리해 둔다.
- * (지급 훅은 Play Console 상품·서비스 계정이 준비된 뒤 app/api/play/billing/verify 에서 켠다.)
+ * Google Play 영수증을 서버에서 확인하고, 유효하면 서버가 바로 지급한다
+ * (`/api/play/billing/verify` — 포인트 원장 적립 / profiles 프리미엄 활성화).
+ * `nickname` 은 지급 대상 프로필이다.
  */
 export async function verifyPlayPurchaseOnServer(args: {
   productId: string
   purchaseToken: string
+  nickname: string
 }): Promise<PlayPurchaseVerifyResult> {
   try {
     const res = await fetch('/api/play/billing/verify', {

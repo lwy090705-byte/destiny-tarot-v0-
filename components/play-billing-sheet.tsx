@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { X, CreditCard, CheckCircle2, AlertTriangle, Loader2, Play } from 'lucide-react'
 import { useLanguage } from '@/lib/language-context'
+import { useUser } from '@/lib/user-context'
 import {
   finishPlayTransaction,
   formatPlayPrice,
@@ -39,6 +40,7 @@ export function PlayBillingSheet({
   onCompleted?: () => void | Promise<void>
 }) {
   const { t, language } = useLanguage()
+  const { user } = useUser()
   const [state, setState] = useState<SheetState>('idle')
   const [message, setMessage] = useState<string | null>(null)
   const available = typeof window !== 'undefined' && isPlayBillingAvailable()
@@ -83,6 +85,7 @@ export function PlayBillingSheet({
     const verified = await verifyPlayPurchaseOnServer({
       productId: product.productId,
       purchaseToken: result.purchaseToken,
+      nickname: user?.nickname?.trim() ?? '',
     })
 
     if (verified.ok) {

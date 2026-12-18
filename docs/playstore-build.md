@@ -153,3 +153,42 @@ window.AdMobBridge = {
 - 웹 자산: `app/manifest.ts` → `/manifest.webmanifest`, `public/icons/icon-192.png` · `icon-512.png` · `icon-512-maskable.png`, `public/.well-known/assetlinks.json`
 - `assetlinks.json`의 지문은 현재 업로드 키스토어(`upload-keystore.jks`)의 SHA-256 이다. 첫 `.aab` 업로드 후 Play 앱 서명 키 지문을 Play Console에서 확인해 함께 추가한다(WebView 껍데기라 필수는 아니지만 기록용).
 - 출시 전 환경변수: `NEXT_PUBLIC_PLATFORM=playstore`, `NEXT_PUBLIC_ANDROID_PACKAGE_NAME=com.appworksstudio.destinytarot`, `NEXT_PUBLIC_ADMOB_<PLACEMENT>`(실제 광고 단위), `PLAY_BILLING_ENABLED=true` + `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`(지급 훅 구현 후).
+
+## 9. 2026-12-18 보강 — Play 빌드 완성
+
+### 9.1 화면 Pi/π 흔적 0건
+- `app/support/page.tsx`: Pi 후원 금액·후원자 명단(π 단위)·혜택 섹션을 `hidden` 클래스가 아니라 **조건부 렌더**로 바꿔 Play 빌드 HTML/DOM 에서 아예 빠지게 했다.
+- 개인정보처리방침·약관·포인트샵·포인트 부족 팝업·헤더·모든 정적 페이지를 17개국어 × 17개 라우트로 스캔해 `Pi`/`π`/`파이` 0건 확인.
+
+### 9.2 2027 신년운세 유료화 (Play 빌드 전용 · 30P)
+- 무료 요약(총운 점수·가장 좋은 달·주의할 달·4개 영역 점수)은 열려 있고, **연간 총운 해석·영역별 상세·행운 요소·주의점·1~12월 월별 운세**는 프로필당 1회 **30P** 결제로 열린다(`components/new-year-fortune-section.tsx`).
+- 결제한 프로필은 localStorage `ny2027-unlocked|…` 로 기억해 2027년 내내 추가 차감 없이 다시 본다. 프리미엄(무제한 운세)은 차감 없음.
+- 포인트가 부족하면 `PointsInsufficientModal` 이 뜨고, 광고 +10P 로 충분해지면 팝업이 닫히며 바로 이어서 열린다.
+- 포인트 원장 `point_type` 은 `fortune_newyear`(`/api/shared/points/ledger` 허용 목록에 추가).
+- 홈 신년운세 배너 배지 `무료` → **`30P`**(17개국어).
+
+### 9.3 보상형 광고(AdMob) — 룰렛 하루 3회 · 광고 +10P 하루 3회
+- `lib/ad-reward-storage.ts`: `DAILY_AD_REWARD_LIMIT = 3`(룰렛·뽑기 공용) + 포인트 부족 팝업 전용 카운터 `DAILY_POINTS_AD_REWARD_LIMIT = 3`(`pointsAdRewardCount`, 별도).
+- `hooks/use-admob-rewarded.ts` + `components/ad-preview-overlay.tsx`: `window.AdMobBridge.showRewarded` 를 호출하고 `status === 'rewarded'` 일 때만 보상한다. 브리지가 없는 브라우저 검수에서는 5초 미리보기 카운트다운 뒤 `rewarded` 로 처리.
+- `app/user-profile/page.tsx`: 룰렛/뽑기는 광고 시청 후에만 돌아가고, 끝까지 보지 않으면 안내 문구만 띄운다. 하루 3회 소진 시 버튼 잠금.
+- `components/points-insufficient-modal.tsx`: Play 빌드에서 **[포인트 충전하기]**(→ `/points-shop`)와 **[광고 보고 +10P 받기 (하루 3회)]** 버튼을 함께 보여 준다. 시청 완료 시 `points` 원장에 `ad_reward +10P` 를 적립(`addPoints`)하고 팝업을 닫는다.
+- 새 AdMob 자리(둘 다 보상형, Android 기본 `ADMOB_REWARDED_UNIT_ID` 로 폴백): `roulette_reward`, `points_reward` → `NEXT_PUBLIC_ADMOB_ROULETTE_REWARD`, `NEXT_PUBLIC_ADMOB_POINTS_REWARD`(선택).
+- 문구: `lib/i18n/playstore-i18n-additions.ts`(17개국어) + 기존 이용방법 문구의 룰렛 안내를 "하루 3회(광고 시청 후)"로 수정.
+
+### 9.4 Google Play 결제 서버 지급 훅 (`app/api/play/billing/verify/route.ts`)
+- Google Play 영수증 확인이 통과하면 **서버에서만** 지급한다(`lib/play-billing-grant-server.ts`, service role):
+  - `points_*` → `points` 원장에 `purchase` 행 추가 + `profiles.total_points` 동기화
+  - `premium_*` → `profiles.premium_active/type/started_at/expires_at` 갱신(기존 만료일이 남아 있으면 그 뒤로 연장)
+  - 멱등: `orderId`(없으면 구매 토큰) 기준으로 `points` 원장의 지급 기록을 확인해 같은 주문은 한 번만 지급.
+- 클라이언트 `PlayBillingSheet` 가 로그인 닉네임(`useUser`)을 함께 보내고, 성공 후 `finishTransaction`(소모/확인) → 포인트샵은 합계 캐시를 비우고 `refreshPoints()`, 프리미엄은 `refreshPremium()`.
+- 환경변수(Vercel 프로젝트 `destiny-tarot-playstore` · Production/Preview):
+  | 이름 | 값 | 의무 |
+  |---|---|---|
+  | `PLAY_BILLING_ENABLED` | `true` | 영수증 확인·지급 켜기 |
+  | `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | 서비스 계정 JSON 전체 문자열(androidpublisher 권한) | 필수 |
+  | `NEXT_PUBLIC_ANDROID_PACKAGE_NAME` | `com.appworksstudio.destinytarot`(코드 기본값과 동일) | 선택 |
+  | `NEXT_PUBLIC_SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | 기존 값 | 필수(지급) |
+  | `PLAY_BILLING_GRANT` | `off` 면 확인만 하고 지급하지 않음 | 비상용(기본 지급) |
+
+### 9.5 Vercel 배포 실패 원인
+- `2357603` 에서 `package.json` 에 `nodemailer` 를 추가하면서 `pnpm-lock.yaml` 을 갱신하지 않아 Vercel 의 `pnpm install --frozen-lockfile` 이 `ERR_PNPM_OUTDATED_LOCKFILE` 로 실패했다(본진 `c41ebb0` 과 같은 원인). 본진 커밋의 lockfile 수정을 그대로 반영했다.

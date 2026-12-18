@@ -38,6 +38,9 @@ import {
   incrementAdRewardWatch,
   loadAdRewardState,
 } from "@/lib/ad-reward-storage"
+import { IS_PLAYSTORE } from "@/lib/platform"
+import { useAdMobRewarded } from "@/hooks/use-admob-rewarded"
+import { AdPreviewOverlay } from "@/components/ad-preview-overlay"
 import {
   computeAchievements,
   computeLevelFromPoints,
@@ -207,6 +210,9 @@ export default function UserProfilePage() {
   const [showPickDraw, setShowPickDraw] = useState(false)
   const [isSpinning, setIsSpinning] = useState(false)
   const [isDrawing, setIsDrawing] = useState(false)
+  /** Play 스토어 빌드: 룰렛/뽑기 전에 보상형 광고(AdMob)를 먼저 본다. */
+  const { watch: watchRewardedAd, busy: adBusy, previewProgress } = useAdMobRewarded('roulette_reward')
+  const [rouletteAdNotice, setRouletteAdNotice] = useState<string | null>(null)
   const [rouletteResult, setRouletteResult] = useState<string | null>(null)
   const [drawResult, setDrawResult] = useState<number | null>(null)
   const [dailyRewardCount, setDailyRewardCount] = useState(0)
@@ -329,8 +335,26 @@ export default function UserProfilePage() {
     })
   }
 
-  const spinRoulette = () => {
-    if (!canWatchAdReward() || isSpinning) return
+  const spinRoulette = async () => {
+    if (!canWatchAdReward() || isSpinning || adBusy) return
+    setRouletteAdNotice(null)
+
+    if (IS_PLAYSTORE) {
+      // 보상형 광고를 끝까지 본 경우에만 룰렛이 돌아간다(하루 3회).
+      const adStatus = await watchRewardedAd()
+      if (adStatus !== 'rewarded') {
+        if (adStatus === 'dismissed') setRouletteAdNotice(t('roulette.adDismissed'))
+        else if (adStatus === 'failed' || adStatus === 'unavailable') setRouletteAdNotice(t('roulette.adFailed'))
+        return
+      }
+      if (!canWatchAdReward()) {
+        // 광고를 보는 사이 다른 창에서 오늘 몫을 썼을 수 있다.
+        setDailyRewardCount(loadAdRewardState().watchCount)
+        setRouletteAdNotice(t('userProfile.bonusAllClaimedToday'))
+        return
+      }
+    }
+
     setIsSpinning(true)
     setRouletteResult(null)
 
@@ -370,8 +394,24 @@ export default function UserProfilePage() {
     }, ROULETTE_SPIN_MS)
   }
 
-  const handlePickDraw = (boxIndex: number) => {
-    if (!canWatchAdReward() || isDrawing) return
+  const handlePickDraw = async (boxIndex: number) => {
+    if (!canWatchAdReward() || isDrawing || adBusy) return
+    setRouletteAdNotice(null)
+
+    if (IS_PLAYSTORE) {
+      const adStatus = await watchRewardedAd()
+      if (adStatus !== 'rewarded') {
+        if (adStatus === 'dismissed') setRouletteAdNotice(t('roulette.adDismissed'))
+        else if (adStatus === 'failed' || adStatus === 'unavailable') setRouletteAdNotice(t('roulette.adFailed'))
+        return
+      }
+      if (!canWatchAdReward()) {
+        setDailyRewardCount(loadAdRewardState().watchCount)
+        setRouletteAdNotice(t('userProfile.bonusAllClaimedToday'))
+        return
+      }
+    }
+
     setIsDrawing(true)
     
     setTimeout(() => {
@@ -1103,15 +1143,17 @@ export default function UserProfilePage() {
               <div className="roulette-actions">
                 <button
                   type="button"
-                  onClick={spinRoulette}
-                  disabled={isSpinning || !canClaimReward()}
+                  onClick={() => void spinRoulette()}
+                  disabled={isSpinning || adBusy || !canClaimReward()}
                   className={`roulette-cta${isSpinning ? ' is-spinning' : ''}`}
                 >
                   {isSpinning
                     ? t('roulette.spinning')
-                    : !canClaimReward()
-                      ? t('userProfile.bonusAllClaimedToday')
-                      : t('roulette.spin')}
+                    : adBusy && previewProgress !== null
+                      ? t('playstore.adPreviewWatching').replace('{progress}', String(previewProgress))
+                      : !canClaimReward()
+                        ? t('userProfile.bonusAllClaimedToday')
+                        : t('roulette.spin')}
                 </button>
                 <p className="roulette-hint">
                   {canClaimReward()
@@ -1120,11 +1162,19 @@ export default function UserProfilePage() {
                         .replace('{max}', String(DAILY_AD_REWARD_LIMIT))
                     : t('userProfile.availableTomorrow')}
                 </p>
+                {rouletteAdNotice && (
+                  <p className="roulette-hint" role="status">
+                    {rouletteAdNotice}
+                  </p>
+                )}
               </div>
             )}
           </div>
         </div>
       )}
+
+      {/* Play 스토어 빌드: 브리지가 없는 미리보기에서 보상형 광고 카운트다운 */}
+      <AdPreviewOverlay progress={previewProgress} />
 
       {/* 출석부 모달 */}
       {showAttendance && (

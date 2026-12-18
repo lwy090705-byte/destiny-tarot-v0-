@@ -1,11 +1,21 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 import { useLanguage } from '@/lib/language-context'
 import { usePoints } from '@/lib/points-context'
 import { PiPaymentModal } from './pi-payment-modal'
 import { IS_PLAYSTORE } from '@/lib/platform'
+import { AdPreviewOverlay } from '@/components/ad-preview-overlay'
+import { useAdMobRewarded } from '@/hooks/use-admob-rewarded'
+import {
+  DAILY_POINTS_AD_REWARD_LIMIT,
+  POINTS_AD_REWARD_AMOUNT,
+  canWatchPointsAdReward,
+  incrementPointsAdRewardWatch,
+  loadPointsAdRewardState,
+  type AdRewardState,
+} from '@/lib/ad-reward-storage'
 
 interface PointsInsufficientModalProps {
   isOpen: boolean
@@ -16,6 +26,8 @@ interface PointsInsufficientModalProps {
   onBuyPi: () => void
   /** Premium subscribers — hide ad reward CTA */
   hideAdOptions?: boolean
+  /** Play 스토어 빌드: 보상형 광고 +10P 적립 직후 호출(부족 팝업은 이어서 자동으로 닫힌다). */
+  onAdRewarded?: (amount: number) => void
 }
 
 export function PointsInsufficientModal({
@@ -26,12 +38,32 @@ export function PointsInsufficientModal({
   onWatchAd,
   onBuyPi,
   hideAdOptions = false,
+  onAdRewarded,
 }: PointsInsufficientModalProps) {
   const { t } = useLanguage()
-  const { refreshPoints } = usePoints()
+  const { refreshPoints, addPoints } = usePoints()
   const [isClosing, setIsClosing] = useState(false)
   const [showPiModal, setShowPiModal] = useState(false)
   const pointsNeeded = requiredPoints - currentPoints
+
+  /* Play 스토어 빌드: 「광고 보고 +10P 받기 (하루 3회)」 */
+  const { watch: watchRewardedAd, busy: adBusy, previewProgress } = useAdMobRewarded('points_reward')
+  const [adRewardState, setAdRewardState] = useState<AdRewardState>(() => ({
+    date: '',
+    watchCount: 0,
+    remainingCount: DAILY_POINTS_AD_REWARD_LIMIT,
+    lastAdRewardAt: null,
+  }))
+  const [adNotice, setAdNotice] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!isOpen) return
+    setAdRewardState(loadPointsAdRewardState())
+    setAdNotice(null)
+  }, [isOpen])
+
+  const adRemaining = adRewardState.remainingCount
+  const adAvailable = adRemaining > 0
 
   const handleClose = () => {
     setIsClosing(true)
@@ -39,6 +71,39 @@ export function PointsInsufficientModal({
       setIsClosing(false)
       onClose()
     }, 300)
+  }
+
+  const handlePlaystoreAdReward = async () => {
+    if (adBusy) return
+    if (!canWatchPointsAdReward()) {
+      setAdRewardState(loadPointsAdRewardState())
+      setAdNotice(t('points.adRewardLimitReached'))
+      return
+    }
+    setAdNotice(null)
+
+    // 광고 시청(Android: AdMobBridge 보상형 / 브라우저 미리보기: 카운트다운)
+    const status = await watchRewardedAd()
+    if (status !== 'rewarded') {
+      if (status === 'dismissed') setAdNotice(t('points.adRewardDismissed'))
+      else if (status === 'failed' || status === 'unavailable') setAdNotice(t('points.adRewardFailed'))
+      return
+    }
+
+    const next = incrementPointsAdRewardWatch()
+    if (!next) {
+      setAdRewardState(loadPointsAdRewardState())
+      setAdNotice(t('points.adRewardLimitReached'))
+      return
+    }
+    setAdRewardState(next)
+    addPoints(POINTS_AD_REWARD_AMOUNT, {
+      point_type: 'ad_reward',
+      description: `Rewarded ad (+${POINTS_AD_REWARD_AMOUNT}P)`,
+    })
+    onAdRewarded?.(POINTS_AD_REWARD_AMOUNT)
+    // 부족 팝업을 닫아 바로 기능을 이어서 쓸 수 있게 한다.
+    handleClose()
   }
 
   if (!isOpen) return null
@@ -111,7 +176,52 @@ export function PointsInsufficientModal({
 
             {/* Buttons */}
             <div className="space-y-3">
-              {!hideAdOptions && (
+              {/* Play 스토어 빌드: AdMob 보상형 광고를 보고 +10P (하루 3회) */}
+              {IS_PLAYSTORE && !hideAdOptions && (
+                <div className="space-y-1.5">
+                  <button
+                    type="button"
+                    onClick={() => void handlePlaystoreAdReward()}
+                    disabled={adBusy || !adAvailable}
+                    data-testid="points-ad-reward-btn"
+                    className="w-full py-3 px-4 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-semibold rounded-xl transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
+                      />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                    <span>
+                      {adBusy && previewProgress !== null
+                        ? t('playstore.adPreviewWatching').replace('{progress}', String(previewProgress))
+                        : t('points.adReward10')}
+                    </span>
+                  </button>
+                  <p className="text-[11px] text-center text-gray-500" data-testid="points-ad-reward-remaining">
+                    {adAvailable
+                      ? t('points.adRewardLeft')
+                          .replace('{left}', String(adRemaining))
+                          .replace('{max}', String(DAILY_POINTS_AD_REWARD_LIMIT))
+                      : t('points.adRewardLimitReached')}
+                  </p>
+                  {adNotice && (
+                    <p className="text-[11px] text-center text-rose-500" role="status">
+                      {adNotice}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {!IS_PLAYSTORE && !hideAdOptions && (
               <button
                 onClick={onWatchAd}
                 className="w-full py-3 px-4 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-semibold rounded-xl transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl"
@@ -146,10 +256,11 @@ export function PointsInsufficientModal({
                     handleClose()
                     window.location.href = '/points-shop'
                   }}
+                  data-testid="points-topup-btn"
                   className="w-full py-3 px-4 bg-gradient-to-r from-violet-500 via-purple-500 to-pink-500 hover:from-violet-600 hover:via-purple-600 hover:to-pink-600 text-white font-semibold rounded-xl transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl"
                 >
                   <span className="text-base font-black">P</span>
-                  <span>{t('points.buyPi') || 'Google Play로 충전'}</span>
+                  <span>{t('points.topUpPlaystore') || '포인트 충전하기'}</span>
                 </button>
               )}
 
@@ -197,6 +308,9 @@ export function PointsInsufficientModal({
           </div>
         </div>
       </div>
+
+      {/* Play 스토어 빌드: 브리지가 없는 미리보기에서 보상형 광고 카운트다운 */}
+      <AdPreviewOverlay progress={previewProgress} />
 
       {/* Pi Payment Modal — Play 스토어 빌드에서는 렌더하지 않는다 */}
       {!IS_PLAYSTORE && (

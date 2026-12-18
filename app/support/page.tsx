@@ -160,8 +160,9 @@ export default function SupportPage() {
           </div>
         )}
 
-        {/* 후원 금액 선택 */}
-        <div className={IS_PLAYSTORE ? 'hidden' : 'bg-white rounded-2xl p-5 shadow-lg'}>
+        {/* 후원 금액 선택 — Play 스토어 빌드에서는 렌더하지 않는다 */}
+        {!IS_PLAYSTORE && (
+        <div className="bg-white rounded-2xl p-5 shadow-lg">
           <h3 className="font-bold text-gray-800 flex items-center gap-2 mb-4">
             <Gift className="h-5 w-5 text-pink-500" />
             {t('support.selectAmount')}
@@ -183,6 +184,8 @@ export default function SupportPage() {
             </p>
           </div>
         </div>
+
+        )}
 
         {/* 성공 메시지 */}
         {showSuccess && (
@@ -215,8 +218,9 @@ export default function SupportPage() {
           </div>
         )}
 
-        {/* 후원자 리스트 (Play 스토어 빌드에서는 후원 기능이 없어 숨긴다) */}
-        <div className={IS_PLAYSTORE ? 'hidden' : 'bg-white rounded-2xl p-5 shadow-lg'}>
+        {/* 후원자 리스트 — Play 스토어 빌드에서는 후원 기능이 없어 렌더하지 않는다 */}
+        {!IS_PLAYSTORE && (
+        <div className="bg-white rounded-2xl p-5 shadow-lg">
           <h3 className="font-bold text-gray-800 flex items-center gap-2 mb-4">
                 <UserCircle2 className="h-5 w-5 text-purple-500" />
             {t('support.topSupporters')}
@@ -256,9 +260,11 @@ export default function SupportPage() {
             {t('support.viewAll')}
           </button>
         </div>
+        )}
 
-        {/* 후원 혜택 (Play 스토어 빌드에서는 숨김) */}
-        <div className={IS_PLAYSTORE ? 'hidden' : 'bg-white rounded-2xl p-5 shadow-lg'}>
+        {/* 후원 혜택 — Play 스토어 빌드에서는 렌더하지 않는다 */}
+        {!IS_PLAYSTORE && (
+        <div className="bg-white rounded-2xl p-5 shadow-lg">
           <h3 className="font-bold text-gray-800 mb-4">{t('support.benefits')}</h3>
           <div className="space-y-3 text-sm">
             <div className="flex items-start gap-3">
@@ -279,6 +285,7 @@ export default function SupportPage() {
             </div>
           </div>
         </div>
+        )}
       </main>
 
       {/* Pi 결제 모달 — Play 스토어 빌드에서는 렌더하지 않는다 */}

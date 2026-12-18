@@ -42,6 +42,7 @@ const CLIENT_POINT_TYPES = new Set([
   'fortune_myungli',
   'fortune_compatibility',
   'fortune_daily',
+  'fortune_newyear',
   'fortune_mbti',
   'fortune_mbti_feature',
   'fortune_mbti_premium',

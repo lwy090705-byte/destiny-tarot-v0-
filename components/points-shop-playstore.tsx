@@ -20,7 +20,11 @@ import {
   type PlayBillingProduct,
 } from '@/lib/play-billing'
 import { isAdMobAvailable, showAdMobRewarded } from '@/lib/admob'
-import { fetchRecentPointTransactions, type PointLedgerEntry } from '@/lib/supabase-points'
+import {
+  fetchRecentPointTransactions,
+  invalidatePointsTotalCache,
+  type PointLedgerEntry,
+} from '@/lib/supabase-points'
 
 const AD_REWARD_POINTS = 20
 /** 브라우저 미리보기에서 보상형 광고를 대신하는 카운트다운(초). */
@@ -39,7 +43,7 @@ function formatEntryAmount(entry: PointLedgerEntry): string {
  * - 구매 내역은 기존 포인트 원장(supabase-points)을 그대로 읽는다.
  */
 export function PointsShopPlaystore() {
-  const { points, addPoints, isUnlimitedPoints } = usePoints()
+  const { points, addPoints, refreshPoints, isUnlimitedPoints } = usePoints()
   const { t, language } = useLanguage()
   const { premium } = usePremium()
   const { user } = useUser()
@@ -410,6 +414,9 @@ export function PointsShopPlaystore() {
           priceLabel={prices.get(sheetProduct.productId)}
           name={`${totalPointsOfPlayProduct(sheetProduct).toLocaleString()}P`}
           onCompleted={async () => {
+            // 서버(verify)가 원장에 적립한 뒤라 클라이언트 합계 캐시를 비우고 다시 읽는다.
+            if (nickname) invalidatePointsTotalCache(nickname)
+            await refreshPoints()
             await loadHistory()
           }}
         />
