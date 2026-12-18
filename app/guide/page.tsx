@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { GuideContent } from '@/components/guide-content'
-
-const SITE_URL = 'https://www.destiny-tarot.kr'
+import { PUBLIC_SITE_ORIGIN, SHARE_OG_IMAGE } from '@/lib/seo'
 
 export const metadata: Metadata = {
   title: '사주·운세 이용 가이드 - 음양오행과 사주 기초 | 운명과 타로',
@@ -13,12 +12,20 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'article',
-    url: `${SITE_URL}/guide`,
+    url: `${PUBLIC_SITE_ORIGIN}/guide`,
     siteName: '운명과 타로 - Destiny & Tarot',
     title: '사주·운세 이용 가이드 - 음양오행과 사주 기초',
     description:
       '사주 네 기둥, 천간과 지지, 음양오행의 상생·상극, 오늘의 운세 활용법을 정리한 안내 페이지입니다.',
     locale: 'ko_KR',
+    images: [SHARE_OG_IMAGE],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: '사주·운세 이용 가이드 - 음양오행과 사주 기초',
+    description:
+      '사주 네 기둥, 천간과 지지, 음양오행의 상생·상극, 오늘의 운세 활용법을 정리한 안내 페이지입니다.',
+    images: [SHARE_OG_IMAGE],
   },
 }
 

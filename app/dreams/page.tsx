@@ -7,8 +7,7 @@ import {
   EDITORIAL_CARD_STYLE as CARD_STYLE,
   EDITORIAL_PAGE_BACKGROUND as PAGE_BACKGROUND,
 } from '@/lib/editorial-styles'
-
-const SITE_URL = 'https://www.destiny-tarot.kr'
+import { PUBLIC_SITE_ORIGIN, SHARE_OG_IMAGE } from '@/lib/seo'
 
 export const metadata: Metadata = {
   title: '꿈해몽 사전 156편 - 동물·재물·자연·사람·상황·장소별 꿈 풀이 | 운명과 타로',
@@ -17,12 +16,20 @@ export const metadata: Metadata = {
   alternates: { canonical: '/dreams' },
   openGraph: {
     type: 'article',
-    url: `${SITE_URL}/dreams`,
+    url: `${PUBLIC_SITE_ORIGIN}/dreams`,
     siteName: '운명과 타로 - Destiny & Tarot',
     title: '꿈해몽 사전 156편 - 주제별 꿈 풀이',
     description:
       '동물·재물·자연·사람·상황·장소별 꿈 156편의 상징과 길몽·흉몽 해석을 정리했습니다.',
     locale: 'ko_KR',
+    images: [SHARE_OG_IMAGE],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: '꿈해몽 사전 156편 - 주제별 꿈 풀이',
+    description:
+      '동물·재물·자연·사람·상황·장소별 꿈 156편의 상징과 길몽·흉몽 해석을 정리했습니다.',
+    images: [SHARE_OG_IMAGE],
   },
 }
 

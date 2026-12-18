@@ -4,9 +4,8 @@ import { HomeEditorialSection } from '@/components/home-editorial-section'
 import { SiteFooterLinks } from '@/components/site-footer-links'
 import { AdSlot } from '@/components/ad-slot'
 import { IS_PLAYSTORE } from '@/lib/platform'
+import { PUBLIC_SITE_ORIGIN, SHARE_OG_IMAGE } from '@/lib/seo'
 import { homeEditorialKo } from '@/lib/i18n/editorial/home/ko'
-
-const SITE_URL = 'https://www.destiny-tarot.kr'
 
 export const metadata: Metadata = {
   title: '운명과 타로 - 사주·오늘의 운세·타로·궁합·MBTI·꿈해몽',
@@ -17,12 +16,20 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    url: SITE_URL,
+    url: PUBLIC_SITE_ORIGIN,
     siteName: '운명과 타로 - Destiny & Tarot',
     title: '운명과 타로 - 사주·오늘의 운세·타로·궁합·MBTI·꿈해몽',
     description:
       '생년월일로 보는 동양사주와 오늘의 운세, 타로 리딩, 궁합, MBTI 분석, 150여 가지 꿈해몽을 한 곳에서 확인하세요.',
     locale: 'ko_KR',
+    images: [SHARE_OG_IMAGE],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: '운명과 타로 - 사주·오늘의 운세·타로·궁합·MBTI·꿈해몽',
+    description:
+      '생년월일로 보는 동양사주와 오늘의 운세, 타로 리딩, 궁합, MBTI 분석, 150여 가지 꿈해몽을 한 곳에서 확인하세요.',
+    images: [SHARE_OG_IMAGE],
   },
 }
 

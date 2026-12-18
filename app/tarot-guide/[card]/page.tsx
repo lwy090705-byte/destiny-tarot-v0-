@@ -13,8 +13,7 @@ import {
   EDITORIAL_CARD_STYLE as CARD_STYLE,
   EDITORIAL_PAGE_BACKGROUND as PAGE_BACKGROUND,
 } from '@/lib/editorial-styles'
-
-const SITE_URL = 'https://www.destiny-tarot.kr'
+import { PUBLIC_SITE_ORIGIN, SHARE_OG_IMAGE } from '@/lib/seo'
 
 type PageProps = {
   params: Promise<{ card: string }>
@@ -44,11 +43,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     alternates: { canonical: tarotGuidePath(card.slug) },
     openGraph: {
       type: 'article',
-      url: `${SITE_URL}${tarotGuidePath(card.slug)}`,
+      url: `${PUBLIC_SITE_ORIGIN}${tarotGuidePath(card.slug)}`,
       siteName: '운명과 타로 - Destiny & Tarot',
       title: `${card.nameKo} (${card.nameEn}) 타로 카드 해설`,
       description,
       locale: 'ko_KR',
+      images: [SHARE_OG_IMAGE],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${card.nameKo} (${card.nameEn}) 타로 카드 해설`,
+      description,
+      images: [SHARE_OG_IMAGE],
     },
   }
 }

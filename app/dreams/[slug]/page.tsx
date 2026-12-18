@@ -8,8 +8,7 @@ import {
   EDITORIAL_CARD_STYLE as CARD_STYLE,
   EDITORIAL_PAGE_BACKGROUND as PAGE_BACKGROUND,
 } from '@/lib/editorial-styles'
-
-const SITE_URL = 'https://www.destiny-tarot.kr'
+import { PUBLIC_SITE_ORIGIN, SHARE_OG_IMAGE } from '@/lib/seo'
 
 const COLOR_KO: Record<DreamColor, string> = {
   gold: '금색',
@@ -52,11 +51,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     alternates: { canonical: dreamPath(entry.id) },
     openGraph: {
       type: 'article',
-      url: `${SITE_URL}${dreamPath(entry.id)}`,
+      url: `${PUBLIC_SITE_ORIGIN}${dreamPath(entry.id)}`,
       siteName: '운명과 타로 - Destiny & Tarot',
       title: `${entry.title} - ${polarity.label} 꿈해몽`,
       description,
       locale: 'ko_KR',
+      images: [SHARE_OG_IMAGE],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${entry.title} - ${polarity.label} 꿈해몽`,
+      description,
+      images: [SHARE_OG_IMAGE],
     },
   }
 }

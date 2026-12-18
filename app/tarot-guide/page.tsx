@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 import { TarotGuideContent } from '@/components/tarot-guide-content'
 import { TarotCardDictionary } from '@/components/tarot-card-dictionary'
-
-const SITE_URL = 'https://www.destiny-tarot.kr'
+import { PUBLIC_SITE_ORIGIN, SHARE_OG_IMAGE } from '@/lib/seo'
 
 export const metadata: Metadata = {
   title: '타로 78장 카드 사전 - 메이저·마이너 아르카나 해설 | 운명과 타로',
@@ -13,12 +12,20 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'article',
-    url: `${SITE_URL}/tarot-guide`,
+    url: `${PUBLIC_SITE_ORIGIN}/tarot-guide`,
     siteName: '운명과 타로 - Destiny & Tarot',
     title: '타로 78장 카드 사전 - 메이저·마이너 아르카나 해설',
     description:
       '타로 78장의 구성과 카드별 상징, 정방향·역방향 해석, 3카드 해석법을 소개합니다.',
     locale: 'ko_KR',
+    images: [SHARE_OG_IMAGE],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: '타로 78장 카드 사전 - 메이저·마이너 아르카나 해설',
+    description:
+      '타로 78장의 구성과 카드별 상징, 정방향·역방향 해석, 3카드 해석법을 소개합니다.',
+    images: [SHARE_OG_IMAGE],
   },
 }
 

@@ -10,7 +10,13 @@ import { UserProvider } from '@/lib/user-context'
 import { PremiumProvider } from '@/lib/premium-context'
 import { VisitLogTracker } from '@/components/visit-log-tracker'
 import { PiAuthProvider } from '@/lib/pi-auth-context'
-import { IS_PLAYSTORE } from '@/lib/platform'
+import { IS_PLAYSTORE, PLAYSTORE_WEB_ORIGIN } from '@/lib/platform'
+import {
+  SHARE_DEFAULT_DESCRIPTION,
+  SHARE_DEFAULT_TITLE,
+  SHARE_OG_IMAGE,
+  SHARE_TWITTER_IMAGE,
+} from '@/lib/seo'
 import './globals.css'
 
 const notoSansKR = Noto_Sans_KR({ 
@@ -22,10 +28,26 @@ const notoSansKR = Noto_Sans_KR({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.destiny-tarot.kr'),
-  title: '운명과 타로 - Destiny & Tarot',
-  description: '타로 카드, 사주팔자, 오늘의 운세를 확인하세요. 당신의 운명을 알아보세요.',
+  // Play 스토어 빌드는 Play 전용 도메인을, Pi 빌드는 본진 도메인을 공유 태그·canonical 의 기준으로 삼는다.
+  metadataBase: IS_PLAYSTORE
+    ? new URL(PLAYSTORE_WEB_ORIGIN)
+    : new URL('https://www.destiny-tarot.kr'),
+  title: SHARE_DEFAULT_TITLE,
+  description: SHARE_DEFAULT_DESCRIPTION,
   generator: 'v0.app',
+  openGraph: {
+    type: 'website',
+    locale: 'ko_KR',
+    title: SHARE_DEFAULT_TITLE,
+    description: SHARE_DEFAULT_DESCRIPTION,
+    images: [SHARE_OG_IMAGE],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SHARE_DEFAULT_TITLE,
+    description: SHARE_DEFAULT_DESCRIPTION,
+    images: SHARE_TWITTER_IMAGE,
+  },
   icons: {
     icon: [
       {
