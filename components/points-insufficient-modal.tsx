@@ -55,6 +55,8 @@ export function PointsInsufficientModal({
     lastAdRewardAt: null,
   }))
   const [adNotice, setAdNotice] = useState<string | null>(null)
+  /** 광고 보상(+10P)을 원장에 저장하고 잔액을 새로고침하는 동안 버튼을 잠근다. */
+  const [granting, setGranting] = useState(false)
 
   useEffect(() => {
     if (!isOpen) return
@@ -74,7 +76,7 @@ export function PointsInsufficientModal({
   }
 
   const handlePlaystoreAdReward = async () => {
-    if (adBusy) return
+    if (adBusy || granting) return
     if (!canWatchPointsAdReward()) {
       setAdRewardState(loadPointsAdRewardState())
       setAdNotice(t('points.adRewardLimitReached'))
@@ -97,10 +99,18 @@ export function PointsInsufficientModal({
       return
     }
     setAdRewardState(next)
-    addPoints(POINTS_AD_REWARD_AMOUNT, {
-      point_type: 'ad_reward',
-      description: `Rewarded ad (+${POINTS_AD_REWARD_AMOUNT}P)`,
-    })
+
+    // +10P 를 원장에 저장하고 잔액 새로고침이 끝날 때까지 기다린다.
+    // (곧바로 이어서 결제(차감)를 실행해도 원장 잔액과 순서가 어긋나지 않는다.)
+    setGranting(true)
+    try {
+      await addPoints(POINTS_AD_REWARD_AMOUNT, {
+        point_type: 'ad_reward',
+        description: `Rewarded ad (+${POINTS_AD_REWARD_AMOUNT}P)`,
+      })
+    } finally {
+      setGranting(false)
+    }
     onAdRewarded?.(POINTS_AD_REWARD_AMOUNT)
     // 부족 팝업을 닫아 바로 기능을 이어서 쓸 수 있게 한다.
     handleClose()
@@ -182,7 +192,7 @@ export function PointsInsufficientModal({
                   <button
                     type="button"
                     onClick={() => void handlePlaystoreAdReward()}
-                    disabled={adBusy || !adAvailable}
+                    disabled={adBusy || granting || !adAvailable}
                     data-testid="points-ad-reward-btn"
                     className="w-full py-3 px-4 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-semibold rounded-xl transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50"
                   >

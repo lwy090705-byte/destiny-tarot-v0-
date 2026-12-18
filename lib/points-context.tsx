@@ -21,7 +21,8 @@ interface PointsContextType {
   displayPoints: string
   isUnlimitedPoints: boolean
   deductPoints: (amount: number, meta?: PointTransactionMeta) => boolean
-  addPoints: (amount: number, meta?: PointTransactionMeta) => void
+  /** 포인트 적립 — 반환하는 Promise 는 원장 저장·잔액 새로고침이 끝나면 resolve 된다. */
+  addPoints: (amount: number, meta?: PointTransactionMeta) => Promise<void>
   hasEnoughPoints: (amount: number) => boolean
   isHydrated: boolean
   refreshPoints: () => Promise<void>
@@ -216,7 +217,7 @@ export function PointsProvider({ children }: { children: ReactNode }) {
     return true
   }
 
-  const addPoints = (amount: number, meta?: PointTransactionMeta) => {
+  const addPoints = async (amount: number, meta?: PointTransactionMeta): Promise<void> => {
     if (amount <= 0) return
     if (isUnlimitedPoints) return
 
@@ -224,7 +225,7 @@ export function PointsProvider({ children }: { children: ReactNode }) {
     setPoints(optimistic)
     writePointsCache(nickname, optimistic)
 
-    void applyLedgerChange(amount, {
+    await applyLedgerChange(amount, {
       point_type: meta?.point_type ?? "reward",
       description: meta?.description ?? "Point reward",
     })
