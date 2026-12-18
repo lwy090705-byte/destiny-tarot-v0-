@@ -9,6 +9,9 @@
  *      · 상위 창(ancestorOrigins) 또는 `document.referrer` 가 `destinytarot2286.pinet.com`
  *      · 주소의 `?promo=mainnet100` (8위 안내 팝업의 황금 버튼이 넘기는 표식)
  *      · 현재 호스트 자체가 `destinytarot2286.pinet.com`
+ *      · 7161 표식이 아닌데 Pi Browser 환경(`isPiBrowserEnvironment()` — `PiBrowser`/`PiNetwork` UA
+ *        또는 `window.Pi`) 이거나 `document.referrer`/상위 창이 `minepi.com`
+ *        (Pi Browser 안에서 Directory App 2286 이 `www.destiny-tarot.kr` 를 직접 연다)
  *  - `7161` — 8위 App Studio 앱 셸
  *      · 상위 창 또는 `document.referrer` 가 `*.pinet.com`(2286 제외) 이거나 `*.vusercontent.net`
  *      · 현재 호스트가 `destinytarot7161.pinet.com` / `*.vusercontent.net`
@@ -18,12 +21,16 @@
  *        (셸 안에서 화면을 옮겨 쿼리·referrer 단서가 사라져도 유지)
  *  - 그 밖은 전부 `web`.
  *
- * 우선순위: `2286` → `7161` → `web`. 7161 셸에서 2286 으로 넘어가는 같은 탭 이동은
- * sessionStorage 에 `pinet-shell` 이 남아 있을 수 있으므로, 2286 표식을 먼저 본다.
+ * 우선순위: `2286` 표식 → `7161` → Pi Browser 환경이면 `2286` → `web`.
+ * 7161 셸에서 2286 으로 넘어가는 같은 탭 이동은 sessionStorage 에 `pinet-shell` 이 남아 있을 수
+ * 있으므로 2286 표식을 먼저 보고, 7161 셸도 Pi Browser 안이므로 7161 판별을 Pi Browser 환경
+ * 판별보다 먼저 한다.
  *
  * 한 문서(페이지 로드) 안에서는 처음 판별한 값을 유지한다 — `promo` 표식은
  * `MainnetBonusClaimer` 가 보너스 지급 뒤 주소에서 지우기 때문이다.
  */
+
+import { isPiBrowserEnvironment } from '@/lib/pi-browser'
 
 export type VisitSource = '7161' | '2286' | 'web'
 
@@ -53,6 +60,10 @@ function isPinetHost(host: string): boolean {
 
 function isVusercontentHost(host: string): boolean {
   return /(^|\.)vusercontent\.net$/i.test(host)
+}
+
+function isMinepiHost(host: string): boolean {
+  return /(^|\.)minepi\.com$/i.test(host)
 }
 
 function ancestorHostnames(): string[] {
@@ -125,6 +136,15 @@ function detectNow(): VisitSource {
     readSessionMarker(APPSTUDIO_SHELL_SESSION_KEY)
   ) {
     return '7161'
+  }
+
+  // 3) 7161 이 아닌 Pi Browser 환경 — Directory App 2286 이 www.destiny-tarot.kr 를 직접 연 경우.
+  if (
+    isPiBrowserEnvironment() ||
+    (referrerHost != null && isMinepiHost(referrerHost)) ||
+    ancestors.some((h) => isMinepiHost(h))
+  ) {
+    return '2286'
   }
 
   return 'web'
