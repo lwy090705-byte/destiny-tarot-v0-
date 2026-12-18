@@ -6,6 +6,34 @@ export const runtime = 'nodejs'
 
 type SourceStats = { daily: number; weekly: number; monthly: number; total: number }
 type BySource = { '7161': SourceStats; '2286': SourceStats; web: SourceStats }
+type VisitSourceKey = keyof BySource
+type StatsWindow = keyof SourceStats
+
+const VISIT_SOURCES: VisitSourceKey[] = ['7161', '2286', 'web']
+
+/** PostgREST(db-max-rows) 응답 상한은 1000행이라 페이지로 나눠 읽는다. */
+const PAGE_SIZE = 1000
+const PAGE_CONCURRENCY = 5
+
+type KstBounds = { today: string; weekStart: string; monthStart: string }
+
+type PageResponse = {
+  data: unknown[] | null
+  error: { message?: string; code?: string } | null
+}
+
+/** RPC 와 같은 기준: Asia/Seoul 날짜, 주는 월요일 시작(ISODOW), 월은 1일 시작. */
+function kstBounds(now: Date = new Date()): KstBounds {
+  const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000)
+  const today = kst.toISOString().slice(0, 10)
+  const day = kst.getUTCDay() // 0=Sun
+  const isoDow = day === 0 ? 7 : day
+  const weekStart = new Date(kst.getTime() - (isoDow - 1) * 86400000)
+    .toISOString()
+    .slice(0, 10)
+  const monthStart = `${today.slice(0, 7)}-01`
+  return { today, weekStart, monthStart }
+}
 
 function toCount(value: unknown): number {
   const n = Number(value)
@@ -30,35 +58,189 @@ function emptyBySource(): BySource {
   }
 }
 
+function emptyWindowSets(): Record<StatsWindow, Set<string>> {
+  return {
+    daily: new Set<string>(),
+    weekly: new Set<string>(),
+    monthly: new Set<string>(),
+    total: new Set<string>(),
+  }
+}
+
+function addToWindows(
+  sets: Record<StatsWindow, Set<string>>,
+  key: string,
+  visitDate: string,
+  bounds: KstBounds
+): void {
+  sets.total.add(key)
+  if (visitDate >= bounds.monthStart && visitDate <= bounds.today) {
+    sets.monthly.add(key)
+  }
+  if (visitDate >= bounds.weekStart && visitDate <= bounds.today) {
+    sets.weekly.add(key)
+  }
+  if (visitDate === bounds.today) {
+    sets.daily.add(key)
+  }
+}
+
+function windowCounts(sets: Record<StatsWindow, Set<string>>): SourceStats {
+  return {
+    daily: sets.daily.size,
+    weekly: sets.weekly.size,
+    monthly: sets.monthly.size,
+    total: sets.total.size,
+  }
+}
+
 /**
- * 출처별(7161 / 2286 / web) 고유 방문자. `visit_source_logs` 테이블·RPC 가 아직
- * 적용되지 않았거나 일시 오류가 나도 기존 통계 응답은 그대로 내려가도록 0 값으로 대체한다.
+ * `.range(from, from + 999)` 로 모든 행을 읽는다. 여러 페이지를 묶어 병렬로
+ * 요청하되(순서는 visit_date, id 로 고정), 1000행보다 짧은 페이지가 나오면 끝난다.
+ */
+async function fetchAllRowsPaged(
+  fetchPage: (from: number, to: number) => PromiseLike<PageResponse>
+): Promise<unknown[]> {
+  const rows: unknown[] = []
+  let from = 0
+  for (;;) {
+    const pages = await Promise.all(
+      Array.from({ length: PAGE_CONCURRENCY }, (_, i) => {
+        const start = from + i * PAGE_SIZE
+        return fetchPage(start, start + PAGE_SIZE - 1)
+      })
+    )
+    let reachedEnd = false
+    for (const page of pages) {
+      if (page.error) {
+        throw new Error(page.error.message ?? 'paged query failed')
+      }
+      const data = page.data ?? []
+      rows.push(...data)
+      if (data.length < PAGE_SIZE) reachedEnd = true
+    }
+    if (reachedEnd) break
+    from += PAGE_CONCURRENCY * PAGE_SIZE
+  }
+  return rows
+}
+
+/** visit_logs 의 visitor_key 기준(SQL 과 동일): code 우선, 없으면 nickname. */
+function visitLogVisitorKey(row: Record<string, unknown>): string | null {
+  const userCode = row.user_code != null ? String(row.user_code).trim() : ''
+  if (userCode) return `code:${userCode.toUpperCase()}`
+  const nickname = row.nickname != null ? String(row.nickname).trim() : ''
+  if (nickname) return `nick:${nickname.toLowerCase()}`
+  return null
+}
+
+/**
+ * 마스터 프로필의 pi_uid 가 NULL 이라 RPC(profiles.pi_uid 검사)가 42501 로
+ * 거절될 때, service_role 로 visit_logs 를 직접 집계한다(get_visitor_stats_for_pi_uid
+ * 와 같은 KST 창·visitor_key 기준).
+ */
+async function fetchVisitStatsFallback(
+  admin: ReturnType<typeof createSupabaseAdmin>,
+  bounds: KstBounds
+): Promise<{ daily: number; weekly: number; monthly: number; total: number }> {
+  const rows = await fetchAllRowsPaged((from, to) =>
+    admin
+      .from('visit_logs')
+      .select('user_code, nickname, visit_date')
+      .order('visit_date', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, to)
+  )
+
+  const sets = emptyWindowSets()
+  for (const raw of rows) {
+    const row = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
+    const key = visitLogVisitorKey(row)
+    if (!key) continue
+    const visitDate = String(row.visit_date ?? '').slice(0, 10)
+    addToWindows(sets, key, visitDate, bounds)
+  }
+  return windowCounts(sets)
+}
+
+/**
+ * get_visitor_source_stats_for_pi_uid 가 42501 등으로 거절될 때, service_role 로
+ * visit_source_logs 를 직접 집계한다(출처별 고유 visitor_key, 같은 KST 창).
+ */
+async function fetchSourceStatsFallback(
+  admin: ReturnType<typeof createSupabaseAdmin>,
+  bounds: KstBounds
+): Promise<BySource> {
+  const rows = await fetchAllRowsPaged((from, to) =>
+    admin
+      .from('visit_source_logs')
+      .select('visitor_key, source, visit_date')
+      .order('visit_date', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, to)
+  )
+
+  const bySourceSets = {} as Record<VisitSourceKey, Record<StatsWindow, Set<string>>>
+  for (const source of VISIT_SOURCES) {
+    bySourceSets[source] = emptyWindowSets()
+  }
+
+  for (const raw of rows) {
+    const row = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
+    const source = String(row.source ?? '')
+    if (source !== '7161' && source !== '2286' && source !== 'web') continue
+    const key = row.visitor_key != null ? String(row.visitor_key).trim() : ''
+    if (!key) continue
+    const visitDate = String(row.visit_date ?? '').slice(0, 10)
+    addToWindows(bySourceSets[source], key, visitDate, bounds)
+  }
+
+  return {
+    '7161': windowCounts(bySourceSets['7161']),
+    '2286': windowCounts(bySourceSets['2286']),
+    web: windowCounts(bySourceSets.web),
+  }
+}
+
+/**
+ * 출처별(7161 / 2286 / web) 고유 방문자. RPC 가 42501(마스터 profiles.pi_uid NULL 등)로
+ * 거절되면 0 값으로 떨어지지 않고 visit_source_logs 를 service_role 로 직접 집계한다.
+ * (테이블·RPC 가 아직 없고 직접 집계까지 실패하는 경우에만 0 값으로 대체한다.)
  */
 async function fetchSourceStats(
   admin: ReturnType<typeof createSupabaseAdmin>,
-  piUid: string
+  piUid: string,
+  bounds: KstBounds
 ): Promise<BySource> {
   const empty = emptyBySource()
   try {
     const { data, error } = await admin.rpc('get_visitor_source_stats_for_pi_uid', {
       p_pi_uid: piUid,
     })
-    if (error) {
-      console.warn(
-        '[visit-stats] source rpc unavailable',
-        error.code ?? error.message
-      )
-      return empty
+    if (!error && data && typeof data === 'object') {
+      const o = data as Record<string, unknown>
+      return {
+        '7161': parseSourceStats(o['7161']),
+        '2286': parseSourceStats(o['2286']),
+        web: parseSourceStats(o.web),
+      }
     }
-    const o = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>
-    return {
-      '7161': parseSourceStats(o['7161']),
-      '2286': parseSourceStats(o['2286']),
-      web: parseSourceStats(o.web),
-    }
+    console.warn(
+      '[visit-stats] source rpc rejected, direct fallback',
+      error?.code ?? error?.message ?? 'empty result'
+    )
   } catch (err) {
     console.warn(
-      '[visit-stats] source rpc error',
+      '[visit-stats] source rpc error, direct fallback',
+      err instanceof Error ? err.message : 'error'
+    )
+  }
+
+  try {
+    return await fetchSourceStatsFallback(admin, bounds)
+  } catch (err) {
+    console.warn(
+      '[visit-stats] source fallback failed',
       err instanceof Error ? err.message : 'error'
     )
     return empty
@@ -87,34 +269,72 @@ export async function GET(request: NextRequest) {
     )
   }
 
+  const bounds = kstBounds()
+
   try {
     const admin = createSupabaseAdmin()
+    let stats: {
+      daily: number
+      weekly: number
+      monthly: number
+      total: number
+      timezone: string
+      today: string
+    } | null = null
+
     const { data, error } = await admin.rpc('get_visitor_stats_for_pi_uid', {
       p_pi_uid: gate.user.uid,
     })
 
-    if (error) {
-      console.error('[visit-stats] rpc failed', error.message)
-      return NextResponse.json(
-        {
-          error: 'Visitor statistics are unavailable',
-          code: 'STATS_UNAVAILABLE',
-        },
-        { status: 502 }
+    if (!error && data && typeof data === 'object') {
+      const o = data as Record<string, unknown>
+      stats = {
+        daily: Number(o.daily) || 0,
+        weekly: Number(o.weekly) || 0,
+        monthly: Number(o.monthly) || 0,
+        total: Number(o.total) || 0,
+        timezone: typeof o.timezone === 'string' ? o.timezone : 'Asia/Seoul',
+        today: typeof o.today === 'string' ? o.today : bounds.today,
+      }
+    } else {
+      // 마스터 profiles.pi_uid NULL 등으로 RPC 가 42501 을 내도 502 로 떨어지지 않고
+      // service_role 로 visit_logs 를 같은 KST 기준으로 직접 집계해 200 을 돌려준다.
+      console.warn(
+        '[visit-stats] rpc rejected, direct fallback',
+        error?.code ?? error?.message ?? 'empty result'
       )
+      try {
+        const direct = await fetchVisitStatsFallback(admin, bounds)
+        stats = {
+          ...direct,
+          timezone: 'Asia/Seoul',
+          today: bounds.today,
+        }
+      } catch (fallbackErr) {
+        console.error(
+          '[visit-stats] fallback failed',
+          fallbackErr instanceof Error ? fallbackErr.message : 'error'
+        )
+        return NextResponse.json(
+          {
+            error: 'Visitor statistics are unavailable',
+            code: 'STATS_UNAVAILABLE',
+          },
+          { status: 502 }
+        )
+      }
     }
 
-    const bySource = await fetchSourceStats(admin, gate.user.uid)
+    const bySource = await fetchSourceStats(admin, gate.user.uid, bounds)
 
-    const o = (data ?? {}) as Record<string, unknown>
     return NextResponse.json({
-      daily: Number(o.daily) || 0,
-      weekly: Number(o.weekly) || 0,
-      monthly: Number(o.monthly) || 0,
-      total: Number(o.total) || 0,
+      daily: stats.daily,
+      weekly: stats.weekly,
+      monthly: stats.monthly,
+      total: stats.total,
       bySource,
-      timezone: o.timezone ?? 'Asia/Seoul',
-      today: o.today ?? null,
+      timezone: stats.timezone,
+      today: stats.today,
     })
   } catch (err) {
     console.error('[visit-stats] error', err instanceof Error ? err.message : 'error')
