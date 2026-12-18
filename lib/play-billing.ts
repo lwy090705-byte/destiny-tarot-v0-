@@ -68,7 +68,7 @@ export const PLAY_PREMIUM_PRODUCTS: readonly PlayBillingProduct[] = [
     kind: 'subs',
     planId: 'quarterly',
     badge: 'popular',
-    defaultPriceKrw: 11900,
+    defaultPriceKrw: 13000,
     defaultPriceUsd: 9.99,
   },
   {
@@ -103,7 +103,7 @@ export const PLAY_POINTS_PRODUCTS: readonly PlayBillingProduct[] = [
     kind: 'inapp',
     points: 600,
     bonusPoints: 90,
-    defaultPriceKrw: 6600,
+    defaultPriceKrw: 5900,
     defaultPriceUsd: 5.99,
   },
   {

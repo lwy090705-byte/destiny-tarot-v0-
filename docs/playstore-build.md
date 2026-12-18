@@ -88,11 +88,11 @@ export const IS_PLAYSTORE = process.env.NEXT_PUBLIC_PLATFORM === 'playstore'
 | 상품 ID | 종류 | 내용 | 제안가(KRW/USD) |
 |---|---|---|---|
 | `premium_monthly` | 구독 | 프리미엄 1개월 | ₩4,900 / $3.99 |
-| `premium_quarterly` | 구독 | 프리미엄 3개월 | ₩11,900 / $9.99 |
+| `premium_quarterly` | 구독 | 프리미엄 3개월 | ₩13,000 / $9.99 |
 | `premium_yearly` | 구독 | 프리미엄 12개월 | ₩39,000 / $29.99 |
 | `points_100` | 소모품 | 100P | ₩1,200 / $0.99 |
 | `points_300` | 소모품 | 300P (+30P) | ₩3,300 / $2.99 |
-| `points_600` | 소모품 | 600P (+90P) | ₩6,600 / $5.99 |
+| `points_600` | 소모품 | 600P (+90P) | ₩5,900 / $5.99 |
 | `points_1200` | 소모품 | 1,200P (+300P) | ₩12,000 / $10.99 |
 
 - 화면 표시가는 **Play Console이 정한 값(`getProducts`)이 우선**이고, 없을 때만 위 제안가를 보여 준다.
