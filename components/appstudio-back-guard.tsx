@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { appStudioReturnUrl, isShellEntry, readAppStudioNick } from '@/lib/appstudio-bridge'
+import { IS_PLAYSTORE } from '@/lib/platform'
 
 /**
  * 8위 앱에서 넘어온 결제 화면의 **시스템 뒤로가기**를 앱 복귀로 바꾼다.
@@ -18,7 +19,7 @@ import { appStudioReturnUrl, isShellEntry, readAppStudioNick } from '@/lib/appst
  */
 export function AppStudioBackGuard() {
   useEffect(() => {
-    if (typeof window === 'undefined') return
+    if (IS_PLAYSTORE || typeof window === 'undefined') return
     const params = new URLSearchParams(window.location.search)
     const fromApp = params.get('from') === 'appstudio' || params.get('app') === 'appstudio'
     if (!fromApp) return

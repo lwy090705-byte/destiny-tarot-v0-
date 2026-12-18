@@ -18,7 +18,7 @@ export function normalizeShareReferralCode(raw: string | null | undefined): stri
 }
 
 /**
- * Base URL for invite links (no trailing slash). Example: https://www.destiny-tarot.kr/share
+ * Base URL for invite links (no trailing slash). Example: https://destiny-tarot-playstore.vercel.app/share
  * Override with NEXT_PUBLIC_SHARE_INVITE_BASE if needed.
  */
 export function getShareInviteBaseUrl(): string {

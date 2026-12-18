@@ -27,7 +27,7 @@ npm run build   # = next build
 | 환경변수 | 값 | 설명 |
 |---|---|---|
 | `NEXT_PUBLIC_PLATFORM` | `playstore` | 이 값이 없거나 `pi`면 기존 Pi 빌드 그대로 |
-| `NEXT_PUBLIC_PLAYSTORE_WEB_ORIGIN` | `https://www.destiny-tarot.kr` | 초대 링크·딥링크 기본 주소 |
+| `NEXT_PUBLIC_PLAYSTORE_WEB_ORIGIN` | `https://destiny-tarot-playstore.vercel.app` | 초대 링크·딥링크 기본 주소 |
 | `NEXT_PUBLIC_ANDROID_PACKAGE_NAME` | `com.appworksstudio.destinytarot` | Play 결제 검증·딥링크에 쓰는 패키지 이름 |
 | `NEXT_PUBLIC_ADMOB_<PLACEMENT>` | `ca-app-pub-…/…` | 자리별 AdMob 광고 단위 ID (없으면 Android 기본값) |
 | `PLAY_BILLING_ENABLED` | `true` | 서버 영수증 확인 켜기 (Play Console 준비 후) |

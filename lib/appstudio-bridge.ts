@@ -18,6 +18,8 @@
  *    복귀 신호로 본다(v17). 여기서는 예전 버전 앱과의 호환을 위해 `p`·`paid`도 함께 보낸다.
  */
 
+import { IS_PLAYSTORE } from './platform'
+
 /** 8위 App Studio 앱(PiNet) 주소. */
 export const APPSTUDIO_APP_URL = 'https://destinytarot7161.pinet.com/'
 
@@ -41,6 +43,8 @@ function searchFrom(search?: string): URLSearchParams {
 
 /** 이 화면이 8위 앱에서 넘어온 흐름인가 (`?from=appstudio`). */
 export function isAppStudioEntry(search?: string): boolean {
+  // Play 스토어 빌드에는 App Studio(PiNet) 왕복 흐름이 없다 — 쿼리가 있어도 무시한다.
+  if (IS_PLAYSTORE) return false
   const params = searchFrom(search)
   return params.get('from') === APPSTUDIO_FROM || params.get('app') === APPSTUDIO_FROM
 }
@@ -95,6 +99,8 @@ export type AppStudioReturnOptions = {
 
 /** 앱으로 돌아갈 주소. 셸 앱에서는 본진 홈(=`/`)이다. */
 export function appStudioReturnUrl(options: AppStudioReturnOptions = {}): string {
+  // Play 스토어 빌드는 pinet.com으로 돌아갈 화면이 없다 — 항상 홈으로 보낸다.
+  if (IS_PLAYSTORE) return '/'
   // 셸 앱: 본진이 곧 앱이므로 앱 주소로 되돌리지 않는다(같은 화면을 두 번 여는 일 방지).
   if (isShellEntry()) return '/'
 

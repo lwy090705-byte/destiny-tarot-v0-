@@ -21,7 +21,7 @@ export const IS_PLAYSTORE = APP_PLATFORM === 'playstore'
 /** Play 스토어 빌드에서 쓰는 서비스 주소(딥링크·공유 링크의 기본값). */
 export const PLAYSTORE_WEB_ORIGIN =
   process.env.NEXT_PUBLIC_PLAYSTORE_WEB_ORIGIN?.trim().replace(/\/$/, '') ||
-  'https://www.destiny-tarot.kr'
+  'https://destiny-tarot-playstore.vercel.app'
 
 /** Android 앱 패키지 이름 — Google Play 결제 검증과 딥링크에 쓴다. */
 export const ANDROID_PACKAGE_NAME =
