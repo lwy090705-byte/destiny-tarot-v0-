@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.appworksstudio.destinytarot",
+      "sha256_cert_fingerprints": [
+        "E2:82:EF:5E:02:91:50:8A:B4:E7:40:58:51:01:55:7E:30:F6:54:AB:D7:75:34:F0:FB:2D:DE:C9:77:14:82:A3"
+      ]
+    }
+  }
+]

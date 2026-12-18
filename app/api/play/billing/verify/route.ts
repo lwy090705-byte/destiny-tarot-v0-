@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic'
  * 필요한 환경변수:
  *   PLAY_BILLING_ENABLED=true
  *   GOOGLE_PLAY_SERVICE_ACCOUNT_JSON=<서비스 계정 JSON 전체 문자열>
- *   NEXT_PUBLIC_ANDROID_PACKAGE_NAME=<패키지 이름>  (기본 kr.destinytarot.app)
+ *   NEXT_PUBLIC_ANDROID_PACKAGE_NAME=<패키지 이름>  (기본 com.appworksstudio.destinytarot)
  */
 type Body = { productId?: string; purchaseToken?: string }
 

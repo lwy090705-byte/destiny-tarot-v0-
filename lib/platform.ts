@@ -25,4 +25,4 @@ export const PLAYSTORE_WEB_ORIGIN =
 
 /** Android 앱 패키지 이름 — Google Play 결제 검증과 딥링크에 쓴다. */
 export const ANDROID_PACKAGE_NAME =
-  process.env.NEXT_PUBLIC_ANDROID_PACKAGE_NAME?.trim() || 'kr.destinytarot.app'
+  process.env.NEXT_PUBLIC_ANDROID_PACKAGE_NAME?.trim() || 'com.appworksstudio.destinytarot'

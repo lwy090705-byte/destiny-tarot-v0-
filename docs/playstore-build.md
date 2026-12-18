@@ -28,7 +28,7 @@ npm run build   # = next build
 |---|---|---|
 | `NEXT_PUBLIC_PLATFORM` | `playstore` | 이 값이 없거나 `pi`면 기존 Pi 빌드 그대로 |
 | `NEXT_PUBLIC_PLAYSTORE_WEB_ORIGIN` | `https://www.destiny-tarot.kr` | 초대 링크·딥링크 기본 주소 |
-| `NEXT_PUBLIC_ANDROID_PACKAGE_NAME` | `kr.destinytarot.app` | Play 결제 검증·딥링크에 쓰는 패키지 이름 |
+| `NEXT_PUBLIC_ANDROID_PACKAGE_NAME` | `com.appworksstudio.destinytarot` | Play 결제 검증·딥링크에 쓰는 패키지 이름 |
 | `NEXT_PUBLIC_ADMOB_<PLACEMENT>` | `ca-app-pub-…/…` | 자리별 AdMob 광고 단위 ID (없으면 Android 기본값) |
 | `PLAY_BILLING_ENABLED` | `true` | 서버 영수증 확인 켜기 (Play Console 준비 후) |
 | `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | 서비스 계정 JSON | androidpublisher API 호출용 |
@@ -144,3 +144,12 @@ window.AdMobBridge = {
 5. **본인 글 삭제**: Play 빌드용 삭제 토큰(`/api/shared/community/delete`) 흐름 연결.
 6. **TWA/Capacitor 껍데기**: `startUrl`을 Play 빌드 배포 주소로, `PlayBillingBridge`·`AdMobBridge` 주입.
 7. D-U-N-S·법인 계정은 기존 계획대로(무료 D&B 창구).
+
+## 8. Android 껍데기 · `.aab` 빌드 (2026-12-18)
+
+- 프로젝트: `repos/destiny-tarot-android/` (별도 저장소, Kotlin + Gradle, WebView 껍데기)
+- 패키지: `com.appworksstudio.destinytarot` · 버전 `1.0.0 (1)` · minSdk 24 / targetSdk 35
+- 껍데기가 주입하는 브리지: `window.PlayBillingBridge`(Billing Library 7.1.1), `window.AdMobBridge`(Mobile Ads SDK 23.6.0 + UMP 3.1.0)
+- 웹 자산: `app/manifest.ts` → `/manifest.webmanifest`, `public/icons/icon-192.png` · `icon-512.png` · `icon-512-maskable.png`, `public/.well-known/assetlinks.json`
+- `assetlinks.json`의 지문은 현재 업로드 키스토어(`upload-keystore.jks`)의 SHA-256 이다. 첫 `.aab` 업로드 후 Play 앱 서명 키 지문을 Play Console에서 확인해 함께 추가한다(WebView 껍데기라 필수는 아니지만 기록용).
+- 출시 전 환경변수: `NEXT_PUBLIC_PLATFORM=playstore`, `NEXT_PUBLIC_ANDROID_PACKAGE_NAME=com.appworksstudio.destinytarot`, `NEXT_PUBLIC_ADMOB_<PLACEMENT>`(실제 광고 단위), `PLAY_BILLING_ENABLED=true` + `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`(지급 훅 구현 후).
