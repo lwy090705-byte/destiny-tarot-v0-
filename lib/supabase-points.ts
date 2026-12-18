@@ -10,6 +10,8 @@ export type PointInsert = {
 }
 
 const POINTS_TOTAL_TTL_MS = 15_000
+/** 한 번에 읽을 원장 행 수(PostgREST 최대 행 수 1000 이하). */
+const POINTS_ROWS_PAGE_SIZE = 1000
 
 function pointsTotalCacheKey(nick: string): string {
   return `points-total:${nick.trim().toLowerCase()}`
@@ -24,42 +26,26 @@ export async function fetchPointsTotalByNickname(nickname: string): Promise<numb
     pointsTotalCacheKey(nick),
     async () => {
       try {
-        // Prefer aggregate so we do not download every ledger row
-        const { data, error } = await supabase
-          .from('points')
-          .select('amount.sum()')
-          .eq('nickname', nick)
+        // 이 Supabase 프로젝트는 집계 함수(`amount.sum()`)를 막아 두어(PGRST123) 매번 400 이 났다.
+        // 원장 행을 1000개씩 나눠 읽어 클라이언트에서 합산한다(콘솔 에러 0건 · 행이 1000개를 넘어도 정확).
+        let total = 0
+        for (let from = 0; ; from += POINTS_ROWS_PAGE_SIZE) {
+          const { data: rows, error: rowsError } = await supabase
+            .from('points')
+            .select('amount')
+            .eq('nickname', nick)
+            .range(from, from + POINTS_ROWS_PAGE_SIZE - 1)
 
-        if (!error && Array.isArray(data) && data.length > 0) {
-          const raw = data[0] as { sum?: number | string | null }
-          const total = Number(raw.sum ?? 0) || 0
-          console.log('[points] fetch success (aggregate)', { nickname: nick, total })
-          return total
+          if (rowsError) {
+            console.error('[points] sum failed', rowsError)
+            return 0
+          }
+
+          const page = (rows ?? []) as { amount?: number | string | null }[]
+          for (const row of page) total += Number(row.amount) || 0
+          if (page.length < POINTS_ROWS_PAGE_SIZE) break
         }
 
-        if (!error && data && !Array.isArray(data)) {
-          const raw = data as { sum?: number | string | null }
-          const total = Number(raw.sum ?? 0) || 0
-          console.log('[points] fetch success (aggregate)', { nickname: nick, total })
-          return total
-        }
-
-        // Fallback: client-side sum if aggregate is unavailable
-        if (error) {
-          console.warn('[points] aggregate unavailable, falling back', error.message)
-        }
-
-        const { data: rows, error: rowsError } = await supabase
-          .from('points')
-          .select('amount')
-          .eq('nickname', nick)
-
-        if (rowsError) {
-          console.error('[points] sum failed', rowsError)
-          return 0
-        }
-
-        const total = (rows ?? []).reduce((sum, row) => sum + (Number(row.amount) || 0), 0)
         console.log('[points] fetch success (rows)', { nickname: nick, total })
         return total
       } catch (err) {
