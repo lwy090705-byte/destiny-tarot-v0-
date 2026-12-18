@@ -9,6 +9,7 @@ import {
 } from '@/lib/kst-date'
 import { cachedFetch, invalidateCachedFetch } from '@/lib/supabase-request-cache'
 import { piAuthHeaders } from '@/lib/pi-session-client'
+import { VISIT_SOURCES, type VisitSource } from '@/lib/visit-source'
 
 export type VisitLogRow = {
   user_code: string | null
@@ -16,14 +17,27 @@ export type VisitLogRow = {
   visit_date: string
 }
 
-export type VisitStats = {
+export type VisitSourceStats = {
   daily: number
   weekly: number
   monthly: number
   total: number
 }
 
+export type VisitStatsBySource = Record<VisitSource, VisitSourceStats>
+
+export type VisitStats = {
+  daily: number
+  weekly: number
+  monthly: number
+  total: number
+  /** 출처별(7161 / 2286 / web) 고유 방문자. 출처 SQL 미적용·구버전 응답이면 없을 수 있다. */
+  bySource?: VisitStatsBySource
+}
+
 const EMPTY_STATS: VisitStats = { daily: 0, weekly: 0, monthly: 0, total: 0 }
+
+export const EMPTY_SOURCE_STATS: VisitSourceStats = { daily: 0, weekly: 0, monthly: 0, total: 0 }
 
 /** ---------------------------------------------------------------------------
  * 방문자 수 안정화
@@ -114,9 +128,9 @@ export function countUniqueVisitors(rows: VisitLogRow[]): number {
   return set.size
 }
 
-function visitLogCacheKey(params: { user_code: string; nickname: string; visit_date: string }): string {
+function visitLogCacheKey(params: { user_code: string; nickname: string; visit_date: string; source: VisitSource }): string {
   const id = params.user_code.trim() || params.nickname.trim().toLowerCase()
-  return `fortune-visit-log:${id}:${params.visit_date}`
+  return `fortune-visit-log:${id}:${params.visit_date}:${params.source}`
 }
 
 function visitStatsCacheKey(todayKst: string = getKstDateString()): string {
@@ -136,22 +150,26 @@ export function invalidateTodayVisitStatsCache(): void {
 export async function recordDailyVisit(params: {
   nickname: string
   user_code: string
+  source?: VisitSource
 }): Promise<void> {
   const nick = params.nickname.trim()
   const code = params.user_code.trim().toUpperCase()
   const visit_date = getKstDateString()
+  const source: VisitSource = params.source ?? 'web'
 
   if (!code && !nick) {
     if (isDev) console.log('[visit_logs] skip record — no user_code or nickname')
     return
   }
 
-  const cacheKey = visitLogCacheKey({ user_code: code, nickname: nick, visit_date })
+  // 출처별로 따로 캐시한다 — 같은 날 7161 로 들어왔다가 2286 으로 넘어가면 둘 다 기록해야 한다.
+  const cacheKey = visitLogCacheKey({ user_code: code, nickname: nick, visit_date, source })
   if (typeof window !== 'undefined' && localStorage.getItem(cacheKey)) {
     if (isDev) {
       console.log('[visit_logs] already recorded today (cache)', {
         visit_date,
         timezone: KST_TIMEZONE,
+        source,
       })
     }
     return
@@ -163,7 +181,7 @@ export async function recordDailyVisit(params: {
     const res = await fetch('/api/shared/visit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nickname: nick || null, userCode: code || null }),
+      body: JSON.stringify({ nickname: nick || null, userCode: code || null, source }),
     })
 
     if (!res.ok) {
@@ -184,7 +202,7 @@ export async function recordDailyVisit(params: {
   }
 }
 
-function parseVisitStatsPayload(raw: unknown): VisitStats | null {
+function parseVisitSourceStats(raw: unknown): VisitSourceStats | null {
   if (!raw || typeof raw !== 'object') return null
   const o = raw as Record<string, unknown>
   const daily = Number(o.daily)
@@ -197,6 +215,36 @@ function parseVisitStatsPayload(raw: unknown): VisitStats | null {
     weekly: Math.max(0, Math.floor(weekly)),
     monthly: Math.max(0, Math.floor(monthly)),
     total: Math.max(0, Math.floor(total)),
+  }
+}
+
+function parseVisitStatsBySource(raw: unknown): VisitStatsBySource | null {
+  if (!raw || typeof raw !== 'object') return null
+  const o = raw as Record<string, unknown>
+  const bySource = {} as VisitStatsBySource
+  for (const source of VISIT_SOURCES) {
+    const parsed = parseVisitSourceStats(o[source])
+    if (!parsed) return null
+    bySource[source] = parsed
+  }
+  return bySource
+}
+
+function parseVisitStatsPayload(raw: unknown): VisitStats | null {
+  if (!raw || typeof raw !== 'object') return null
+  const o = raw as Record<string, unknown>
+  const daily = Number(o.daily)
+  const weekly = Number(o.weekly)
+  const monthly = Number(o.monthly)
+  const total = Number(o.total)
+  if (![daily, weekly, monthly, total].every((n) => Number.isFinite(n))) return null
+  const bySource = parseVisitStatsBySource(o.bySource)
+  return {
+    daily: Math.max(0, Math.floor(daily)),
+    weekly: Math.max(0, Math.floor(weekly)),
+    monthly: Math.max(0, Math.floor(monthly)),
+    total: Math.max(0, Math.floor(total)),
+    ...(bySource ? { bySource } : {}),
   }
 }
 

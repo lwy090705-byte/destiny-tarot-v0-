@@ -20,6 +20,7 @@ import {
 import { profileIndicatesMaster } from "@/lib/community-author-display"
 import type { AuthorProfileFields } from "@/lib/community-author-display"
 import {
+  EMPTY_SOURCE_STATS,
   fetchVisitStats,
   keepVisitorNumbers,
   readLastGoodVisitStats,
@@ -86,6 +87,13 @@ const ROULETTE_SEGMENTS: { label: string; points: number }[] = [
 ]
 
 const ROULETTE_SPIN_MS = 4000
+
+/** 8위 → 신버전 전환율 표시 — 분모가 0이면 0%. */
+function formatConversionRate(to: number, from: number): string {
+  if (!Number.isFinite(from) || from <= 0) return '0%'
+  const pct = Math.round((to / from) * 1000) / 10
+  return `${pct.toLocaleString()}%`
+}
 
 export default function UserProfilePage() {
   const { t, language } = useLanguage()
@@ -414,6 +422,16 @@ export default function UserProfilePage() {
     ? getMasterPointsLabel(language)
     : `${stats.points} / ${stats.nextLevelPoints} P`
 
+  // 출처별(7161 / 2286 / web) 고유 방문자 — 출처 집계 전에는 0으로 표시한다.
+  const sourceStats = useMemo(() => {
+    const bySource = visitStats.bySource
+    return {
+      '7161': bySource?.['7161'] ?? EMPTY_SOURCE_STATS,
+      '2286': bySource?.['2286'] ?? EMPTY_SOURCE_STATS,
+      web: bySource?.web ?? EMPTY_SOURCE_STATS,
+    }
+  }, [visitStats.bySource])
+
   // 프리미엄 구독은 아래 메뉴가 아니라 출석체크 위의 금빛 배너로 진입한다.
   const menuItems = useMemo(() => [
     { icon: FileText, label: t('userProfile.terms'), href: APP_ROUTES.terms },
@@ -568,6 +586,48 @@ export default function UserProfilePage() {
             </>
           )}
         </div>
+
+        {/* 운영자: 앱별 유입 현황 (7161 vs 2286 vs 일반 웹) */}
+        {showMasterUi && (
+          <div
+            className="bg-white rounded-xl p-3 shadow-lg space-y-2"
+            data-testid="visit-source-stats"
+          >
+            <div className="flex items-center justify-between px-1">
+              <h3 className="text-xs font-bold text-gray-700">앱별 유입 현황 (7161 vs 2286)</h3>
+              <span className="text-[10px] text-gray-400">오늘 / 누적 · Asia/Seoul</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { key: '7161', label: '8위 앱 (7161)', badgeClass: 'bg-purple-100 text-purple-700', stats: sourceStats['7161'] },
+                { key: '2286', label: '신버전 (2286)', badgeClass: 'bg-emerald-100 text-emerald-700', stats: sourceStats['2286'] },
+                { key: 'web', label: '일반 웹 (www)', badgeClass: 'bg-sky-100 text-sky-700', stats: sourceStats.web },
+              ].map((row) => (
+                <div
+                  key={row.key}
+                  data-testid={`visit-source-${row.key}`}
+                  className="rounded-lg border border-gray-100 bg-gray-50 p-2 text-center"
+                >
+                  <span className={`inline-block whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-tight ${row.badgeClass}`}>
+                    {row.label}
+                  </span>
+                  <div className="mt-1.5 text-[11px] text-gray-500">
+                    오늘 <span className="font-bold text-gray-800" suppressHydrationWarning>{row.stats.daily.toLocaleString()}</span>
+                  </div>
+                  <div className="text-[11px] text-gray-500">
+                    누적 <span className="font-bold text-gray-800" suppressHydrationWarning>{row.stats.total.toLocaleString()}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="flex items-center justify-between rounded-lg bg-indigo-50 px-3 py-1.5 text-[11px] text-indigo-700">
+              <span className="font-semibold">8위 → 신버전 전환율</span>
+              <span className="font-bold" data-testid="visit-source-conversion" suppressHydrationWarning>
+                오늘 {formatConversionRate(sourceStats['2286'].daily, sourceStats['7161'].daily)} · 누적 {formatConversionRate(sourceStats['2286'].total, sourceStats['7161'].total)}
+              </span>
+            </div>
+          </div>
+        )}
 
         {showMasterUi && user?.nickname && (
           <MasterPointGrantPanel grantedBy={user.nickname.trim()} />
