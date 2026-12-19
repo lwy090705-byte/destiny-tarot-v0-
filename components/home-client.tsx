@@ -59,6 +59,11 @@ const LuckyLottoSection = dynamic(
   () => import("@/components/lucky-lotto-section").then((m) => m.LuckyLottoSection),
   { ssr: false, loading: SectionLoading },
 )
+// 3탄 · 2027 맞춤 행운 부적 — 카테고리 6카드 아래 독립 입구로 연다.
+const TalismanSection = dynamic(
+  () => import("@/components/talisman-section").then((m) => m.TalismanSection),
+  { ssr: false, loading: SectionLoading },
+)
 import { BottomNav } from "@/components/bottom-nav"
 import { CosmicBackground } from "@/components/cosmic-background"
 import { ErrorBoundary } from "@/components/error-boundary"
@@ -256,6 +261,21 @@ export function HomeClient({ children }: HomeClientProps) {
     calendar: draftProfile?.calendarType ?? calendarType,
   }
 
+  // 부적 화면에는 저장된 프로필 또는 입력 중인 생년월일 초안을 그대로 넘긴다.
+  const talismanProfile: UserProfile | null =
+    fortuneBirth.year && fortuneBirth.month && fortuneBirth.day
+      ? {
+          id: selectedProfile?.id ?? 'talisman-draft',
+          name: selectedProfile?.name ?? '',
+          birthYear: fortuneBirth.year,
+          birthMonth: fortuneBirth.month,
+          birthDay: fortuneBirth.day,
+          birthHour: fortuneBirth.hour,
+          calendarType: fortuneBirth.calendar,
+          gender: fortuneBirth.gender,
+        }
+      : selectedProfile
+
   return (
     <>
     <div
@@ -429,7 +449,7 @@ export function HomeClient({ children }: HomeClientProps) {
           )}
 
           {/* 기본정보 + 결과 영역 - 타로/MBTI는 숨김 */}
-          {(activeCategory === 'myungli' || activeCategory === 'daily' || activeCategory === 'compatibility') && (
+          {(activeCategory === 'myungli' || activeCategory === 'daily' || activeCategory === 'compatibility' || activeCategory === 'talisman') && (
             <div className="mb-4">
               <ProfileManager
                 profiles={profiles}
@@ -516,6 +536,14 @@ export function HomeClient({ children }: HomeClientProps) {
 
               {activeCategory === 'dream' && (
                 <DreamSection key={language} />
+              )}
+
+              {activeCategory === 'talisman' && (
+                <TalismanSection
+                  key={language}
+                  selectedProfile={talismanProfile}
+                  nickname={selectedProfile?.name || user?.nickname}
+                />
               )}
             </ErrorBoundary>
           </div>

@@ -77,7 +77,10 @@ const CATEGORY_CONFIG: CategoryConfig[] = [
 export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsProps) {
   const { t } = useLanguage()
 
+  const talismanActive = activeCategory === 'talisman'
+
   return (
+    <div>
     <div className="grid auto-rows-fr grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
       {CATEGORY_CONFIG.map((cat) => {
         const isActive = activeCategory === cat.id
@@ -204,6 +207,70 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
           </button>
         )
       })}
+    </div>
+
+    {/* 2027 맞춤 행운 부적 — 기존 6카드 2×3 그리드는 그대로 두고,
+        아래 전체 너비 입구로 독립 연결한다. */}
+    <button
+      type="button"
+      data-category="talisman"
+      onClick={() => onCategoryChange('talisman')}
+      aria-pressed={talismanActive}
+      className="relative mt-3 flex w-full items-center gap-3 overflow-hidden rounded-[20px] px-3.5 py-3 text-left transition-all duration-300 active:scale-[0.985]"
+      style={{
+        background: talismanActive
+          ? 'linear-gradient(120deg, rgba(92,52,140,0.96) 0%, rgba(40,18,78,0.98) 48%, rgba(108,70,12,0.96) 100%)'
+          : 'linear-gradient(120deg, rgba(56,28,104,0.92) 0%, rgba(24,14,58,0.96) 52%, rgba(82,48,10,0.92) 100%)',
+        border: talismanActive
+          ? '2px solid rgba(251,191,36,0.98)'
+          : '1.5px solid rgba(212,175,55,0.62)',
+        boxShadow: talismanActive
+          ? '0 0 0 1px rgba(251,191,36,0.55), 0 12px 32px rgba(251,191,36,0.28), inset 0 1px 0 rgba(255,255,255,0.2)'
+          : '0 10px 26px rgba(4,1,16,0.5), inset 0 1px 0 rgba(255,255,255,0.12), 0 0 18px rgba(212,175,55,0.16)',
+      }}
+    >
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -left-6 top-0 h-full w-24 opacity-70"
+        style={{
+          background:
+            'radial-gradient(circle at 40% 50%, rgba(251,191,36,0.35) 0%, rgba(251,191,36,0) 70%)',
+        }}
+      />
+      <span
+        aria-hidden
+        className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[22px]"
+        style={{
+          background: 'linear-gradient(150deg, rgba(88,44,146,0.98) 0%, rgba(24,10,56,0.98) 100%)',
+          border: '1.5px solid rgba(246,211,101,0.78)',
+          boxShadow: '0 0 14px rgba(251,191,36,0.4), inset 0 1px 0 rgba(255,255,255,0.22)',
+        }}
+      >
+        🧿
+      </span>
+      <span className="relative min-w-0 flex-1">
+        <span className="flex items-center gap-1.5">
+          <span
+            className="block text-[15px] font-black leading-tight tracking-tight line-clamp-2"
+            style={{ color: '#ffe9a8', textShadow: '0 1px 8px rgba(120,60,0,0.6)' }}
+          >
+            {t('talisman.title')}
+          </span>
+          <span
+            className="shrink-0 rounded-full px-1.5 py-[1px] text-[8.5px] font-black"
+            style={{ background: 'linear-gradient(135deg, #f7e7a8 0%, #d4af37 100%)', color: '#3a2400' }}
+          >
+            {t('talisman.entryBadge')}
+          </span>
+        </span>
+        <span className="mt-0.5 block text-[10px] leading-snug text-[#d9c9a3] line-clamp-2">
+          {t('talisman.entrySubtitle')}
+        </span>
+      </span>
+      <span aria-hidden className="relative shrink-0 text-[18px] leading-none text-[#f6d365]">
+        ›
+      </span>
+    </button>
     </div>
   )
 }
