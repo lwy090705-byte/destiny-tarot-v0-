@@ -9,6 +9,8 @@ import dynamic from "next/dynamic"
 import { Header } from "@/components/header"
 import { ProfileManager } from "@/components/profile-manager"
 import { CategoryTabs } from "@/components/category-tabs"
+// 연말 3연타 업데이트 — 홈 자물쇠 티저·다음 업데이트 투표(독립 컴포넌트, 행운번호 버튼 바로 아래).
+import { YearEndTeaser } from "@/components/year-end-teaser"
 import { FortuneViewToggle, type FortuneView } from "@/components/fortune-view-toggle"
 import { NewYear2027Banner } from "@/components/new-year-2027-banner"
 
@@ -354,6 +356,10 @@ export function HomeClient({ children }: HomeClientProps) {
             ›
           </span>
         </button>
+
+        {/* 연말 3연타 업데이트 — 2탄·3탄 자물쇠 티저 + 다음 업데이트 투표.
+            `이번 주 행운번호 3D` 바로 아래, `카테고리 선택` 그리드 위에 독립 섹션으로 둔다. */}
+        <YearEndTeaser />
 
         {/* 카테고리 선택 — 바깥 흰 박스 대신 은은한 다크 유리 */}
         <div
