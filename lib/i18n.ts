@@ -19,6 +19,7 @@ import { getPlaystoreMessages, applyPlaystoreTextFixes } from './i18n/playstore-
 import { getCommunityUgcMessages } from './i18n/community-ugc-i18n'
 import { getZodiacEastWestMessages } from './i18n/zodiac-eastwest'
 import { getYearEndTeaserMessages } from './i18n/year-end-teaser'
+import { getTarotUpgradeMessages } from './i18n/tarot-deep-upgrade-i18n'
 
 export { resolveTranslation } from './i18n/resolve-translation'
 
@@ -775,6 +776,7 @@ function buildLangPack(language: Language, pack: Record<string, string>): Record
     ...getNewYear2027Messages(language),
     ...getDeepReadingMessages(language),
     ...getTarotPeriodMessages(language),
+    ...getTarotUpgradeMessages(language),
     // 별자리(Big 3) × 오행 — 17개국어 전체를 이 모듈이 직접 담는다.
     ...getZodiacEastWestMessages(language),
     ...getYearEndTeaserMessages(language),
@@ -804,6 +806,7 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getNewYear2027Messages('ko'),
     ...getDeepReadingMessages('ko'),
     ...getTarotPeriodMessages('ko'),
+    ...getTarotUpgradeMessages('ko'),
     ...getZodiacEastWestMessages('ko'),
     ...getYearEndTeaserMessages('ko'),
     ...getPlaystoreMessages('ko'),
