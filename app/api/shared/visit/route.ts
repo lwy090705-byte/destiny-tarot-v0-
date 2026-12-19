@@ -20,12 +20,21 @@ type VisitBody = {
   userCode?: string
   /** 방문 유입 출처 — '7161' | '2286' | 'web'. 없으면 'web'. */
   source?: string
+  /** 2286(정식 메인넷) 세부 구분 — '2286_popup'(팝업 경유) | '2286_direct'(직접 진입). */
+  detail?: string
 }
 
 type VisitSource = '7161' | '2286' | 'web'
+type MainnetDetailSource = '2286_popup' | '2286_direct'
 
 function normalizeSource(raw: unknown): VisitSource {
   return raw === '7161' || raw === '2286' ? raw : 'web'
+}
+
+/** 2286 방문에만 붙는 세부 구분. 그 밖의 출처·값은 null. */
+function normalizeDetail(raw: unknown, source: VisitSource): MainnetDetailSource | null {
+  if (source !== '2286') return null
+  return raw === '2286_popup' || raw === '2286_direct' ? raw : null
 }
 
 /** visitor_key — 기존 방문자 통계(visit_logs)와 같은 기준(code 우선, 없으면 nickname). */
@@ -36,6 +45,7 @@ function visitorIdentityKey(userCode: string, nickname: string): string | null {
 }
 
 let sourceLogUnavailableWarned = false
+let sourceDetailLogUnavailableWarned = false
 
 /**
  * POST /api/shared/visit — record one visit_logs row per visitor per KST day.
@@ -46,6 +56,12 @@ let sourceLogUnavailableWarned = false
  * once for 7161 and once for 2286 on the same day). The source insert is
  * best-effort: if the table has not been created yet or fails, the existing
  * visit_logs behaviour is unchanged.
+ *
+ * For a 2286 (정식 메인넷) visit, a second row with `source = '2286_popup'`
+ * (팝업 경유) or `'2286_direct'` (직접 진입) is written alongside the plain
+ * `2286` row, so the overall 2286 count stays intact while the master screen
+ * can split it. This detail insert is best-effort too: until the CHECK
+ * constraint includes the new values, the plain 2286 row still lands.
  */
 export async function POST(request: NextRequest) {
   if (!hasSupabaseServiceRole()) {
@@ -65,6 +81,7 @@ export async function POST(request: NextRequest) {
   const nickname = (body.nickname ?? '').trim().slice(0, 32)
   const userCode = (body.userCode ?? '').trim().slice(0, 64)
   const source = normalizeSource(body.source)
+  const detail = normalizeDetail(body.detail, source)
   if (!nickname && !userCode) {
     return sharedError(400, 'nickname or userCode is required')
   }
@@ -84,6 +101,7 @@ export async function POST(request: NextRequest) {
     }
 
     // 출처별 기록 — 같은 방문자라도 7161·2286·web 각각 하루 1회까지 남는다.
+    // 방문자 키 — 기존 방문자 통계(visit_logs)와 같은 기준(code 우선, 없으면 nickname).
     let sourceRecorded = false
     const visitorKey = visitorIdentityKey(userCode, nickname)
     if (visitorKey) {
@@ -113,11 +131,42 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // 2286 세부 구분 행 — 기존 '2286' 행은 그대로 두고 '2286_popup' 또는 '2286_direct' 를 한 줄 더 남긴다.
+    let detailRecorded = false
+    if (visitorKey && detail) {
+      try {
+        const { error: detailError } = await admin.from('visit_source_logs').insert({
+          visit_date: visitDate,
+          visitor_key: visitorKey,
+          source: detail,
+        })
+        if (!detailError || detailError.code === '23505') {
+          detailRecorded = true
+        } else if (!sourceDetailLogUnavailableWarned) {
+          sourceDetailLogUnavailableWarned = true
+          console.warn(
+            '[shared/visit] source detail log skipped',
+            detailError.code ?? detailError.message
+          )
+        }
+      } catch (detailErr) {
+        if (!sourceDetailLogUnavailableWarned) {
+          sourceDetailLogUnavailableWarned = true
+          console.warn(
+            '[shared/visit] source detail log error',
+            detailErr instanceof Error ? detailErr.message : 'error'
+          )
+        }
+      }
+    }
+
     return sharedJson({
       ok: true,
       alreadyRecorded: error?.code === '23505',
       source,
+      sourceDetail: detail,
       sourceRecorded,
+      detailRecorded,
     })
   } catch (err) {
     console.error('[shared/visit] error', err instanceof Error ? err.message : 'error')

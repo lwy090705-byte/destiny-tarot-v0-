@@ -423,12 +423,15 @@ export default function UserProfilePage() {
     : `${stats.points} / ${stats.nextLevelPoints} P`
 
   // 출처별(7161 / 2286 / web) 고유 방문자 — 출처 집계 전에는 0으로 표시한다.
+  // 2286 세부(팝업 경유 / 직접 진입)는 세부 SQL 적용 전·구버전 응답이면 0으로 보인다.
   const sourceStats = useMemo(() => {
     const bySource = visitStats.bySource
     return {
       '7161': bySource?.['7161'] ?? EMPTY_SOURCE_STATS,
       '2286': bySource?.['2286'] ?? EMPTY_SOURCE_STATS,
       web: bySource?.web ?? EMPTY_SOURCE_STATS,
+      popup: bySource?.['2286_popup'] ?? EMPTY_SOURCE_STATS,
+      direct: bySource?.['2286_direct'] ?? EMPTY_SOURCE_STATS,
     }
   }, [visitStats.bySource])
 
@@ -619,6 +622,40 @@ export default function UserProfilePage() {
                   </div>
                 </div>
               ))}
+            </div>
+            {/* 신버전(2286) 세부 — 8위 앱 신버전 안내 팝업 경유 vs 신버전 직접 진입 */}
+            <div
+              className="space-y-1 rounded-lg border border-emerald-100 bg-emerald-50/60 px-3 py-2"
+              data-testid="visit-source-2286-detail"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700">
+                  <span aria-hidden="true">↳</span> 신버전 (2286) 세부
+                </span>
+                <span className="whitespace-nowrap text-[10px] text-gray-400">오늘 · 누적</span>
+              </div>
+              {[
+                { key: 'popup', label: '팝업 경유', hint: '8위 앱 안내 팝업', stats: sourceStats.popup },
+                { key: 'direct', label: '직접 진입', hint: '신버전 주소로 바로', stats: sourceStats.direct },
+              ].map((row) => (
+                <div
+                  key={row.key}
+                  data-testid={`visit-source-2286-${row.key}`}
+                  className="flex items-center justify-between gap-2 text-[11px]"
+                >
+                  <span className="min-w-0 truncate font-semibold text-gray-700">
+                    {row.label}
+                    <span className="ml-1 text-[10px] font-normal text-gray-400">{row.hint}</span>
+                  </span>
+                  <span className="shrink-0 whitespace-nowrap text-gray-500">
+                    오늘 <span className="font-bold text-gray-800" suppressHydrationWarning>{row.stats.daily.toLocaleString()}</span>
+                    {' · '}누적 <span className="font-bold text-gray-800" suppressHydrationWarning>{row.stats.total.toLocaleString()}</span>
+                  </span>
+                </div>
+              ))}
+              <p className="text-[10px] leading-snug text-gray-400 break-words">
+                세부 구분은 2026-12-19부터 집계 (이전 2286 누적은 합산)
+              </p>
             </div>
             <div className="flex items-center justify-between rounded-lg bg-indigo-50 px-3 py-1.5 text-[11px] text-indigo-700">
               <span className="font-semibold">8위 → 신버전 전환율</span>

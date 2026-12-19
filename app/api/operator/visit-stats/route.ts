@@ -5,11 +5,25 @@ import { createSupabaseAdmin, hasSupabaseServiceRole } from '@/lib/supabase-admi
 export const runtime = 'nodejs'
 
 type SourceStats = { daily: number; weekly: number; monthly: number; total: number }
-type BySource = { '7161': SourceStats; '2286': SourceStats; web: SourceStats }
+type BySource = {
+  '7161': SourceStats
+  '2286': SourceStats
+  web: SourceStats
+  /** 2286(정식 메인넷) 세부 — 8위 앱 신버전 안내 팝업을 타고 온 방문 */
+  '2286_popup': SourceStats
+  /** 2286(정식 메인넷) 세부 — 팝업 없이 직접 들어온 방문 */
+  '2286_direct': SourceStats
+}
 type VisitSourceKey = keyof BySource
 type StatsWindow = keyof SourceStats
 
-const VISIT_SOURCES: VisitSourceKey[] = ['7161', '2286', 'web']
+const VISIT_SOURCES: VisitSourceKey[] = [
+  '7161',
+  '2286',
+  'web',
+  '2286_popup',
+  '2286_direct',
+]
 
 /** PostgREST(db-max-rows) 응답 상한은 1000행이라 페이지로 나눠 읽는다. */
 const PAGE_SIZE = 1000
@@ -55,6 +69,8 @@ function emptyBySource(): BySource {
     '7161': { daily: 0, weekly: 0, monthly: 0, total: 0 },
     '2286': { daily: 0, weekly: 0, monthly: 0, total: 0 },
     web: { daily: 0, weekly: 0, monthly: 0, total: 0 },
+    '2286_popup': { daily: 0, weekly: 0, monthly: 0, total: 0 },
+    '2286_direct': { daily: 0, weekly: 0, monthly: 0, total: 0 },
   }
 }
 
@@ -187,25 +203,25 @@ async function fetchSourceStatsFallback(
 
   for (const raw of rows) {
     const row = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
-    const source = String(row.source ?? '')
-    if (source !== '7161' && source !== '2286' && source !== 'web') continue
+    const source = String(row.source ?? '') as VisitSourceKey
+    if (!VISIT_SOURCES.includes(source)) continue
     const key = row.visitor_key != null ? String(row.visitor_key).trim() : ''
     if (!key) continue
     const visitDate = String(row.visit_date ?? '').slice(0, 10)
     addToWindows(bySourceSets[source], key, visitDate, bounds)
   }
 
-  return {
-    '7161': windowCounts(bySourceSets['7161']),
-    '2286': windowCounts(bySourceSets['2286']),
-    web: windowCounts(bySourceSets.web),
+  const bySource = {} as BySource
+  for (const source of VISIT_SOURCES) {
+    bySource[source] = windowCounts(bySourceSets[source])
   }
+  return bySource
 }
 
 /**
- * 출처별(7161 / 2286 / web) 고유 방문자. RPC 가 42501(마스터 profiles.pi_uid NULL 등)로
- * 거절되면 0 값으로 떨어지지 않고 visit_source_logs 를 service_role 로 직접 집계한다.
- * (테이블·RPC 가 아직 없고 직접 집계까지 실패하는 경우에만 0 값으로 대체한다.)
+ * 출처별(7161 / 2286 / web + 2286_popup / 2286_direct) 고유 방문자. RPC 가 42501(마스터
+ * profiles.pi_uid NULL 등)로 거절되면 0 값으로 떨어지지 않고 visit_source_logs 를 service_role 로
+ * 직접 집계한다. (테이블·RPC 가 아직 없고 직접 집계까지 실패하는 경우에만 0 값으로 대체한다.)
  */
 async function fetchSourceStats(
   admin: ReturnType<typeof createSupabaseAdmin>,
@@ -223,6 +239,8 @@ async function fetchSourceStats(
         '7161': parseSourceStats(o['7161']),
         '2286': parseSourceStats(o['2286']),
         web: parseSourceStats(o.web),
+        '2286_popup': parseSourceStats(o['2286_popup']),
+        '2286_direct': parseSourceStats(o['2286_direct']),
       }
     }
     console.warn(

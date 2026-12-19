@@ -9,7 +9,12 @@ import {
 } from '@/lib/kst-date'
 import { cachedFetch, invalidateCachedFetch } from '@/lib/supabase-request-cache'
 import { piAuthHeaders } from '@/lib/pi-session-client'
-import { VISIT_SOURCES, type VisitSource } from '@/lib/visit-source'
+import {
+  MAINNET_DETAIL_SOURCES,
+  VISIT_SOURCES,
+  type MainnetDetailSource,
+  type VisitSource,
+} from '@/lib/visit-source'
 
 export type VisitLogRow = {
   user_code: string | null
@@ -24,14 +29,19 @@ export type VisitSourceStats = {
   total: number
 }
 
-export type VisitStatsBySource = Record<VisitSource, VisitSourceStats>
+export type VisitStatsBySource = Record<VisitSource, VisitSourceStats> &
+  Partial<Record<MainnetDetailSource, VisitSourceStats>>
 
 export type VisitStats = {
   daily: number
   weekly: number
   monthly: number
   total: number
-  /** 출처별(7161 / 2286 / web) 고유 방문자. 출처 SQL 미적용·구버전 응답이면 없을 수 있다. */
+  /**
+   * 출처별(7161 / 2286 / web) 고유 방문자. 출처 SQL 미적용·구버전 응답이면 없을 수 있다.
+   * 2286 세부 구분(2286_popup 팝업 경유 / 2286_direct 직접 진입)은 선택 키다 —
+   * 세부 SQL 적용 전·구버전 서버 응답에는 없을 수 있다.
+   */
   bySource?: VisitStatsBySource
 }
 
@@ -151,11 +161,18 @@ export async function recordDailyVisit(params: {
   nickname: string
   user_code: string
   source?: VisitSource
+  /** 2286(정식 메인넷) 방문일 때의 세부 구분 — 팝업 경유(2286_popup) / 직접 진입(2286_direct). */
+  detail?: MainnetDetailSource | null
 }): Promise<void> {
   const nick = params.nickname.trim()
   const code = params.user_code.trim().toUpperCase()
   const visit_date = getKstDateString()
   const source: VisitSource = params.source ?? 'web'
+  // 세부 구분은 2286 방문에만, 정해진 두 값만 보낸다.
+  const detail: MainnetDetailSource | null =
+    source === '2286' && params.detail != null && MAINNET_DETAIL_SOURCES.includes(params.detail)
+      ? params.detail
+      : null
 
   if (!code && !nick) {
     if (isDev) console.log('[visit_logs] skip record — no user_code or nickname')
@@ -181,7 +198,7 @@ export async function recordDailyVisit(params: {
     const res = await fetch('/api/shared/visit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nickname: nick || null, userCode: code || null, source }),
+      body: JSON.stringify({ nickname: nick || null, userCode: code || null, source, detail }),
     })
 
     if (!res.ok) {
@@ -226,6 +243,11 @@ function parseVisitStatsBySource(raw: unknown): VisitStatsBySource | null {
     const parsed = parseVisitSourceStats(o[source])
     if (!parsed) return null
     bySource[source] = parsed
+  }
+  // 2286 세부 구분(팝업 경유 / 직접 진입) — 있으면 함께 읽고, 없으면(구버전 서버) 생략한다.
+  for (const detailSource of MAINNET_DETAIL_SOURCES) {
+    const parsed = parseVisitSourceStats(o[detailSource])
+    if (parsed) bySource[detailSource] = parsed
   }
   return bySource
 }

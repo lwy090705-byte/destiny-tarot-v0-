@@ -6,7 +6,7 @@ import {
   getOrCreateAnonymousVisitorId,
   recordDailyVisit,
 } from '@/lib/supabase-visit-logs'
-import { detectVisitSource } from '@/lib/visit-source'
+import { detectVisitSource, detectVisitSourceDetail } from '@/lib/visit-source'
 
 /**
  * Records at most one visit_logs row per visitor identity per KST calendar day.
@@ -28,8 +28,10 @@ export function VisitLogTracker() {
 
     recordedRef.current = true
     // 7161(8위 앱) / 2286(정식 메인넷) / web(일반 웹) 유입을 함께 기록한다.
+    // 2286 은 팝업 경유(2286_popup) / 직접 진입(2286_direct) 세부 구분도 함께 남긴다.
     const source = detectVisitSource()
-    void recordDailyVisit({ nickname, user_code, source })
+    const detail = detectVisitSourceDetail(source)
+    void recordDailyVisit({ nickname, user_code, source, detail })
   }, [isHydrated, user?.nickname, user?.referralCode])
 
   return null

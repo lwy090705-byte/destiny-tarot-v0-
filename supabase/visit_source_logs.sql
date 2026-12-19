@@ -1,5 +1,6 @@
 -- =============================================================================
 -- Visit source logs — 7161(8위 앱) / 2286(정식 메인넷) / web(일반 웹) 유입 집계
+--   + 2286 세부: 2286_popup(팝업 경유) / 2286_direct(직접 진입)  [2026-12-19 추가]
 -- Run in Supabase SQL Editor
 -- File: supabase/visit_source_logs.sql
 -- =============================================================================
@@ -16,6 +17,12 @@
 --       user_code 가 있으면 'code:' || upper(trim(user_code)),
 --       없으면 nickname 이 있으면 'nick:' || lower(trim(nickname)).
 --
+--   2286 세부 구분 (팝업 경유 vs 직접 진입):
+--     * 8위 앱의 신버전 안내 팝업은 최상위 창을 ?promo=mainnet100 으로 넘긴다.
+--       그렇게 들어온 2286 방문은 기존 '2286' 행과 함께 '2286_popup' 행이 남는다.
+--     * 그 밖의 2286 진입(Pi Browser Directory · 주소 직접 입력 등)은 '2286_direct' 행.
+--     * 과거 '2286' 누적 행은 그대로 유지된다(세부 구분은 2026-12-19부터 쌓인다).
+--
 --   기존 visit_logs · get_visitor_stats_for_pi_uid · get_shared_visit_stats 는
 --   전혀 건드리지 않는다. 이 파일은 추가 전용이며, 여러 번 실행해도 안전하다.
 --
@@ -29,8 +36,17 @@ CREATE TABLE IF NOT EXISTS public.visit_source_logs (
   created_at timestamptz NOT NULL DEFAULT now(),
   visit_date date NOT NULL,
   visitor_key text NOT NULL,
-  source text NOT NULL CHECK (source IN ('7161', '2286', 'web'))
+  source text NOT NULL
 );
+
+-- source CHECK — 7161 / 2286 / web + 2286 세부(2286_popup / 2286_direct).
+-- (이미 테이블이 있는 DB에서도 5개 값으로 확장되도록 DROP → ADD 로 맞춘다. 기존 행은 그대로.)
+ALTER TABLE public.visit_source_logs
+  DROP CONSTRAINT IF EXISTS visit_source_logs_source_check;
+
+ALTER TABLE public.visit_source_logs
+  ADD CONSTRAINT visit_source_logs_source_check
+  CHECK (source IN ('7161', '2286', 'web', '2286_popup', '2286_direct'));
 
 -- 같은 방문자 · 같은 날 · 같은 출처는 1회만 기록.
 CREATE UNIQUE INDEX IF NOT EXISTS visit_source_logs_date_key_source
@@ -52,7 +68,8 @@ GRANT SELECT, INSERT ON public.visit_source_logs TO service_role;
 -- -----------------------------------------------------------------------------
 -- 출처별 고유 방문자 RPC — 마스터(운영자) Pi UID 검증은 기존
 -- get_visitor_stats_for_pi_uid(p_pi_uid) 와 같은 기준(profiles.pi_uid + is_master/role).
--- 반환: { "7161": {daily,weekly,monthly,total}, "2286": {...}, "web": {...} }
+-- 반환: { "7161": {...}, "2286": {...}, "web": {...},
+--         "2286_popup": {...}, "2286_direct": {...} }   (각각 daily/weekly/monthly/total)
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.get_visitor_source_stats_for_pi_uid(p_pi_uid text)
 RETURNS json
@@ -109,6 +126,18 @@ BEGIN
       'weekly',  COUNT(DISTINCT s.visitor_key) FILTER (WHERE s.source = 'web' AND s.visit_date >= week_start_kst AND s.visit_date <= today_kst),
       'monthly', COUNT(DISTINCT s.visitor_key) FILTER (WHERE s.source = 'web' AND s.visit_date >= month_start_kst AND s.visit_date <= today_kst),
       'total',   COUNT(DISTINCT s.visitor_key) FILTER (WHERE s.source = 'web')
+    ),
+    '2286_popup', json_build_object(
+      'daily',   COUNT(DISTINCT s.visitor_key) FILTER (WHERE s.source = '2286_popup' AND s.visit_date = today_kst),
+      'weekly',  COUNT(DISTINCT s.visitor_key) FILTER (WHERE s.source = '2286_popup' AND s.visit_date >= week_start_kst AND s.visit_date <= today_kst),
+      'monthly', COUNT(DISTINCT s.visitor_key) FILTER (WHERE s.source = '2286_popup' AND s.visit_date >= month_start_kst AND s.visit_date <= today_kst),
+      'total',   COUNT(DISTINCT s.visitor_key) FILTER (WHERE s.source = '2286_popup')
+    ),
+    '2286_direct', json_build_object(
+      'daily',   COUNT(DISTINCT s.visitor_key) FILTER (WHERE s.source = '2286_direct' AND s.visit_date = today_kst),
+      'weekly',  COUNT(DISTINCT s.visitor_key) FILTER (WHERE s.source = '2286_direct' AND s.visit_date >= week_start_kst AND s.visit_date <= today_kst),
+      'monthly', COUNT(DISTINCT s.visitor_key) FILTER (WHERE s.source = '2286_direct' AND s.visit_date >= month_start_kst AND s.visit_date <= today_kst),
+      'total',   COUNT(DISTINCT s.visitor_key) FILTER (WHERE s.source = '2286_direct')
     )
   )
   INTO v_result
@@ -120,7 +149,7 @@ END;
 $$;
 
 COMMENT ON FUNCTION public.get_visitor_source_stats_for_pi_uid(text) IS
-  'Operator-only unique visitors by source (7161 / 2286 / web) for today/week/month/total, Asia/Seoul. Authorize via profiles.pi_uid + master role.';
+  'Operator-only unique visitors by source (7161 / 2286 / web / 2286_popup / 2286_direct) for today/week/month/total, Asia/Seoul. Authorize via profiles.pi_uid + master role.';
 
 REVOKE ALL ON FUNCTION public.get_visitor_source_stats_for_pi_uid(text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.get_visitor_source_stats_for_pi_uid(text) FROM anon, authenticated;
@@ -136,6 +165,9 @@ NOTIFY pgrst, 'reload schema';
 --   select relname, relrowsecurity from pg_class
 --    where relnamespace = 'public'::regnamespace and relname = 'visit_source_logs';
 --   select indexname from pg_indexes where tablename = 'visit_source_logs';
+-- Check constraint:
+--   select conname, pg_get_constraintdef(oid) from pg_constraint
+--    where conrelid = 'public.visit_source_logs'::regclass and contype = 'c';
 -- Grants (anon/authenticated should return 0 rows):
 --   select grantee, privilege_type from information_schema.role_table_grants
 --    where table_schema = 'public' and table_name = 'visit_source_logs'
