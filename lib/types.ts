@@ -19,7 +19,7 @@ export type ProfileDraft = Pick<
   'birthYear' | 'birthMonth' | 'birthDay' | 'birthHour' | 'calendarType' | 'gender'
 >
 
-export type Category = 'myungli' | 'daily' | 'tarot' | 'compatibility' | 'mbti' | 'dream'
+export type Category = 'myungli' | 'daily' | 'tarot' | 'compatibility' | 'mbti' | 'dream' | 'pastlife'
 
 export type FortuneType = 'lifetime' | 'yearly' | 'monthly' | 'daily'
 

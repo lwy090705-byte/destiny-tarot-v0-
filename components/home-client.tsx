@@ -59,6 +59,11 @@ const LuckyLottoSection = dynamic(
   () => import("@/components/lucky-lotto-section").then((m) => m.LuckyLottoSection),
   { ssr: false, loading: SectionLoading },
 )
+// 📜 전생 리포트 (Past Life Archive) — 24종 아르카나 카드 (누를 때만 받는다)
+const PastLifeSection = dynamic(
+  () => import("@/components/past-life-section").then((m) => m.PastLifeSection),
+  { ssr: false, loading: SectionLoading },
+)
 import { BottomNav } from "@/components/bottom-nav"
 import { CosmicBackground } from "@/components/cosmic-background"
 import { ErrorBoundary } from "@/components/error-boundary"
@@ -123,6 +128,22 @@ export function HomeClient({ children }: HomeClientProps) {
     setIsHydrated(true)
   }, [])
 
+  // 친구 초대 링크(?pl=PL13, 선택 ?ref=ABCDEF)로 들어오면 전생 리포트를 연다.
+  // URL에는 유형 코드와 추천인 코드만 있고 생년월일은 없다.
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const code = params.get('pl')
+      if (!code || !/^PL(0[1-9]|1[0-9]|2[0-4])$/i.test(code.trim())) return
+      setShowLucky(false)
+      setActiveCategory('pastlife')
+      setHasClickedCategory(true)
+    } catch {
+      /* ignore malformed URL */
+    }
+  }, [])
+
   // 언어·닉네임 온보딩·인트로 완료 후 공지사항 표시
   useEffect(() => {
     if (!introFinished) return
@@ -178,6 +199,18 @@ export function HomeClient({ children }: HomeClientProps) {
     // 카테고리를 직접 고르면 사주·운세 화면은 그 카테고리의 기본 보기로 돌린다.
     // ('2027 신년운세' 배너로 열어 둔 상태에서 '오늘의 운세' 카드를 눌러도 신년운세가 남던 문제)
     if (category === 'daily') setFortuneView('today')
+    // 초대 코드(?pl=)로 전생 리포트에 들어온 뒤 다른 카테고리를 고르면 주소의 pl을 지운다.
+    if (category !== 'pastlife' && typeof window !== 'undefined') {
+      try {
+        const url = new URL(window.location.href)
+        if (url.searchParams.has('pl')) {
+          url.searchParams.delete('pl')
+          window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`)
+        }
+      } catch {
+        /* ignore */
+      }
+    }
     setCategoryScrollCount((count) => count + 1)
     // 하단 안내글은 사용자가 카테고리를 직접 누른 뒤에만 숨긴다(AdSense 심사용 SSR 노출 유지).
     setHasClickedCategory(true)
@@ -516,6 +549,18 @@ export function HomeClient({ children }: HomeClientProps) {
 
               {activeCategory === 'dream' && (
                 <DreamSection key={language} />
+              )}
+
+              {activeCategory === 'pastlife' && (
+                <PastLifeSection
+                  key={language}
+                  profileId={selectedProfile?.id}
+                  userCode={user?.referralCode}
+                  initialYear={fortuneBirth.year}
+                  initialMonth={fortuneBirth.month}
+                  initialDay={fortuneBirth.day}
+                  calendarType={fortuneBirth.calendar}
+                />
               )}
             </ErrorBoundary>
           </div>
