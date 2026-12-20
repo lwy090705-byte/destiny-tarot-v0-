@@ -11,7 +11,7 @@ import { ar } from './ar'
  * 별자리(Big 3) × 오행 (East × West) — 17개국어 전체 문구.
  *
  * 이 모듈은 새 기능 전용이므로 17개 언어를 **모두 정적으로** 담는다.
- * (다른 공용 문구처럼 12개 언어만 두고 새 5개 언어를 언어팩에 맡기지 않는다 —
+ * (다른 공용 문구처럼 핵심 언어만 두고 새 5개 언어를 언어팩에 맡기지 않는다 —
  *  어떤 언어에서도 키 누락·영어 fallback 이 생기지 않도록.)
  */
 const ZODIAC_EASTWEST: Record<Language, Record<string, string>> = {

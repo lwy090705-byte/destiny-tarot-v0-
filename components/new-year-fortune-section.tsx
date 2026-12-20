@@ -5,7 +5,7 @@
  * ─────────────────────────────────────────────────────────────
  * - 입력된 생년월일시로 `computeSajuChart`(만세력)를 계산해 그 결과만 사용한다.
  * - 점수·행운 요소는 `lib/new-year-fortune-2027.ts`, 해석 문장은
- *   12개국어 사주 문장 팩(`lib/saju-interpretation.ts`)에서 가져온다.
+ *   17개국어 사주 문장 팩(`lib/saju-interpretation.ts`)에서 가져온다.
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react'

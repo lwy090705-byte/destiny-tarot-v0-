@@ -19,7 +19,7 @@ import { bnPack } from './bn'
 import { ruPack } from './ru'
 
 /**
- * 12개국어 사주 해석 문장팩.
+ * 17개국어 사주 해석 문장팩.
  * FortuneContentLanguage 전체를 키로 요구하므로 언어가 추가되면 타입 오류가 난다.
  */
 export const SAJU_CONTENT: Record<FortuneContentLanguage, SajuContentPack> = {

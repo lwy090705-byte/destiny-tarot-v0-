@@ -8,7 +8,7 @@ import { NEW_LANG_EMPTY_MAP } from './lazy-new-lang'
  * - 파이브카드 위치 라벨 5종
  * - 정방향/역방향 토글 · 역방향 배지
  *
- * 12개 언어(ko~id)는 이 모듈에, 새 5개 언어(tl·tr·ar·bn·ru)는 각 언어팩의
+ * 핵심 언어(ko~id)는 이 모듈에, 새 5개 언어(tl·tr·ar·bn·ru)는 각 언어팩의
  * `packs/<lang>-extra.ts`에 같은 키를 채운다(기존 deep-reading-i18n과 같은 방식).
  * scripts/check-tarot-deep-i18n.mjs 가 17개국어 키·빈 값·한글 혼입·자리표시자를 검사한다.
  */
@@ -441,5 +441,5 @@ export function getTarotUpgradeMessages(language: Language): Record<string, stri
   return packs[language] ?? packs.en
 }
 
-/** 검사 스크립트가 읽는 12개 언어 레코드(새 5개 언어는 packs/<lang>-extra.ts에 있음) */
+/** 검사 스크립트가 읽는 핵심 언어 레코드(새 5개 언어는 packs/<lang>-extra.ts에 있음) */
 export const TAROT_UPGRADE_I18N_PACKS = packs

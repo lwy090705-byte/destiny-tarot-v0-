@@ -1,7 +1,7 @@
 //
 // 언어팩은 **한국어만 정적 import**하고, 나머지 11개는 그 언어를 고를 때
-// `loadLanguagePack()`이 동적 import로 받아 온다. 예전에는 12개 언어팩을 전부
-// 정적 import해서 방문마다 쓰지도 않는 11개 언어 문자열을 내려받았다
+// `loadLanguagePack()`이 동적 import로 받아 온다. 예전에는 모든 언어팩을 한 번에
+// 정적 import해서 방문마다 쓰지도 않는 언어 문자열을 내려받았다
 // (2026-12-12 실측: 초기 JS 1.27MB 전송). 첫 화면 번들에서 빠지고,
 // 사용자가 언어를 바꿀 때만 그 언어 파일을 받는다.
 import { getCopyrightBodies } from './i18n/copyright-bodies'

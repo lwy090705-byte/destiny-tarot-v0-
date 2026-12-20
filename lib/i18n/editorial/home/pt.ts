@@ -5,7 +5,7 @@ export const homeEditorialPt: HomeEditorialContent = {
     heading: 'Que tipo de serviço é o Destiny & Tarot?',
     paragraphs: [
       'O Destiny & Tarot é um serviço de adivinhação que reúne em uma única tela a leitura do saju oriental, a fortuna de hoje, as leituras de tarô, a compatibilidade entre duas pessoas e a análise de personalidade MBTI, tudo a partir da sua data de nascimento.',
-      'Você não precisa ler sozinho uma tabela complicada de calendário. Basta informar um nome e uma data de nascimento para o app organizar os quatro pilares do saju e o equilíbrio dos cinco elementos e dividir o fluxo do dia em sorte geral, dinheiro, carreira, amor, relações sociais e saúde. No tarô, você mesmo escolhe uma ou três cartas de um baralho de 78; na compatibilidade, o app coloca duas datas de nascimento lado a lado e examina afeto, vínculo e confiança separadamente.',
+      'Você não precisa ler sozinho uma tabela complicada de calendário. Basta informar um nome e uma data de nascimento para o app organizar os quatro pilares do saju e o equilíbrio dos cinco elementos e dividir o fluxo do dia em sorte geral, dinheiro, carreira, amor, relações sociais e saúde. No tarô, você mesmo escolhe uma, três ou cinco cartas de um baralho de 78; na compatibilidade, o app coloca duas datas de nascimento lado a lado e examina afeto, vínculo e confiança separadamente.',
       'Você pode começar na hora, sem cadastro, e os perfis informados ficam salvos neste dispositivo para a próxima visita. Todos os resultados são conteúdos de referência baseados em métodos tradicionais de interpretação.',
     ],
   },
@@ -15,7 +15,7 @@ export const homeEditorialPt: HomeEditorialContent = {
     steps: [
       {
         title: 'Escolha uma categoria',
-        body: 'Nas categorias no topo da tela, escolha saju oriental, fortuna de hoje, tarô, compatibilidade ou MBTI. Na primeira visita, a fortuna de hoje já vem selecionada.',
+        body: "Nas categorias no topo da tela, escolha Signo (Big 3) × cinco elementos, Saju oriental, fortuna de hoje, compatibilidade, tarô, MBTI ou dicionário de sonhos. Na primeira visita, a fortuna de hoje já vem selecionada.",
       },
       {
         title: 'Informe os dados básicos',
@@ -27,7 +27,7 @@ export const homeEditorialPt: HomeEditorialContent = {
       },
       {
         title: 'Tire cartas de tarô',
-        body: 'No tarô, escolha primeiro um tema entre amor, dinheiro, carreira e saúde e depois uma tiragem de uma ou de três cartas. Quando você escolhe as cartas, a leitura é construída a partir dos símbolos das cartas selecionadas.',
+        body: "No tarô, primeiro escolha um tema entre amor, dinheiro, carreira e saúde, e depois uma tiragem de uma, três ou cinco cartas. Adicione sua dúvida em uma linha e ative as cartas invertidas para uma leitura mais profunda; escolha as cartas entre as 78.",
       },
       {
         title: 'Compatibilidade e MBTI',
@@ -38,7 +38,7 @@ export const homeEditorialPt: HomeEditorialContent = {
   },
   features: {
     heading: 'O que cada função mostra',
-    intro: 'Veja rapidamente o que cada uma das cinco categorias oferece.',
+    intro: "De Signo (Big 3) × cinco elementos, Saju oriental, fortuna de hoje, compatibilidade e tarô a MBTI, dicionário de sonhos e números da sorte semanais — veja as principais funções de uma só vez.",
     items: [
       {
         icon: '🌙',
@@ -63,7 +63,7 @@ export const homeEditorialPt: HomeEditorialContent = {
         title: 'Tarô',
         summary: 'Interpreta a situação atual e as possibilidades futuras por meio das cartas de tarô.',
         detail:
-          'Escolha um tema entre amor, dinheiro, carreira e saúde e depois selecione uma ou três cartas entre as 78 para ver a leitura.',
+          "Escolha um tema entre amor, dinheiro, carreira e saúde e depois uma tiragem de uma, três ou cinco cartas entre as 78. Também aceita dúvida em uma linha e cartas invertidas.",
         href: '/tarot-guide',
         linkLabel: 'Ler o guia de iniciação ao tarô',
       },
@@ -84,6 +84,30 @@ export const homeEditorialPt: HomeEditorialContent = {
           'Responda a 12 perguntas para ver seu tipo de personalidade junto com características, forças e fraquezas, estilo amoroso, tendências profissionais e compatibilidade MBTI.',
         href: '/guide',
         linkLabel: 'Como aproveitar o MBTI',
+      },
+      {
+        icon: "🌌",
+        title: "Signo (Big 3) × cinco elementos",
+        summary: "Leitura cruzada do Sol, da Lua e do Ascendente com os cinco elementos.",
+        detail: "Veja seus signos Big 3 ocidentais e os cinco elementos orientais em 20 combinações, salve como card e compare a compatibilidade com um amigo.",
+        href: "/zodiac-guide",
+        linkLabel: "Abrir o guia do signo",
+      },
+      {
+        icon: "💭",
+        title: "Dicionário de sonhos",
+        summary: "Símbolos e presságios por animal, dinheiro, natureza, pessoas, situação e lugar.",
+        detail: "Pesquise 156 verbetes por palavra-chave e filtro de tema, e veja a sorte onírica do dia grátis.",
+        href: "/dreams",
+        linkLabel: "Abrir o dicionário de sonhos",
+      },
+      {
+        icon: "🎰",
+        title: "Números da sorte semanais",
+        summary: "Os números da sorte desta semana tirados na máquina 3D.",
+        detail: "Escolha Lotto 6/45 da Coreia, Loteria de Previdência 720+, Powerball dos EUA ou Mega Millions e tire números grátis; as últimas 10 tiragens ficam só neste dispositivo. Não garante prêmios.",
+        href: "/guide#lucky-numbers",
+        linkLabel: "Ver como funcionam os números da sorte",
       },
     ],
   },
@@ -119,7 +143,7 @@ export const homeEditorialPt: HomeEditorialContent = {
       {
         question: 'Como se tiram as cartas de tarô?',
         answer:
-          'Escolha um tema, selecione uma tiragem de uma ou três cartas e escolha você mesmo as cartas entre as espalhadas. Numa tiragem de três, a primeira carta é colocada como passado, a segunda como presente e a terceira como futuro.',
+          'Escolha um tema, selecione uma tiragem de uma, três ou cinco cartas e escolha você mesmo as cartas entre as espalhadas. Numa tiragem de três, a primeira carta é colocada como passado, a segunda como presente e a terceira como futuro.',
       },
       {
         question: 'O resultado não corresponde à minha situação real.',

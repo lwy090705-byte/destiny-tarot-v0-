@@ -6,7 +6,7 @@ import { getPlaystoreMessages } from '@/lib/i18n/playstore-i18n'
 /**
  * 홈 읽을거리(FAQ)의 Pi 언급을 Play 스토어 빌드용 문구로 바꾼다.
  *
- * 12개 언어 본문을 따로 복제하지 않고, Pi를 말하는 답변만 골라 해당 언어의
+ * 핵심 언어 본문을 따로 복제하지 않고, Pi를 말하는 답변만 골라 해당 언어의
  * Play 스토어 문구(playstore.faqPoints / playstore.faqDevice)로 교체한다.
  * Pi 빌드에서는 원문을 그대로 돌려준다.
  */

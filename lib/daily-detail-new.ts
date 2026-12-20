@@ -2,7 +2,7 @@ import type { DailyDetailContent } from './daily-detail'
 
 /**
  * 새 5개 언어(tl·tr·ar·bn·ru)의 오늘의 운세 상세 문장.
- * 기존 12개 언어 파일은 그대로 두고, 이 파일만 `daily-detail.ts`에 합쳐진다.
+ * 기존 핵심 언어 파일은 그대로 두고, 이 파일만 `daily-detail.ts`에 합쳐진다.
  */
 export const dailyDetailNew: Record<'tl' | 'tr' | 'ar' | 'bn' | 'ru', DailyDetailContent> = {
   tl: {

@@ -5,7 +5,7 @@ export const homeEditorialEs: HomeEditorialContent = {
     heading: '¿Qué tipo de servicio es Destiny & Tarot?',
     paragraphs: [
       'Destiny & Tarot es un servicio de adivinación que reúne en una sola pantalla la lectura del saju oriental, la fortuna de hoy, las lecturas de cartas de tarot, la compatibilidad entre dos personas y el análisis de personalidad MBTI, todo a partir de tu fecha de nacimiento.',
-      'No hace falta leer por tu cuenta una complicada tabla del calendario. Basta con introducir un nombre y una fecha de nacimiento para que la app ordene los cuatro pilares del saju y el equilibrio de los cinco elementos, y divida el flujo del día en fortuna general, dinero, trabajo, amor, relaciones sociales y salud. En el tarot eliges tú mismo una o tres cartas de una baraja de 78; en compatibilidad, la app coloca dos fechas de nacimiento una al lado de la otra y revisa el afecto, el vínculo y la confianza por separado.',
+      'No hace falta leer por tu cuenta una complicada tabla del calendario. Basta con introducir un nombre y una fecha de nacimiento para que la app ordene los cuatro pilares del saju y el equilibrio de los cinco elementos, y divida el flujo del día en fortuna general, dinero, trabajo, amor, relaciones sociales y salud. En el tarot eliges tú mismo una, tres o cinco cartas de una baraja de 78; en compatibilidad, la app coloca dos fechas de nacimiento una al lado de la otra y revisa el afecto, el vínculo y la confianza por separado.',
       'Puedes empezar al instante sin registrarte, y los perfiles que introduces se guardan en este dispositivo para tu próxima visita. Todos los resultados son contenido de referencia basado en métodos de interpretación tradicionales.',
     ],
   },
@@ -15,7 +15,7 @@ export const homeEditorialEs: HomeEditorialContent = {
     steps: [
       {
         title: 'Elige una categoría',
-        body: 'Con las categorías de la parte superior de la pantalla, elige saju oriental, fortuna de hoy, tarot, compatibilidad o MBTI. En la primera visita, la fortuna de hoy ya está seleccionada.',
+        body: "En las categorías de la parte superior elige Zodiaco (Big 3) × Cinco Elementos, Saju oriental, fortuna de hoy, compatibilidad, tarot, MBTI o diccionario de sueños. En la primera visita, la fortuna de hoy ya está seleccionada.",
       },
       {
         title: 'Introduce tus datos básicos',
@@ -27,7 +27,7 @@ export const homeEditorialEs: HomeEditorialContent = {
       },
       {
         title: 'Saca cartas de tarot',
-        body: 'En tarot, elige primero un tema entre amor, dinero, carrera y salud, y después una tirada de una o de tres cartas. Cuando eliges las cartas tú mismo, la lectura se construye con los símbolos de las cartas que has elegido.',
+        body: "En tarot primero elige un tema entre amor, dinero, carrera y salud, y luego una tirada de una, tres o cinco cartas. Añade tu preocupación en una línea y activa las cartas invertidas para una lectura más profunda; elige las cartas de las 78.",
       },
       {
         title: 'Compatibilidad y MBTI',
@@ -38,7 +38,7 @@ export const homeEditorialEs: HomeEditorialContent = {
   },
   features: {
     heading: 'Qué muestra cada función',
-    intro: 'Echa un vistazo rápido a lo que puedes ver en cada una de las cinco categorías.',
+    intro: "De Zodiaco (Big 3) × Cinco Elementos, Saju oriental, fortuna de hoy, compatibilidad y tarot a MBTI, el diccionario de sueños y los números de la suerte semanales: descubre las funciones principales de un vistazo.",
     items: [
       {
         icon: '🌙',
@@ -63,7 +63,7 @@ export const homeEditorialEs: HomeEditorialContent = {
         title: 'Tarot',
         summary: 'Interpreta la situación actual y las posibilidades futuras mediante las cartas del tarot.',
         detail:
-          'Elige un tema entre amor, dinero, carrera y salud, y luego escoge una o tres cartas de la baraja de 78 para ver la lectura.',
+          "Elige un tema entre amor, dinero, carrera y salud y luego una tirada de una, tres o cinco cartas entre las 78. También admite una pregunta en una línea y cartas invertidas.",
         href: '/tarot-guide',
         linkLabel: 'Leer la guía de iniciación al tarot',
       },
@@ -84,6 +84,30 @@ export const homeEditorialEs: HomeEditorialContent = {
           'Responde 12 preguntas para ver tu tipo de personalidad junto con sus rasgos, fortalezas y debilidades, estilo amoroso, tendencias profesionales y compatibilidad MBTI.',
         href: '/guide',
         linkLabel: 'Cómo aprovechar el MBTI',
+      },
+      {
+        icon: "🌌",
+        title: "Zodiaco (Big 3) × Cinco Elementos",
+        summary: "Lectura cruzada del Sol, la Luna y el Ascendente con los cinco elementos.",
+        detail: "Descubre tus signos Big 3 occidentales y los cinco elementos orientales en 20 combinaciones, guárdalo como tarjeta y compara la compatibilidad con un amigo.",
+        href: "/zodiac-guide",
+        linkLabel: "Abrir la guía del zodíaco",
+      },
+      {
+        icon: "💭",
+        title: "Diccionario de sueños",
+        summary: "Símbolos y presagios por animal, dinero, naturaleza, personas, situación y lugar.",
+        detail: "Busca entre 156 entradas de sueños por palabra clave y filtro de tema, y consulta gratis la fortuna onírica del día.",
+        href: "/dreams",
+        linkLabel: "Abrir el diccionario de sueños",
+      },
+      {
+        icon: "🎰",
+        title: "Números de la suerte semanales",
+        summary: "Los números de la suerte de esta semana sacados en la máquina 3D.",
+        detail: "Elige Lotto 6/45 de Corea, Lotería de Pensiones 720+, Powerball de EE. UU. o Mega Millions y saca números gratis; las últimas 10 tiradas se guardan solo en este dispositivo. No garantiza premios.",
+        href: "/guide#lucky-numbers",
+        linkLabel: "Ver cómo funcionan los números de la suerte",
       },
     ],
   },

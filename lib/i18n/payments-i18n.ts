@@ -1,7 +1,7 @@
 import type { Language } from '../i18n'
 
 /**
- * Pi payment UI strings (checkout, success, errors) for all 12 languages.
+ * Pi payment UI strings (checkout, success, errors) for all supported languages.
  * Kept in one module because the payment flow is shared by the support,
  * premium and points screens, and the fallback chain (resolve-translation)
  * uses it before English.

@@ -3,7 +3,7 @@ import type { NewLanguageCode } from './lazy-new-lang'
 /**
  * Play 스토어(Pi 없는) 빌드 문구 — 새로 추가된 5개 언어(tl·tr·ar·bn·ru).
  *
- * `playstore-i18n.ts` 의 12개 언어 팩과 같은 키를 채운다. 이 파일이 없으면
+ * `playstore-i18n.ts` 의 핵심 언어 팩과 같은 키를 채운다. 이 파일이 없으면
  * 새 5개 언어에서 Play 결제 안내가 영어로 떨어지고, Pi 문구가 그대로 남는다.
  */
 type Pack = Record<string, string>
@@ -229,62 +229,22 @@ export const TAROT_GUIDE_POINTS_NEW: Record<NewLanguageCode, string> = {
 /** 화면에 그대로 노출되면서 Pi를 말하던 문구 — Play 빌드용으로 바꾼다. */
 export const PI_TEXT_OVERRIDES_NEW: Record<NewLanguageCode, Pack> = {
   tl: {
-    'updatePopup.title':
-      '🎉 Malaking update v3.5 — Precision Saju Engine · Dream Dictionary · Golden Roulette · Points',
-    'updatePopup.feature4':
-      '④ Makukuha na ang premium subscription at point top-up sa in-app na pagbabayad ng Google Play!',
-    'updatePopup.pointsNotice':
-      'Paalala sa bayad: ang premium subscription at point top-up ay ginagamit ang in-app na pagbabayad ng Google Play. Nakukuha rin ang points nang libre sa check-in, roulette, ads at referrals.',
-    'usageGuide.v35Body':
-      '• Saju: precision engine na sumasalamin sa Ipchun, 24 solar terms, lunar/solar conversion, Ten Gods at major luck cycles, may pagbasa sa 17 wika.\n• Panaginip: libre ang lahat ng 156 entry — keyword search, theme filter at swerteng pangarap ngayong araw.\n• Bonus roulette: manood ng ad at paikutin ang golden 8-slot wheel sa profile nang hanggang 3 beses sa isang araw para sa 10P–50P.\n• Points: kolektahin sa araw-araw na check-in (20P kada araw), ads, roulette at referrals, o i-top up sa in-app na pagbabayad ng Google Play.',
     'adSponsor.guideBody':
       'Ito ay lugar para sa promotional na ad.\n\nMaaaring magrehistro ng ad ang mga katuwang sa takdang panahon (hal. 7 araw, 1 buwan).\n\nLibre muna ngayon hanggang sa susunod na abiso.\n\nIpinagbabawal ang ilegal na sugal, scam sa pananalapi, nilalamang adult, panloloko, o ad na may poot at maaalis agad.',
   },
   tr: {
-    'updatePopup.title':
-      '🎉 v3.5 Büyük Güncelleme — Hassas Saju Motoru · Rüya Sözlüğü · Altın Çark · Puanlar',
-    'updatePopup.feature4':
-      '④ Premium abonelik ve puan yükleme artık Google Play uygulama içi ödeme ile kullanılabilir!',
-    'updatePopup.pointsNotice':
-      'Ödeme notu: premium abonelik ve puan yükleme Google Play uygulama içi ödeme ile yapılır. Puanlar ayrıca günlük giriş, çark, reklam ve davetlerle ücretsiz birikir.',
-    'usageGuide.v35Body':
-      '• Saju: Ipchun, 24 güneş terimi, ay/güneş dönüşümü, On Tanrı ve büyük şans döngülerini yansıtan hassas motor; 17 dilde yorum.\n• Rüyalar: 156 rüya maddesinin tamamı ücretsiz — anahtar kelime arama, tema filtresi ve günün rüya falı.\n• Bonus çark: reklam izleyip profildeki altın 8 dilimli çarkı günde 3 kez çevirerek 10P–50P kazan.\n• Puanlar: günlük giriş (günde 20P), reklamlar, çark ve davetlerle topla veya Google Play uygulama içi ödeme ile yükle.',
     'adSponsor.guideBody':
       'Burası tanıtım amaçlı reklam alanıdır.\n\nOrtaklar, belirli bir süre (örn. 7 gün, 1 ay) için reklam kaydedebilir.\n\nŞimdilik ücretsizdir; aksi duyurulana kadar serbestçe kullanılabilir.\n\nYasa dışı kumar, finans dolandırıcılığı, yetişkin içerik, sahtekârlık veya nefret içeren reklamlar kabul edilmez ve kaldırılır.',
   },
   ar: {
-    'updatePopup.title':
-      '🎉 تحديث v3.5 الكبير — محرك ساجو الدقيق · قاموس الأحلام · العجلة الذهبية · النقاط',
-    'updatePopup.feature4':
-      '④ أصبح الاشتراك المميّز وشحن النقاط متاحين عبر الدفع داخل التطبيق من Google Play!',
-    'updatePopup.pointsNotice':
-      'ملاحظة الدفع: يتم الاشتراك المميّز وشحن النقاط عبر الدفع داخل التطبيق من Google Play. وتُجمع النقاط أيضًا مجانًا عبر الحضور اليومي والعجلة والإعلانات والدعوات.',
-    'usageGuide.v35Body':
-      '• ساجو: محرك دقيق يعكس إبشون والفترات الشمسية الـ24 والتحويل القمري/الشمسي والعشرة آلهة ودورات الحظ الكبرى، مع قراءة بـ17 لغة.\n• الأحلام: قاموس الأحلام الكامل بـ156 مدخلًا مجانًا — بحث بالكلمات المفتاحية وتصفية بالموضوع وحظ الأحلام اليومي.\n• عجلة المكافآت: شاهد إعلانًا ثم أدر العجلة الذهبية ذات 8 خانات في ملفك الشخصي حتى 3 مرات يوميًا لتحصل على 10P–50P.\n• النقاط: اجمعها عبر الحضور اليومي (20P يوميًا) والإعلانات والعجلة والدعوات، أو اشحنها عبر الدفع داخل التطبيق من Google Play.',
     'adSponsor.guideBody':
       'هذه مساحة إعلانية ترويجية.\n\nيمكن للشركاء تسجيل إعلان لمدة محددة (مثل 7 أيام أو شهر).\n\nوهي مجانية حاليًا حتى إشعار آخر.\n\nيُمنع التسويق للقمار غير القانوني أو الاحتيال المالي أو محتوى البالغين أو النصب أو خطاب الكراهية، ويُحذف عند المخالفة.',
   },
   bn: {
-    'updatePopup.title':
-      '🎉 v3.5 বড় আপডেট — নির্ভুল সাজু ইঞ্জিন · স্বপ্ন অভিধান · সোনালি রুলেট · পয়েন্ট',
-    'updatePopup.feature4':
-      '④ Google Play ইন-অ্যাপ বিলিং দিয়ে প্রিমিয়াম সাবস্ক্রিপশন ও পয়েন্ট রিচার্জ এখন পাওয়া যাচ্ছে!',
-    'updatePopup.pointsNotice':
-      'পেমেন্ট নোট: প্রিমিয়াম সাবস্ক্রিপশন ও পয়েন্ট রিচার্জ Google Play ইন-অ্যাপ বিলিংয়ে হয়। এছাড়া দৈনিক চেক-ইন, রুলেট, বিজ্ঞাপন ও রেফারে বিনামূল্যে পয়েন্ট জমে।',
-    'usageGuide.v35Body':
-      '• সাজু: ইপচুন, ২৪ সৌরপর্ব, চন্দ্র/সৌর রূপান্তর, দশ দেবতা ও বড় ভাগ্য-চক্র প্রতিফলিত নির্ভুল ইঞ্জিন, ১৭ ভাষায় পাঠ।\n• স্বপ্ন: ১৫৬টি স্বপ্ন-এন্ট্রি সম্পূর্ণ বিনামূল্যে — কীওয়ার্ড সার্চ, থিম ফিল্টার ও আজকের স্বপ্ন-ভাগ্য।\n• বোনাস রুলেট: বিজ্ঞাপন দেখে প্রোফাইলের সোনালি ৮-ঘরের চাকা দিনে ৩ বার পর্যন্ত ঘুরিয়ে ১০P–৫০P নিন।\n• পয়েন্ট: দৈনিক চেক-ইন (দিনে ২০P), বিজ্ঞাপন, রুলেট ও রেফারে জমান, বা Google Play ইন-অ্যাপ বিলিংয়ে রিচার্জ করুন।',
     'adSponsor.guideBody':
       'এটি প্রচারমূলক বিজ্ঞাপনের জায়গা।\n\nঅংশীদাররা নির্দিষ্ট সময়ের জন্য (যেমন ৭ দিন, ১ মাস) বিজ্ঞাপন নিবন্ধন করতে পারেন।\n\nএখন এটি বিনামূল্যে; পরবর্তী ঘোষণা পর্যন্ত অবাধে ব্যবহার করা যাবে।\n\nঅবৈধ জুয়া, আর্থিক প্রতারণা, প্রাপ্তবয়স্ক কনটেন্ট, স্ক্যাম বা ঘৃণামূলক বিজ্ঞাপন নিষিদ্ধ এবং পাওয়া গেলে সরিয়ে ফেলা হবে।',
   },
   ru: {
-    'updatePopup.title':
-      '🎉 Крупное обновление v3.5 — точный движок саджу · словарь снов · золотая рулетка · баллы',
-    'updatePopup.feature4':
-      '④ Премиум-подписка и пополнение баллов теперь доступны через встроенные покупки Google Play!',
-    'updatePopup.pointsNotice':
-      'Об оплате: премиум-подписка и пополнение баллов проходят через встроенные покупки Google Play. Баллы также начисляются бесплатно за ежедневную отметку, рулетку, рекламу и приглашения.',
-    'usageGuide.v35Body':
-      '• Саджу: точный движок, учитывающий Ипчхун, 24 солнечных сезона, перевод лунного/солнечного календаря, Десять божеств и большие циклы удачи; разбор на 17 языках.\n• Сны: все 156 статей словаря снов бесплатно — поиск по ключевым словам, фильтр по темам и сон дня.\n• Бонусная рулетка: после просмотра рекламы крутите золотое колесо с 8 секторами в профиле до 3 раз в день и получайте 10P–50P.\n• Баллы: собирайте за ежедневную отметку (20P в день), рекламу, рулетку и приглашения или пополняйте через встроенные покупки Google Play.',
     'adSponsor.guideBody':
       'Это площадка для промо-рекламы.\n\nПартнёры могут разместить рекламу на определённый срок (например, 7 дней или месяц).\n\nСейчас она бесплатна до особого уведомления.\n\nРеклама незаконных азартных игр, финансовых мошенничеств, для взрослых, обмана или вражды запрещена и удаляется.',
   },

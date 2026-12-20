@@ -3,7 +3,7 @@ import type { NewLanguageCode } from './lazy-new-lang'
 /**
  * 커뮤니티 UGC 안전장치(신고·차단) 문구 — 새로 추가된 5개 언어(tl·tr·ar·bn·ru).
  *
- * `community-ugc-i18n.ts` 의 12개 언어와 같은 키. Google Play의 UGC 정책이
+ * `community-ugc-i18n.ts` 의 핵심 언어와 같은 키. Google Play의 UGC 정책이
  * 요구하는 '신고'와 '사용자 차단' 화면에 이 문구가 그대로 쓰인다.
  */
 type Pack = Record<string, string>
