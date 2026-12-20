@@ -10,7 +10,7 @@ import { getTermsLegal } from "@/lib/i18n/terms-legal"
  *
  * 1~8조는 기존 `terms.*` 키(17개국어)를 그대로 쓰고, 이번 개정(2026-12-20)에서
  * 새로 쓰거나 바뀐 부분 — 시행일, 서비스 목록, 재화·결제 조항(7조), 청약철회·환불(9조),
- * 사업자 정보·고객 문의(10조) — 는 `lib/i18n/terms-legal.ts` 가
+ * 운영 및 고객 문의(10조) — 는 `lib/i18n/terms-legal.ts` 가
  * 플랫폼(Pi 빌드 ↔ Google Play 빌드)에 맞는 문구로 채운다.
  */
 export default function TermsPage() {
@@ -129,23 +129,19 @@ export default function TermsPage() {
             </div>
           </section>
 
-          {/* Section 10 — 사업자 정보 및 고객 문의 */}
+          {/* Section 10 — 운영 및 고객 문의 */}
           <section id="section10" className="bg-white rounded-2xl p-4 shadow-lg">
             <h2 className="text-lg font-bold text-gray-900 mb-3">{legal.section10Title}</h2>
             <p className="text-gray-700 leading-relaxed text-sm mt-0 mb-3">{legal.section10Intro}</p>
             <dl className="space-y-2.5 m-0 mb-4">
               {[
-                [legal.bizCompanyLabel, legal.company],
-                [legal.bizCeoLabel, legal.ceo],
-                [legal.bizRegNoLabel, legal.registrationNumber],
-                [legal.bizMailOrderLabel, legal.mailOrderValue],
-                [legal.bizAddressLabel, legal.address],
-                [legal.bizEmailLabel, legal.email],
+                [legal.operatorLabel, legal.operatorName],
+                [legal.emailLabel, legal.email],
               ].map(([label, value]) => (
                 <div key={label} className="border-t border-purple-100 pt-2.5 first:border-t-0 first:pt-0">
                   <dt className="text-xs font-semibold text-purple-700 m-0">{label}</dt>
                   <dd className="text-sm text-gray-800 leading-relaxed mt-0.5 mb-0 break-words m-0">
-                    {label === legal.bizEmailLabel ? (
+                    {label === legal.emailLabel ? (
                       <a
                         href={`mailto:${value}`}
                         className="text-purple-700 underline underline-offset-2"

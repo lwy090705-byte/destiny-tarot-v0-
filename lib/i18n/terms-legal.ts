@@ -2,8 +2,10 @@
  * 이용약관(/terms) 개정 문구 — 17개국어.
  *
  * 기존 `terms.*` 키(1~8조)는 각 언어팩에 그대로 두고, 이번 개정에서 새로 쓰거나
- * 문구가 바뀐 부분(시행일·사업자 정보·서비스 목록·재화/결제 조항·청약철회·환불·사업자 문의)만
+ * 문구가 바뀐 부분(시행일·서비스 목록·재화/결제 조항·청약철회·환불·운영 및 고객 문의)만
  * 이 모듈이 맡는다. 플랫폼(Pi 빌드 ↔ Google Play 빌드)에 따라 7조·9조 문구가 갈린다.
+ *
+ * 본진(Pi) 약관에는 법인 사업자 정보를 싣지 않고, 운영팀 이름과 고객 문의 이메일만 표시한다.
  */
 
 import type { Language } from '../i18n'
@@ -11,14 +13,6 @@ import { BUSINESS_INFO } from '@/lib/business-info'
 
 export interface TermsLegalContent {
   lastUpdated: string
-  bizHeading: string
-  bizCompanyLabel: string
-  bizCeoLabel: string
-  bizRegNoLabel: string
-  bizMailOrderLabel: string
-  bizAddressLabel: string
-  bizEmailLabel: string
-  mailOrderValue: string
   serviceList: string
   section7Title: string
   section7Body: string
@@ -27,27 +21,17 @@ export interface TermsLegalContent {
   section10Title: string
   section10Intro: string
   section10Body: string
-  /** 아래 값은 BUSINESS_INFO(사업자 정보)에서 언어별로 채운다. */
-  company: string
-  ceo: string
-  address: string
-  registrationNumber: string
+  /** 운영팀 이름·문의 라벨(언어별)과 문의 이메일(BUSINESS_INFO). */
+  operatorLabel: string
+  operatorName: string
+  emailLabel: string
   email: string
 }
 
 type TermsLegalSource = Omit<
   TermsLegalContent,
-  | 'section7Title'
-  | 'section7Body'
-  | 'section9Body'
-  | 'mailOrderValue'
-  | 'company'
-  | 'ceo'
-  | 'address'
-  | 'registrationNumber'
-  | 'email'
+  'section7Title' | 'section7Body' | 'section9Body' | 'email'
 > & {
-  mailOrderValue: string
   section7TitleMain: string
   section7BodyMain: string
   section7TitlePlay: string
@@ -59,14 +43,9 @@ type TermsLegalSource = Omit<
 export const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
   ko: {
     lastUpdated: "마지막 업데이트: 2026년 12월 20일",
-    bizHeading: "사업자 정보",
-    bizCompanyLabel: "상호",
-    bizCeoLabel: "대표자",
-    bizRegNoLabel: "사업자등록번호",
-    bizMailOrderLabel: "통신판매업 신고번호",
-    bizAddressLabel: "사업장 주소",
-    bizEmailLabel: "고객 문의",
-    mailOrderValue: "신고 진행 중 (취득 후 기재)",
+    operatorLabel: "운영",
+    operatorName: "운명과 타로 운영팀",
+    emailLabel: "고객 문의",
     serviceList: "본 서비스는 동양사주(정밀 만세력), 오늘의 운세, 타로 리딩, 궁합, MBTI, 꿈해몽, 이번 주 행운번호, 별자리(Big3)×오행 해석, 커뮤니티, 다음 업데이트 투표 등 운세·오락 기능을 제공합니다. 각 콘텐츠는 전통 해석과 상징에 기반한 참고용 정보이며, 미래를 보장하지 않습니다.",
     section7TitleMain: "7. 파이·포인트 및 유료 콘텐츠",
     section7BodyMain: "재화 안내\n• 본 서비스는 파이(Pi) 결제와 앱 내 포인트(P)를 함께 사용합니다. 포인트(P)는 출석·광고·룰렛·추천 등으로 무료 적립되는 재화이고, 파이(Pi) 결제는 Pi Browser의 Pi 지갑을 통해 이루어집니다.\n\n포인트 적립\n• 매일 출석 체크: 20P\n• 보너스 룰렛·뽑기(광고 시청 후, 하루 3회): 10P~50P\n• 포인트 상점 광고 보상: 10P~50P\n• 친구 추천: 추천인 30P · 추천받은 친구 10P (최초 1회)\n• 정식 메인넷 이동 보너스: 1회 100P\n\n포인트 사용처\n• 동양사주·오늘의 운세·타로·궁합·MBTI·별자리(Big3)×오행 분석: 1회 10P\n• 프리미엄 이용 중에는 타로·궁합·운세 등 분석에 포인트가 차감되지 않으며, 꿈해몽과 이번 주 행운번호는 무료입니다.\n\n유료 상품\n• 프리미엄 이용권: 1개월 20 Pi · 3개월 50 Pi · 1년 100 Pi (이용 기간이 끝나면 자동 갱신되지 않습니다)\n• 포인트 충전: 1 Pi = 10P 기준으로 1 Pi(10P) · 5 Pi(50P) · 10 Pi(100P) · 20 Pi(200P) 패키지 또는 0.1~1,000 Pi 범위 직접 입력\n• 후원하기: 0.1~1,000 Pi 범위에서 직접 선택하며, 후원 금액 1 Pi당 10P가 함께 적립됩니다.\n\n유효기간 및 소멸\n• 포인트에는 별도의 유효기간을 두지 않으며, 회원 연결 해제(탈퇴) 또는 삭제 요청 시 소멸합니다.\n• 부정한 방법으로 획득한 포인트·결제는 회수·취소될 수 있습니다.",
@@ -75,20 +54,15 @@ export const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section9Title: "9. 청약철회 및 환불",
     section9BodyMain: "• 운세·타로·별자리 해석 등은 결제 후 즉시 제공되는 디지털 콘텐츠입니다. 이미 열람했거나 사용한 콘텐츠(분석 결과 열람, 포인트 사용 등)는 청약철회가 제한될 수 있습니다.\n• 아직 사용하지 않은 포인트나 이용하지 않은 프리미엄 이용권은 결제일로부터 7일 이내에 lwy090705@gmail.com으로 요청하시면 환불을 검토합니다.\n• Pi 결제의 취소·환불은 Pi Network의 결제 정책과 절차에 따릅니다. 결제 오류·중복 결제·지급 누락은 확인 후 재지급 또는 환불로 처리합니다.\n• 이벤트·보너스로 무료 지급된 포인트는 환불 대상이 아닙니다.",
     section9BodyPlay: "• Google Play 인앱 결제의 청약철회·환불은 Google Play의 환불 정책과 절차를 따릅니다. Google Play 앱의 「주문 내역」 또는 Google Play 고객센터에서 요청할 수 있습니다.\n• 디지털 콘텐츠 특성상 이미 열람·사용한 포인트나 이용 기간이 지난 구독은 환불이 제한될 수 있습니다.\n• 결제 오류·지급 누락은 lwy090705@gmail.com으로 알려 주시면 확인 후 포인트 재지급 또는 Google Play 절차에 따라 처리합니다.\n• 이벤트·보너스로 무료 지급된 포인트는 환불 대상이 아닙니다.",
-    section10Title: "10. 사업자 정보 및 고객 문의",
-    section10Intro: "서비스 운영자 정보는 다음과 같습니다.",
+    section10Title: "10. 운영 및 고객 문의",
+    section10Intro: "서비스 운영팀과 고객 문의 정보는 다음과 같습니다.",
     section10Body: "• 서비스 변경·약관 개정 등 중요한 안내는 앱 내 공지사항(/announcements)과 이 페이지에 게시합니다.\n• 결제·이용 관련 문의와 불만은 고객 문의 이메일로 접수하며, 접수일로부터 10일 이내에 처리 결과를 알려 드립니다.\n• 개인정보 관련 문의는 개인정보처리방침의 문의처를 참고해 주세요.",
   },
   en: {
     lastUpdated: "Last updated: December 20, 2026",
-    bizHeading: "Business information",
-    bizCompanyLabel: "Company",
-    bizCeoLabel: "Representative",
-    bizRegNoLabel: "Business registration no.",
-    bizMailOrderLabel: "Mail-order sales registration no.",
-    bizAddressLabel: "Address",
-    bizEmailLabel: "Contact",
-    mailOrderValue: "Registration in progress (to be added once issued)",
+    operatorLabel: "Operator",
+    operatorName: "Destiny & Tarot Operations Team",
+    emailLabel: "Contact",
     serviceList: "The Service offers Eastern saju (a precision lunar-calendar engine), today’s fortune, tarot readings, compatibility, MBTI, a dream dictionary, weekly lucky numbers, zodiac (Big 3) × five elements charts, a community and next-update votes. All content is reference material based on traditional readings and symbols and does not guarantee the future.",
     section7TitleMain: "7. Pi, points and paid content",
     section7BodyMain: "Currencies\n• The Service uses Pi payments together with in-app points (P). Points are earned for free through check-ins, ads, the roulette and referrals; Pi payments are made through the Pi wallet in Pi Browser.\n\nEarning points\n• Daily check-in: 20P\n• Bonus roulette and pick draw (after watching an ad, up to 3 times a day): 10P–50P\n• Points shop ad reward: 10P–50P\n• Friend referral: 30P for the referrer, 10P for the referred friend (first time only)\n• Mainnet migration bonus: 100P once\n\nSpending points\n• Saju, today’s fortune, tarot, compatibility, MBTI and zodiac (Big 3) × five elements analysis: 10P each\n• With an active premium pass, no points are deducted for tarot, compatibility and fortune analyses; the dream dictionary and weekly lucky numbers are free.\n\nPaid products\n• Premium pass: 20 Pi for 1 month, 50 Pi for 3 months, 100 Pi for 1 year (does not auto-renew)\n• Point top-ups at 1 Pi = 10P: 1 Pi (10P), 5 Pi (50P), 10 Pi (100P), 20 Pi (200P), or a custom amount from 0.1 to 1,000 Pi\n• Donations: choose any amount from 0.1 to 1,000 Pi; 10P is also credited per 1 Pi donated.\n\nValidity and expiry\n• Points have no fixed expiry; they are lost when the account is unlinked (withdrawn) or deletion is requested.\n• Points or payments obtained through improper means may be revoked or cancelled.",
@@ -97,20 +71,15 @@ export const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section9Title: "9. Withdrawal and refunds",
     section9BodyMain: "• Fortune, tarot and zodiac readings are digital content delivered immediately after payment. Once content has been viewed or used (viewing a reading, spending points, etc.), withdrawal may be limited.\n• Unused points or an unused premium pass can be refunded after review if you request it within 7 days of payment at lwy090705@gmail.com.\n• Cancellation and refunds of Pi payments follow Pi Network’s payment policy and procedures. Payment errors, duplicate payments or missing grants are resolved by re-crediting or refunding after verification.\n• Points given free through events or bonuses are not refundable.",
     section9BodyPlay: "• Withdrawal and refunds for Google Play in-app purchases follow Google Play’s refund policy and procedure. You can request one from “Order history” in the Google Play app or Google Play Help.\n• As digital content, points already viewed or used, or a subscription period that has passed, may not be refundable.\n• For payment errors or missing grants, email lwy090705@gmail.com and we will re-credit points or handle it under Google Play procedures after verification.\n• Points given free through events or bonuses are not refundable.",
-    section10Title: "10. Business information and contact",
-    section10Intro: "The service operator’s information is as follows.",
+    section10Title: "10. Operation and contact",
+    section10Intro: "The service team and contact details are as follows.",
     section10Body: "• Important notices such as service changes and amendments to these Terms are posted on the in-app Announcements page (/announcements) and on this page.\n• Questions and complaints about payments or use are received at the contact email above, and we will reply within 10 days of receipt.\n• For privacy inquiries, see the contact section of the Privacy Policy.",
   },
   ja: {
     lastUpdated: "最終更新：2026年12月20日",
-    bizHeading: "事業者情報",
-    bizCompanyLabel: "商号",
-    bizCeoLabel: "代表者",
-    bizRegNoLabel: "事業者登録番号",
-    bizMailOrderLabel: "通信販売業届出番号",
-    bizAddressLabel: "所在地",
-    bizEmailLabel: "お問い合わせ",
-    mailOrderValue: "届出手続き中（取得後に記載）",
+    operatorLabel: "運営",
+    operatorName: "運命とタロット運営チーム",
+    emailLabel: "お問い合わせ",
     serviceList: "本サービスは、東洋四柱推命（精密万年暦）、今日の運勢、タロットリーディング、相性、MBTI、夢占い、今週のラッキーナンバー、星座（ビッグスリー）×五行の鑑定、コミュニティ、次のアップデート投票などの占い・娯楽機能を提供します。各コンテンツは伝統的な解釈と象徴に基づく参考情報であり、未来を保証するものではありません。",
     section7TitleMain: "7. Pi・ポイントおよび有料コンテンツ",
     section7BodyMain: "通貨について\n• 本サービスはPi決済とアプリ内ポイント（P）を併用します。ポイント（P）はチェックイン・広告・ルーレット・紹介などで無料で貯められる通貨で、Pi決済はPi BrowserのPiウォレットを通じて行われます。\n\nポイントの獲得\n• 毎日のチェックイン：20P\n• ボーナスルーレット・くじ引き（広告視聴後、1日3回）：10P〜50P\n• ポイントショップの広告報酬：10P〜50P\n• 友だち紹介：紹介者30P・紹介された友だち10P（初回のみ）\n• メインネット移行ボーナス：1回100P\n\nポイントの使い道\n• 東洋四柱推命・今日の運勢・タロット・相性・MBTI・星座（ビッグスリー）×五行の鑑定：1回10P\n• プレミアム利用中はタロット・相性・運勢などの鑑定でポイントは消費されず、夢占いと今週のラッキーナンバーは無料です。\n\n有料商品\n• プレミアム利用券：1か月20 Pi・3か月50 Pi・1年100 Pi（期間終了後に自動更新されません）\n• ポイントチャージ：1 Pi = 10P 基準で1 Pi(10P)・5 Pi(50P)・10 Pi(100P)・20 Pi(200P)、または0.1〜1,000 Piの範囲で直接入力\n• 寄付（応援）：0.1〜1,000 Piの範囲で自由に選択でき、寄付金額1 Piにつき10Pも付与されます。\n\n有効期限および消滅\n• ポイントに別途の有効期限はなく、会員連携の解除（退会）または削除依頼をすると消滅します。\n• 不正な方法で取得したポイント・決済は回収・取消されることがあります。",
@@ -119,20 +88,15 @@ export const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section9Title: "9. 契約の撤回および返金",
     section9BodyMain: "• 運勢・タロット・星座の鑑定などは決済後すぐに提供されるデジタルコンテンツです。すでに閲覧または使用したコンテンツ（鑑定結果の閲覧、ポイント使用など）は契約の撤回が制限されることがあります。\n• まだ使用していないポイントや未利用のプレミアム利用券は、決済日から7日以内に lwy090705@gmail.com へご連絡いただければ返金を検討します。\n• Pi決済のキャンセル・返金はPi Networkの決済ポリシーと手続きに従います。決済エラー・二重決済・付与漏れは確認後、再付与または返金で処理します。\n• イベント・ボーナスで無料付与されたポイントは返金対象外です。",
     section9BodyPlay: "• Google Play アプリ内課金の契約撤回・返金はGoogle Playの返金ポリシーと手続きに従います。Google Playアプリの「注文履歴」またはGoogle Playヘルプから申請できます。\n• デジタルコンテンツの性質上、すでに閲覧・使用したポイントや利用期間を過ぎたサブスクリプションは返金が制限されることがあります。\n• 決済エラー・付与漏れは lwy090705@gmail.com までお知らせいただければ、確認後にポイント再付与またはGoogle Playの手続きに従って処理します。\n• イベント・ボーナスで無料付与されたポイントは返金対象外です。",
-    section10Title: "10. 事業者情報およびお問い合わせ",
-    section10Intro: "サービス運営者の情報は以下のとおりです。",
+    section10Title: "10. 運営およびお問い合わせ",
+    section10Intro: "サービス運営チームとお問い合わせ先は以下のとおりです。",
     section10Body: "• サービス変更・規約改正などの重要なお知らせは、アプリ内のお知らせ（/announcements）とこのページに掲載します。\n• 決済・利用に関するお問い合わせや苦情は上記のお問い合わせメールで受け付け、受付日から10日以内に処理結果をお知らせします。\n• 個人情報に関するお問い合わせはプライバシーポリシーの連絡先をご覧ください。",
   },
   zh: {
     lastUpdated: "最后更新：2026年12月20日",
-    bizHeading: "经营者信息",
-    bizCompanyLabel: "商号",
-    bizCeoLabel: "代表",
-    bizRegNoLabel: "营业执照编号",
-    bizMailOrderLabel: "通信销售业申报编号",
-    bizAddressLabel: "地址",
-    bizEmailLabel: "客服邮箱",
-    mailOrderValue: "申报办理中（取得后填写）",
+    operatorLabel: "运营",
+    operatorName: "命运与塔罗运营团队",
+    emailLabel: "客服邮箱",
     serviceList: "本服务提供东方八字（精密万年历）、今日运势、塔罗解读、合婚配对、MBTI、解梦词典、本周幸运号码、星座（Big3）×五行解读、社区、下次更新投票等占卜与娱乐功能。所有内容均基于传统解读与象征，仅供参考，不保证未来。",
     section7TitleMain: "7. Pi、积分与付费内容",
     section7BodyMain: "货币说明\n• 本服务同时使用 Pi 支付和应用内积分（P）。积分（P）可通过签到、广告、轮盘、推荐等免费获得；Pi 支付通过 Pi Browser 的 Pi 钱包完成。\n\n积分获取\n• 每日签到：20P\n• 奖励轮盘·抽奖（观看广告后，每天3次）：10P~50P\n• 积分商店广告奖励：10P~50P\n• 好友推荐：推荐人 30P · 被推荐好友 10P（仅限首次）\n• 正式主网迁移奖励：1次 100P\n\n积分用途\n• 东方八字·今日运势·塔罗·配对·MBTI·星座（Big3）×五行解读：每次 10P\n• 使用会员期间，塔罗·配对·运势等解读不扣积分；解梦词典与本周幸运号码免费使用。\n\n付费商品\n• 会员通行证：1个月 20 Pi · 3个月 50 Pi · 1年 100 Pi（到期后不会自动续费）\n• 积分充值：按 1 Pi = 10P 计算，1 Pi(10P) · 5 Pi(50P) · 10 Pi(100P) · 20 Pi(200P) 套餐，或在 0.1~1,000 Pi 范围内自行输入\n• 赞助：可在 0.1~1,000 Pi 范围内自行选择，每 1 Pi 同时赠送 10P。\n\n有效期与失效\n• 积分不设单独有效期，在解除会员关联（注销）或申请删除时失效。\n• 以不正当方式获得的积分·支付可能被收回或取消。",
@@ -141,20 +105,15 @@ export const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section9Title: "9. 撤销合约与退款",
     section9BodyMain: "• 运势·塔罗·星座解读等属于支付后即时提供的数字内容。已查看或已使用的内容（查看解读结果、使用积分等）可能限制撤销合约。\n• 尚未使用的积分或未使用的会员通行证，在支付日起7天内发送邮件至 lwy090705@gmail.com 申请，我们将审核退款。\n• Pi 支付的取消·退款遵循 Pi Network 的支付政策与流程。支付错误·重复支付·未到账经核实后以补发或退款处理。\n• 活动·奖励免费发放的积分不在退款范围内。",
     section9BodyPlay: "• Google Play 应用内购买的撤销合约·退款遵循 Google Play 的退款政策与流程，可在 Google Play 应用的“订单记录”或 Google Play 帮助中心申请。\n• 由于数字内容的性质，已查看·使用的积分或已过使用期的订阅可能限制退款。\n• 如遇支付错误·未到账，请发送邮件至 lwy090705@gmail.com，我们将核实后补发积分或按 Google Play 流程处理。\n• 活动·奖励免费发放的积分不在退款范围内。",
-    section10Title: "10. 经营者信息与客服",
-    section10Intro: "服务经营者信息如下。",
+    section10Title: "10. 运营与客服",
+    section10Intro: "服务运营团队与客服信息如下。",
     section10Body: "• 服务变更·条款修订等重要通知将发布在应用内公告（/announcements）及本页面。\n• 支付·使用相关的咨询与投诉通过上方客服邮箱受理，并在受理日起10天内告知处理结果。\n• 个人信息相关咨询请参阅隐私政策中的联系方式。",
   },
   es: {
     lastUpdated: "Última actualización: 20 de diciembre de 2026",
-    bizHeading: "Información del operador",
-    bizCompanyLabel: "Empresa",
-    bizCeoLabel: "Representante",
-    bizRegNoLabel: "N.º de registro mercantil",
-    bizMailOrderLabel: "N.º de registro de venta a distancia",
-    bizAddressLabel: "Dirección",
-    bizEmailLabel: "Contacto",
-    mailOrderValue: "Registro en trámite (se añadirá al emitirse)",
+    operatorLabel: "Operador",
+    operatorName: "Equipo operativo de Destiny & Tarot",
+    emailLabel: "Contacto",
     serviceList: "El Servicio ofrece saju oriental (motor de calendario lunar de precisión), fortuna de hoy, lecturas de tarot, compatibilidad, MBTI, diccionario de sueños, números de la suerte semanales, carta de zodíaco (Big 3) × cinco elementos, comunidad y votaciones para la próxima actualización. Todo el contenido es material de referencia basado en lecturas y símbolos tradicionales y no garantiza el futuro.",
     section7TitleMain: "7. Pi, puntos y contenido de pago",
     section7BodyMain: "Monedas\n• El Servicio usa pagos con Pi junto con puntos dentro de la app (P). Los puntos se obtienen gratis con el registro diario, anuncios, la ruleta y recomendaciones; los pagos con Pi se realizan mediante la billetera Pi en Pi Browser.\n\nCómo ganar puntos\n• Registro diario: 20P\n• Ruleta de bonificación y sorteo (tras ver un anuncio, hasta 3 veces al día): 10P–50P\n• Recompensa por anuncios en la tienda de puntos: 10P–50P\n• Recomendar amigos: 30P para quien recomienda y 10P para el amigo recomendado (solo la primera vez)\n• Bono por migración a la Mainnet: 100P una vez\n\nCómo usar los puntos\n• Saju oriental, fortuna de hoy, tarot, compatibilidad, MBTI y zodíaco (Big 3) × cinco elementos: 10P por análisis\n• Con el pase premium activo no se descuentan puntos en tarot, compatibilidad ni fortuna; el diccionario de sueños y los números de la suerte semanales son gratis.\n\nProductos de pago\n• Pase premium: 1 mes 20 Pi · 3 meses 50 Pi · 1 año 100 Pi (no se renueva automáticamente)\n• Recarga de puntos a 1 Pi = 10P: 1 Pi (10P), 5 Pi (50P), 10 Pi (100P), 20 Pi (200P) o un importe libre de 0,1 a 1.000 Pi\n• Donaciones: elige libremente entre 0,1 y 1.000 Pi; también se acreditan 10P por cada 1 Pi donado.\n\nValidez y caducidad\n• Los puntos no tienen una caducidad fija; se pierden al desvincular la cuenta (baja) o al solicitar su eliminación.\n• Los puntos o pagos obtenidos por medios indebidos pueden ser recuperados o cancelados.",
@@ -163,20 +122,15 @@ export const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section9Title: "9. Desistimiento y reembolsos",
     section9BodyMain: "• Las lecturas de fortuna, tarot y zodíaco son contenido digital que se entrega inmediatamente tras el pago. Una vez visto o usado el contenido (ver un resultado, gastar puntos, etc.), el desistimiento puede limitarse.\n• Si no has usado los puntos o el pase premium, puedes solicitar un reembolso en los 7 días posteriores al pago escribiendo a lwy090705@gmail.com; lo revisaremos.\n• La cancelación y el reembolso de los pagos con Pi siguen la política y los procedimientos de Pi Network. Los errores de pago, pagos duplicados o entregas faltantes se resuelven con una nueva acreditación o un reembolso tras la comprobación.\n• Los puntos otorgados gratis en eventos o bonos no son reembolsables.",
     section9BodyPlay: "• El desistimiento y los reembolsos de las compras integradas de Google Play siguen la política y el procedimiento de reembolso de Google Play. Puedes solicitarlo en «Historial de pedidos» de la app de Google Play o en la Ayuda de Google Play.\n• Por la naturaleza del contenido digital, los puntos ya vistos o usados y un periodo de suscripción ya transcurrido pueden no ser reembolsables.\n• Si hay un error de pago o una entrega faltante, escribe a lwy090705@gmail.com y, tras verificarlo, volveremos a acreditar puntos o lo tramitaremos según el procedimiento de Google Play.\n• Los puntos otorgados gratis en eventos o bonos no son reembolsables.",
-    section10Title: "10. Información del operador y contacto",
-    section10Intro: "La información del operador del servicio es la siguiente.",
+    section10Title: "10. Operación y contacto",
+    section10Intro: "El equipo del servicio y los datos de contacto son los siguientes.",
     section10Body: "• Los avisos importantes, como cambios del servicio o de los Términos, se publican en Anuncios dentro de la app (/announcements) y en esta página.\n• Las consultas y reclamaciones sobre pagos o uso se reciben en el correo de contacto indicado y respondemos en un plazo de 10 días desde su recepción.\n• Para consultas de privacidad, consulta el apartado de contacto de la Política de Privacidad.",
   },
   fr: {
     lastUpdated: "Dernière mise à jour : 20 décembre 2026",
-    bizHeading: "Informations sur l’exploitant",
-    bizCompanyLabel: "Société",
-    bizCeoLabel: "Représentant",
-    bizRegNoLabel: "N° d’immatriculation",
-    bizMailOrderLabel: "N° de déclaration de vente à distance",
-    bizAddressLabel: "Adresse",
-    bizEmailLabel: "Contact",
-    mailOrderValue: "Déclaration en cours (à compléter après obtention)",
+    operatorLabel: "Exploitant",
+    operatorName: "Équipe d’exploitation de Destiny & Tarot",
+    emailLabel: "Contact",
     serviceList: "Le Service propose le saju oriental (moteur de calendrier lunaire de précision), la fortune du jour, les lectures de tarot, la compatibilité, le MBTI, un dictionnaire des rêves, les numéros porte-bonheur de la semaine, la carte zodiaque (Big 3) × cinq éléments, une communauté et les votes pour la prochaine mise à jour. Tous les contenus sont des références fondées sur des lectures et des symboles traditionnels et ne garantissent pas l’avenir.",
     section7TitleMain: "7. Pi, points et contenus payants",
     section7BodyMain: "Monnaies\n• Le Service utilise les paiements Pi avec des points intégrés à l’application (P). Les points s’obtiennent gratuitement via le pointage, les publicités, la roue et les parrainages ; les paiements Pi passent par le portefeuille Pi dans Pi Browser.\n\nGagner des points\n• Pointage quotidien : 20P\n• Roue bonus et tirage (après une publicité, jusqu’à 3 fois par jour) : 10P–50P\n• Récompense publicitaire de la boutique de points : 10P–50P\n• Parrainage : 30P pour le parrain, 10P pour l’ami parrainé (première fois seulement)\n• Bonus de migration vers le Mainnet : 100P une fois\n\nUtiliser ses points\n• Saju oriental, fortune du jour, tarot, compatibilité, MBTI et zodiaque (Big 3) × cinq éléments : 10P par analyse\n• Avec un pass premium actif, aucun point n’est déduit pour le tarot, la compatibilité et la fortune ; le dictionnaire des rêves et les numéros porte-bonheur de la semaine sont gratuits.\n\nProduits payants\n• Pass premium : 1 mois 20 Pi · 3 mois 50 Pi · 1 an 100 Pi (non renouvelé automatiquement)\n• Recharge de points à 1 Pi = 10P : 1 Pi (10P), 5 Pi (50P), 10 Pi (100P), 20 Pi (200P) ou un montant libre de 0,1 à 1 000 Pi\n• Dons : choisissez librement entre 0,1 et 1 000 Pi ; 10P sont aussi crédités par 1 Pi donné.\n\nValidité et expiration\n• Les points n’ont pas de date d’expiration fixe ; ils sont perdus lors de la dissociation du compte (retrait) ou sur demande de suppression.\n• Les points ou paiements obtenus de manière irrégulière peuvent être récupérés ou annulés.",
@@ -185,20 +139,15 @@ export const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section9Title: "9. Rétractation et remboursements",
     section9BodyMain: "• Les lectures de fortune, de tarot et de zodiaque sont des contenus numériques fournis immédiatement après paiement. Une fois le contenu consulté ou utilisé (consultation d’un résultat, dépense de points, etc.), le droit de rétractation peut être limité.\n• Les points non utilisés ou un pass premium non utilisé peuvent être remboursés après examen si vous en faites la demande dans les 7 jours suivant le paiement à lwy090705@gmail.com.\n• L’annulation et le remboursement des paiements Pi suivent la politique et les procédures de Pi Network. Les erreurs de paiement, les paiements en double ou les attributions manquantes sont traités par un nouveau crédit ou un remboursement après vérification.\n• Les points offerts gratuitement lors d’événements ou de bonus ne sont pas remboursables.",
     section9BodyPlay: "• La rétractation et les remboursements des achats intégrés Google Play suivent la politique et la procédure de remboursement de Google Play. Vous pouvez les demander depuis « Historique des commandes » dans l’application Google Play ou auprès de l’aide Google Play.\n• En raison de la nature du contenu numérique, les points déjà consultés ou utilisés et une période d’abonnement échue peuvent ne pas être remboursables.\n• En cas d’erreur de paiement ou d’attribution manquante, écrivez à lwy090705@gmail.com : après vérification, nous créditerons à nouveau les points ou traiterons la demande selon la procédure de Google Play.\n• Les points offerts gratuitement lors d’événements ou de bonus ne sont pas remboursables.",
-    section10Title: "10. Informations sur l’exploitant et contact",
-    section10Intro: "Les informations sur l’exploitant du service sont les suivantes.",
+    section10Title: "10. Exploitation et contact",
+    section10Intro: "L’équipe du service et les coordonnées sont les suivantes.",
     section10Body: "• Les avis importants (modification du service, des Conditions, etc.) sont publiés dans les Annonces de l’application (/announcements) et sur cette page.\n• Les questions et réclamations liées aux paiements ou à l’utilisation sont reçues à l’adresse e-mail de contact ci-dessus et nous répondons dans un délai de 10 jours à compter de leur réception.\n• Pour les questions de confidentialité, consultez la rubrique contact de la Politique de confidentialité.",
   },
   de: {
     lastUpdated: "Zuletzt aktualisiert: 20. Dezember 2026",
-    bizHeading: "Anbieterinformationen",
-    bizCompanyLabel: "Firma",
-    bizCeoLabel: "Vertreter",
-    bizRegNoLabel: "Handelsregisternummer",
-    bizMailOrderLabel: "Anmeldenummer für Fernabsatz",
-    bizAddressLabel: "Anschrift",
-    bizEmailLabel: "Kontakt",
-    mailOrderValue: "Anmeldung läuft (wird nach Erteilung eingetragen)",
+    operatorLabel: "Betreiber",
+    operatorName: "Betriebsteam von Destiny & Tarot",
+    emailLabel: "Kontakt",
     serviceList: "Der Dienst bietet östliches Saju (präzise Mondkalender-Engine), Tageshoroskop, Tarotdeutungen, Partnerschaft, MBTI, Traumlexikon, wöchentliche Glückszahlen, Sternzeichen (Big 3) × fünf Elemente, eine Community und Abstimmungen zum nächsten Update. Alle Inhalte sind Referenzmaterial auf Grundlage traditioneller Deutungen und Symbole und garantieren nicht die Zukunft.",
     section7TitleMain: "7. Pi, Punkte und kostenpflichtige Inhalte",
     section7BodyMain: "Währungen\n• Der Dienst verwendet Pi-Zahlungen zusammen mit In-App-Punkten (P). Punkte gibt es kostenlos über Check-in, Werbung, Rad und Empfehlungen; Pi-Zahlungen laufen über die Pi-Wallet im Pi Browser.\n\nPunkte sammeln\n• Täglicher Check-in: 20P\n• Bonus-Rad und Ziehung (nach Werbung, bis zu 3-mal täglich): 10P–50P\n• Werbeprämie im Punkte-Shop: 10P–50P\n• Freunde empfehlen: 30P für den Empfehlenden, 10P für den empfohlenen Freund (nur beim ersten Mal)\n• Mainnet-Migrationsbonus: einmalig 100P\n\nPunkte einsetzen\n• Saju, Tageshoroskop, Tarot, Partnerschaft, MBTI und Sternzeichen (Big 3) × fünf Elemente: 10P pro Analyse\n• Mit aktivem Premium-Pass werden für Tarot, Partnerschaft und Horoskop keine Punkte abgezogen; Traumlexikon und wöchentliche Glückszahlen sind kostenlos.\n\nKostenpflichtige Produkte\n• Premium-Pass: 1 Monat 20 Pi · 3 Monate 50 Pi · 1 Jahr 100 Pi (keine automatische Verlängerung)\n• Punkte aufladen zu 1 Pi = 10P: 1 Pi (10P), 5 Pi (50P), 10 Pi (100P), 20 Pi (200P) oder ein freier Betrag von 0,1 bis 1.000 Pi\n• Spenden: frei wählbar zwischen 0,1 und 1.000 Pi; pro 1 Pi Spende werden zusätzlich 10P gutgeschrieben.\n\nGültigkeit und Verfall\n• Punkte haben kein festes Ablaufdatum; sie verfallen, wenn das Konto getrennt (gelöscht) oder eine Löschung beantragt wird.\n• Unrechtmäßig erworbene Punkte oder Zahlungen können zurückgeholt oder storniert werden.",
@@ -207,20 +156,15 @@ export const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section9Title: "9. Widerruf und Erstattungen",
     section9BodyMain: "• Horoskop-, Tarot- und Sternzeichen-Deutungen sind digitale Inhalte, die sofort nach der Zahlung bereitgestellt werden. Wurde der Inhalt bereits angesehen oder genutzt (Ergebnis ansehen, Punkte verbrauchen usw.), kann der Widerruf eingeschränkt sein.\n• Nicht genutzte Punkte oder ein nicht genutzter Premium-Pass können erstattet werden, wenn Sie dies innerhalb von 7 Tagen nach der Zahlung an lwy090705@gmail.com beantragen; wir prüfen den Antrag.\n• Stornierung und Erstattung von Pi-Zahlungen folgen den Zahlungsregeln und -verfahren von Pi Network. Zahlungsfehler, Doppelzahlungen oder fehlende Gutschriften werden nach Prüfung durch erneute Gutschrift oder Erstattung behandelt.\n• Punkte, die bei Aktionen oder Boni kostenlos vergeben wurden, sind nicht erstattungsfähig.",
     section9BodyPlay: "• Widerruf und Erstattungen für Google Play In-App-Käufe folgen den Erstattungsregeln und dem Verfahren von Google Play. Sie können dies über „Bestellverlauf“ in der Google-Play-App oder über die Google-Play-Hilfe beantragen.\n• Aufgrund der Natur digitaler Inhalte können bereits angesehene oder genutzte Punkte sowie ein abgelaufener Abozeitraum nicht erstattungsfähig sein.\n• Bei Zahlungsfehlern oder fehlenden Gutschriften schreiben Sie an lwy090705@gmail.com; nach Prüfung schreiben wir Punkte erneut gut oder behandeln es nach dem Google-Play-Verfahren.\n• Punkte, die bei Aktionen oder Boni kostenlos vergeben wurden, sind nicht erstattungsfähig.",
-    section10Title: "10. Anbieterinformationen und Kontakt",
-    section10Intro: "Die Angaben zum Dienstanbieter lauten wie folgt.",
+    section10Title: "10. Betrieb und Kontakt",
+    section10Intro: "Das Serviceteam und die Kontaktdaten lauten wie folgt.",
     section10Body: "• Wichtige Hinweise (Dienständerungen, Änderungen dieser Bedingungen usw.) werden in den Ankündigungen der App (/announcements) und auf dieser Seite veröffentlicht.\n• Fragen und Beschwerden zu Zahlungen oder Nutzung werden an die obige Kontakt-E-Mail gerichtet; wir antworten innerhalb von 10 Tagen nach Eingang.\n• Bei Datenschutzanfragen beachten Sie bitte die Kontaktangaben der Datenschutzerklärung.",
   },
   pt: {
     lastUpdated: "Última atualização: 20 de dezembro de 2026",
-    bizHeading: "Informações do operador",
-    bizCompanyLabel: "Empresa",
-    bizCeoLabel: "Representante",
-    bizRegNoLabel: "N.º de registro comercial",
-    bizMailOrderLabel: "N.º de registro de venda a distância",
-    bizAddressLabel: "Endereço",
-    bizEmailLabel: "Contato",
-    mailOrderValue: "Registro em andamento (será preenchido após a emissão)",
+    operatorLabel: "Operador",
+    operatorName: "Equipe de operação do Destiny & Tarot",
+    emailLabel: "Contato",
     serviceList: "O Serviço oferece saju oriental (motor de calendário lunar de precisão), fortuna de hoje, leituras de tarô, compatibilidade, MBTI, dicionário de sonhos, números da sorte semanais, mapa de signo (Big 3) × cinco elementos, comunidade e votações para a próxima atualização. Todo o conteúdo é material de referência baseado em leituras e símbolos tradicionais e não garante o futuro.",
     section7TitleMain: "7. Pi, pontos e conteúdo pago",
     section7BodyMain: "Moedas\n• O Serviço usa pagamentos em Pi junto com pontos no app (P). Os pontos são ganhos de graça com check-in, anúncios, roleta e indicações; os pagamentos em Pi são feitos pela carteira Pi no Pi Browser.\n\nComo ganhar pontos\n• Check-in diário: 20P\n• Roleta bônus e sorteio (após assistir a um anúncio, até 3 vezes por dia): 10P–50P\n• Recompensa de anúncios na loja de pontos: 10P–50P\n• Indicar amigos: 30P para quem indica, 10P para o amigo indicado (somente na primeira vez)\n• Bônus de migração para a Mainnet: 100P uma vez\n\nComo usar os pontos\n• Saju oriental, fortuna de hoje, tarô, compatibilidade, MBTI e signo (Big 3) × cinco elementos: 10P por análise\n• Com o passe premium ativo, não são descontados pontos em tarô, compatibilidade e fortuna; o dicionário de sonhos e os números da sorte semanais são grátis.\n\nProdutos pagos\n• Passe premium: 1 mês 20 Pi · 3 meses 50 Pi · 1 ano 100 Pi (não renova automaticamente)\n• Recarga de pontos a 1 Pi = 10P: 1 Pi (10P), 5 Pi (50P), 10 Pi (100P), 20 Pi (200P) ou valor livre de 0,1 a 1.000 Pi\n• Doações: escolha livremente entre 0,1 e 1.000 Pi; também são creditados 10P por cada 1 Pi doado.\n\nValidade e expiração\n• Os pontos não têm prazo de validade fixo; são perdidos quando a conta é desvinculada (exclusão) ou a exclusão é solicitada.\n• Pontos ou pagamentos obtidos de forma indevida podem ser recuperados ou cancelados.",
@@ -229,20 +173,15 @@ export const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section9Title: "9. Desistência e reembolsos",
     section9BodyMain: "• Leituras de fortuna, tarô e signo são conteúdo digital entregue imediatamente após o pagamento. Uma vez visualizado ou usado o conteúdo (ver um resultado, gastar pontos etc.), a desistência pode ser limitada.\n• Pontos não usados ou um passe premium não utilizado podem ser reembolsados após análise se você solicitar em até 7 dias após o pagamento pelo lwy090705@gmail.com.\n• O cancelamento e o reembolso de pagamentos em Pi seguem a política e os procedimentos do Pi Network. Erros de pagamento, pagamentos duplicados ou créditos ausentes são resolvidos com novo crédito ou reembolso após verificação.\n• Pontos concedidos gratuitamente em eventos ou bônus não são reembolsáveis.",
     section9BodyPlay: "• A desistência e os reembolsos de compras no app do Google Play seguem a política e o procedimento de reembolso do Google Play. Você pode solicitar em “Histórico de pedidos” no app Google Play ou na Central de Ajuda do Google Play.\n• Pela natureza do conteúdo digital, pontos já visualizados ou usados e um período de assinatura já decorrido podem não ser reembolsáveis.\n• Em caso de erro de pagamento ou crédito ausente, envie e-mail para lwy090705@gmail.com e, após verificação, creditaremos os pontos novamente ou trataremos conforme o procedimento do Google Play.\n• Pontos concedidos gratuitamente em eventos ou bônus não são reembolsáveis.",
-    section10Title: "10. Informações do operador e contato",
-    section10Intro: "As informações do operador do serviço são as seguintes.",
+    section10Title: "10. Operação e contato",
+    section10Intro: "A equipe do serviço e os dados de contato são os seguintes.",
     section10Body: "• Avisos importantes (mudanças no serviço, alterações destes Termos etc.) são publicados em Avisos do app (/announcements) e nesta página.\n• Dúvidas e reclamações sobre pagamentos ou uso são recebidas no e-mail de contato acima e respondemos em até 10 dias a partir do recebimento.\n• Para dúvidas de privacidade, consulte o contato da Política de Privacidade.",
   },
   hi: {
     lastUpdated: "अंतिम अपडेट: 20 दिसंबर 2026",
-    bizHeading: "व्यवसाय जानकारी",
-    bizCompanyLabel: "कंपनी",
-    bizCeoLabel: "प्रतिनिधि",
-    bizRegNoLabel: "व्यवसाय पंजीकरण संख्या",
-    bizMailOrderLabel: "डाक-आदेश बिक्री पंजीकरण संख्या",
-    bizAddressLabel: "पता",
-    bizEmailLabel: "संपर्क",
-    mailOrderValue: "पंजीकरण प्रक्रियाधीन (जारी होने पर दर्ज किया जाएगा)",
+    operatorLabel: "संचालक",
+    operatorName: "डेस्टिनी एंड टैरो संचालन टीम",
+    emailLabel: "संपर्क",
     serviceList: "यह सेवा पूर्वी साजू (सटीक चंद्र कैलेंडर इंजन), आज का भाग्य, टैरो रीडिंग, अनुकूलता, MBTI, सपना शब्दकोश, साप्ताहिक भाग्यशाली नंबर, राशि (बिग 3) × पंच तत्व चार्ट, समुदाय और अगले अपडेट के लिए वोट जैसी भविष्य-वाणी व मनोरंजन सुविधाएँ प्रदान करती है। सभी सामग्री पारंपरिक व्याख्याओं और प्रतीकों पर आधारित संदर्भ सामग्री है और भविष्य की गारंटी नहीं देती।",
     section7TitleMain: "7. π, पॉइंट और सशुल्क सामग्री",
     section7BodyMain: "मुद्राएँ\n• यह सेवा π भुगतान और ऐप के भीतर पॉइंट (P) दोनों का उपयोग करती है। पॉइंट चेक-इन, विज्ञापन, रूलेट और रेफ़रल से मुफ़्त मिलते हैं; π भुगतान Pi Browser में Pi वॉलेट से होता है।\n\nपॉइंट कैसे पाएँ\n• दैनिक चेक-इन: 20P\n• बोनस रूलेट व ड्रॉ (विज्ञापन देखने के बाद, प्रतिदिन 3 बार तक): 10P–50P\n• पॉइंट शॉप विज्ञापन इनाम: 10P–50P\n• मित्र रेफ़रल: रेफ़र करने वाले को 30P, रेफ़र किए गए मित्र को 10P (केवल पहली बार)\n• मेननेट माइग्रेशन बोनस: एक बार 100P\n\nपॉइंट का उपयोग\n• पूर्वी साजू, आज का भाग्य, टैरो, अनुकूलता, MBTI और राशि (बिग 3) × पंच तत्व विश्लेषण: प्रति विश्लेषण 10P\n• सक्रिय प्रीमियम पास के साथ टैरो, अनुकूलता और भाग्य विश्लेषण में पॉइंट नहीं कटते; सपना शब्दकोश और साप्ताहिक भाग्यशाली नंबर मुफ़्त हैं।\n\nसशुल्क उत्पाद\n• प्रीमियम पास: 1 महीना 20 Pi · 3 महीने 50 Pi · 1 वर्ष 100 Pi (स्वतः नवीनीकृत नहीं होता)\n• पॉइंट रिचार्ज, 1 Pi = 10P के आधार पर: 1 Pi (10P), 5 Pi (50P), 10 Pi (100P), 20 Pi (200P) या 0.1–1,000 Pi तक की स्वयं की राशि\n• दान: 0.1–1,000 Pi के बीच स्वयं चुनें; दान की प्रत्येक 1 Pi पर 10P भी जुड़ते हैं।\n\nवैधता और समाप्ति\n• पॉइंट की कोई निश्चित समाप्ति तिथि नहीं है; खाता अनलिंक (वापसी) होने या विलोपन का अनुरोध करने पर वे समाप्त हो जाते हैं।\n• अनुचित तरीके से प्राप्त पॉइंट या भुगतान वापस लिए या रद्द किए जा सकते हैं।",
@@ -251,20 +190,15 @@ export const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section9Title: "9. वापसी (निवृत्ति) और रिफ़ंड",
     section9BodyMain: "• भाग्य, टैरो और राशि रीडिंग भुगतान के तुरंत बाद मिलने वाली डिजिटल सामग्री है। सामग्री देखने या उपयोग करने के बाद (परिणाम देखना, पॉइंट खर्च करना आदि) वापसी सीमित हो सकती है।\n• अप्रयुक्त पॉइंट या अप्रयुक्त प्रीमियम पास का रिफ़ंड भुगतान के 7 दिनों के भीतर lwy090705@gmail.com पर अनुरोध करने पर समीक्षा के बाद किया जा सकता है।\n• π भुगतान का रद्दीकरण और रिफ़ंड Pi Network की भुगतान नीति और प्रक्रिया का पालन करता है। भुगतान त्रुटि, दोहरा भुगतान या क्रेडिट न मिलने की जाँच के बाद पुनः क्रेडिट या रिफ़ंड किया जाता है।\n• कार्यक्रम या बोनस में मुफ़्त दिए गए पॉइंट रिफ़ंड योग्य नहीं हैं।",
     section9BodyPlay: "• Google Play इन-ऐप खरीद की वापसी और रिफ़ंड Google Play की रिफ़ंड नीति और प्रक्रिया का पालन करती है। आप Google Play ऐप के “ऑर्डर इतिहास” या Google Play सहायता से अनुरोध कर सकते हैं।\n• डिजिटल सामग्री की प्रकृति के कारण पहले से देखे या उपयोग किए गए पॉइंट और समाप्त हो चुकी सदस्यता अवधि रिफ़ंड योग्य नहीं हो सकती।\n• भुगतान त्रुटि या क्रेडिट न मिलने पर lwy090705@gmail.com पर लिखें; जाँच के बाद हम पॉइंट पुनः जोड़ेंगे या Google Play प्रक्रिया के अनुसार हल करेंगे।\n• कार्यक्रम या बोनस में मुफ़्त दिए गए पॉइंट रिफ़ंड योग्य नहीं हैं।",
-    section10Title: "10. व्यवसाय जानकारी और ग्राहक संपर्क",
-    section10Intro: "सेवा संचालक की जानकारी इस प्रकार है।",
+    section10Title: "10. संचालन और संपर्क",
+    section10Intro: "सेवा टीम और संपर्क विवरण इस प्रकार हैं।",
     section10Body: "• सेवा में बदलाव, नियमों में संशोधन जैसी महत्वपूर्ण सूचनाएँ ऐप के भीतर घोषणाएँ (/announcements) और इस पृष्ठ पर प्रकाशित की जाती हैं।\n• भुगतान या उपयोग से जुड़े प्रश्न और शिकायतें ऊपर दिए संपर्क ईमेल पर प्राप्त की जाती हैं और प्राप्ति के 10 दिनों के भीतर परिणाम बताया जाता है।\n• गोपनीयता संबंधी प्रश्नों के लिए गोपनीयता नीति का संपर्क भाग देखें।",
   },
   vi: {
     lastUpdated: "Cập nhật lần cuối: 20 tháng 12 năm 2026",
-    bizHeading: "Thông tin doanh nghiệp",
-    bizCompanyLabel: "Tên công ty",
-    bizCeoLabel: "Người đại diện",
-    bizRegNoLabel: "Mã số doanh nghiệp",
-    bizMailOrderLabel: "Số đăng ký bán hàng từ xa",
-    bizAddressLabel: "Địa chỉ",
-    bizEmailLabel: "Liên hệ",
-    mailOrderValue: "Đang đăng ký (sẽ ghi khi nhận được)",
+    operatorLabel: "Đơn vị vận hành",
+    operatorName: "Đội ngũ vận hành Destiny & Tarot",
+    emailLabel: "Liên hệ",
     serviceList: "Dịch vụ cung cấp saju phương Đông (bộ lịch vạn niên chính xác), vận mệnh hôm nay, xem tarot, hợp tuổi, MBTI, từ điển giấc mơ, số may mắn hằng tuần, biểu đồ cung hoàng đạo (Big 3) × ngũ hành, cộng đồng và bình chọn cho cập nhật tiếp theo. Mọi nội dung là tài liệu tham khảo dựa trên cách luận giải và biểu tượng truyền thống, không bảo đảm tương lai.",
     section7TitleMain: "7. Pi, điểm và nội dung trả phí",
     section7BodyMain: "Đơn vị sử dụng\n• Dịch vụ dùng thanh toán Pi cùng điểm trong ứng dụng (P). Điểm được tích miễn phí qua điểm danh, quảng cáo, vòng quay và giới thiệu; thanh toán Pi thực hiện qua ví Pi trong Pi Browser.\n\nCách tích điểm\n• Điểm danh hằng ngày: 20P\n• Vòng quay thưởng và bốc thăm (sau khi xem quảng cáo, tối đa 3 lần/ngày): 10P–50P\n• Thưởng quảng cáo ở cửa hàng điểm: 10P–50P\n• Giới thiệu bạn bè: người giới thiệu 30P, bạn được giới thiệu 10P (chỉ lần đầu)\n• Thưởng chuyển sang Mainnet: 100P một lần\n\nCách dùng điểm\n• Saju phương Đông, vận mệnh hôm nay, tarot, hợp tuổi, MBTI và cung hoàng đạo (Big 3) × ngũ hành: 10P mỗi lần\n• Khi dùng gói premium, tarot, hợp tuổi và vận mệnh không bị trừ điểm; từ điển giấc mơ và số may mắn hằng tuần miễn phí.\n\nSản phẩm trả phí\n• Gói premium: 1 tháng 20 Pi · 3 tháng 50 Pi · 1 năm 100 Pi (không tự động gia hạn)\n• Nạp điểm theo 1 Pi = 10P: 1 Pi (10P), 5 Pi (50P), 10 Pi (100P), 20 Pi (200P) hoặc tự nhập từ 0,1 đến 1.000 Pi\n• Ủng hộ: tự chọn từ 0,1 đến 1.000 Pi; mỗi 1 Pi ủng hộ cũng được cộng 10P.\n\nThời hạn và mất hiệu lực\n• Điểm không có thời hạn cố định; sẽ mất khi hủy liên kết tài khoản (rời đi) hoặc khi yêu cầu xóa.\n• Điểm hoặc giao dịch có được bằng cách gian lận có thể bị thu hồi hoặc hủy.",
@@ -273,20 +207,15 @@ export const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section9Title: "9. Rút lại hợp đồng và hoàn tiền",
     section9BodyMain: "• Các bài luận vận mệnh, tarot, cung hoàng đạo là nội dung số được cung cấp ngay sau khi thanh toán. Nội dung đã xem hoặc đã dùng (xem kết quả, dùng điểm, v.v.) có thể bị hạn chế rút lại.\n• Điểm chưa dùng hoặc gói premium chưa sử dụng có thể được xem xét hoàn tiền nếu bạn yêu cầu trong 7 ngày kể từ ngày thanh toán qua lwy090705@gmail.com.\n• Việc hủy và hoàn tiền thanh toán Pi theo chính sách và quy trình của Pi Network. Lỗi thanh toán, thanh toán trùng hoặc không được cộng sẽ được xử lý bằng cộng lại hoặc hoàn tiền sau khi kiểm tra.\n• Điểm được tặng miễn phí qua sự kiện hoặc thưởng không được hoàn tiền.",
     section9BodyPlay: "• Việc rút lại hợp đồng và hoàn tiền mua hàng trong ứng dụng Google Play theo chính sách và quy trình hoàn tiền của Google Play. Bạn có thể yêu cầu tại “Lịch sử đơn hàng” trong ứng dụng Google Play hoặc Trợ giúp Google Play.\n• Do tính chất nội dung số, điểm đã xem hoặc đã dùng và kỳ đăng ký đã qua có thể không được hoàn tiền.\n• Nếu có lỗi thanh toán hoặc không được cộng, hãy gửi email tới lwy090705@gmail.com; sau khi kiểm tra, chúng tôi sẽ cộng lại điểm hoặc xử lý theo quy trình Google Play.\n• Điểm được tặng miễn phí qua sự kiện hoặc thưởng không được hoàn tiền.",
-    section10Title: "10. Thông tin doanh nghiệp và liên hệ",
-    section10Intro: "Thông tin về đơn vị vận hành dịch vụ như sau.",
+    section10Title: "10. Vận hành và liên hệ",
+    section10Intro: "Đội ngũ dịch vụ và thông tin liên hệ như sau.",
     section10Body: "• Các thông báo quan trọng như thay đổi dịch vụ, sửa đổi Điều khoản được đăng ở mục Thông báo trong ứng dụng (/announcements) và trên trang này.\n• Câu hỏi và khiếu nại về thanh toán hoặc sử dụng được tiếp nhận tại email liên hệ ở trên và chúng tôi sẽ thông báo kết quả trong vòng 10 ngày kể từ ngày tiếp nhận.\n• Với câu hỏi về quyền riêng tư, vui lòng xem mục liên hệ trong Chính sách quyền riêng tư.",
   },
   th: {
     lastUpdated: "อัปเดตล่าสุด: 20 ธันวาคม 2026",
-    bizHeading: "ข้อมูลผู้ให้บริการ",
-    bizCompanyLabel: "ชื่อบริษัท",
-    bizCeoLabel: "ผู้แทน",
-    bizRegNoLabel: "เลขทะเบียนพาณิชย์",
-    bizMailOrderLabel: "เลขทะเบียนการขายทางไกล",
-    bizAddressLabel: "ที่อยู่",
-    bizEmailLabel: "ติดต่อ",
-    mailOrderValue: "อยู่ระหว่างจดทะเบียน (จะกรอกเมื่อได้รับ)",
+    operatorLabel: "ผู้ดำเนินการ",
+    operatorName: "ทีมดำเนินงาน Destiny & Tarot",
+    emailLabel: "ติดต่อ",
     serviceList: "บริการนี้มีซาจูตะวันออก (เครื่องคำนวณปฏิทินจันทรคติแม่นยำ) ดวงวันนี้ ไพ่ทาโรต์ ความเข้ากัน MBTI พจนานุกรมความฝัน เลขนำโชกประจำสัปดาห์ แผนภูมิราศี (Big 3) × ห้าธาตุ ชุมชน และโหวตอัปเดตถัดไป เนื้อหาทั้งหมดเป็นข้อมูลอ้างอิงจากคำอ่านและสัญลักษณ์ดั้งเดิม ไม่รับประกันอนาคต",
     section7TitleMain: "7. Pi พอยต์ และเนื้อหาแบบชำระเงิน",
     section7BodyMain: "สกุลเงิน\n• บริการนี้ใช้การชำระเงินด้วย Pi ร่วมกับพอยต์ในแอป (P) พอยต์เก็บฟรีจากการเช็กอิน โฆษณา วงล้อ และการแนะนำ ส่วนการชำระด้วย Pi ทำผ่านกระเป๋า Pi ใน Pi Browser\n\nวิธีรับพอยต์\n• เช็กอินรายวัน: 20P\n• วงล้อโบนัสและจับรางวัล (หลังดูโฆษณา วันละ 3 ครั้ง): 10P–50P\n• รางวัลโฆษณาในร้านพอยต์: 10P–50P\n• แนะนำเพื่อน: ผู้แนะนำ 30P · เพื่อนที่ถูกแนะนำ 10P (ครั้งแรกครั้งเดียว)\n• โบนัสย้ายเข้า Mainnet: 100P หนึ่งครั้ง\n\nการใช้พอยต์\n• ซาจูตะวันออก ดวงวันนี้ ไพ่ทาโรต์ ความเข้ากัน MBTI และราศี (Big 3) × ห้าธาตุ: ครั้งละ 10P\n• ระหว่างใช้สมาชิกพรีเมียม ไพ่ทาโรต์ ความเข้ากัน และดวงจะไม่หักพอยต์ พจนานุกรมความฝันและเลขนำโชกประจำสัปดาห์ใช้ฟรี\n\nสินค้าแบบชำระเงิน\n• บัตรพรีเมียม: 1 เดือน 20 Pi · 3 เดือน 50 Pi · 1 ปี 100 Pi (ไม่ต่ออายุอัตโนมัติ)\n• เติมพอยต์ในอัตรา 1 Pi = 10P: 1 Pi (10P) · 5 Pi (50P) · 10 Pi (100P) · 20 Pi (200P) หรือระบุเอง 0.1–1,000 Pi\n• การสนับสนุน: เลือกเองได้ 0.1–1,000 Pi และได้พอยต์ 10P ต่อทุก 1 Pi ที่สนับสนุน\n\nอายุและการสิ้นสุด\n• พอยต์ไม่มีวันหมดอายุตายตัว จะสิ้นสุดเมื่อยกเลิกการเชื่อมต่อบัญชี (ออก) หรือเมื่อขอให้ลบ\n• พอยต์หรือการชำระเงินที่ได้มาโดยไม่สุจริตอาจถูกเรียกคืนหรือยกเลิก",
@@ -295,20 +224,15 @@ export const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section9Title: "9. การบอกเลิกสัญญาและการคืนเงิน",
     section9BodyMain: "• คำทำนายดวง ไพ่ทาโรต์ และราศีเป็นเนื้อหาดิจิทัลที่ส่งมอบทันทีหลังชำระเงิน เนื้อหาที่ดูหรือใช้งานแล้ว (ดูผลการใช้พอยต์ ฯลฯ) อาจจำกัดการบอกเลิกสัญญา\n• พอยต์ที่ยังไม่ใช้หรือบัตรพรีเมียมที่ยังไม่ได้ใช้ สามารถขอคืนเงินได้ภายใน 7 วันนับจากวันชำระเงินทาง lwy090705@gmail.com แล้วเราจะพิจารณา\n• การยกเลิกและคืนเงินของการชำระด้วย Pi เป็นไปตามนโยบายและขั้นตอนของ Pi Network ข้อผิดพลาดในการชำระ การชำระซ้ำ หรือไม่ได้รับสิทธิ์ จะตรวจสอบแล้วคืนพอยต์หรือคืนเงิน\n• พอยต์ที่มอบฟรีในกิจกรรมหรือโบนัสไม่อยู่ในข่ายคืนเงิน",
     section9BodyPlay: "• การบอกเลิกสัญญาและการคืนเงินของการซื้อในแอป Google Play เป็นไปตามนโยบายและขั้นตอนการคืนเงินของ Google Play สามารถขอได้จาก “ประวัติการสั่งซื้อ” ในแอป Google Play หรือศูนย์ช่วยเหลือ Google Play\n• เนื่องจากลักษณะของเนื้อหาดิจิทัล พอยต์ที่ดูหรือใช้แล้วและระยะเวลาสมาชิกที่ผ่านไปแล้วอาจไม่สามารถคืนเงินได้\n• หากมีการชำระผิดพลาดหรือไม่ได้รับสิทธิ์ กรุณาอีเมลถึง lwy090705@gmail.com เราจะตรวจสอบแล้วคืนพอยต์หรือดำเนินการตามขั้นตอนของ Google Play\n• พอยต์ที่มอบฟรีในกิจกรรมหรือโบนัสไม่อยู่ในข่ายคืนเงิน",
-    section10Title: "10. ข้อมูลผู้ให้บริการและติดต่อ",
-    section10Intro: "ข้อมูลผู้ดำเนินการบริการมีดังนี้",
+    section10Title: "10. การดำเนินงานและการติดต่อ",
+    section10Intro: "ทีมให้บริการและข้อมูลติดต่อมีดังนี้",
     section10Body: "• ประกาศสำคัญ เช่น การเปลี่ยนแปลงบริการ การแก้ไขข้อกำหนด จะเผยแพร่ในประกาศในแอป (/announcements) และหน้านี้\n• คำถามและข้อร้องเรียนเกี่ยวกับการชำระเงินหรือการใช้งานรับทางอีเมลติดต่อด้านบน และจะแจ้งผลภายใน 10 วันนับจากวันที่รับเรื่อง\n• สำหรับคำถามเรื่องความเป็นส่วนตัว โปรดดูส่วนติดต่อในนโยบายความเป็นส่วนตัว",
   },
   id: {
     lastUpdated: "Terakhir diperbarui: 20 Desember 2026",
-    bizHeading: "Informasi badan usaha",
-    bizCompanyLabel: "Nama perusahaan",
-    bizCeoLabel: "Perwakilan",
-    bizRegNoLabel: "Nomor registrasi usaha",
-    bizMailOrderLabel: "Nomor registrasi penjualan jarak jauh",
-    bizAddressLabel: "Alamat",
-    bizEmailLabel: "Kontak",
-    mailOrderValue: "Sedang didaftarkan (akan diisi setelah terbit)",
+    operatorLabel: "Pengelola",
+    operatorName: "Tim operasional Destiny & Tarot",
+    emailLabel: "Kontak",
     serviceList: "Layanan ini menyediakan saju Timur (mesin kalender lunar presisi), keberuntungan hari ini, bacaan tarot, kecocokan, MBTI, kamus mimpi, angka keberuntungan mingguan, peta zodiak (Big 3) × lima elemen, komunitas, dan voting pembaruan berikutnya. Semua konten adalah bahan rujukan berdasarkan tafsiran dan simbol tradisional dan tidak menjamin masa depan.",
     section7TitleMain: "7. Pi, poin, dan konten berbayar",
     section7BodyMain: "Mata uang\n• Layanan ini memakai pembayaran Pi bersama poin dalam aplikasi (P). Poin diperoleh gratis lewat check-in, iklan, roda, dan referensi; pembayaran Pi dilakukan melalui dompet Pi di Pi Browser.\n\nCara mendapatkan poin\n• Check-in harian: 20P\n• Roda bonus dan undian (setelah menonton iklan, hingga 3 kali sehari): 10P–50P\n• Hadiah iklan toko poin: 10P–50P\n• Referensi teman: 30P untuk perujuk, 10P untuk teman yang dirujuk (hanya pertama kali)\n• Bonus migrasi Mainnet: 100P sekali\n\nPenggunaan poin\n• Saju Timur, keberuntungan hari ini, tarot, kecocokan, MBTI, dan zodiak (Big 3) × lima elemen: 10P per analisis\n• Saat pas premium aktif, tarot, kecocokan, dan keberuntungan tidak dipotong poin; kamus mimpi dan angka keberuntungan mingguan gratis.\n\nProduk berbayar\n• Pas premium: 1 bulan 20 Pi · 3 bulan 50 Pi · 1 tahun 100 Pi (tidak diperpanjang otomatis)\n• Isi ulang poin dengan dasar 1 Pi = 10P: 1 Pi (10P), 5 Pi (50P), 10 Pi (100P), 20 Pi (200P), atau masukkan sendiri 0,1–1.000 Pi\n• Donasi: pilih sendiri 0,1–1.000 Pi; setiap 1 Pi donasi juga mendapat 10P.\n\nMasa berlaku dan hangus\n• Poin tidak memiliki masa berlaku tetap; poin hangus saat akun diputus (keluar) atau diminta dihapus.\n• Poin atau pembayaran yang diperoleh dengan cara tidak sah dapat ditarik atau dibatalkan.",
@@ -317,20 +241,15 @@ export const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section9Title: "9. Pembatalan dan pengembalian dana",
     section9BodyMain: "• Bacaan keberuntungan, tarot, dan zodiak adalah konten digital yang diberikan segera setelah pembayaran. Konten yang sudah dilihat atau dipakai (melihat hasil, memakai poin, dll.) dapat dibatasi pembatalannya.\n• Poin yang belum dipakai atau pas premium yang belum digunakan dapat ditinjau untuk pengembalian dana bila diminta dalam 7 hari sejak pembayaran melalui lwy090705@gmail.com.\n• Pembatalan dan pengembalian dana pembayaran Pi mengikuti kebijakan dan prosedur Pi Network. Kesalahan pembayaran, pembayaran ganda, atau hadiah yang tidak masuk ditangani dengan pemberian ulang atau pengembalian dana setelah verifikasi.\n• Poin yang diberikan gratis melalui acara atau bonus tidak dapat dikembalikan.",
     section9BodyPlay: "• Pembatalan dan pengembalian dana pembelian dalam aplikasi Google Play mengikuti kebijakan dan prosedur pengembalian dana Google Play. Anda dapat mengajukannya melalui “Riwayat pesanan” di aplikasi Google Play atau Bantuan Google Play.\n• Karena sifat konten digital, poin yang sudah dilihat atau dipakai serta periode langganan yang sudah lewat dapat tidak bisa dikembalikan.\n• Untuk kesalahan pembayaran atau hadiah yang tidak masuk, kirim email ke lwy090705@gmail.com dan setelah verifikasi kami akan memberi ulang poin atau menanganinya sesuai prosedur Google Play.\n• Poin yang diberikan gratis melalui acara atau bonus tidak dapat dikembalikan.",
-    section10Title: "10. Informasi badan usaha dan kontak",
-    section10Intro: "Informasi pengelola layanan adalah sebagai berikut.",
+    section10Title: "10. Operasional dan kontak",
+    section10Intro: "Tim layanan dan informasi kontak adalah sebagai berikut.",
     section10Body: "• Pemberitahuan penting seperti perubahan layanan atau perubahan Ketentuan dipublikasikan di Pengumuman dalam aplikasi (/announcements) dan di halaman ini.\n• Pertanyaan dan keluhan tentang pembayaran atau penggunaan diterima di email kontak di atas dan kami akan menyampaikan hasilnya dalam 10 hari sejak diterima.\n• Untuk pertanyaan privasi, lihat bagian kontak di Kebijakan Privasi.",
   },
   tl: {
     lastUpdated: "Huling na-update: Disyembre 20, 2026",
-    bizHeading: "Impormasyon ng negosyo",
-    bizCompanyLabel: "Kumpanya",
-    bizCeoLabel: "Kinatawan",
-    bizRegNoLabel: "Blg. ng rehistro ng negosyo",
-    bizMailOrderLabel: "Blg. ng rehistro ng mail-order sales",
-    bizAddressLabel: "Address",
-    bizEmailLabel: "Kontak",
-    mailOrderValue: "Isinasagawa ang rehistro (idadagdag kapag naisyu)",
+    operatorLabel: "Operator",
+    operatorName: "Team ng operasyon ng Destiny & Tarot",
+    emailLabel: "Kontak",
     serviceList: "Naglalaan ang Serbisyo ng Eastern saju (precision lunar-calendar engine), swerte ngayong araw, tarot readings, compatibility, MBTI, diksyunaryo ng panaginip, linggong lucky numbers, zodiac (Big 3) × limang elemento na chart, komunidad, at botohan para sa susunod na update. Lahat ng nilalaman ay sanggunian batay sa tradisyonal na pagbasa at simbolo at hindi nangangako ng hinaharap.",
     section7TitleMain: "7. Pi, puntos at bayad na nilalaman",
     section7BodyMain: "Mga pera\n• Gumagamit ang Serbisyo ng Pi payments kasama ng in-app points (P). Libre ang puntos sa check-in, ads, roulette at referrals; ang Pi payment ay sa Pi wallet sa Pi Browser.\n\nPaghakot ng puntos\n• Araw-araw na check-in: 20P\n• Bonus roulette at pick draw (pagkatapos manood ng ad, hanggang 3 beses sa isang araw): 10P–50P\n• Ad reward sa points shop: 10P–50P\n• Referral ng kaibigan: 30P sa nagrekomenda, 10P sa na-refer na kaibigan (unang beses lang)\n• Mainnet migration bonus: 100P isang beses\n\nPaggamit ng puntos\n• Eastern saju, swerte ngayong araw, tarot, compatibility, MBTI at zodiac (Big 3) × limang elemento: 10P bawat isa\n• Kapag may aktibong premium pass, walang bawas na puntos sa tarot, compatibility at swerte; libre ang diksyunaryo ng panaginip at linggong lucky numbers.\n\nBayad na produkto\n• Premium pass: 1 buwan 20 Pi · 3 buwan 50 Pi · 1 taon 100 Pi (hindi awtomatikong nagre-renew)\n• Pag-top up ng puntos sa 1 Pi = 10P: 1 Pi (10P), 5 Pi (50P), 10 Pi (100P), 20 Pi (200P), o custom mula 0.1 hanggang 1,000 Pi\n• Donasyon: pumili mula 0.1 hanggang 1,000 Pi; may 10P din kada 1 Pi na idinonate.\n\nBisa at pagkawala\n• Walang takdang expiry ang puntos; nawawala ito kapag na-unlink (umalis) ang account o hiniling ang pag-delete.\n• Ang puntos o bayad na nakuha sa hindi tamang paraan ay maaaring bawiin o kanselahin.",
@@ -339,20 +258,15 @@ export const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section9Title: "9. Pagbawi sa kontrata at refund",
     section9BodyMain: "• Ang mga readings ng swerte, tarot at zodiac ay digital na nilalaman na ibinibigay agad pagkatapos ng bayad. Kapag na-view o nagamit na ang nilalaman (pagtingin ng resulta, paggamit ng puntos, atbp.), maaaring limitado ang pagbawi.\n• Ang hindi pa nagamit na puntos o premium pass ay maaaring i-refund pagkatapos suriin kung hihilingin sa loob ng 7 araw mula sa bayad sa lwy090705@gmail.com.\n• Ang kanselasyon at refund ng Pi payment ay sumusunod sa patakaran at proseso ng Pi Network. Ang error sa bayad, dobleng bayad o kulang na hatid ay inaayos sa muling pag-credit o refund pagkatapos i-verify.\n• Hindi refundable ang puntos na libreng ibinigay sa mga event o bonus.",
     section9BodyPlay: "• Ang pagbawi at refund ng Google Play in-app purchases ay sumusunod sa refund policy at proseso ng Google Play. Maaaring hilingin sa “Order history” sa Google Play app o sa Google Play Help.\n• Dahil digital content ito, ang puntos na na-view o nagamit na at lumipas nang panahon ng subscription ay maaaring hindi refundable.\n• Kung may error sa bayad o kulang na hatid, mag-email sa lwy090705@gmail.com at pagkatapos i-verify ay muling icre-credit ang puntos o aayusin ayon sa proseso ng Google Play.\n• Hindi refundable ang puntos na libreng ibinigay sa mga event o bonus.",
-    section10Title: "10. Impormasyon ng negosyo at kontak",
-    section10Intro: "Ang impormasyon ng operator ng serbisyo ay ang sumusunod.",
+    section10Title: "10. Operasyon at kontak",
+    section10Intro: "Ang team ng serbisyo at impormasyon ng kontak ay ang sumusunod.",
     section10Body: "• Ang mahahalagang abiso tulad ng pagbabago sa serbisyo o pagbabago ng Tuntunin ay inilalathala sa Mga Abiso sa app (/announcements) at sa page na ito.\n• Ang mga tanong at reklamo tungkol sa bayad o paggamit ay tinatanggap sa email sa itaas at ipapaalam ang resulta sa loob ng 10 araw mula sa pagtanggap.\n• Para sa mga tanong sa privacy, tingnan ang kontak sa Patakaran sa Privacy.",
   },
   tr: {
     lastUpdated: "Son güncelleme: 20 Aralık 2026",
-    bizHeading: "İşletme bilgileri",
-    bizCompanyLabel: "Şirket",
-    bizCeoLabel: "Temsilci",
-    bizRegNoLabel: "İşletme kayıt no.",
-    bizMailOrderLabel: "Mesafeli satış kayıt no.",
-    bizAddressLabel: "Adres",
-    bizEmailLabel: "İletişim",
-    mailOrderValue: "Kayıt işlemde (alındığında eklenecek)",
+    operatorLabel: "İşletmeci",
+    operatorName: "Destiny & Tarot İşletim Ekibi",
+    emailLabel: "İletişim",
     serviceList: "Hizmet; Doğu saju (hassas ay takvimi motoru), günün falı, tarot okumaları, uyumluluk, MBTI, rüya sözlüğü, haftalık şanslı sayılar, burç (Big 3) × beş element haritası, topluluk ve sonraki güncelleme oylaması sunar. Tüm içerikler geleneksel yorum ve sembollere dayalı referans bilgilerdir ve geleceği garanti etmez.",
     section7TitleMain: "7. Pi, puanlar ve ücretli içerik",
     section7BodyMain: "Para birimleri\n• Hizmet, Pi ödemeleri ile uygulama içi puanları (P) birlikte kullanır. Puanlar check-in, reklam, çark ve referanslarla ücretsiz kazanılır; Pi ödemeleri Pi Browser’daki Pi cüzdanı üzerinden yapılır.\n\nPuan kazanma\n• Günlük check-in: 20P\n• Bonus çark ve çekiliş (reklam izledikten sonra, günde en fazla 3 kez): 10P–50P\n• Puan mağazası reklam ödülü: 10P–50P\n• Arkadaş daveti: davet edene 30P, davet edilen arkadaşa 10P (yalnızca ilk sefer)\n• Mainnet geçiş bonusu: bir kez 100P\n\nPuan kullanımı\n• Doğu saju, günün falı, tarot, uyumluluk, MBTI ve burç (Big 3) × beş element analizi: her biri 10P\n• Premium pas etkinken tarot, uyumluluk ve fal analizlerinden puan düşülmez; rüya sözlüğü ve haftalık şanslı sayılar ücretsizdir.\n\nÜcretli ürünler\n• Premium pas: 1 ay 20 Pi · 3 ay 50 Pi · 1 yıl 100 Pi (otomatik yenilenmez)\n• 1 Pi = 10P üzerinden puan yükleme: 1 Pi (10P), 5 Pi (50P), 10 Pi (100P), 20 Pi (200P) veya 0,1–1.000 Pi arası kendi tutarınız\n• Bağış: 0,1–1.000 Pi arasında serbestçe seçin; bağışlanan her 1 Pi için 10P da eklenir.\n\nGeçerlilik ve sona erme\n• Puanların sabit bir son kullanma tarihi yoktur; hesap bağlantısı kaldırıldığında (çıkış) veya silme talep edildiğinde kaybolur.\n• Kötü yollarla elde edilen puan veya ödemeler geri alınabilir ya da iptal edilebilir.",
@@ -361,20 +275,15 @@ export const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section9Title: "9. Cayma ve iadeler",
     section9BodyMain: "• Fal, tarot ve burç yorumları ödemeden hemen sonra sunulan dijital içeriklerdir. İçerik görüntülendiğinde veya kullanıldığında (sonucu görüntüleme, puan harcama vb.) cayma hakkı sınırlanabilir.\n• Kullanılmayan puanlar veya kullanılmamış premium pas, ödemeden itibaren 7 gün içinde lwy090705@gmail.com adresine talep edilirse incelenerek iade edilebilir.\n• Pi ödemelerinin iptali ve iadesi Pi Network’ün ödeme politikası ve prosedürlerine tabidir. Ödeme hataları, mükerrer ödemeler veya eksik tanımlamalar doğrulandıktan sonra yeniden yükleme veya iade ile çözülür.\n• Etkinlik veya bonusla ücretsiz verilen puanlar iade edilmez.",
     section9BodyPlay: "• Google Play uygulama içi satın alımlarda cayma ve iadeler Google Play’in iade politikası ve prosedürüne tabidir. Google Play uygulamasındaki “Sipariş geçmişi” veya Google Play Yardım üzerinden talep edebilirsiniz.\n• Dijital içeriğin doğası gereği daha önce görüntülenen veya kullanılan puanlar ve kullanım süresi dolmuş abonelikler iade edilemeyebilir.\n• Ödeme hatası veya eksik tanımlama durumunda lwy090705@gmail.com adresine yazın; doğrulandıktan sonra puanları yeniden yükleriz veya Google Play prosedürüne göre işlem yaparız.\n• Etkinlik veya bonusla ücretsiz verilen puanlar iade edilmez.",
-    section10Title: "10. İşletme bilgileri ve iletişim",
-    section10Intro: "Hizmet işletmecisinin bilgileri aşağıdaki gibidir.",
+    section10Title: "10. İşletim ve iletişim",
+    section10Intro: "Hizmet ekibi ve iletişim bilgileri aşağıdaki gibidir.",
     section10Body: "• Hizmet değişiklikleri, Koşulların güncellenmesi gibi önemli bildirimler uygulama içindeki Duyurular (/announcements) ve bu sayfada yayımlanır.\n• Ödeme veya kullanım hakkındaki soru ve şikâyetler yukarıdaki iletişim e-postasından alınır; alındığı tarihten itibaren 10 gün içinde sonuç bildirilir.\n• Gizlilikle ilgili sorular için Gizlilik Politikası’nın iletişim bölümüne bakın.",
   },
   ar: {
     lastUpdated: "آخر تحديث: 20 ديسمبر 2026",
-    bizHeading: "معلومات مزوّد الخدمة",
-    bizCompanyLabel: "الشركة",
-    bizCeoLabel: "الممثل",
-    bizRegNoLabel: "رقم السجل التجاري",
-    bizMailOrderLabel: "رقم تسجيل البيع عن بُعد",
-    bizAddressLabel: "العنوان",
-    bizEmailLabel: "التواصل",
-    mailOrderValue: "التسجيل قيد الإجراء (يُضاف بعد صدوره)",
+    operatorLabel: "المشغّل",
+    operatorName: "فريق تشغيل Destiny & Tarot",
+    emailLabel: "التواصل",
     serviceList: "تقدّم الخدمة ساجو الشرقي (محرك تقويم قمري دقيق)، وحظ اليوم، وقراءات التاروت، والتوافق، وMBTI، وقاموس الأحلام، وأرقام الحظ الأسبوعية، وخريطة الأبراج (Big 3) × العناصر الخمسة، والمجتمع، والتصويت على التحديث التالي. جميع المحتويات مرجعية مبنية على القراءات والرموز التقليدية ولا تضمن المستقبل.",
     section7TitleMain: "7. Pi والنقاط والمحتوى المدفوع",
     section7BodyMain: "العملات\n• تستخدم الخدمة مدفوعات Pi مع نقاط التطبيق (P). تُجمع النقاط مجانًا عبر تسجيل الحضور والإعلانات والعجلة والإحالات؛ وتُجرى مدفوعات Pi عبر محفظة Pi في Pi Browser.\n\nكسب النقاط\n• تسجيل الحضور اليومي: 20P\n• عجلة المكافآت والسحب (بعد مشاهدة إعلان، حتى 3 مرات يوميًا): 10P–50P\n• مكافأة الإعلان في متجر النقاط: 10P–50P\n• دعوة الأصدقاء: 30P للمُحيل و10P للصديق المُحال (أول مرة فقط)\n• مكافأة الانتقال إلى Mainnet: 100P مرة واحدة\n\nاستخدام النقاط\n• الساجو الشرقي وحظ اليوم والتاروت والتوافق وMBTI والأبراج (Big 3) × العناصر الخمسة: 10P لكل تحليل\n• مع اشتراك بريميوم ساري لا تُخصم نقاط من التاروت والتوافق والحظ؛ وقاموس الأحلام وأرقام الحظ الأسبوعية مجانية.\n\nالمنتجات المدفوعة\n• بطاقة بريميوم: شهر واحد 20 Pi · 3 أشهر 50 Pi · سنة 100 Pi (لا تتجدد تلقائيًا)\n• شحن النقاط على أساس 1 Pi = 10P: 1 Pi (10P) · 5 Pi (50P) · 10 Pi (100P) · 20 Pi (200P) أو مبلغ مخصص من 0.1 إلى 1,000 Pi\n• الدعم: اختر بحرية بين 0.1 و1,000 Pi؛ ويُضاف 10P عن كل 1 Pi تم التبرع به.\n\nالصلاحية والانتهاء\n• لا تنتهي النقاط بتاريخ ثابت؛ وتُفقد عند فك ارتباط الحساب (الانسحاب) أو عند طلب الحذف.\n• قد تُسترد النقاط أو تُلغى المدفوعات التي تم الحصول عليها بطرق غير مشروعة.",
@@ -383,20 +292,15 @@ export const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section9Title: "9. التراجع عن العقد والمبالغ المستردة",
     section9BodyMain: "• قراءات الحظ والتاروت والأبراج محتوى رقمي يُقدَّم فور الدفع. إذا تمت مشاهدة المحتوى أو استخدامه (مشاهدة النتيجة، استخدام النقاط، إلخ) فقد يكون التراجع محدودًا.\n• يمكن طلب استرداد النقاط غير المستخدمة أو بطاقة بريميوم غير المستعملة خلال 7 أيام من الدفع عبر lwy090705@gmail.com وسنراجع الطلب.\n• إلغاء مدفوعات Pi واستردادها يتبع سياسة Pi Network وإجراءاتها. تُعالج أخطاء الدفع أو الدفع المكرر أو عدم الإضافة بالاكتساب مجددًا أو بالاسترداد بعد التحقق.\n• النقاط الممنوحة مجانًا في الفعاليات أو المكافآت غير قابلة للاسترداد.",
     section9BodyPlay: "• التراجع والمبالغ المستردة للمشتريات داخل تطبيق Google Play تتبع سياسة الاسترداد وإجراءات Google Play. يمكن تقديم الطلب من «سجل الطلبات» في تطبيق Google Play أو من مساعدة Google Play.\n• بحكم طبيعة المحتوى الرقمي، قد لا تكون النقاط التي تمت مشاهدتها أو استخدامها والاشتراكات المنتهية مدتها قابلة للاسترداد.\n• في حال أخطاء الدفع أو عدم الإضافة، راسلنا على lwy090705@gmail.com وسنعيد إضافة النقاط أو نعالج الأمر وفق إجراءات Google Play بعد التحقق.\n• النقاط الممنوحة مجانًا في الفعاليات أو المكافآت غير قابلة للاسترداد.",
-    section10Title: "10. معلومات مزوّد الخدمة والتواصل",
-    section10Intro: "معلومات مشغّل الخدمة كما يلي.",
+    section10Title: "10. التشغيل والتواصل",
+    section10Intro: "فريق الخدمة وبيانات التواصل كما يلي.",
     section10Body: "• تُنشر الإشعارات المهمة كتغيير الخدمة أو تعديل الشروط في إعلانات التطبيق (/announcements) وهذه الصفحة.\n• تُستقبل الاستفسارات والشكاوى المتعلقة بالدفع أو الاستخدام على بريد التواصل أعلاه، وسنبلغ بالنتيجة خلال 10 أيام من الاستلام.\n• لاستفسارات الخصوصية، راجع قسم التواصل في سياسة الخصوصية.",
   },
   bn: {
     lastUpdated: "সর্বশেষ হালনাগাদ: ২০ ডিসেম্বর ২০২৬",
-    bizHeading: "ব্যবসার তথ্য",
-    bizCompanyLabel: "প্রতিষ্ঠান",
-    bizCeoLabel: "প্রতিনিধি",
-    bizRegNoLabel: "ব্যবসা নিবন্ধন নম্বর",
-    bizMailOrderLabel: "ডাক-আদেশ বিক্রয় নিবন্ধন নম্বর",
-    bizAddressLabel: "ঠিকানা",
-    bizEmailLabel: "যোগাযোগ",
-    mailOrderValue: "নিবন্ধন চলছে (প্রাপ্তির পর লেখা হবে)",
+    operatorLabel: "পরিচালক",
+    operatorName: "ডেস্টিনি অ্যান্ড ট্যারো পরিচালনা দল",
+    emailLabel: "যোগাযোগ",
     serviceList: "এই সেবায় রয়েছে পূর্বীয় সাজু (সূক্ষ্ম চন্দ্র-পঞ্জিকা ইঞ্জিন), আজকের ভাগ্য, ট্যারো রিডিং, মিল, MBTI, স্বপ্নের অভিধান, সাপ্তাহিক ভাগ্যবান সংখ্যা, রাশি (বিগ ৩) × পঞ্চ উপাদান চার্ট, কমিউনিটি ও পরবর্তী আপডেটের ভোট। সব বিষয়বস্তু ঐতিহ্যবাহী ব্যাখ্যা ও প্রতীকের ভিত্তিতে তথ্যসূত্রমাত্র এবং ভবিষ্যতের নিশ্চয়তা দেয় না।",
     section7TitleMain: "7. π, পয়েন্ট ও পরিশোধিত কনটেন্ট",
     section7BodyMain: "মুদ্রা\n• এই সেবা π পেমেন্টের সঙ্গে অ্যাপের ভেতরের পয়েন্ট (P) ব্যবহার করে। পয়েন্ট চেক-ইন, বিজ্ঞাপন, রুলেট ও রেফারেলে বিনামূল্যে পাওয়া যায়; π পেমেন্ট Pi Browser-এর Pi ওয়ালেট দিয়ে হয়।\n\nপয়েন্ট অর্জন\n• দৈনিক চেক-ইন: 20P\n• বোনাস রুলেট ও ড্র (বিজ্ঞাপন দেখার পর, দিনে ৩ বার পর্যন্ত): 10P–50P\n• পয়েন্ট শপ বিজ্ঞাপন পুরস্কার: 10P–50P\n• বন্ধু রেফারেল: রেফারকারী 30P, রেফার হওয়া বন্ধু 10P (প্রথমবার শুধু)\n• মেইননেট মাইগ্রেশন বোনাস: একবার 100P\n\nপয়েন্ট ব্যবহার\n• পূর্বীয় সাজু, আজকের ভাগ্য, ট্যারো, মিল, MBTI ও রাশি (বিগ ৩) × পঞ্চ উপাদান বিশ্লেষণ: প্রতিটি 10P\n• প্রিমিয়াম চালু থাকলে ট্যারো, মিল ও ভাগ্যে পয়েন্ট কাটা হয় না; স্বপ্নের অভিধান ও সাপ্তাহিক ভাগ্যবান সংখ্যা বিনামূল্যে।\n\nপরিশোধিত পণ্য\n• প্রিমিয়াম পাস: ১ মাস 20 Pi · ৩ মাস 50 Pi · ১ বছর 100 Pi (স্বয়ংক্রিয়ভাবে নবায়ন হয় না)\n• 1 Pi = 10P হিসাবে পয়েন্ট রিচার্জ: 1 Pi (10P), 5 Pi (50P), 10 Pi (100P), 20 Pi (200P) বা 0.1–1,000 Pi-এর মধ্যে নিজের পরিমাণ\n• দান: 0.1–1,000 Pi-এর মধ্যে স্বেচ্ছায় বেছে নিন; দান করা প্রতি 1 Pi-তে 10P-ও যোগ হয়।\n\nমেয়াদ ও বাতিল\n• পয়েন্টের নির্দিষ্ট মেয়াদ নেই; অ্যাকাউন্টের সংযোগ বিচ্ছিন্ন (প্রস্থান) হলে বা মুছে ফেলার অনুরোধে তা বাতিল হয়।\n• অসৎ উপায়ে অর্জিত পয়েন্ট বা পেমেন্ট ফিরিয়ে নেওয়া বা বাতিল করা হতে পারে।",
@@ -405,20 +309,15 @@ export const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section9Title: "9. চুক্তি প্রত্যাহার ও রিফান্ড",
     section9BodyMain: "• ভাগ্য, ট্যারো ও রাশির রিডিং পেমেন্টের পরপরই দেওয়া ডিজিটাল বিষয়বস্তু। দেখা বা ব্যবহার করা বিষয়বস্তু (ফল দেখা, পয়েন্ট খরচ ইত্যাদি) চুক্তি প্রত্যাহারে সীমা থাকতে পারে।\n• ব্যবহার না করা পয়েন্ট বা অব্যবহৃত প্রিমিয়াম পাস পেমেন্টের ৭ দিনের মধ্যে lwy090705@gmail.com-এ অনুরোধ করলে যাচাই করে রিফান্ড দেওয়া হতে পারে।\n• π পেমেন্টের বাতিল ও রিফান্ড Pi Network-এর পেমেন্ট নীতি ও প্রক্রিয়া অনুসরণ করে। পেমেন্ট ত্রুটি, দ্বৈত পেমেন্ট বা না পাওয়া গেলে যাচাইয়ের পর পুনরায় যোগ বা রিফান্ড করা হয়।\n• ইভেন্ট বা বোনাসে বিনামূল্যে দেওয়া পয়েন্ট রিফান্ডযোগ্য নয়।",
     section9BodyPlay: "• Google Play ইন-অ্যাপ ক্রয়ের প্রত্যাহার ও রিফান্ড Google Play-র রিফান্ড নীতি ও প্রক্রিয়া অনুসরণ করে। Google Play অ্যাপের “অর্ডার ইতিহাস” বা Google Play সহায়তা থেকে অনুরোধ করা যায়।\n• ডিজিটাল বিষয়বস্তুর স্বভাবের কারণে আগে দেখা বা ব্যবহার করা পয়েন্ট এবং শেষ হয়ে যাওয়া সাবস্ক্রিপশন মেয়াদ রিফান্ডযোগ্য নাও হতে পারে।\n• পেমেন্ট ত্রুটি বা না পাওয়া গেলে lwy090705@gmail.com-এ লিখুন; যাচাইয়ের পর পয়েন্ট পুনরায় যোগ বা Google Play প্রক্রিয়া অনুযায়ী সমাধান করা হবে।\n• ইভেন্ট বা বোনাসে বিনামূল্যে দেওয়া পয়েন্ট রিফান্ডযোগ্য নয়।",
-    section10Title: "10. ব্যবসার তথ্য ও গ্রাহক যোগাযোগ",
-    section10Intro: "সেবা পরিচালকের তথ্য নিচের মতো।",
+    section10Title: "10. পরিচালনা ও যোগাযোগ",
+    section10Intro: "সেবা দল ও যোগাযোগের তথ্য নিচের মতো।",
     section10Body: "• সেবা পরিবর্তন, শর্তাবলি সংশোধনের মতো গুরুত্বপূর্ণ নোটিশ অ্যাপের ঘোষণা (/announcements) ও এই পাতায় প্রকাশ করা হয়।\n• পেমেন্ট বা ব্যবহার সংক্রান্ত প্রশ্ন ও অভিযোগ উপরের যোগাযোগের ইমেলে গ্রহণ করা হয় এবং গ্রহণের ১০ দিনের মধ্যে ফল জানানো হয়।\n• গোপনীয়তা সংক্রান্ত প্রশ্নের জন্য গোপনীয়তা নীতির যোগাযোগ অংশ দেখুন।",
   },
   ru: {
     lastUpdated: "Последнее обновление: 20 декабря 2026 г.",
-    bizHeading: "Сведения об операторе",
-    bizCompanyLabel: "Компания",
-    bizCeoLabel: "Представитель",
-    bizRegNoLabel: "Регистрационный номер",
-    bizMailOrderLabel: "Номер регистрации дистанционной продажи",
-    bizAddressLabel: "Адрес",
-    bizEmailLabel: "Контакт",
-    mailOrderValue: "Регистрация в процессе (будет указан после получения)",
+    operatorLabel: "Оператор",
+    operatorName: "Команда поддержки Destiny & Tarot",
+    emailLabel: "Контакты",
     serviceList: "Сервис предлагает восточный саджу (точный движок лунного календаря), гороскоп на сегодня, чтения таро, совместимость, MBTI, словарь снов, еженедельные счастливые числа, карту знаков (Big 3) × пяти элементов, сообщество и голосование за следующее обновление. Весь контент — справочный материал на основе традиционных толкований и символов, не гарантирующий будущее.",
     section7TitleMain: "7. Pi, баллы и платный контент",
     section7BodyMain: "Валюты\n• Сервис использует платежи Pi вместе с внутренними баллами (P). Баллы начисляются бесплатно за ежедневную отметку, рекламу, рулетку и приглашения; платежи Pi проводятся через кошелёк Pi в Pi Browser.\n\nКак получить баллы\n• Ежедневная отметка: 20P\n• Бонусная рулетка и розыгрыш (после просмотра рекламы, до 3 раз в день): 10P–50P\n• Награда за рекламу в магазине баллов: 10P–50P\n• Приглашение друзей: 30P пригласившему, 10P приглашённому другу (только в первый раз)\n• Бонус за переход в Mainnet: 100P один раз\n\nИспользование баллов\n• Восточный саджу, гороскоп на сегодня, таро, совместимость, MBTI и знаки (Big 3) × пять элементов: 10P за разбор\n• При активном премиум-пропуске баллы за таро, совместимость и гороскоп не списываются; словарь снов и еженедельные счастливые числа бесплатны.\n\nПлатные продукты\n• Премиум-пропуск: 1 месяц 20 Pi · 3 месяца 50 Pi · 1 год 100 Pi (не продлевается автоматически)\n• Пополнение баллов по курсу 1 Pi = 10P: 1 Pi (10P), 5 Pi (50P), 10 Pi (100P), 20 Pi (200P) или своя сумма от 0,1 до 1 000 Pi\n• Пожертвования: выберите сумму от 0,1 до 1 000 Pi; за каждый 1 Pi также начисляется 10P.\n\nСрок действия и аннулирование\n• У баллов нет фиксированного срока действия; они сгорают при отвязке аккаунта (выходе) или запросе на удаление.\n• Баллы или платежи, полученные недобросовестным путём, могут быть изъяты или отменены.",
@@ -427,33 +326,20 @@ export const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section9Title: "9. Отказ от договора и возвраты",
     section9BodyMain: "• Разборы гороскопа, таро и знаков — цифровой контент, предоставляемый сразу после оплаты. Если контент уже просмотрен или использован (просмотр результата, трата баллов и т. п.), отказ от договора может быть ограничен.\n• Неиспользованные баллы или неиспользованный премиум-пропуск могут быть возвращены после проверки, если запросить возврат в течение 7 дней после оплаты по адресу lwy090705@gmail.com.\n• Отмена и возврат платежей Pi следуют политике и процедурам Pi Network. Ошибки оплаты, двойные платежи или непоступление начисления устраняются повторным начислением или возвратом после проверки.\n• Баллы, бесплатно выданные за акции или бонусы, возврату не подлежат.",
     section9BodyPlay: "• Отказ и возвраты для встроенных покупок Google Play подчиняются политике и процедуре возвратов Google Play. Запрос можно подать через «Историю заказов» в приложении Google Play или в справке Google Play.\n• В силу природы цифрового контента уже просмотренные или использованные баллы, а также истёкший период подписки могут не подлежать возврату.\n• При ошибке оплаты или непоступлении начисления напишите на lwy090705@gmail.com: после проверки мы повторно начислим баллы или обработаем обращение по процедуре Google Play.\n• Баллы, бесплатно выданные за акции или бонусы, возврату не подлежат.",
-    section10Title: "10. Сведения об операторе и контакты",
-    section10Intro: "Сведения об операторе сервиса приведены ниже.",
+    section10Title: "10. Работа и контакты",
+    section10Intro: "Команда сервиса и контактные данные приведены ниже.",
     section10Body: "• Важные уведомления (изменение сервиса, поправки к Условиям и т. п.) публикуются в объявлениях приложения (/announcements) и на этой странице.\n• Вопросы и жалобы по оплате и использованию принимаются по указанной выше контактной почте, результат сообщается в течение 10 дней с даты получения.\n• По вопросам конфиденциальности см. раздел контактов в Политике конфиденциальности.",
   },
 }
 
-function isKorean(language: Language): boolean {
-  return language === 'ko'
-}
-
 /**
  * 언어와 플랫폼(Pi 빌드=pi / Google Play 빌드=playstore)에 맞는 약관 문구를 돌려준다.
- * 통신판매업 신고번호는 아직 발급 전이라 BUSINESS_INFO 의 자리 표시 문구를 쓴다.
+ * 운영 주체는 언어별 운영팀 이름, 문의 수단은 BUSINESS_INFO 의 이메일만 쓴다.
  */
 export function getTermsLegal(language: Language, isPlaystore = false): TermsLegalContent {
   const src = TERMS_LEGAL_SOURCE[language] ?? TERMS_LEGAL_SOURCE.en
-  const ko = isKorean(language)
   return {
     lastUpdated: src.lastUpdated,
-    bizHeading: src.bizHeading,
-    bizCompanyLabel: src.bizCompanyLabel,
-    bizCeoLabel: src.bizCeoLabel,
-    bizRegNoLabel: src.bizRegNoLabel,
-    bizMailOrderLabel: src.bizMailOrderLabel,
-    bizAddressLabel: src.bizAddressLabel,
-    bizEmailLabel: src.bizEmailLabel,
-    mailOrderValue: src.mailOrderValue,
     serviceList: src.serviceList,
     section7Title: isPlaystore ? src.section7TitlePlay : src.section7TitleMain,
     section7Body: isPlaystore ? src.section7BodyPlay : src.section7BodyMain,
@@ -462,10 +348,9 @@ export function getTermsLegal(language: Language, isPlaystore = false): TermsLeg
     section10Title: src.section10Title,
     section10Intro: src.section10Intro,
     section10Body: src.section10Body,
-    company: ko ? BUSINESS_INFO.companyKo : BUSINESS_INFO.companyEn,
-    ceo: ko ? BUSINESS_INFO.ceoKo : BUSINESS_INFO.ceoEn,
-    address: ko ? BUSINESS_INFO.addressKo : BUSINESS_INFO.addressEn,
-    registrationNumber: BUSINESS_INFO.registrationNumber,
+    operatorLabel: src.operatorLabel,
+    operatorName: src.operatorName,
+    emailLabel: src.emailLabel,
     email: BUSINESS_INFO.email,
   }
 }

@@ -29,9 +29,9 @@ const KO: BuiltinAnnouncement[] = [
     content: `운명과 타로의 이용약관·개인정보처리방침·이용 가이드를 최신 기능에 맞게 정비했습니다.
 
 1. 이용약관 개정
-• 사업자 정보(상호·대표자·사업자등록번호·사업장 주소·고객 문의)를 표기했습니다.
 • 앱 내 재화와 유료 상품(프리미엄 이용권·포인트 충전·후원하기)의 가격과 포인트 적립·사용 기준을 실제 운영 내용에 맞게 정리했습니다.
 • 청약철회 및 환불 기준을 추가했습니다.
+• 운영 주체와 고객 문의처(운명과 타로 운영팀 · lwy090705@gmail.com)를 안내했습니다.
 • 서비스 내용에 별자리(Big3)×오행, 이번 주 행운번호, 꿈해몽, 다음 업데이트 투표를 반영했습니다.
 
 2. 개인정보처리방침 개정 (시행일 2026년 12월 20일)
@@ -63,9 +63,9 @@ const EN: BuiltinAnnouncement[] = [
     content: `We have updated the Terms of Service, Privacy Policy and guides of Destiny & Tarot to match the latest features.
 
 1. Terms of Service
-• Business information (company, representative, business registration no., address, contact) is now shown.
 • In-app currency and paid products (Premium pass, point top-ups, donations) and how points are earned and spent are described as operated.
 • Withdrawal and refund rules have been added.
+• The operator and contact details (Destiny & Tarot Operations Team · lwy090705@gmail.com) are now stated.
 • The service description now includes Zodiac (Big 3) × Five Elements, weekly lucky numbers, the dream dictionary and the next-update vote.
 
 2. Privacy Policy (effective 20 December 2026)

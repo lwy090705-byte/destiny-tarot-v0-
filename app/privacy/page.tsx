@@ -443,11 +443,6 @@ export default function PrivacyPage() {
               </a>
             </li>
             <li>응대 시간: 평일 10:00~18:00 (한국 시간), 주말·공휴일은 다음 영업일</li>
-            <li>운영 사업자: 주식회사 더모아 (대표 이우열, 사업자등록번호 293-88-02200)</li>
-            <li>
-              사업장 주소: 경기도 성남시 분당구 성남대로343번길 10-6, 3층 3265호(정자동)
-            </li>
-            <li>통신판매업 신고번호: 신고 진행 중 (취득 후 기재)</li>
           </ul>
           <p className="m-0">
             개인정보 침해에 대한 신고·상담이 필요하면 개인정보침해신고센터(국번 없이 118,
@@ -525,11 +520,13 @@ export default function PrivacyPage() {
               </li>
             </ul>
             <p className="m-0">
-              Operator: The More Co., Ltd. (Republic of Korea) · Representative: Uyeol Lee ·
-              Business registration no. 293-88-02200 · Address: 3F, Room 3265, 10-6 Seongnam-daero
-              343beon-gil, Bundang-gu, Seongnam-si, Gyeonggi-do, Republic of Korea · Mail-order sales
-              registration no.: registration in progress (to be added once issued) ·
-              Contact: lwy090705@gmail.com
+              Operator: Destiny &amp; Tarot Operations Team · Contact:{' '}
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="text-purple-700 underline underline-offset-2"
+              >
+                {CONTACT_EMAIL}
+              </a>
             </p>
             <p className="m-0">Effective date: 20 December 2026.</p>
           </div>
