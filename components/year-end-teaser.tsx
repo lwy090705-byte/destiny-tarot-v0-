@@ -263,7 +263,7 @@ export function YearEndTeaser() {
                 </span>
               )}
               <span
-                className="rounded-full px-1.5 py-[2px] text-[8.5px] font-black leading-none"
+                className="rounded-full px-1.5 py-[2px] text-[9.5px] font-black leading-none"
                 style={
                   n === 1
                     ? {
@@ -313,7 +313,7 @@ export function YearEndTeaser() {
               {/* 상단: n탄 칩 + 날짜 칩 */}
               <div className="flex w-full items-center gap-1">
                 <span
-                  className="shrink-0 rounded-full px-1.5 py-[2px] text-[9px] font-black leading-none"
+                  className="shrink-0 rounded-full px-1.5 py-[2px] text-[10px] font-black leading-none"
                   style={{
                     background: 'rgba(8,10,34,0.78)',
                     color: '#ffe9a8',
@@ -323,7 +323,7 @@ export function YearEndTeaser() {
                   {tf('teaser.tierLabel', { n: cfg.tier })}
                 </span>
                 <span
-                  className="ml-auto shrink-0 rounded-full px-1.5 py-[2px] text-[9px] font-extrabold leading-none"
+                  className="ml-auto shrink-0 rounded-full px-1.5 py-[2px] text-[10px] font-extrabold leading-none"
                   style={{
                     background: 'rgba(58,36,0,0.45)',
                     color: '#ffe9a8',
@@ -339,13 +339,13 @@ export function YearEndTeaser() {
                 <TierArt tier={cfg.tier} tone={cfg.tone} />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span
-                    className="break-words text-[12px] font-extrabold leading-tight"
+                    className="break-words text-[13px] font-extrabold leading-tight"
                     style={{ color: '#fff7e0', textShadow: '0 1px 6px rgba(2,6,24,0.9)' }}
                   >
                     {t(cfg.titleKey)}
                   </span>
                   <span
-                    className="mt-0.5 line-clamp-2 break-words text-[9.5px] leading-snug"
+                    className="mt-0.5 line-clamp-2 break-words text-[10.5px] leading-snug"
                     style={{ color: '#c9bfe6' }}
                   >
                     {t(cfg.taglineKey)}
@@ -356,14 +356,14 @@ export function YearEndTeaser() {
               {/* 하단: Coming Soon + D-day */}
               <div className="flex w-full items-center gap-1">
                 <span
-                  className="text-[9px] font-extrabold leading-none"
+                  className="text-[10px] font-extrabold leading-none"
                   style={{ color: '#f6d365', letterSpacing: language === 'ar' ? 0 : '0.08em' }}
                 >
                   {t('teaser.soon')}
                 </span>
                 {days != null && (
                   <span
-                    className="ml-auto shrink-0 rounded-full px-1.5 py-[1px] text-[8.5px] font-black leading-none"
+                    className="ml-auto shrink-0 rounded-full px-1.5 py-[1px] text-[9.5px] font-black leading-none"
                     style={{ background: 'rgba(251,191,36,0.16)', color: '#ffe9a8', border: '1px solid rgba(251,191,36,0.45)' }}
                   >
                     {tf('teaser.dday', { d: days })}
@@ -409,7 +409,7 @@ export function YearEndTeaser() {
             </span>
           ) : null}
         </div>
-        <p className="mt-0.5 text-[10px] leading-snug" style={{ color: '#cbbfe8' }}>
+        <p className="mt-0.5 text-[11.5px] leading-snug" style={{ color: '#cbbfe8' }}>
           {t('teaser.vote.subtitle')}
         </p>
 
@@ -454,14 +454,14 @@ export function YearEndTeaser() {
                 <span className="relative block min-w-0">
                   <span className="flex items-start gap-1">
                     <span
-                      className="min-w-0 flex-1 break-words text-[10.5px] font-extrabold leading-tight"
+                      className="min-w-0 flex-1 break-words text-[12px] font-extrabold leading-tight"
                       style={{ color: isPicked ? '#2a1a03' : '#efe6cf' }}
                     >
                       {t(opt.nameKey)}
                     </span>
                   </span>
                   <span
-                    className="mt-0.5 block break-words text-[8.5px] leading-tight"
+                    className="mt-0.5 block break-words text-[10px] leading-tight"
                     style={{ color: isPicked ? 'rgba(50,30,4,0.82)' : '#a99fd0' }}
                   >
                     {t(opt.descKey)}
@@ -484,7 +484,7 @@ export function YearEndTeaser() {
 
         <p
           data-testid="vote-note"
-          className="mt-1.5 break-words text-[9px] font-bold leading-snug"
+          className="mt-1.5 break-words text-[10.5px] font-bold leading-snug"
           style={{ color: '#e9d9a3' }}
         >
           {vote ? t('teaser.vote.lockedNote') : t('teaser.vote.hint')}
@@ -492,7 +492,7 @@ export function YearEndTeaser() {
         {vote ? (
           <p
             data-testid="vote-total-note"
-            className="mt-0.5 break-words text-[8.5px] leading-snug"
+            className="mt-0.5 break-words text-[10px] leading-snug"
             style={{ color: '#8f86b8' }}
           >
             {t('teaser.vote.localNote')}
