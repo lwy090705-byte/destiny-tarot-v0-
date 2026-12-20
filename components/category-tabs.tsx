@@ -348,7 +348,7 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
       data-category="talisman"
       onClick={() => onCategoryChange('talisman')}
       aria-pressed={talismanActive}
-      className="relative mt-3 flex w-full items-center gap-3 overflow-hidden rounded-[20px] px-3.5 py-3 text-left transition-all duration-300 active:scale-[0.985]"
+      className="relative mt-3 flex min-h-[84px] w-full items-center gap-3.5 overflow-hidden rounded-[22px] px-4 py-[15px] text-left transition-all duration-300 active:scale-[0.985]"
       style={{
         background: talismanActive
           ? 'linear-gradient(120deg, rgba(92,52,140,0.96) 0%, rgba(40,18,78,0.98) 48%, rgba(108,70,12,0.96) 100%)'
@@ -363,7 +363,7 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute -left-6 top-0 h-full w-24 opacity-70"
+        className="pointer-events-none absolute -left-6 top-0 h-full w-28 opacity-70"
         style={{
           background:
             'radial-gradient(circle at 40% 50%, rgba(251,191,36,0.35) 0%, rgba(251,191,36,0) 70%)',
@@ -371,7 +371,7 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
       />
       <span
         aria-hidden
-        className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[22px]"
+        className="relative flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full text-[26px]"
         style={{
           background: 'linear-gradient(150deg, rgba(88,44,146,0.98) 0%, rgba(24,10,56,0.98) 100%)',
           border: '1.5px solid rgba(246,211,101,0.78)',
@@ -383,23 +383,23 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
       <span className="relative min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
           <span
-            className="block text-[15px] font-black leading-tight tracking-tight line-clamp-2"
+            className="block text-[17.5px] font-black leading-tight tracking-tight line-clamp-2"
             style={{ color: '#ffe9a8', textShadow: '0 1px 8px rgba(120,60,0,0.6)' }}
           >
             {t('talisman.title')}
           </span>
           <span
-            className="shrink-0 rounded-full px-1.5 py-[1px] text-[8.5px] font-black"
+            className="shrink-0 rounded-full px-2 py-[2px] text-[9.5px] font-black"
             style={{ background: 'linear-gradient(135deg, #f7e7a8 0%, #d4af37 100%)', color: '#3a2400' }}
           >
             {t('talisman.entryBadge')}
           </span>
         </span>
-        <span className="mt-0.5 block text-[10px] leading-snug text-[#d9c9a3] line-clamp-2">
+        <span className="mt-1 block text-[11.5px] leading-snug text-[#d9c9a3] line-clamp-2">
           {t('talisman.entrySubtitle')}
         </span>
       </span>
-      <span aria-hidden className="relative shrink-0 text-[18px] leading-none text-[#f6d365]">
+      <span aria-hidden className="relative shrink-0 text-[21px] leading-none text-[#f6d365]">
         ›
       </span>
     </button>
