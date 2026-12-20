@@ -1,7 +1,7 @@
 import type { Language } from '../i18n'
 
 /**
- * 정식 메인넷 이동 안내 팝업(+100P 보너스) — 17개국어.
+ * 정식 메인넷 이동 안내 팝업(+100포인트 보너스) — 17개국어.
  *
  * v8(B안 · 깔끔 요약형)부터 한국어도 그림이 아니라 코드로 그리는 카드다 —
  * 17개국어가 모두 이 문구로 같은 카드 레이아웃(`components/mainnet-migration-modal.tsx`)을
@@ -34,9 +34,9 @@ const ko: Record<string, string> = {
   'mm.ctaOnce': '(1회)',
   'mm.stay': '지금 화면에서 계속 이용하기',
   'mm.close': '닫기',
-  'mm.claimSuccess': '정식 메인넷 이동 보너스 +100P가 지급되었습니다!',
-  'mm.claimAlready': '이미 이동 보너스 +100P를 받으셨어요. 지금 포인트를 확인해 보세요.',
-  'mm.claimLogin': '로그인하면 +100P 이동 보너스를 받을 수 있어요.',
+  'mm.claimSuccess': '정식 메인넷 이동 보너스 +100포인트가 지급되었습니다!',
+  'mm.claimAlready': '이미 이동 보너스 +100포인트를 받으셨어요. 지금 포인트를 확인해 보세요.',
+  'mm.claimLogin': '로그인하면 +100포인트 이동 보너스를 받을 수 있어요.',
 }
 
 const en: Record<string, string> = {
@@ -58,9 +58,9 @@ const en: Record<string, string> = {
   'mm.ctaOnce': '(once)',
   'mm.stay': 'Keep using this screen',
   'mm.close': 'Close',
-  'mm.claimSuccess': 'Your Mainnet move bonus of +100P has been added!',
-  'mm.claimAlready': 'You already received the +100P move bonus. Check your points!',
-  'mm.claimLogin': 'Log in to receive the +100P move bonus.',
+  'mm.claimSuccess': 'Your Mainnet move bonus of +100 points has been added!',
+  'mm.claimAlready': 'You already received the +100 points move bonus. Check your points!',
+  'mm.claimLogin': 'Log in to receive the +100 points move bonus.',
 }
 
 const ja: Record<string, string> = {
@@ -82,9 +82,9 @@ const ja: Record<string, string> = {
   'mm.ctaOnce': '（1回）',
   'mm.stay': 'この画面で使い続ける',
   'mm.close': '閉じる',
-  'mm.claimSuccess': '正式メインネット移動ボーナス +100P を付与しました！',
-  'mm.claimAlready': '移動ボーナス +100P はすでに受け取り済みです。ポイントをご確認ください。',
-  'mm.claimLogin': 'ログインすると +100P 移動ボーナスを受け取れます。',
+  'mm.claimSuccess': '正式メインネット移動ボーナス +100ポイントを付与しました！',
+  'mm.claimAlready': '移動ボーナス +100ポイントはすでに受け取り済みです。ポイントをご確認ください。',
+  'mm.claimLogin': 'ログインすると +100ポイントの移動ボーナスを受け取れます。',
 }
 
 const zh: Record<string, string> = {
@@ -106,9 +106,9 @@ const zh: Record<string, string> = {
   'mm.ctaOnce': '（1次）',
   'mm.stay': '继续使用当前画面',
   'mm.close': '关闭',
-  'mm.claimSuccess': '正式主网迁移奖励 +100P 已发放！',
-  'mm.claimAlready': '您已领取过迁移奖励 +100P，请查看积分。',
-  'mm.claimLogin': '登录即可领取 +100P 迁移奖励。',
+  'mm.claimSuccess': '正式主网迁移奖励 +100积分已发放！',
+  'mm.claimAlready': '您已领取过迁移奖励 +100积分，请查看积分。',
+  'mm.claimLogin': '登录即可领取 +100积分迁移奖励。',
 }
 
 const es: Record<string, string> = {
@@ -130,9 +130,9 @@ const es: Record<string, string> = {
   'mm.ctaOnce': '(1 vez)',
   'mm.stay': 'Seguir en esta pantalla',
   'mm.close': 'Cerrar',
-  'mm.claimSuccess': '¡Se han añadido tus +100P por el cambio a Mainnet!',
-  'mm.claimAlready': 'Ya recibiste el bono de +100P. ¡Revisa tus puntos!',
-  'mm.claimLogin': 'Inicia sesión para recibir el bono de +100P.',
+  'mm.claimSuccess': '¡Se han añadido tus +100 puntos por el cambio a Mainnet!',
+  'mm.claimAlready': 'Ya recibiste el bono de +100 puntos. ¡Revisa tus puntos!',
+  'mm.claimLogin': 'Inicia sesión para recibir el bono de +100 puntos.',
 }
 
 const fr: Record<string, string> = {
@@ -154,9 +154,9 @@ const fr: Record<string, string> = {
   'mm.ctaOnce': '(1 fois)',
   'mm.stay': 'Continuer sur cet écran',
   'mm.close': 'Fermer',
-  'mm.claimSuccess': 'Vos +100P de bonus Mainnet ont été ajoutés !',
-  'mm.claimAlready': 'Vous avez déjà reçu le bonus de +100P. Vérifiez vos points !',
-  'mm.claimLogin': 'Connectez-vous pour recevoir le bonus de +100P.',
+  'mm.claimSuccess': 'Vos +100 points de bonus Mainnet ont été ajoutés !',
+  'mm.claimAlready': 'Vous avez déjà reçu le bonus de +100 points. Vérifiez vos points !',
+  'mm.claimLogin': 'Connectez-vous pour recevoir le bonus de +100 points.',
 }
 
 const de: Record<string, string> = {
@@ -178,9 +178,9 @@ const de: Record<string, string> = {
   'mm.ctaOnce': '(einmalig)',
   'mm.stay': 'Auf diesem Bildschirm bleiben',
   'mm.close': 'Schließen',
-  'mm.claimSuccess': 'Deine +100P Mainnet-Wechselbonus wurden gutgeschrieben!',
-  'mm.claimAlready': 'Du hast den +100P-Bonus bereits erhalten. Prüfe deine Punkte!',
-  'mm.claimLogin': 'Melde dich an, um den +100P-Bonus zu erhalten.',
+  'mm.claimSuccess': 'Dein Mainnet-Wechselbonus wurde gutgeschrieben: +100 Punkte!',
+  'mm.claimAlready': 'Du hast den Wechselbonus bereits erhalten: +100 Punkte. Prüfe deine Punkte!',
+  'mm.claimLogin': 'Melde dich an, um +100 Punkte Wechselbonus zu erhalten.',
 }
 
 const pt: Record<string, string> = {
@@ -202,9 +202,9 @@ const pt: Record<string, string> = {
   'mm.ctaOnce': '(1 vez)',
   'mm.stay': 'Continuar nesta tela',
   'mm.close': 'Fechar',
-  'mm.claimSuccess': 'Seus +100P de bônus da Mainnet foram creditados!',
-  'mm.claimAlready': 'Você já recebeu o bônus de +100P. Confira seus pontos!',
-  'mm.claimLogin': 'Entre para receber o bônus de +100P.',
+  'mm.claimSuccess': 'Seus +100 pontos de bônus da Mainnet foram creditados!',
+  'mm.claimAlready': 'Você já recebeu o bônus de +100 pontos. Confira seus pontos!',
+  'mm.claimLogin': 'Entre para receber o bônus de +100 pontos.',
 }
 
 const hi: Record<string, string> = {
@@ -226,9 +226,9 @@ const hi: Record<string, string> = {
   'mm.ctaOnce': '(एक बार)',
   'mm.stay': 'इसी स्क्रीन पर जारी रखें',
   'mm.close': 'बंद करें',
-  'mm.claimSuccess': 'आपका +100P मेननेट बोनस जोड़ दिया गया है!',
-  'mm.claimAlready': 'आप +100P बोनस पहले ही ले चुके हैं। अपने पॉइंट देखें।',
-  'mm.claimLogin': '+100P बोनस पाने के लिए लॉगिन करें।',
+  'mm.claimSuccess': 'आपका +100 अंक मेननेट बोनस जोड़ दिया गया है!',
+  'mm.claimAlready': 'आप +100 अंक बोनस पहले ही ले चुके हैं। अपने पॉइंट देखें।',
+  'mm.claimLogin': '+100 अंक बोनस पाने के लिए लॉगिन करें।',
 }
 
 const vi: Record<string, string> = {
@@ -250,9 +250,9 @@ const vi: Record<string, string> = {
   'mm.ctaOnce': '(1 lần)',
   'mm.stay': 'Tiếp tục dùng màn hình này',
   'mm.close': 'Đóng',
-  'mm.claimSuccess': 'Đã cộng +100P thưởng chuyển sang Mainnet!',
-  'mm.claimAlready': 'Bạn đã nhận thưởng +100P rồi. Hãy xem điểm của bạn!',
-  'mm.claimLogin': 'Đăng nhập để nhận thưởng +100P.',
+  'mm.claimSuccess': 'Đã cộng +100 điểm thưởng chuyển sang Mainnet!',
+  'mm.claimAlready': 'Bạn đã nhận thưởng +100 điểm rồi. Hãy xem điểm của bạn!',
+  'mm.claimLogin': 'Đăng nhập để nhận thưởng +100 điểm.',
 }
 
 const th: Record<string, string> = {
@@ -274,9 +274,9 @@ const th: Record<string, string> = {
   'mm.ctaOnce': '(1 ครั้ง)',
   'mm.stay': 'ใช้หน้าจอนี้ต่อ',
   'mm.close': 'ปิด',
-  'mm.claimSuccess': 'เพิ่มโบนัส +100P จากการย้ายเมนเน็ตแล้ว!',
-  'mm.claimAlready': 'คุณได้รับโบนัส +100P แล้ว ตรวจสอบคะแนนของคุณ',
-  'mm.claimLogin': 'ล็อกอินเพื่อรับโบนัส +100P',
+  'mm.claimSuccess': 'เพิ่มโบนัส +100 แต้มจากการย้ายเมนเน็ตแล้ว!',
+  'mm.claimAlready': 'คุณได้รับโบนัส +100 แต้มแล้ว ตรวจสอบคะแนนของคุณ',
+  'mm.claimLogin': 'ล็อกอินเพื่อรับโบนัส +100 แต้ม',
 }
 
 const id: Record<string, string> = {
@@ -298,9 +298,9 @@ const id: Record<string, string> = {
   'mm.ctaOnce': '(1 kali)',
   'mm.stay': 'Tetap di layar ini',
   'mm.close': 'Tutup',
-  'mm.claimSuccess': 'Bonus +100P pindah Mainnet sudah ditambahkan!',
-  'mm.claimAlready': 'Kamu sudah menerima bonus +100P. Cek poinmu!',
-  'mm.claimLogin': 'Masuk untuk menerima bonus +100P.',
+  'mm.claimSuccess': 'Bonus +100 poin pindah Mainnet sudah ditambahkan!',
+  'mm.claimAlready': 'Kamu sudah menerima bonus +100 poin. Cek poinmu!',
+  'mm.claimLogin': 'Masuk untuk menerima bonus +100 poin.',
 }
 
 const tl: Record<string, string> = {
@@ -322,9 +322,9 @@ const tl: Record<string, string> = {
   'mm.ctaOnce': '(isang beses)',
   'mm.stay': 'Magpatuloy sa screen na ito',
   'mm.close': 'Isara',
-  'mm.claimSuccess': 'Naidagdag na ang +100P Mainnet bonus mo!',
-  'mm.claimAlready': 'Natanggap mo na ang +100P bonus. Tingnan ang points mo!',
-  'mm.claimLogin': 'Mag-log in para matanggap ang +100P bonus.',
+  'mm.claimSuccess': 'Naidagdag na ang +100 points Mainnet bonus mo!',
+  'mm.claimAlready': 'Natanggap mo na ang +100 points bonus. Tingnan ang points mo!',
+  'mm.claimLogin': 'Mag-log in para matanggap ang +100 points bonus.',
 }
 
 const tr: Record<string, string> = {
@@ -346,9 +346,9 @@ const tr: Record<string, string> = {
   'mm.ctaOnce': '(1 kez)',
   'mm.stay': 'Bu ekranda devam et',
   'mm.close': 'Kapat',
-  'mm.claimSuccess': '+100P Mainnet geçiş bonusu eklendi!',
-  'mm.claimAlready': '+100P bonusunu zaten aldın. Puanlarına bak!',
-  'mm.claimLogin': '+100P bonusu için giriş yap.',
+  'mm.claimSuccess': '+100 puan Mainnet geçiş bonusu eklendi!',
+  'mm.claimAlready': '+100 puan bonusunu zaten aldın. Puanlarına bak!',
+  'mm.claimLogin': '+100 puan bonusu için giriş yap.',
 }
 
 const ar: Record<string, string> = {
@@ -370,9 +370,9 @@ const ar: Record<string, string> = {
   'mm.ctaOnce': '(مرة واحدة)',
   'mm.stay': 'متابعة استخدام هذه الشاشة',
   'mm.close': 'إغلاق',
-  'mm.claimSuccess': 'تمت إضافة مكافأة ‎+100P‎ للانتقال إلى الشبكة الرئيسية!',
-  'mm.claimAlready': 'لقد حصلت على مكافأة ‎+100P‎ بالفعل. تحقق من نقاطك!',
-  'mm.claimLogin': 'سجّل الدخول للحصول على مكافأة ‎+100P‎.',
+  'mm.claimSuccess': 'تمت إضافة مكافأة ‎+100 نقطة‎ للانتقال إلى الشبكة الرئيسية!',
+  'mm.claimAlready': 'لقد حصلت على مكافأة ‎+100 نقطة‎ بالفعل. تحقق من نقاطك!',
+  'mm.claimLogin': 'سجّل الدخول للحصول على مكافأة ‎+100 نقطة‎.',
 }
 
 const bn: Record<string, string> = {
@@ -394,9 +394,9 @@ const bn: Record<string, string> = {
   'mm.ctaOnce': '(১ বার)',
   'mm.stay': 'এই স্ক্রিনেই চালিয়ে যান',
   'mm.close': 'বন্ধ করুন',
-  'mm.claimSuccess': 'আপনার +100P মেইননেট বোনাস যোগ হয়েছে!',
-  'mm.claimAlready': 'আপনি ইতিমধ্যে +100P বোনাস পেয়েছেন। পয়েন্ট দেখুন!',
-  'mm.claimLogin': '+100P বোনাস পেতে লগইন করুন।',
+  'mm.claimSuccess': 'আপনার +100 পয়েন্ট মেইননেট বোনাস যোগ হয়েছে!',
+  'mm.claimAlready': 'আপনি ইতিমধ্যে +100 পয়েন্ট বোনাস পেয়েছেন। পয়েন্ট দেখুন!',
+  'mm.claimLogin': '+100 পয়েন্ট বোনাস পেতে লগইন করুন।',
 }
 
 const ru: Record<string, string> = {
@@ -418,9 +418,9 @@ const ru: Record<string, string> = {
   'mm.ctaOnce': '(один раз)',
   'mm.stay': 'Остаться на этом экране',
   'mm.close': 'Закрыть',
-  'mm.claimSuccess': 'Бонус +100P за переход в Mainnet начислен!',
-  'mm.claimAlready': 'Вы уже получили бонус +100P. Проверьте баллы!',
-  'mm.claimLogin': 'Войдите, чтобы получить бонус +100P.',
+  'mm.claimSuccess': 'Бонус +100 баллов за переход в Mainnet начислен!',
+  'mm.claimAlready': 'Вы уже получили бонус +100 баллов. Проверьте баллы!',
+  'mm.claimLogin': 'Войдите, чтобы получить бонус +100 баллов.',
 }
 
 const MAINNET_MIGRATION: Record<Language, Record<string, string>> = {
