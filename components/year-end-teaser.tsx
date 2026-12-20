@@ -64,10 +64,10 @@ const TIER_CONFIG: TierConfig[] = [
   },
 ]
 
-const VOTE_CONFIG: { id: TeaserVoteChoice; nameKey: string; descKey: string }[] = [
-  { id: 'palm', nameKey: 'teaser.vote.opt.palm', descKey: 'teaser.vote.opt.palmDesc' },
-  { id: 'calendar', nameKey: 'teaser.vote.opt.calendar', descKey: 'teaser.vote.opt.calendarDesc' },
-  { id: 'gwan', nameKey: 'teaser.vote.opt.gwan', descKey: 'teaser.vote.opt.gwanDesc' },
+const VOTE_CONFIG: { id: TeaserVoteChoice; nameKey: string; descKey: string; emblem: string }[] = [
+  { id: 'palm', nameKey: 'teaser.vote.opt.palm', descKey: 'teaser.vote.opt.palmDesc', emblem: '/images/vote/emblem-palm.webp' },
+  { id: 'calendar', nameKey: 'teaser.vote.opt.calendar', descKey: 'teaser.vote.opt.calendarDesc', emblem: '/images/vote/emblem-calendar.webp' },
+  { id: 'gwan', nameKey: 'teaser.vote.opt.gwan', descKey: 'teaser.vote.opt.gwanDesc', emblem: '/images/vote/emblem-face.webp' },
 ]
 
 /** 자물쇠 아이콘 — 황금 자물쇠. */
@@ -391,7 +391,7 @@ export function YearEndTeaser() {
         }}
       >
         <div className="flex items-center gap-1.5">
-          <h3 className="min-w-0 flex-1 truncate text-[12px] font-extrabold" style={{ color: '#ffe9a8' }}>
+          <h3 className="min-w-0 flex-1 break-words text-[12px] font-extrabold" style={{ color: '#ffe9a8' }}>
             {t('teaser.vote.title')}
           </h3>
           {vote ? (
@@ -420,6 +420,7 @@ export function YearEndTeaser() {
         >
           {VOTE_CONFIG.map((opt) => {
             const isPicked = vote?.choice === opt.id
+            const isDim = Boolean(vote) && !isPicked
             return (
               <button
                 key={opt.id}
@@ -439,10 +440,11 @@ export function YearEndTeaser() {
                       }
                     : vote
                       ? {
+                          // 비선택 카드는 카드 배경·테두리만 살짝 가라앉히고 opacity는 낮추지 않는다 —
+                          // 안쪽 엠블럼(손금·달력·관상)이 어둡게 묻히지 않도록.
                           background: 'linear-gradient(180deg, rgba(26,32,78,0.5) 0%, rgba(10,14,44,0.62) 100%)',
-                          border: '1.2px solid rgba(212,175,55,0.26)',
+                          border: '1.2px solid rgba(212,175,55,0.32)',
                           boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.04)',
-                          opacity: 0.72,
                         }
                       : {
                           background: 'linear-gradient(180deg, rgba(26,32,78,0.72) 0%, rgba(10,14,44,0.86) 100%)',
@@ -452,17 +454,47 @@ export function YearEndTeaser() {
                 }
               >
                 <span className="relative block min-w-0">
+                  {/* B안 미니 엠블럼 — 어두운 카드에서도 선명하게 보이도록 opacity 대신 은은한 밝기 보정 */}
+                  <span className="mb-[6px] flex justify-center">
+                    <span
+                      aria-hidden="true"
+                      data-testid={`vote-emblem-${opt.id}`}
+                      className="relative block h-[44px] w-[44px] shrink-0 overflow-hidden rounded-[11px]"
+                      style={{
+                        border: isPicked ? '1.3px solid rgba(255,246,208,0.95)' : '1.2px solid rgba(240,201,74,0.92)',
+                        background: '#141a46',
+                        boxShadow: isPicked
+                          ? '0 5px 14px rgba(40,22,0,0.45), 0 0 0 1px rgba(255,246,208,0.55), 0 0 16px rgba(255,236,160,0.55)'
+                          : '0 4px 12px rgba(0,0,0,0.5), 0 0 10px rgba(251,191,36,0.32), inset 0 1px 0 rgba(255,255,255,0.18)',
+                      }}
+                    >
+                      <img
+                        src={opt.emblem}
+                        alt=""
+                        width={44}
+                        height={44}
+                        draggable={false}
+                        className="block h-full w-full object-cover"
+                        style={{ filter: isPicked ? 'contrast(1.04) saturate(1.04)' : 'brightness(1.1) contrast(1.05) saturate(1.05)' }}
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-[2px] block rounded-[8px]"
+                        style={{ border: isPicked ? '1px solid rgba(255,246,208,0.4)' : '1px solid rgba(247,231,168,0.24)' }}
+                      />
+                    </span>
+                  </span>
                   <span className="flex items-start gap-1">
                     <span
                       className="min-w-0 flex-1 break-words text-[12px] font-extrabold leading-tight"
-                      style={{ color: isPicked ? '#2a1a03' : '#efe6cf' }}
+                      style={{ color: isPicked ? '#2a1a03' : isDim ? 'rgba(239,230,207,0.86)' : '#efe6cf' }}
                     >
                       {t(opt.nameKey)}
                     </span>
                   </span>
                   <span
                     className="mt-0.5 block break-words text-[10px] leading-tight"
-                    style={{ color: isPicked ? 'rgba(50,30,4,0.82)' : '#a99fd0' }}
+                    style={{ color: isPicked ? 'rgba(50,30,4,0.82)' : isDim ? 'rgba(169,159,208,0.86)' : '#a99fd0' }}
                   >
                     {t(opt.descKey)}
                   </span>
