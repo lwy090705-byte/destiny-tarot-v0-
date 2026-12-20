@@ -5,7 +5,7 @@ export const homeEditorialVi: HomeEditorialContent = {
     heading: 'Destiny & Tarot là dịch vụ gì?',
     paragraphs: [
       'Destiny & Tarot là dịch vụ bói toán tập hợp trên cùng một màn hình phần luận giải saju phương Đông, vận may hôm nay, trải bài tarot, độ hợp nhau của hai người và phân tích tính cách MBTI, tất cả dựa trên ngày sinh của bạn.',
-      'Bạn không cần tự đọc một bảng lịch phức tạp. Chỉ cần nhập tên và ngày sinh, ứng dụng sẽ trình bày bốn trụ của saju cùng sự cân bằng của năm hành, rồi chia dòng chảy trong ngày thành vận tổng quát, tài lộc, sự nghiệp, tình duyên, quan hệ xã hội và sức khỏe. Với tarot, bạn tự chọn một hoặc ba lá trong bộ 78 lá; với độ hợp nhau, ứng dụng đặt hai ngày sinh cạnh nhau và xem lần lượt tình cảm, duyên phận và tin cậy.',
+      'Bạn không cần tự đọc một bảng lịch phức tạp. Chỉ cần nhập tên và ngày sinh, ứng dụng sẽ trình bày bốn trụ của saju cùng sự cân bằng của năm hành, rồi chia dòng chảy trong ngày thành vận tổng quát, tài lộc, sự nghiệp, tình duyên, quan hệ xã hội và sức khỏe. Với tarot, bạn tự chọn một, ba hoặc năm lá trong bộ 78 lá; với độ hợp nhau, ứng dụng đặt hai ngày sinh cạnh nhau và xem lần lượt tình cảm, duyên phận và tin cậy.',
       'Bạn có thể bắt đầu ngay mà không cần đăng ký, và hồ sơ đã nhập được lưu trên thiết bị này cho lần truy cập sau. Mọi kết quả là nội dung tham khảo dựa trên các phương pháp luận giải truyền thống.',
     ],
   },
@@ -15,7 +15,7 @@ export const homeEditorialVi: HomeEditorialContent = {
     steps: [
       {
         title: 'Chọn mục',
-        body: 'Dùng các mục ở đầu màn hình để chọn saju phương Đông, vận may hôm nay, tarot, độ hợp nhau hoặc MBTI. Lần đầu truy cập, vận may hôm nay đã được chọn sẵn.',
+        body: "Ở các danh mục phía trên màn hình, chọn Cung hoàng đạo (Big 3) × Ngũ hành, Saju phương Đông, vận mệnh hôm nay, hợp tuổi, tarot, MBTI hoặc giải mộng. Lần đầu truy cập, vận mệnh hôm nay được chọn sẵn.",
       },
       {
         title: 'Nhập thông tin cơ bản',
@@ -27,7 +27,7 @@ export const homeEditorialVi: HomeEditorialContent = {
       },
       {
         title: 'Rút bài tarot',
-        body: 'Với tarot, trước tiên chọn chủ đề trong tình duyên, tài lộc, sự nghiệp và sức khỏe, rồi chọn trải một lá hoặc ba lá. Khi bạn tự chọn bài, phần luận giải được dựng từ biểu tượng của những lá bạn đã chọn.',
+        body: "Với tarot, trước tiên chọn chủ đề tình yêu, tiền bạc, sự nghiệp hoặc sức khỏe, rồi chọn trải 1, 3 hoặc 5 lá. Nhập trăn trở một dòng và bật tùy chọn lá ngược để đọc sâu hơn; tự chọn bài từ 78 lá.",
       },
       {
         title: 'Độ hợp nhau và MBTI',
@@ -38,7 +38,7 @@ export const homeEditorialVi: HomeEditorialContent = {
   },
   features: {
     heading: 'Mỗi tính năng cho thấy gì',
-    intro: 'Hãy xem nhanh năm mục mang lại những gì.',
+    intro: "Từ Cung hoàng đạo (Big 3) × Ngũ hành, Saju phương Đông, vận mệnh hôm nay, hợp tuổi, tarot đến MBTI, giải mộng và số may mắn hằng tuần — xem nhanh mọi tính năng chính.",
     items: [
       {
         icon: '🌙',
@@ -63,7 +63,7 @@ export const homeEditorialVi: HomeEditorialContent = {
         title: 'Tarot',
         summary: 'Luận giải tình huống hiện tại và những khả năng trong tương lai qua các lá tarot.',
         detail:
-          'Chọn chủ đề trong tình duyên, tài lộc, sự nghiệp và sức khỏe, rồi chọn một hoặc ba lá trong bộ 78 để xem phần luận giải.',
+          "Chọn chủ đề tình yêu, tiền bạc, sự nghiệp hoặc sức khỏe, rồi tự chọn 1, 3 hoặc 5 lá trong 78 lá để xem luận giải. Hỗ trợ nhập trăn trở một dòng và lá ngược.",
         href: '/tarot-guide',
         linkLabel: 'Đọc hướng dẫn nhập môn tarot',
       },
@@ -84,6 +84,30 @@ export const homeEditorialVi: HomeEditorialContent = {
           'Trả lời 12 câu hỏi để xem kiểu tính cách cùng đặc điểm, điểm mạnh và điểm yếu, phong cách tình yêu, xu hướng nghề nghiệp và độ hợp MBTI.',
         href: '/guide',
         linkLabel: 'Cách dùng kết quả MBTI',
+      },
+      {
+        icon: "🌌",
+        title: "Cung hoàng đạo (Big 3) × Ngũ hành",
+        summary: "Luận giải giao thoa Mặt Trời, Mặt Trăng, Cung mọc với Ngũ hành.",
+        detail: "Xem Big 3 phương Tây và Ngũ hành phương Đông qua 20 tổ hợp, lưu thành thẻ và so sánh độ hợp với bạn bè.",
+        href: "/zodiac-guide",
+        linkLabel: "Xem cẩm nang cung hoàng đạo",
+      },
+      {
+        icon: "💭",
+        title: "Giải mộng",
+        summary: "Biểu tượng và điềm lành dữ theo con vật, tiền bạc, thiên nhiên, con người, tình huống, địa điểm.",
+        detail: "Tìm 156 mục giải mộng theo từ khóa và bộ lọc chủ đề, và xem vận mộng hôm nay miễn phí.",
+        href: "/dreams",
+        linkLabel: "Xem từ điển giấc mơ",
+      },
+      {
+        icon: "🎰",
+        title: "Số may mắn hằng tuần",
+        summary: "Số may mắn tuần này rút bằng máy quay 3D.",
+        detail: "Chọn Lotto 6/45 Hàn Quốc, Xổ số Hưu trí 720+, Powerball Mỹ hoặc Mega Millions để rút miễn phí; 10 lần gần nhất chỉ lưu trên thiết bị này. Không bảo đảm trúng thưởng.",
+        href: "/guide#lucky-numbers",
+        linkLabel: "Xem cách dùng số may mắn",
       },
     ],
   },

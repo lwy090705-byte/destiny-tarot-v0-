@@ -25,7 +25,7 @@ export function AnnouncementModal({ isOpen, onClose }: AnnouncementModalProps) {
   const { getLatestAnnouncement, markAnnouncementAsSeen } = useAnnouncement()
   const { t, language } = useLanguage()
   const [isClosing, setIsClosing] = useState(false)
-  // v3.5 공지 팝업은 **버전당 1회**만 뜬다.
+  // 공지 팝업은 **버전당 1회**만 뜬다.
   // (예전에는 '다시 보지 않기'를 직접 누를 때만 저장돼 매 방문마다 떴다.)
   // 체크박스는 켜진 채로 시작하고, 그대로 닫 우면 바로 '본 것으로' 저장한다.
   const [doNotShow, setDoNotShow] = useState(true)

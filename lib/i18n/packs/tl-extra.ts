@@ -128,22 +128,22 @@ export const tlExtraMessages: Record<string, string> = {
   'pointsShop.payNow': 'Magbayad ng {amount} Pi',
 
   // ── modal-overlay ────────────────────────────────────────────────
-  'updatePopup.title': '🎉 Malaking update v3.5 — Precision Saju Engine · Dream Dictionary · Golden Roulette · Pi Payments',
-  'updatePopup.featuresTitle': 'Ano ang bago sa v3.5',
+  'updatePopup.title': "🎉 Update ng Disyembre 20, 2026 — Zodiac (Big 3) × Limang Elemento · Mas Malalim na Tarot · 17 Wika",
+  'updatePopup.featuresTitle': "Ano ang bago sa update na ito",
   'updatePopup.feature1':
-    '① Ganap na naayos ang Precision Saju engine — Ipchun, 24 solar terms, lunar/solar conversion, Ten Gods at major luck cycles, kasama ang mas mayamang 12-wikang pagbasa mula sa birth chart mo!',
+    "① Zodiac (Big 3) × Limang Elemento — cross-reading ng Western Sun, Moon at Rising kasama ang Eastern five elements, may pag-save ng card at paghahambing ng compatibility sa mga kaibigan.",
   'updatePopup.feature2':
-    '② Dream Dictionary na may 156 entry — libre lahat! Instant search, swerteng pangarap ngayong araw, 12 wika!',
+    "② Mas malalim na tarot — 1, 3 at 5-card spreads, one-line na alalahanin, reversed cards, at ikaw mismo ang pumipili mula sa 78 cards.",
   'updatePopup.feature3':
-    '③ Golden bonus roulette — marangyang 8-slot na gulong, mas malaki at mas matalas!',
+    "③ 17 wika at bagong feature — bukas na ang weekly lucky numbers 3D, next-update vote at zodiac guide (/zodiac-guide), at sinusuportahan na ng app ang 17 wika.",
   'updatePopup.feature4':
-    '④ Bukas na ang Pi payments — donasyon, premium subscription at point top-up, lahat bayad sa totoong Pi coins sa Mainnet!',
+    "④ Precision saju, dream dictionary, golden roulette at Pi payments — Eastern saju na may 24 solar terms, Ten Gods at major luck cycles, 156 libreng dream entries, 8-slot golden roulette at Pi payments.",
   'updatePopup.feature5':
-    '⑤ Ang anim na kategorya ay may isang balanseng 2×3 card grid, at na-refresh ang gabay sa paggamit para sa v3.5.',
+    "⑤ Binagong Terms at Privacy Policy — na-update ang points at bayad na produkto, withdrawal at refund, zodiac inputs at advertising notices (effective Disyembre 20, 2026).",
   'updatePopup.pointsNotice':
-    'Paalala sa bayad: ang donasyon, premium subscription at point top-up ay mababayaran agad gamit ang Pi coins sa Pi Browser. Nakukuha rin ang points nang libre sa check-in, roulette at referrals.',
+    "Paalala: libre ang points (P) sa check-in, roulette at referrals; ang premium pass, point top-up at donations ay binabayaran ng Pi coins sa Pi Browser.",
   'updatePopup.closing':
-    'Subukan sa v3.5 ang precision Saju engine, 156 dream readings at ang golden roulette.',
+    "Zodiac (Big 3) × Limang Elemento, mas malalim na tarot at weekly lucky numbers — subukan na sa Destiny & Tarot.",
   'updatePopup.thanks': 'Salamat',
   'updatePopup.dontShowAgain': 'Huwag nang ipakita muli',
   'updatePopup.confirm': 'OK',
@@ -193,9 +193,9 @@ export const tlExtraMessages: Record<string, string> = {
 
   // ── v35-i18n ─────────────────────────────────────────────────────
   'category.desc.mbti': 'Pagsusuri ng uri ng personalidad',
-  'usageGuide.v35Title': 'Paano gamitin ang mga bagong feature ng v3.5',
+  'usageGuide.v35Title': "Paano gamitin ang mga bagong feature (hanggang Disyembre 20, 2026)",
   'usageGuide.v35Body':
-    '• Saju: precision engine na sumasalamin sa Ipchun, 24 solar terms, lunar/solar conversion, Ten Gods at major luck cycles, may pagbasa sa 12 wika.\n• Panaginip: libre ang lahat ng 156 entry — keyword search, theme filter at swerteng pangarap ngayong araw.\n• Bonus roulette: paikutin hanggang 3 beses kada araw ang golden 8-slot wheel sa profile para sa 10P–50P.\n• Pi payments: ang donasyon, premium subscription at point top-up ay mababayaran gamit ang Pi coins sa Pi Browser.',
+    "• Zodiac (Big 3) × Limang Elemento: cross-reading ng Western Sun, Moon at Rising kasama ang Eastern five elements. Magsimula sa zodiac card sa home, i-save bilang card at ihambing ang compatibility sa kaibigan.\n• Mas malalim na tarot: ang 1, 3 at 5-card spreads ay may one-line na alalahanin at setting ng reversed cards. Ikaw mismo ang pumipili mula sa 78 cards.\n• Weekly lucky numbers: libreng bunot ng Lotto 6/45, Pension Lottery 720+, Powerball o Mega Millions sa 3D draw machine.\n• Dream dictionary (156 entries): libre ang keyword search, theme filter at swerteng pangarap ngayong araw.\n• Next-update vote: sa ‘Year-End Triple Update’ card sa home, iboto ang feature na bubuksan muna (piling palm reading, auspicious day calendar o AI face reading) — isang beses bawat tao.\n• Mula saju at swerte ngayong araw hanggang compatibility, tarot, MBTI at zodiac, sumusuporta ang app sa 17 wika.",
 
   // ── lucky-i18n ───────────────────────────────────────────────────
   'category.lotto': 'Mapalad na numero ngayong linggo',

@@ -2,7 +2,7 @@ import type { Language } from '../i18n'
 import { NEW_LANG_EMPTY_MAP } from './lazy-new-lang'
 
 /**
- * Deep reading UI labels (12 languages).
+ * Deep reading UI labels.
  * - 타로 심층 리딩: 핵심 메시지 · 현실 조언 · 주의 포인트 · 키워드 · 종합 리딩
  * - 오늘의 운세 상세: 시간대별 흐름 · 핵심 조언 · 피해야 할 행동 · 행운 포인트
  *

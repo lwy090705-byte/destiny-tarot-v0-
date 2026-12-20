@@ -25,8 +25,8 @@ interface AnnouncementContextType {
 
 const AnnouncementContext = createContext<AnnouncementContextType | undefined>(undefined)
 
-// 기본 공지사항 버전 (v3.5 대규모 업데이트)
-const DEFAULT_ANNOUNCEMENT_VERSION = '3.5.0'
+// 기본 공지사항 버전 (2026.12.20 업데이트)
+const DEFAULT_ANNOUNCEMENT_VERSION = '2026.12.20'
 
 export function AnnouncementProvider({ children }: { children: React.ReactNode }) {
   const [announcements, setAnnouncements] = useState<Announcement[]>([])
@@ -43,7 +43,7 @@ export function AnnouncementProvider({ children }: { children: React.ReactNode }
       } catch {
         loaded = []
       }
-      // v3.5 이전 버전의 기본 공지를 최신 v3.5 공지로 갱신한다 (맨 위에 표시).
+      // 이전 버전의 기본 공지를 최신 공지로 갱신한다 (맨 위에 표시).
       if (Array.isArray(loaded) && loaded.length > 0) {
         const isDefaultTop =
           loaded[0]?.id === WELCOME_ANNOUNCEMENT_ID &&

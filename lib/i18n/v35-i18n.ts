@@ -2,93 +2,93 @@ import type { Language } from '../i18n'
 import { NEW_LANG_EMPTY_MAP } from './lazy-new-lang'
 
 /**
- * v3.5 개편 문구 (12개국어).
+ * 새 기능 이용 안내 문구 (17개국어).
  * - 카테고리 카드용 MBTI 한 줄 소개
- * - 이용방법 모달 상단의 v3.5 새 기능 안내
+ * - 이용방법 모달 상단의 새 기능 안내
  */
 
 const ko: Record<string, string> = {
   'category.desc.mbti': '성격 유형 분석',
-  'usageGuide.v35Title': 'v3.5 새 기능 이용 방법',
+  'usageGuide.v35Title': "새 기능 이용 방법 (2026. 12. 20. 기준)",
   'usageGuide.v35Body':
-    '• 동양사주: 입춘·24절기·음양력·십성·대운까지 반영한 정밀 만세력으로 사주 원국을 풀어 12개국어로 해석합니다.\n• 꿈해몽: 156편 해몽 사전을 전면 무료로! 키워드 검색과 주제 필터, 오늘의 꿈 운세를 이용해 보세요.\n• 보너스 룰렛: 프로필의 8칸 황금 룰렛을 하루 3회까지 돌려 10P~50P를 받을 수 있습니다.\n• Pi 결제: 후원·프리미엄 구독·포인트 충전 모두 Pi Browser에서 Pi 코인으로 결제할 수 있습니다.',
+    "• 별자리(Big3)×오행: 서양의 태양·달·상승 별자리와 동양의 오행을 함께 보는 교차 분석입니다. 홈의 별자리 카드에서 시작하고, 카드 저장·친구 궁합 비교도 해 보세요.\n• 타로 심화: 원카드·쓰리카드·5카드에 고민 한 줄 입력, 역방향 설정까지 더했습니다. 78장 카드에서 직접 골라 봅니다.\n• 이번 주 행운번호: 3D 추첨기로 로또 6/45·연금복권 720+·파워볼·메가밀리언스를 무료로 뽑아 봅니다.\n• 꿈해몽 156편: 키워드 검색과 주제 필터, 오늘의 꿈 운세를 무료로 이용합니다.\n• 다음 업데이트 투표: 홈의 ‘연말 3연타 업데이트’에서 다음에 열릴 기능(선택형 손금·길일(택일) 캘린더·AI 관상)에 투표합니다(1인 1회).\n• 동양사주·오늘의 운세·궁합·타로·MBTI·별자리까지 앱이 17개국어를 지원합니다.",
 }
 
 const en: Record<string, string> = {
   'category.desc.mbti': 'Personality type analysis',
-  'usageGuide.v35Title': 'How to use the new v3.5 features',
+  'usageGuide.v35Title': "How to use the new features (as of 20 December 2026)",
   'usageGuide.v35Body':
-    '• Saju: a precision engine that reflects Ipchun, the 24 solar terms, lunar/solar conversion, Ten Gods and major luck cycles, with readings in 12 languages.\n• Dreams: all 156 dream entries are free — keyword search, theme filters and today’s dream fortune.\n• Bonus roulette: spin the golden 8-slot wheel on your profile up to 3 times a day for 10P–50P.\n• Pi payments: tips, premium subscription and point top-ups can all be paid with Pi coins in the Pi Browser.',
+    "• Zodiac (Big 3) × Five Elements: a cross-reading of your Western Sun, Moon and Rising signs with the Eastern five elements. Start from the zodiac card on the home screen, save it as a card and compare with a friend.\n• Deeper tarot: One, Three and Five-card spreads now include a one-line concern and reversed-card settings. Pick your own cards from the 78-card deck.\n• Weekly lucky numbers: draw Lotto 6/45, Pension 720+, Powerball or Mega Millions for free in the 3D draw machine.\n• Dream dictionary (156 entries): free keyword search, theme filters and today’s dream fortune.\n• Next-update vote: in the home “Year-End Triple Update” card, vote for the feature to open next (Pick-based Palm Reading, Auspicious Day Calendar or AI Face Reading) — once per person.\n• From saju and today’s fortune to compatibility, tarot, MBTI and zodiac, the app supports 17 languages.",
 }
 
 const ja: Record<string, string> = {
   'category.desc.mbti': '性格タイプ分析',
-  'usageGuide.v35Title': 'v3.5 新機能の使い方',
+  'usageGuide.v35Title': "新機能の使い方（2026年12月20日時点）",
   'usageGuide.v35Body':
-    '• 四柱推命：立春・二十四節気・陰陽暦・十神・大運まで反映した精密エンジンで、命式を12言語で鑑定します。\n• 夢占い：156編の夢占いをすべて無料で。キーワード検索・テーマ絞り込み・今日の夢占いをご利用ください。\n• ボーナスルーレット：プロフィールの8マス黄金ルーレットを1日3回まで回して10P〜50Pを獲得できます。\n• Pi決済：投げ銭・プレミアム購読・ポイントチャージのすべてをPi BrowserでPiコインにより決済できます。',
+    "• 星座（ビッグスリー）×五行：西洋の太陽・月・上昇星座と東洋の五行をあわせて読むクロス鑑定です。ホームの星座カードから始めて、カード保存や友だちとの相性比較もお試しください。\n• タロット深化：ワンカード・スリーカード・5枚カードに、悩みの一行入力と逆位置設定を加えました。78枚のカードから自分で選んで引けます。\n• 今週のラッキーナンバー：3D抽選機でロト6/45・年金くじ720+・パワーボール・メガミリオンズを無料で引けます。\n• 夢占い156編：キーワード検索・テーマフィルター・今日の夢占いを無料で利用できます。\n• 次のアップデート投票：ホームの「年末3連打アップデート」で、次に公開する機能（選択式手相・吉日カレンダー・AI人相）に投票します（1人1回）。\n• 東洋四柱推命・今日の運勢・相性・タロット・MBTI・星座まで、アプリは17言語に対応しています。",
 }
 
 const zh: Record<string, string> = {
   'category.desc.mbti': '性格类型分析',
-  'usageGuide.v35Title': 'v3.5 新功能使用指南',
+  'usageGuide.v35Title': "新功能使用方法（2026年12月20日）",
   'usageGuide.v35Body':
-    '• 八字：精确引擎完整反映立春、二十四节气、阴阳历、十神与大运，以12种语言解读您的命盘。\n• 解梦：156 篇解梦词典全部免费，可使用关键词搜索、主题筛选与今日梦境运势。\n• 奖励轮盘：每天可在个人资料转动最多 3 次 8 格黄金轮盘，获得 10P–50P。\n• Pi 支付：打赏、会员订阅与积分充值均可在 Pi Browser 中使用 Pi 币支付。',
+    "• 星座（Big3）×五行：将西方的太阳、月亮、上升星座与东方的五行结合解读。从首页的星座卡片开始，还可保存卡片、与好友比较相性。\n• 塔罗进阶：单张、三张、五张牌阵新增加一行烦恼输入与逆位设置，可从78张牌中亲自挑选。\n• 本周幸运号码：用3D抽号机免费抽取韩国乐透6/45、年金彩票720+、强力球、超级百万。\n• 解梦156篇：免费使用关键词搜索、主题筛选和今日梦境运势。\n• 下次更新投票：在首页的“年末三连击更新”中为下一个优先开放的功能（选择式手相、吉日日历、AI 面相）投票（每人一次）。\n• 从八字、今日运势到配对、塔罗、MBTI、星座，应用支持17种语言。",
 }
 
 const es: Record<string, string> = {
   'category.desc.mbti': 'Análisis de tipo de personalidad',
-  'usageGuide.v35Title': 'Cómo usar las novedades de la v3.5',
+  'usageGuide.v35Title': "Cómo usar las funciones nuevas (20 de diciembre de 2026)",
   'usageGuide.v35Body':
-    '• Saju: un motor de precisión que refleja Ipchun, los 24 términos solares, el calendario lunar/solar, los Diez Dioses y los grandes ciclos, con lecturas en 12 idiomas.\n• Sueños: las 156 entradas son gratis — búsqueda por palabra clave, filtros por tema y la fortuna onírica del día.\n• Ruleta de bonificación: gira la ruleta dorada de 8 casillas hasta 3 veces al día y gana de 10P a 50P.\n• Pagos con Pi: propinas, suscripción premium y recarga de puntos se pueden pagar con monedas Pi en Pi Browser.',
+    "• Zodiaco (Big 3) × Cinco Elementos: lectura cruzada del Sol, la Luna y el Ascendente con los cinco elementos orientales. Empieza desde la tarjeta de zodíaco del inicio, guárdala como tarjeta y compara con un amigo.\n• Tarot avanzado: las tiradas de una, tres y cinco cartas añaden una pregunta en una línea y ajuste de cartas invertidas. Elige tus propias cartas entre las 78.\n• Números de la suerte semanales: saca gratis Lotto 6/45, Lotería de Pensiones 720+, Powerball o Mega Millions en la máquina 3D.\n• Diccionario de sueños (156 entradas): búsqueda por palabra clave, filtros por tema y fortuna onírica del día gratis.\n• Votación de la próxima actualización: en la tarjeta «Actualización triple de fin de año» del inicio, vota por la función que se abrirá primero (quiromancia selectiva, calendario de días auspiciosos o fisiognomía con IA); una vez por persona.\n• Desde saju y la fortuna de hoy hasta compatibilidad, tarot, MBTI y zodíaco, la app admite 17 idiomas.",
 }
 
 const fr: Record<string, string> = {
   'category.desc.mbti': 'Analyse du type de personnalité',
-  'usageGuide.v35Title': 'Comment utiliser les nouveautés de la v3.5',
+  'usageGuide.v35Title': "Utiliser les nouvelles fonctions (au 20 décembre 2026)",
   'usageGuide.v35Body':
-    '• Saju : un moteur de précision intégrant Ipchun, les 24 périodes solaires, les calendriers lunaire/solaire, les Dix Dieux et les grands cycles, avec des lectures en 12 langues.\n• Rêves : les 156 entrées sont gratuites — recherche par mot-clé, filtres par thème et fortune onirique du jour.\n• Roue de bonus : tournez la roue dorée à 8 cases jusqu’à 3 fois par jour pour gagner de 10P à 50P.\n• Paiements en Pi : pourboires, abonnement premium et recharge de points réglables en Pi dans Pi Browser.',
+    "• Zodiaque (Big 3) × cinq éléments : lecture croisée du Soleil, de la Lune et de l’Ascendant avec les cinq éléments orientaux. Commencez depuis la carte zodiaque de l’accueil, enregistrez-la en carte et comparez avec un ami.\n• Tarot approfondi : les tirages d’une, trois et cinq cartes ajoutent une question en une ligne et le réglage des cartes renversées. Choisissez vos cartes parmi les 78.\n• Numéros porte-bonheur de la semaine : tirez gratuitement Lotto 6/45, Loterie Retraite 720+, Powerball ou Mega Millions dans la machine 3D.\n• Dictionnaire des rêves (156 entrées) : recherche par mot-clé, filtres par thème et fortune onirique du jour gratuits.\n• Vote pour la prochaine mise à jour : dans la carte « Triple mise à jour de fin d’année » de l’accueil, votez pour la fonction à ouvrir en premier (chiromancie sélective, calendrier des jours fastes ou physionomie IA) — une fois par personne.\n• Du saju et de la fortune du jour à la compatibilité, au tarot, au MBTI et au zodiaque, l’application prend en charge 17 langues.",
 }
 
 const de: Record<string, string> = {
   'category.desc.mbti': 'Persönlichkeitstyp-Analyse',
-  'usageGuide.v35Title': 'So nutzt du die neuen v3.5-Funktionen',
+  'usageGuide.v35Title': "So nutzt du die neuen Funktionen (Stand 20. Dezember 2026)",
   'usageGuide.v35Body':
-    '• Saju: eine Präzisions-Engine mit Ipchun, den 24 Sonnenperioden, Mond-/Sonnenkalender, Zehn Göttern und Glückszyklen, mit Deutungen in 12 Sprachen.\n• Träume: alle 156 Einträge sind kostenlos — Stichwortsuche, Themenfilter und das heutige Traumglück.\n• Bonus-Roulette: dreh das goldene 8-Feld-Rad bis zu 3-mal täglich und erhalte 10P–50P.\n• Pi-Zahlungen: Trinkgeld, Premium-Abo und Punktaufladung lassen sich im Pi Browser mit Pi-Münzen bezahlen.',
+    "• Sternzeichen (Big 3) × fünf Elemente: Kreuzdeutung von Sonne, Mond und Aszendent mit den fünf Elementen des Ostens. Starte über die Sternzeichen-Karte auf dem Startbildschirm, speichere sie als Karte und vergleiche mit Freunden.\n• Vertieftes Tarot: Ein-, Drei- und Fünf-Karten-Legungen mit Anliegen in einer Zeile und Einstellung für umgekehrte Karten. Wähle deine Karten selbst aus 78.\n• Wöchentliche Glückszahlen: Ziehe Lotto 6/45, Rentenlotterie 720+, Powerball oder Mega Millions gratis am 3D-Ziehautomaten.\n• Traumdeutung (156 Einträge): Stichwortsuche, Themenfilter und das heutige Traumglück kostenlos.\n• Abstimmung zum nächsten Update: In der Karte „Jahresend-Dreifach-Update“ auf dem Startbildschirm stimmst du ab, welche Funktion zuerst öffnet (auswählbare Handlesekunst, Kalender der guten Tage oder KI-Gesichtslesen) — einmal pro Person.\n• Von Saju und Tageshoroskop bis Partnerschaft, Tarot, MBTI und Sternzeichen unterstützt die App 17 Sprachen.",
 }
 
 const pt: Record<string, string> = {
   'category.desc.mbti': 'Análise de tipo de personalidade',
-  'usageGuide.v35Title': 'Como usar as novidades da v3.5',
+  'usageGuide.v35Title': "Como usar as novas funções (em 20 de dezembro de 2026)",
   'usageGuide.v35Body':
-    '• Saju: um motor de precisão que reflete Ipchun, os 24 termos solares, o calendário lunar/solar, os Dez Deuses e os grandes ciclos, com leituras em 12 idiomas.\n• Sonhos: os 156 verbetes são grátis — busca por palavra-chave, filtros por tema e a sorte onírica do dia.\n• Roleta de bônus: gire a roleta dourada de 8 casas até 3 vezes por dia e ganhe de 10P a 50P.\n• Pagamentos com Pi: gorjetas, assinatura premium e recarga de pontos podem ser pagas com moedas Pi no Pi Browser.',
+    "• Signo (Big 3) × cinco elementos: leitura cruzada do Sol, da Lua e do Ascendente com os cinco elementos orientais. Comece pelo card do signo no início, salve como card e compare com um amigo.\n• Tarô avançado: as tiragens de uma, três e cinco cartas ganharam dúvida em uma linha e ajuste de cartas invertidas. Escolha suas próprias cartas entre as 78.\n• Números da sorte semanais: tire grátis Lotto 6/45, Loteria de Previdência 720+, Powerball ou Mega Millions na máquina 3D.\n• Dicionário de sonhos (156 verbetes): busca por palavra-chave, filtros por tema e sorte onírica do dia grátis.\n• Votação da próxima atualização: no card «Atualização tripla de fim de ano» do início, vote na função que abrirá primeiro (quiromancia seletiva, calendário de dias auspiciosos ou fisiognomonia com IA) — uma vez por pessoa.\n• De saju e fortuna de hoje a compatibilidade, tarô, MBTI e signo, o app suporta 17 idiomas.",
 }
 
 const hi: Record<string, string> = {
   'category.desc.mbti': 'व्यक्तित्व प्रकार विश्लेषण',
-  'usageGuide.v35Title': 'v3.5 की नई सुविधाएँ कैसे उपयोग करें',
+  'usageGuide.v35Title': "नई सुविधाएँ कैसे उपयोग करें (20 दिसंबर 2026)",
   'usageGuide.v35Body':
-    '• साजू: इपचुन, 24 सौर अवधियाँ, चंद्र/सौर कैलेंडर, दस देव और दीर्घ चक्रों को शामिल करने वाला सटीक इंजन, 12 भाषाओं में व्याख्या के साथ।\n• स्वप्न: सभी 156 प्रविष्टियाँ मुफ़्त — कीवर्ड खोज, विषय फ़िल्टर और आज का स्वप्न-भाग्य।\n• बोनस रूलेट: प्रोफ़ाइल में 8 खानों वाला गोल्डन रूलेट दिन में 3 बार तक घुमाकर 10P–50P पाएँ।\n• Pi भुगतान: टिप, प्रीमियम सदस्यता और पॉइंट रिचार्ज सभी Pi Browser में Pi सिक्कों से भुगतान किए जा सकते हैं।',
+    "• राशि (बिग 3) × पंच तत्व: पश्चिमी सूर्य, चंद्र और उदय राशि का पूर्वी पंच तत्वों के साथ क्रॉस विश्लेषण। होम की राशि कार्ड से शुरू करें, कार्ड सेव करें और मित्र से अनुकूलता तुलना करें।\n• गहन टैरो: एक, तीन और पाँच कार्ड स्प्रेड में अब एक पंक्ति की चिंता और उल्टे कार्ड की सेटिंग भी है। 78 कार्डों में से स्वयं चुनें।\n• साप्ताहिक भाग्यशाली नंबर: 3D ड्रॉ मशीन से लोट्टो 6/45, पेंशन लॉटरी 720+, पावरबॉल या मेगा मिलियंस मुफ़्त निकालें।\n• स्वप्न कोश (156 प्रविष्टियाँ): कीवर्ड खोज, विषय फ़िल्टर और आज का स्वप्न-भाग्य मुफ़्त।\n• अगला अपडेट वोट: होम के ‘साल के अंत का ट्रिपल अपडेट’ कार्ड में पहले खुलने वाली सुविधा (चयनात्मक हस्तरेखा, शुभ दिन कैलेंडर या AI मुखाकृति) के लिए वोट करें — प्रति व्यक्ति एक बार।\n• साजू और आज के भाग्य से लेकर अनुकूलता, टैरो, MBTI और राशि तक ऐप 17 भाषाओं का समर्थन करता है।",
 }
 
 const vi: Record<string, string> = {
   'category.desc.mbti': 'Phân tích kiểu tính cách',
-  'usageGuide.v35Title': 'Cách dùng tính năng mới của v3.5',
+  'usageGuide.v35Title': "Cách dùng tính năng mới (tính đến 20/12/2026)",
   'usageGuide.v35Body':
-    '• Saju: công cụ chính xác phản ánh Lập xuân, 24 tiết khí, âm–dương lịch, Thập thần và Đại vận, luận giải bằng 12 ngôn ngữ.\n• Giấc mơ: toàn bộ 156 mục đều miễn phí — tìm theo từ khóa, lọc theo chủ đề và vận mộng hôm nay.\n• Vòng quay thưởng: quay vòng quay vàng 8 ô tối đa 3 lần mỗi ngày để nhận 10P–50P.\n• Thanh toán Pi: ủng hộ, gói cao cấp và nạp điểm đều thanh toán bằng Pi trong Pi Browser.',
+    "• Cung hoàng đạo (Big 3) × Ngũ hành: luận giải giao thoa Mặt Trời, Mặt Trăng, Cung mọc phương Tây với Ngũ hành phương Đông. Bắt đầu từ thẻ cung hoàng đạo ở trang chủ, lưu thẻ và so sánh độ hợp với bạn bè.\n• Tarot nâng cao: trải 1, 3 và 5 lá đã có thêm ô trăn trở một dòng và tùy chọn lá ngược. Tự chọn từ 78 lá.\n• Số may mắn hằng tuần: rút miễn phí Lotto 6/45, Xổ số Hưu trí 720+, Powerball hoặc Mega Millions bằng máy quay 3D.\n• Giải mộng 156 mục: tìm theo từ khóa, lọc theo chủ đề và vận mộng hôm nay miễn phí.\n• Bình chọn cập nhật tiếp theo: ở thẻ ‘Cập nhật ba đòn cuối năm’ trên trang chủ, bình chọn tính năng mở trước (Xem tướng tay chọn lọc, Lịch ngày tốt hoặc Tướng mặt AI) — mỗi người một lần.\n• Từ Saju, vận mệnh hôm nay đến hợp tuổi, tarot, MBTI và cung hoàng đạo, ứng dụng hỗ trợ 17 ngôn ngữ.",
 }
 
 const th: Record<string, string> = {
   'category.desc.mbti': 'วิเคราะห์บุคลิกภาพ',
-  'usageGuide.v35Title': 'วิธีใช้ฟีเจอร์ใหม่ v3.5',
+  'usageGuide.v35Title': "วิธีใช้ฟีเจอร์ใหม่ (ณ 20 ธันวาคม 2026)",
   'usageGuide.v35Body':
-    '• ซาจู: เครื่องคำนวณแม่นยำที่สะท้อนหลี่ชุน 24 ปักษ์ ปฏิทินจันทรคติ/สุริยคติ สิบเทพ และดวงใหญ่ พร้อมคำทำนาย 12 ภาษา\n• ความฝัน: ทั้ง 156 รายการฟรีทั้งหมด — ค้นหาคำสำคัญ กรองตามหัวข้อ และดวงความฝันประจำวัน\n• วงล้อโบนัส: หมุนวงล้อทอง 8 ช่องได้วันละ 3 ครั้ง รับ 10P–50P\n• ชำระเงิน Pi: สนับสนุน สมาชิกพรีเมียม และเติมพอยต์ ชำระด้วยเหรียญ Pi ใน Pi Browser ได้',
+    "• ราศี (Big 3) × ห้าธาตุ: วิเคราะห์ข้ามอาทิตย์ จันทร์ ราศีขึ้นแบบตะวันตกกับห้าธาตุแบบตะวันออก เริ่มจากบัตรราศีที่หน้าแรก บันทึกการ์ดและเทียบความเข้ากันกับเพื่อนได้\n• ทาโรต์เชิงลึก: ไพ่ 1, 3 และ 5 ใบ เพิ่มช่องความกังวลหนึ่งบรรทัดและการตั้งค่าไพ่กลับด้าน เลือกเองจาก 78 ใบ\n• เลขนำโชกประจำสัปดาห์: หมุนเครื่อง 3D ออกรางวัลแบบฟรีสำหรับ Lotto 6/45, สลากบำนาญ 720+, Powerball หรือ Mega Millions\n• พจนานุกรมความฝัน 156 รายการ: ค้นหาคำสำคัญ กรองตามหัวข้อ และดวงความฝันประจำวันฟรี\n• โหวตอัปเดตถัดไป: ในบัตร ‘อัปเดตสามจังหวะสิ้นปี’ ที่หน้าแรก โหวตฟีเจอร์ที่จะเปิดก่อน (ดูเส้นมือแบบเลือกได้, ปฏิทินวันมงคล หรือดูลักษณะใบหน้าด้วย AI) — หนึ่งคนหนึ่งครั้ง\n• ตั้งแต่ซาจู ดวงวันนี้ ไปจนถึงความเข้ากัน ไพ่ทาโรต์ MBTI และราศี แอปรองรับ 17 ภาษา",
 }
 
 const id: Record<string, string> = {
   'category.desc.mbti': 'Analisis tipe kepribadian',
-  'usageGuide.v35Title': 'Cara memakai fitur baru v3.5',
+  'usageGuide.v35Title': "Cara memakai fitur baru (per 20 Desember 2026)",
   'usageGuide.v35Body':
-    '• Saju: mesin presisi yang mencerminkan Ipchun, 24 periode matahari, kalender lunar/solar, Sepuluh Dewa, dan siklus besar, dengan tafsir 12 bahasa.\n• Mimpi: seluruh 156 entri gratis — pencarian kata kunci, filter tema, dan keberuntungan mimpi hari ini.\n• Roda bonus: putar roda emas 8 slot hingga 3 kali sehari untuk 10P–50P.\n• Pembayaran Pi: dukungan, langganan premium, dan isi ulang poin dapat dibayar dengan koin Pi di Pi Browser.',
+    "• Zodiak (Big 3) × Lima Elemen: bacaan silang Matahari, Bulan, dan Ascendant Barat dengan lima elemen Timur. Mulai dari kartu zodiak di beranda, simpan kartu, dan bandingkan kecocokan dengan teman.\n• Tarot lanjutan: spread 1, 3, dan 5 kartu kini punya kolom keluhan satu baris dan pengaturan kartu terbalik. Pilih sendiri dari 78 kartu.\n• Angka keberuntungan mingguan: undi gratis Lotto 6/45, Lotere Pensiun 720+, Powerball, atau Mega Millions di mesin undi 3D.\n• Kamus mimpi 156 entri: pencarian kata kunci, filter tema, dan keberuntungan mimpi hari ini gratis.\n• Voting pembaruan berikutnya: di kartu ‘Pembaruan Tiga Kali Akhir Tahun’ di beranda, pilih fitur yang dibuka lebih dulu (Palmistri pilihan, Kalender hari baik, atau Face reading AI) — sekali per orang.\n• Dari saju dan keberuntungan hari ini hingga kecocokan, tarot, MBTI, dan zodiak, aplikasi mendukung 17 bahasa.",
 }
 
 const V35: Record<Language, Record<string, string>> = {

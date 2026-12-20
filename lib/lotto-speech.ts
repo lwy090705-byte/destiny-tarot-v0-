@@ -1,10 +1,10 @@
 /**
- * 추첨 번호 음성 안내 — 12개국어 내장 아나운서 클립 + 기기 TTS 폴백.
+ * 추첨 번호 음성 안내 — 내장 아나운서 클립 + 기기 TTS 폴백.
  *
  * 실제 방송처럼 공이 하나씩 나올 때마다 번호를 또렷하게 읽어 줍니다.
  * 예) "7", "14", 보너스 공은 "보너스, 41" / "Bonus, 41".
  *
- * - 앱 언어(12개국어)마다 `public/audio/lotto/{language}/` 에 미리 녹음해 둔
+ * - 내장 클립이 준비된 앱 언어마다 `public/audio/lotto/{language}/` 에 미리 녹음해 둔
  *   가벼운 모노 MP3(0~70, bonus, group, group-1~5, good-luck)를 재생합니다.
  *   기기 TTS 음성이 한국어만 설치된 안드로이드 폰에서도 고른 언어 그대로 나옵니다.
  * - 클립을 받지 못했거나 재생이 막힌 경우에만 그 언어의 기기 TTS(Web Speech API)로 폴백합니다.
@@ -70,7 +70,7 @@ const SPEECH_LOCALES: Record<Language, string> = {
   ru: 'ru-RU',
 }
 
-/** 내장 클립이 준비된 언어 (앱 지원 12개국어 전부) */
+/** 내장 클립이 준비된 언어 */
 const CLIP_LANGUAGES = new Set<Language>([
   'ko',
   'en',

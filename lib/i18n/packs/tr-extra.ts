@@ -125,22 +125,22 @@ export const trExtraMessages: Record<string, string> = {
   'pointsShop.youGet': 'Alacağınız puan',
   'pointsShop.payNow': '{amount} Pi öde',
 
-  'updatePopup.title': '🎉 v3.5 Büyük Güncelleme — Hassas Saju Motoru · Rüya Sözlüğü · Altın Çark · Pi Ödemeleri',
-  'updatePopup.featuresTitle': 'v3.5’te yeni neler var',
+  'updatePopup.title': "🎉 20 Aralık 2026 Güncellemesi — Burç (Big 3) × Beş Element · Derin Tarot · 17 Dil",
+  'updatePopup.featuresTitle': "Bu güncellemede yeni neler var",
   'updatePopup.feature1':
-    '① Hassas Saju motoru tamamen yenilendi — Ipchun, 24 güneş terimi, ay/güneş takvimi dönüşümü, On Tanrı ve büyük şans döngüleri; doğum haritanızdan çok daha zengin 12 dilli okumalar!',
+    "① Burç (Big 3) × Beş Element — Batı’nın Güneş, Ay ve Yükselen burçlarını Doğu’nun beş elementiyle çapraz okuma; kart kaydetme ve arkadaşlarla uyum karşılaştırması dahil.",
   'updatePopup.feature2':
-    '② 156 girişli Rüya Sözlüğü — tamamen ücretsiz! Anında arama, günün rüya falı, 12 dil!',
+    "② Derin tarot okumaları — 1, 3 ve 5 kartlık dizilimler, tek satırlık dert, ters kart ayarı ve 78 kart arasından kendi seçiminiz.",
   'updatePopup.feature3':
-    '③ Altın bonus çarkı — lüks 8 dilimli çark, daha büyük ve daha keskin!',
+    "③ 17 dil ve yeni özellikler — haftalık şanslı sayılar 3D, sonraki güncelleme oylaması ve burç rehberi (/zodiac-guide) açıldı; uygulama artık 17 dili destekliyor.",
   'updatePopup.feature4':
-    '④ Pi ödemeleri açıldı — bahşiş, premium abonelik ve puan yükleme Mainnet’teki gerçek Pi coinleriyle ödeniyor!',
+    "④ Hassas saju, rüya sözlüğü, altın çark ve Pi ödemeleri — 24 güneş terimi, On Tanrı ve büyük şans döngüleriyle Doğu saju, 156 ücretsiz rüya girişi, 8 dilimli altın çark ve Pi ödemeleri aynen duruyor.",
   'updatePopup.feature5':
-    '⑤ Altı kategori artık tek bir dengeli 2×3 kart ızgarasını paylaşıyor ve kullanım rehberi v3.5 için yenilendi.',
+    "⑤ Koşullar ve Gizlilik Politikası güncellendi — puanlar ve ücretli ürünler, cayma ve iadeler, burç girişleri ve reklam bildirimleri yenilendi (yürürlük 20 Aralık 2026).",
   'updatePopup.pointsNotice':
-    'Ödeme notu: bahşiş, premium abonelik ve puan yükleme Pi Browser’da hemen Pi coinleriyle ödenebilir. Puanlar ayrıca giriş, çark ve davetlerle ücretsiz kazanılır.',
+    "Not: puanlar (P) check-in, çark ve davetlerle ücretsiz kazanılır; premium pas, puan yükleme ve bağışlar Pi Browser’da Pi coinleriyle ödenir.",
   'updatePopup.closing':
-    'v3.5’te hassas Saju motorunu, 156 rüya yorumunu ve altın çarkı deneyin.',
+    "Burç (Big 3) × Beş Element, derin tarot ve haftanın şanslı sayıları — Destiny & Tarot’ta hemen deneyin.",
   'updatePopup.thanks': 'Teşekkürler',
   'updatePopup.dontShowAgain': 'Bir daha gösterme',
   'updatePopup.confirm': 'Tamam',
@@ -188,9 +188,9 @@ export const trExtraMessages: Record<string, string> = {
   'dream.topTitle': 'En çok aranan rüyalar',
 
   'category.desc.mbti': 'Kişilik tipi analizi',
-  'usageGuide.v35Title': 'Yeni v3.5 özellikleri nasıl kullanılır',
+  'usageGuide.v35Title': "Yeni özellikler nasıl kullanılır (20 Aralık 2026 itibarıyla)",
   'usageGuide.v35Body':
-    '• Saju: Ipchun, 24 güneş terimi, ay/güneş dönüşümü, On Tanrı ve büyük şans döngülerini yansıtan hassas motor, 12 dilde yorum.\n• Rüyalar: 156 rüya girişinin tamamı ücretsiz — anahtar kelime arama, tema filtresi ve günün rüya falı.\n• Bonus çarkı: profilinizdeki altın 8 dilimli çarkı günde 3 kez çevirip 10P–50P kazanın.\n• Pi ödemeleri: bahşiş, premium abonelik ve puan yükleme Pi Browser’da Pi coinleriyle ödenebilir.',
+    "• Burç (Big 3) × Beş Element: Batı’nın Güneş, Ay ve Yükselen burçlarının Doğu’nun beş elementiyle çapraz okuması. Ana sayfadaki burç kartından başlayın, kart olarak kaydedin ve arkadaşla uyumu karşılaştırın.\n• Derin tarot: 1, 3 ve 5 kartlık dizilimlere tek satırlık dert ve ters kart ayarı eklendi. 78 kart arasından kendiniz seçin.\n• Haftalık şanslı sayılar: 3D çekiliş makinesinde Lotto 6/45, Emeklilik Piyangosu 720+, Powerball veya Mega Millions’u ücretsiz çekin.\n• Rüya sözlüğü (156 giriş): anahtar kelime arama, tema filtresi ve günün rüya falı ücretsiz.\n• Sonraki güncelleme oylaması: ana sayfadaki ‘Yıl Sonu Üçlü Güncelleme’ kartında ilk açılacak özelliğe oy verin (seçmeli el falı, uğurlu gün takvimi veya yapay zekâ yüz okuma) — kişi başına bir kez.\n• Saju ve günün falından uyum, tarot, MBTI ve burca kadar uygulama 17 dili destekler.",
 
   'category.lotto': 'Haftanın şanslı numaraları',
   'category.desc.lotto': 'Bugünün enerjisinden şanslı numaralar',

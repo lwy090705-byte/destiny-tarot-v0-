@@ -5,7 +5,7 @@ export const homeEditorialId: HomeEditorialContent = {
     heading: 'Layanan seperti apa Destiny & Tarot?',
     paragraphs: [
       'Destiny & Tarot adalah layanan ramalan yang menyatukan pembacaan saju Timur, ramalan hari ini, pembacaan kartu tarot, kecocokan dua orang, dan analisis kepribadian MBTI dalam satu layar, semuanya berdasarkan tanggal lahir Anda.',
-      'Anda tidak perlu membaca tabel kalender yang rumit sendiri. Cukup masukkan nama dan tanggal lahir, aplikasi akan menampilkan empat pilar saju dan keseimbangan lima elemen, lalu membagi alur hari menjadi ramalan keseluruhan, keuangan, karier, cinta, sosial, dan kesehatan. Untuk tarot, Anda memilih sendiri satu atau tiga kartu dari dek 78 kartu; untuk kecocokan, aplikasi menempatkan dua tanggal lahir berdampingan dan meninjau kasih sayang, ikatan, dan kepercayaan satu per satu.',
+      'Anda tidak perlu membaca tabel kalender yang rumit sendiri. Cukup masukkan nama dan tanggal lahir, aplikasi akan menampilkan empat pilar saju dan keseimbangan lima elemen, lalu membagi alur hari menjadi ramalan keseluruhan, keuangan, karier, cinta, sosial, dan kesehatan. Untuk tarot, Anda memilih sendiri satu, tiga, atau lima kartu dari dek 78 kartu; untuk kecocokan, aplikasi menempatkan dua tanggal lahir berdampingan dan meninjau kasih sayang, ikatan, dan kepercayaan satu per satu.',
       'Anda dapat langsung mulai tanpa mendaftar, dan profil yang dimasukkan tersimpan di perangkat ini untuk kunjungan berikutnya. Semua hasil adalah konten rujukan berdasarkan metode penafsiran tradisional.',
     ],
   },
@@ -15,7 +15,7 @@ export const homeEditorialId: HomeEditorialContent = {
     steps: [
       {
         title: 'Pilih kategori',
-        body: 'Gunakan kategori di bagian atas layar untuk memilih saju Timur, ramalan hari ini, tarot, kecocokan, atau MBTI. Pada kunjungan pertama, ramalan hari ini sudah terpilih.',
+        body: "Di kategori bagian atas layar, pilih Zodiak (Big 3) × Lima Elemen, Saju Timur, keberuntungan hari ini, kecocokan, tarot, MBTI, atau kamus mimpi. Pada kunjungan pertama, keberuntungan hari ini sudah terpilih.",
       },
       {
         title: 'Masukkan data dasar',
@@ -27,7 +27,7 @@ export const homeEditorialId: HomeEditorialContent = {
       },
       {
         title: 'Tarik kartu tarot',
-        body: 'Untuk tarot, pilih dulu tema di antara cinta, keuangan, karier, dan kesehatan, lalu pilih tarikan satu atau tiga kartu. Bila Anda memilih kartu sendiri, pembacaan disusun dari simbol kartu yang Anda pilih.',
+        body: "Untuk tarot, pilih dulu topik cinta, uang, karier, atau kesehatan, lalu pilih tarikan satu, tiga, atau lima kartu. Tambahkan keluhan satu baris dan aktifkan kartu terbalik untuk bacaan lebih dalam; pilih sendiri kartu dari 78.",
       },
       {
         title: 'Kecocokan dan MBTI',
@@ -38,7 +38,7 @@ export const homeEditorialId: HomeEditorialContent = {
   },
   features: {
     heading: 'Apa yang ditampilkan setiap fitur',
-    intro: 'Lihat sekilas apa yang ditawarkan kelima kategori.',
+    intro: "Dari Zodiak (Big 3) × Lima Elemen, Saju Timur, keberuntungan hari ini, kecocokan, tarot, MBTI hingga kamus mimpi dan angka keberuntungan mingguan — lihat semua fitur utama sekilas.",
     items: [
       {
         icon: '🌙',
@@ -63,7 +63,7 @@ export const homeEditorialId: HomeEditorialContent = {
         title: 'Tarot',
         summary: 'Menafsirkan situasi saat ini dan kemungkinan masa depan melalui kartu tarot.',
         detail:
-          'Pilih tema di antara cinta, keuangan, karier, dan kesehatan, lalu pilih satu atau tiga kartu dari 78 kartu untuk melihat pembacaannya.',
+          "Pilih topik cinta, uang, karier, atau kesehatan, lalu pilih sendiri satu, tiga, atau lima kartu dari 78 kartu untuk melihat bacaan. Mendukung keluhan satu baris dan pengaturan kartu terbalik.",
         href: '/tarot-guide',
         linkLabel: 'Baca panduan pemula tarot',
       },
@@ -84,6 +84,30 @@ export const homeEditorialId: HomeEditorialContent = {
           'Jawab 12 pertanyaan untuk melihat tipe kepribadian beserta ciri, kekuatan dan kelemahan, gaya cinta, kecenderungan pekerjaan, dan kecocokan MBTI.',
         href: '/guide',
         linkLabel: 'Cara memanfaatkan MBTI',
+      },
+      {
+        icon: "🌌",
+        title: "Zodiak (Big 3) × Lima Elemen",
+        summary: "Bacaan silang Matahari, Bulan, dan Ascendant dengan lima elemen.",
+        detail: "Lihat Big 3 Barat dan lima elemen Timur dalam 20 kombinasi, simpan sebagai kartu, dan bandingkan kecocokan dengan teman.",
+        href: "/zodiac-guide",
+        linkLabel: "Buka panduan zodiak",
+      },
+      {
+        icon: "💭",
+        title: "Kamus mimpi",
+        summary: "Simbol dan pertanda baik-buruk menurut hewan, uang, alam, orang, situasi, dan tempat.",
+        detail: "Cari 156 entri mimpi lewat pencarian kata kunci dan filter tema, dan lihat keberuntungan mimpi hari ini gratis.",
+        href: "/dreams",
+        linkLabel: "Buka kamus mimpi",
+      },
+      {
+        icon: "🎰",
+        title: "Angka keberuntungan mingguan",
+        summary: "Angka keberuntungan minggu ini dari mesin undi 3D.",
+        detail: "Pilih Lotto 6/45 Korea, Lotere Pensiun 720+, Powerball AS, atau Mega Millions dan undi gratis; 10 undian terakhir hanya tersimpan di perangkat ini. Tidak menjamin hadiah.",
+        href: "/guide#lucky-numbers",
+        linkLabel: "Cara memakai angka keberuntungan",
       },
     ],
   },
@@ -119,7 +143,7 @@ export const homeEditorialId: HomeEditorialContent = {
       {
         question: 'Bagaimana cara menarik kartu tarot?',
         answer:
-          'Pilih tema, lalu pilih tarikan satu atau tiga kartu, dan pilih sendiri kartu dari yang telah dibentangkan. Pada tarikan tiga kartu, kartu pertama diletakkan sebagai masa lalu, kedua sebagai masa kini, dan ketiga sebagai masa depan.',
+          'Pilih tema, lalu pilih tarikan satu, tiga, atau lima kartu, dan pilih sendiri kartu dari yang telah dibentangkan. Pada tarikan tiga kartu, kartu pertama diletakkan sebagai masa lalu, kedua sebagai masa kini, dan ketiga sebagai masa depan.',
       },
       {
         question: 'Hasilnya tidak sesuai situasi sebenarnya.',

@@ -5,9 +5,9 @@ import type { HomeEditorialContent } from './types'
 import { homeEditorialKo } from './home/ko'
 
 /**
- * 홈 하단 안내글(about·how-to·features·FAQ·링크)의 12개국어 문구.
+ * 홈 하단 안내글(about·how-to·features·FAQ·링크)의 17개국어 문구.
  *
- * 예전에는 `lib/i18n/editorial/index.ts`가 홈·가이드·타로사전 3개 섹션 × 12개국어
+ * 예전에는 `lib/i18n/editorial/index.ts`가 홈·가이드·타로사전 3개 섹션 × 언어별
  * (36개 파일, 원본 약 560KB)를 한 번에 정적 import해서, 홈 첫 화면 번들에도
  * 쓰지 않는 문구가 전부 실렸다(2026-12-12 실측 초기 JS 1.27MB 전송).
  *

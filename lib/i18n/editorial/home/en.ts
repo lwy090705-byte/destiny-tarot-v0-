@@ -5,7 +5,7 @@ export const homeEditorialEn: HomeEditorialContent = {
     heading: 'What kind of service is Destiny & Tarot?',
     paragraphs: [
       'Destiny & Tarot is a fortune-telling service that brings Eastern saju reading, today’s fortune, tarot card readings, compatibility between two people and MBTI personality analysis together on one screen, all based on your date of birth.',
-      'You do not have to read a complicated calendar chart yourself. Enter a name and date of birth, and the app lays out the four pillars of your saju and the balance of the five elements, then divides the day’s flow into overall, money, career, love, social and health fortunes. For tarot, you pick one or three cards yourself from a 78-card deck; for compatibility, the app places two birth dates side by side and looks at affection, connection and trust one by one.',
+      'You do not have to read a complicated calendar chart yourself. Enter a name and date of birth, and the app lays out the four pillars of your saju and the balance of the five elements, then divides the day’s flow into overall, money, career, love, social and health fortunes. For tarot, you pick one, three or five cards yourself from a 78-card deck; for compatibility, the app places two birth dates side by side and looks at affection, connection and trust one by one.',
       'You can start straight away without signing up, and the profiles you enter are stored on this device for your next visit. All results are reference content based on traditional reading methods.',
     ],
   },
@@ -15,7 +15,7 @@ export const homeEditorialEn: HomeEditorialContent = {
     steps: [
       {
         title: 'Choose a category',
-        body: 'Use the categories at the top of the screen to choose Eastern saju, today’s fortune, tarot, compatibility or MBTI. On a first visit, today’s fortune is already selected.',
+        body: "Use the categories at the top of the screen to choose Zodiac (Big 3) × Five Elements, Eastern saju, today’s fortune, compatibility, tarot, MBTI or the dream dictionary. On a first visit, today’s fortune is already selected.",
       },
       {
         title: 'Enter your basic details',
@@ -27,7 +27,7 @@ export const homeEditorialEn: HomeEditorialContent = {
       },
       {
         title: 'Draw tarot cards',
-        body: 'For tarot, first choose a topic among love, money, career and health, then pick a one-card or three-card reading. When you choose the cards yourself, the reading is built from the symbols of the cards you picked.',
+        body: "For tarot, first choose a topic among love, money, career and health, then pick a one-card, three-card or five-card reading. Add a one-line concern and turn on reversed cards for a deeper reading, and choose the cards yourself from the 78-card deck.",
       },
       {
         title: 'Compatibility and MBTI',
@@ -38,7 +38,7 @@ export const homeEditorialEn: HomeEditorialContent = {
   },
   features: {
     heading: 'What each feature shows',
-    intro: 'Take a quick look at what you can see in each of the five categories.',
+    intro: "From Zodiac (Big 3) × Five Elements, Eastern saju, today’s fortune, compatibility and tarot to MBTI, the dream dictionary and weekly lucky numbers — see all the main features at a glance.",
     items: [
       {
         icon: '🌙',
@@ -63,7 +63,7 @@ export const homeEditorialEn: HomeEditorialContent = {
         title: 'Tarot',
         summary: 'Interprets the current situation and future possibilities through tarot cards.',
         detail:
-          'Choose a topic among love, money, career and health, then pick one or three cards yourself from the 78-card deck to see the reading.',
+          "Choose a topic among love, money, career and health, then pick a one-card, three-card or five-card reading yourself from the 78-card deck. A one-line concern and reversed-card settings are also supported.",
         href: '/tarot-guide',
         linkLabel: 'Read the tarot beginner’s guide',
       },
@@ -84,6 +84,30 @@ export const homeEditorialEn: HomeEditorialContent = {
           'Answer 12 questions to see your personality type along with its traits, strengths and weaknesses, love style, work tendencies and MBTI compatibility with others.',
         href: '/guide',
         linkLabel: 'How to use the MBTI results',
+      },
+      {
+        icon: "🌌",
+        title: "Zodiac (Big 3) × Five Elements",
+        summary: "A cross-reading of your Sun, Moon and Rising signs with the five elements.",
+        detail: "See your Western Big 3 signs and Eastern five elements in 20 combinations, save the result as a card and compare compatibility with a friend.",
+        href: "/zodiac-guide",
+        linkLabel: "Open the zodiac guide",
+      },
+      {
+        icon: "💭",
+        title: "Dream dictionary",
+        summary: "Symbols and good or ill omens by animal, money, nature, people, situation and place.",
+        detail: "Search 156 dream entries by keyword and theme filter, and check today’s dream fortune for free.",
+        href: "/dreams",
+        linkLabel: "Open the dream dictionary",
+      },
+      {
+        icon: "🎰",
+        title: "Weekly lucky numbers",
+        summary: "This week’s lucky numbers drawn in a 3D draw machine.",
+        detail: "Pick Korea Lotto 6/45, Pension 720+, US Powerball or Mega Millions and draw numbers for free; the last 10 draws stay on this device only. No prize is guaranteed.",
+        href: "/guide#lucky-numbers",
+        linkLabel: "See how lucky numbers work",
       },
     ],
   },
@@ -119,7 +143,7 @@ export const homeEditorialEn: HomeEditorialContent = {
       {
         question: 'How do I draw tarot cards?',
         answer:
-          'Choose a topic, then select a one-card or three-card reading and pick the cards yourself from the spread. In a three-card reading, the first card is placed as the past, the second as the present and the third as the future.',
+          'Choose a topic, then select a one-card, three-card or five-card reading and pick the cards yourself from the spread. In a three-card reading, the first card is placed as the past, the second as the present and the third as the future.',
       },
       {
         question: 'The result does not match my actual situation.',

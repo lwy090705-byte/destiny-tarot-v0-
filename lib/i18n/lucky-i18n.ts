@@ -2,7 +2,7 @@ import type { Language } from '../i18n'
 import { NEW_LANG_EMPTY_MAP, NEW_LANG_EMPTY_LIST } from './lazy-new-lang'
 
 /**
- * Lucky-number (lottery) category UI strings for all 12 languages.
+ * Lucky-number (lottery) category UI strings for the core languages.
  *
  * The feature is an entertainment-only lucky number generator, so every
  * language carries the same "for fun, no guaranteed win" notice.
