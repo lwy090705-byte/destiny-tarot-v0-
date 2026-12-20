@@ -10,7 +10,7 @@
  *      - 부족하면 `PointsInsufficientModal`
  *  · 결과: 아르카나 엠블럼 · 한자 4글자 + 현지어 제목 · 쉬운 뜻풀이 · 희귀도 배지 ·
  *      능력치 4종 바(직관·재물·카리스마·인연) · 전생 이야기 3줄 · 2027 현생 조언 2줄
- *  · 카드 저장·공유: HTML5 Canvas 1080×1920 PNG → 다운로드 / Web Share / 길게 눌러 저장 모달
+ *  · 카드 저장·공유: HTML5 Canvas 1080×1920 PNG → 서버 https 다운로드(POST /api/share-card) / Web Share / 모바일 WebView 대응 모달
  *  · 친구 초대: `?ref=추천인6자리&pl=PLxx` — 유형 코드만 담고 생년월일은 담지 않는다.
  */
 
@@ -24,6 +24,7 @@ import { shouldSkipFortunePointCharge } from '@/lib/premium-access'
 import { PointsInsufficientModal } from './points-insufficient-modal'
 import { useResultScroll } from '@/hooks/use-result-scroll'
 import { normalizeShareReferralCode, PENDING_REFERRAL_CODE_KEY } from '@/lib/referral-invite'
+import { isPiBrowserEnvironment } from '@/lib/pi-browser'
 import { PastLifeEmblem } from './past-life-emblem'
 import {
   PAST_LIFE_COST,
@@ -114,6 +115,55 @@ function fillVars(template: string, vars: Record<string, string | number>): stri
   return template.replace(/\{(\w+)\}/g, (_, k: string) =>
     vars[k] !== undefined ? String(vars[k]) : `{${k}}`,
   )
+}
+
+/** POST /api/share-card 응답 — 서버에 임시 보관된 카드 PNG의 https 주소들 */
+type ShareCardRemote = {
+  id: string
+  downloadUrl: string
+  viewUrl: string
+  pageUrl: string
+}
+
+/** 입력값에서 숫자만 남기고 최대 길이로 자른다(년·월·일 직접 입력용). */
+function digitsOnly(raw: string, max: number): string {
+  return raw.replace(/[^0-9]/g, '').slice(0, max)
+}
+
+function focusById(id: string): void {
+  if (typeof document === 'undefined') return
+  document.getElementById(id)?.focus()
+}
+
+/** 클립보드 복사 — 모바일 WebView에서도 clipboard API 실패 시 textarea+execCommand로 폴백. */
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch {
+      /* fall through to legacy copy */
+    }
+  }
+  if (typeof document === 'undefined') return false
+  try {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.setAttribute('readonly', '')
+    ta.style.position = 'fixed'
+    ta.style.left = '-9999px'
+    ta.style.top = '0'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.focus()
+    ta.select()
+    ta.setSelectionRange(0, ta.value.length)
+    const ok = document.execCommand('copy')
+    document.body.removeChild(ta)
+    return ok
+  } catch {
+    return false
+  }
 }
 
 export function PastLifeSection({
@@ -210,8 +260,45 @@ export function PastLifeSection({
   const [shareDataUrl, setShareDataUrl] = useState<string | null>(null)
   const [shareBusy, setShareBusy] = useState(false)
   const [shareError, setShareError] = useState(false)
+  /** 서버(POST /api/share-card)가 돌려준 https 저장 주소 — 다운로드·주소 복사·브라우저 열기용 */
+  const [shareRemote, setShareRemote] = useState<ShareCardRemote | null>(null)
+  const [shareUploading, setShareUploading] = useState(false)
+  const [shareNotice, setShareNotice] = useState('')
+  const shareGenRef = useRef(0)
+  const shareRemoteSourceRef = useRef<string | null>(null)
+  const shareUploadPromiseRef = useRef<Promise<ShareCardRemote | null> | null>(null)
+  const shareNoticeTimerRef = useRef<number | null>(null)
+  const [isPiApp, setIsPiApp] = useState(false)
+  const [isMobileUa, setIsMobileUa] = useState(false)
   const [copiedInvite, setCopiedInvite] = useState(false)
   const [glossOpen, setGlossOpen] = useState(false)
+
+  useEffect(() => {
+    setIsPiApp(isPiBrowserEnvironment())
+    try {
+      const ua = navigator.userAgent || ''
+      setIsMobileUa(/Android|iPhone|iPad|iPod|Mobile|wv/i.test(ua))
+    } catch {
+      /* ignore */
+    }
+    return () => {
+      if (shareNoticeTimerRef.current) window.clearTimeout(shareNoticeTimerRef.current)
+    }
+  }, [])
+
+  const clearShareNotice = useCallback(() => {
+    if (shareNoticeTimerRef.current) {
+      window.clearTimeout(shareNoticeTimerRef.current)
+      shareNoticeTimerRef.current = null
+    }
+    setShareNotice('')
+  }, [])
+
+  const showShareNotice = useCallback((msg: string) => {
+    setShareNotice(msg)
+    if (shareNoticeTimerRef.current) window.clearTimeout(shareNoticeTimerRef.current)
+    shareNoticeTimerRef.current = window.setTimeout(() => setShareNotice(''), 2600)
+  }, [])
 
   // ── 라벨 도우미 ──
   const typeTitle = useCallback((id: string) => t(`pl.type.${id}.title`), [t])
@@ -549,8 +636,84 @@ export function PastLifeSection({
     return canvas.toDataURL('image/png')
   }, [result, isRtl, t, typeTitle])
 
+  /** 숨겨진 <a download>를 눌러 저장을 시도한다(일부 WebView는 이 클릭을 막는다). */
+  const clickDownloadAnchor = useCallback((href: string, filename: string): void => {
+    try {
+      const a = document.createElement('a')
+      a.href = href
+      a.download = filename
+      a.rel = 'noopener'
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+    } catch (error) {
+      console.error('[past-life] download failed', error)
+    }
+  }, [])
+
+  /**
+   * 카드 PNG를 서버(POST /api/share-card)에 임시 보관하고 https 주소를 받는다.
+   * 같은 카드(dataUrl)에 대해서는 한 번만 업로드한다.
+   */
+  const prepareShareUrl = useCallback(async (dataUrl: string, item: PastLifeType): Promise<ShareCardRemote | null> => {
+    if (shareRemoteSourceRef.current === dataUrl && shareUploadPromiseRef.current) {
+      return shareUploadPromiseRef.current
+    }
+    const gen = shareGenRef.current
+    const name = `destiny-tarot-past-life-${item.id}`
+    const origin = typeof window !== 'undefined' ? window.location.origin : ''
+    const trimSlash = (p: string) => p.replace(/\/$/, '')
+    const promise = (async (): Promise<ShareCardRemote | null> => {
+      try {
+        const res = await fetch('/api/share-card', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dataUrl, name }),
+        })
+        if (!res.ok) {
+          console.error('[past-life] share card upload status', res.status)
+          return null
+        }
+        const json = (await res.json()) as { id?: string; downloadUrl?: string; viewUrl?: string; pageUrl?: string }
+        if (!json?.id || !json.downloadUrl || !json.viewUrl) return null
+        const pageBase = typeof json.pageUrl === 'string' && json.pageUrl
+          ? json.pageUrl
+          : `${json.viewUrl}&page=1&name=${name}`
+        const pageAbs = pageBase.startsWith('http') ? pageBase : `${trimSlash(origin)}${pageBase}`
+        const pageUrl = `${pageAbs}${pageAbs.includes('?') ? '&' : '?'}lang=${encodeURIComponent(language)}`
+        const remote: ShareCardRemote = {
+          id: json.id,
+          downloadUrl: json.downloadUrl.startsWith('http')
+            ? json.downloadUrl
+            : `${trimSlash(origin)}${json.downloadUrl}`,
+          viewUrl: json.viewUrl.startsWith('http') ? json.viewUrl : `${trimSlash(origin)}${json.viewUrl}`,
+          pageUrl,
+        }
+        // 모달을 닫았다 다시 연 뒤 늦게 도착한 응답은 버린다.
+        if (shareGenRef.current === gen) setShareRemote(remote)
+        return remote
+      } catch (error) {
+        console.error('[past-life] share card upload failed', error)
+        return null
+      }
+    })()
+    shareRemoteSourceRef.current = dataUrl
+    shareUploadPromiseRef.current = promise
+    setShareUploading(true)
+    void promise.finally(() => {
+      if (shareGenRef.current === gen) setShareUploading(false)
+    })
+    return promise
+  }, [language])
+
   const handleOpenShare = useCallback(async () => {
     if (!result) return
+    clearShareNotice()
+    shareGenRef.current += 1
+    shareRemoteSourceRef.current = null
+    shareUploadPromiseRef.current = null
+    setShareRemote(null)
+    setShareUploading(false)
     setShareOpen(true)
     setShareError(false)
     setShareBusy(true)
@@ -559,45 +722,81 @@ export function PastLifeSection({
       const url = await buildShareCard()
       if (!url) throw new Error('no canvas')
       setShareDataUrl(url)
+      // 카드가 만들어지면 곧바로 https 저장 주소를 백그라운드로 준비해 둔다.
+      void prepareShareUrl(url, result.type)
     } catch (error) {
       console.error('[past-life] share card failed', error)
       setShareError(true)
     } finally {
       setShareBusy(false)
     }
-  }, [result, buildShareCard])
+  }, [result, buildShareCard, clearShareNotice, prepareShareUrl])
 
-  const handleDownloadCard = useCallback(() => {
-    if (!shareDataUrl || !result) return
-    try {
-      const a = document.createElement('a')
-      a.href = shareDataUrl
-      a.download = `destiny-tarot-past-life-${result.type.id}.png`
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
-    } catch (error) {
-      console.error('[past-life] download failed', error)
-    }
-  }, [shareDataUrl, result])
+  const closeShareModal = useCallback(() => {
+    clearShareNotice()
+    shareGenRef.current += 1
+    shareRemoteSourceRef.current = null
+    shareUploadPromiseRef.current = null
+    setShareRemote(null)
+    setShareUploading(false)
+    setShareOpen(false)
+  }, [clearShareNotice])
 
-  const handleNativeShareCard = useCallback(async () => {
+  const handleDownloadCard = useCallback(async () => {
     if (!shareDataUrl || !result) return
-    try {
-      const blob = await (await fetch(shareDataUrl)).blob()
-      const file = new File([blob], `destiny-tarot-past-life-${result.type.id}.png`, { type: 'image/png' })
-      const nav = navigator as Navigator & { canShare?: (data: { files: File[] }) => boolean }
-      if (typeof navigator.share === 'function' && nav.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: t(`pl.type.${result.type.id}.title`) })
-      } else if (typeof navigator.share === 'function') {
-        await navigator.share({ title: t(`pl.type.${result.type.id}.title`), text: t(`pl.type.${result.type.id}.tagline`) })
-      } else {
-        handleDownloadCard()
+    const filename = `destiny-tarot-past-life-${result.type.id}.png`
+    let remote = shareRemote
+    if (!remote) remote = await prepareShareUrl(shareDataUrl, result.type)
+
+    if (isPiApp) {
+      // WebView(Pi Browser)는 <a download>·이미지 길게 누르기를 막는 경우가 많다.
+      // https 주소로 실제 다운로드를 한 번 시도하고, 같은 주소를 클립보드에 복사해 둔다.
+      if (!remote) {
+        showShareNotice(t('pl.share.urlError'))
+        return
       }
-    } catch {
-      /* cancelled */
+      clickDownloadAnchor(remote.downloadUrl, filename)
+      const copied = await copyTextToClipboard(remote.downloadUrl)
+      showShareNotice(copied ? t('pl.share.urlCopied') : remote.downloadUrl)
+      return
     }
-  }, [shareDataUrl, result, t, handleDownloadCard])
+
+    // 일반 브라우저 / Play 판: https 주소가 준비됐으면 그것으로(서버 PNG),
+    // 아직이면 기존처럼 data URL로 즉시 저장한다.
+    clickDownloadAnchor(remote?.downloadUrl ?? shareDataUrl, filename)
+    if (isMobileUa && !remote) {
+      showShareNotice(t('pl.share.hint'))
+    }
+  }, [shareDataUrl, shareRemote, result, isPiApp, isMobileUa, prepareShareUrl, clickDownloadAnchor, t, showShareNotice])
+
+  /** 모달의 '주소 복사' 버튼 — https 저장 주소를 클립보드에 넣는다. */
+  const handleCopyShareUrl = useCallback(async () => {
+    if (!shareDataUrl || !result) return
+    let remote = shareRemote
+    if (!remote) remote = await prepareShareUrl(shareDataUrl, result.type)
+    if (!remote) {
+      showShareNotice(t('pl.share.urlError'))
+      return
+    }
+    const copied = await copyTextToClipboard(remote.downloadUrl)
+    showShareNotice(copied ? t('pl.share.urlCopied') : remote.downloadUrl)
+  }, [shareDataUrl, shareRemote, result, prepareShareUrl, showShareNotice, t])
+
+  /** 모달의 '브라우저로 열기' — 화면 맞춤 HTML 보기 페이지(pageUrl)를 연다(확대·잘림 방지). */
+  const handleOpenShareUrl = useCallback(async () => {
+    if (!shareDataUrl || !result) return
+    let remote = shareRemote
+    if (!remote) remote = await prepareShareUrl(shareDataUrl, result.type)
+    if (!remote) {
+      showShareNotice(t('pl.share.urlError'))
+      return
+    }
+    try {
+      window.open(remote.pageUrl, '_blank', 'noopener,noreferrer')
+    } catch (error) {
+      console.error('[past-life] open share url failed', error)
+    }
+  }, [shareDataUrl, shareRemote, result, prepareShareUrl, showShareNotice, t])
 
   // ── 초대 링크(생일 미노출: ref + pl 코드만) ──
   const inviteUrl = useMemo(() => {
@@ -614,6 +813,40 @@ export function PastLifeSection({
     })
   }, [result, inviteUrl, t])
 
+  const handleNativeShareCard = useCallback(async () => {
+    if (!shareDataUrl || !result) return
+    const shareTitle = `${t('pl.title')} ✦ ${t(`pl.type.${result.type.id}.title`)}`
+    const link = inviteUrl || (typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '')
+    const shareText = link ? `${shareTitle}\n${link}` : shareTitle
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      let triedFileShare = false
+      try {
+        const blob = await (await fetch(shareDataUrl)).blob()
+        const file = new File([blob], `destiny-tarot-past-life-${result.type.id}.png`, { type: 'image/png' })
+        const nav = navigator as Navigator & { canShare?: (data: { files: File[] }) => boolean }
+        if (nav.canShare?.({ files: [file] })) {
+          triedFileShare = true
+          await navigator.share({ files: [file], title: shareTitle, text: shareText })
+          return
+        }
+      } catch {
+        if (triedFileShare) {
+          await copyTextToClipboard(shareText)
+          showShareNotice(isPiApp ? t('pl.share.urlCopied') : t('pl.copied'))
+          return
+        }
+      }
+      try {
+        await navigator.share({ title: shareTitle, text: shareText })
+        return
+      } catch {
+        /* fall through to copy */
+      }
+    }
+    await copyTextToClipboard(shareText)
+    showShareNotice(isPiApp ? t('pl.share.urlCopied') : t('pl.copied'))
+  }, [shareDataUrl, result, t, inviteUrl, isPiApp, showShareNotice])
+
   const handleShareInvite = useCallback(async () => {
     if (!inviteUrl) return
     try {
@@ -625,18 +858,7 @@ export function PastLifeSection({
       /* cancelled → fall through to copy */
     }
     try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(shareCaption)
-      } else if (typeof document !== 'undefined') {
-        const ta = document.createElement('textarea')
-        ta.value = shareCaption
-        ta.style.position = 'fixed'
-        ta.style.opacity = '0'
-        document.body.appendChild(ta)
-        ta.select()
-        document.execCommand('copy')
-        document.body.removeChild(ta)
-      }
+      await copyTextToClipboard(shareCaption)
       setCopiedInvite(true)
       window.setTimeout(() => setCopiedInvite(false), 2600)
     } catch {
@@ -649,37 +871,98 @@ export function PastLifeSection({
     return pastLifeHarmony(friendType, result.type)
   }, [result, friendType])
 
-  const renderBirthSelects = () => (
-    <div style={{ display: 'grid', gridTemplateColumns: '1.25fr 1fr 1fr', gap: 6 }}>
-      <div>
-        <label style={LABEL_STYLE} htmlFor="pl-year">{t('pl.form.year')}</label>
-        <select id="pl-year" data-pl="year" style={SELECT_STYLE} value={year} onChange={(e) => setYear(e.target.value)}>
-          <option value="">—</option>
-          {YEARS.map((y) => (
-            <option key={y} value={y}>{y}</option>
-          ))}
-        </select>
+  const DATE_INPUT_STYLE: React.CSSProperties = {
+    ...SELECT_STYLE,
+    padding: '0 4px',
+    textAlign: 'center',
+    fontSize: 14,
+    fontVariantNumeric: 'tabular-nums',
+  }
+
+  /** 년·월·일 직접 입력 — Android WebView에서 화면을 덮는 네이티브 <select> 대신 숫자 키패드 입력. */
+  const renderBirthSelects = () => {
+    const yearId = 'pl-year'
+    const monthId = 'pl-month'
+    const dayId = 'pl-day'
+    return (
+      <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr 1fr', gap: 6 }}>
+        <div>
+          <label style={LABEL_STYLE} htmlFor={yearId}>{t('pl.form.year')}</label>
+          <input
+            id={yearId}
+            data-pl="year"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            autoComplete="off"
+            enterKeyHint="next"
+            dir="ltr"
+            placeholder="YYYY"
+            maxLength={4}
+            className="placeholder:text-[#7f78a8]"
+            style={DATE_INPUT_STYLE}
+            value={year}
+            onChange={(e) => {
+              const v = digitsOnly(e.target.value, 4)
+              setYear(v)
+              if (v.length === 4) focusById(monthId)
+            }}
+          />
+        </div>
+        <div>
+          <label style={LABEL_STYLE} htmlFor={monthId}>{t('pl.form.month')}</label>
+          <input
+            id={monthId}
+            data-pl="month"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            autoComplete="off"
+            enterKeyHint="next"
+            dir="ltr"
+            placeholder="MM"
+            maxLength={2}
+            className="placeholder:text-[#7f78a8]"
+            style={DATE_INPUT_STYLE}
+            value={month}
+            onChange={(e) => {
+              const v = digitsOnly(e.target.value, 2)
+              setMonth(v)
+              const n = Number(v)
+              if (v.length === 2 && n >= 1 && n <= 12) focusById(dayId)
+            }}
+            onBlur={() => {
+              const n = Number(month)
+              if (month && Number.isInteger(n) && n >= 1 && n <= 12) setMonth(String(n).padStart(2, '0'))
+            }}
+          />
+        </div>
+        <div>
+          <label style={LABEL_STYLE} htmlFor={dayId}>{t('pl.form.day')}</label>
+          <input
+            id={dayId}
+            data-pl="day"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            autoComplete="off"
+            enterKeyHint="done"
+            dir="ltr"
+            placeholder="DD"
+            maxLength={2}
+            className="placeholder:text-[#7f78a8]"
+            style={DATE_INPUT_STYLE}
+            value={day}
+            onChange={(e) => setDay(digitsOnly(e.target.value, 2))}
+            onBlur={() => {
+              const n = Number(day)
+              if (day && Number.isInteger(n) && n >= 1 && n <= 31) setDay(String(n).padStart(2, '0'))
+            }}
+          />
+        </div>
       </div>
-      <div>
-        <label style={LABEL_STYLE} htmlFor="pl-month">{t('pl.form.month')}</label>
-        <select id="pl-month" data-pl="month" style={SELECT_STYLE} value={month} onChange={(e) => setMonth(e.target.value)}>
-          <option value="">—</option>
-          {MONTHS.map((m) => (
-            <option key={m} value={m}>{m}</option>
-          ))}
-        </select>
-      </div>
-      <div>
-        <label style={LABEL_STYLE} htmlFor="pl-day">{t('pl.form.day')}</label>
-        <select id="pl-day" data-pl="day" style={SELECT_STYLE} value={day} onChange={(e) => setDay(e.target.value)}>
-          <option value="">—</option>
-          {DAYS.map((d) => (
-            <option key={d} value={d}>{d}</option>
-          ))}
-        </select>
-      </div>
-    </div>
-  )
+    )
+  }
 
   // ══ 친구 프리뷰 카드 (?pl= 으로 들어온 친구에게) ═══════════════════════════
 
@@ -1146,7 +1429,7 @@ export function PastLifeSection({
           data-pl="share-modal"
           role="dialog"
           aria-modal="true"
-          onClick={() => setShareOpen(false)}
+          onClick={closeShareModal}
           style={{
             position: 'fixed', inset: 0, zIndex: 90, background: 'rgba(2,4,18,0.82)',
             backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16,
@@ -1179,19 +1462,82 @@ export function PastLifeSection({
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={shareDataUrl}
+                  src={isPiApp && shareRemote ? shareRemote.viewUrl : shareDataUrl}
                   alt={t(`pl.type.${result.type.id}.title`)}
                   data-pl="share-image"
-                  style={{ display: 'block', width: '100%', height: 'auto', borderRadius: 14, border: '1px solid rgba(212,175,55,0.4)' }}
+                  style={{
+                    display: 'block', margin: '0 auto', width: 'auto', height: 'auto',
+                    maxWidth: '100%', maxHeight: '46dvh', objectFit: 'contain', borderRadius: 14,
+                    border: '1px solid rgba(212,175,55,0.4)', WebkitTouchCallout: 'default', userSelect: 'auto',
+                  }}
                 />
-                <p style={{ marginTop: 8, textAlign: 'center', fontSize: 10.5, color: '#cbbfe9' }}>
-                  ☽ {t('pl.share.hint')}
-                </p>
+                {isPiApp ? (
+                  <>
+                    {/* Android WebView(예: Pi Browser)는 data: 이미지 길게 누르기를 막으므로
+                        거짓 안내('길게 눌러 저장') 대신 실제 저장 경로를 보여 준다. */}
+                    <p
+                      data-pl="share-hint"
+                      dir="auto"
+                      style={{ marginTop: 8, textAlign: 'center', fontSize: 10.5, lineHeight: 1.45, color: '#cbbfe9' }}
+                    >
+                      ☽ {t('pl.share.webviewHint')}
+                    </p>
+                    {shareUploading && !shareRemote && (
+                      <p
+                        data-pl="share-preparing"
+                        role="status"
+                        aria-live="polite"
+                        dir="auto"
+                        style={{ marginTop: 6, textAlign: 'center', fontSize: 10.5, lineHeight: 1.4, color: '#f7e7a8' }}
+                      >
+                        {t('pl.share.preparingUrl')}
+                      </p>
+                    )}
+                  </>
+                ) : isMobileUa ? (
+                  <p
+                    data-pl="share-hint"
+                    role={shareNotice === t('pl.share.hint') ? 'status' : undefined}
+                    aria-live={shareNotice === t('pl.share.hint') ? 'polite' : undefined}
+                    dir="auto"
+                    style={
+                      shareNotice === t('pl.share.hint')
+                        ? {
+                            marginTop: 8, width: '100%', borderRadius: 12, padding: '9px 11px',
+                            background: 'linear-gradient(135deg, #fff6cf 0%, #ffe184 32%, #f0c23c 68%, #c99a24 100%)',
+                            border: '1px solid rgba(255,246,208,0.9)', color: '#2a1a03',
+                            fontSize: 11.5, fontWeight: 800, lineHeight: 1.4, textAlign: 'center',
+                            boxShadow: '0 8px 22px rgba(251,191,36,0.34), inset 0 1px 0 rgba(255,255,255,0.7)',
+                          }
+                        : { marginTop: 8, textAlign: 'center', fontSize: 10.5, lineHeight: 1.45, color: '#cbbfe9' }
+                    }
+                  >
+                    ☽ {t('pl.share.hint')}
+                  </p>
+                ) : null}
+                {shareNotice && shareNotice !== t('pl.share.hint') && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    data-pl="share-toast"
+                    dir="auto"
+                    style={{
+                      marginTop: 8, width: '100%', boxSizing: 'border-box', borderRadius: 12, padding: '9px 11px',
+                      background: 'linear-gradient(135deg, #fff6cf 0%, #ffe184 32%, #f0c23c 68%, #c99a24 100%)',
+                      border: '1px solid rgba(255,246,208,0.9)', color: '#2a1a03',
+                      fontSize: 11.5, fontWeight: 800, lineHeight: 1.4, textAlign: 'center',
+                      boxShadow: '0 8px 22px rgba(251,191,36,0.34), inset 0 1px 0 rgba(255,255,255,0.7)',
+                      overflowWrap: 'anywhere',
+                    }}
+                  >
+                    {shareNotice}
+                  </div>
+                )}
                 <div style={{ marginTop: 10, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                   <button
                     type="button"
                     data-pl="share-download"
-                    onClick={handleDownloadCard}
+                    onClick={() => void handleDownloadCard()}
                     style={{
                       height: 42, borderRadius: 13, cursor: 'pointer', fontWeight: 900, fontSize: 12.5,
                       border: '1px solid rgba(255,255,255,0.5)',
@@ -1203,7 +1549,7 @@ export function PastLifeSection({
                   <button
                     type="button"
                     data-pl="share-native"
-                    onClick={handleNativeShareCard}
+                    onClick={() => void handleNativeShareCard()}
                     style={{
                       height: 42, borderRadius: 13, cursor: 'pointer', fontWeight: 800, fontSize: 12.5,
                       border: '1px solid rgba(212,175,55,0.6)', background: 'rgba(9,14,42,0.85)', color: '#ffe9a8',
@@ -1212,6 +1558,41 @@ export function PastLifeSection({
                     ↗ {t('pl.share.share')}
                   </button>
                 </div>
+                {isPiApp && (
+                  <div style={{ marginTop: 8, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    <button
+                      type="button"
+                      data-pl="share-copy-url"
+                      onClick={() => void handleCopyShareUrl()}
+                      style={{
+                        height: 40, borderRadius: 12, cursor: 'pointer', fontWeight: 800, fontSize: 12,
+                        background: 'linear-gradient(180deg, rgba(26,38,96,0.72) 0%, rgba(10,16,48,0.86) 100%)',
+                        border: '1.3px solid rgba(212,175,55,0.6)', color: '#f7e7a8',
+                      }}
+                    >
+                      ⧉ {t('pl.share.copyUrl')}
+                    </button>
+                    <a
+                      data-pl="share-open-url"
+                      href={shareRemote ? shareRemote.pageUrl : undefined}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => {
+                        if (shareRemote) return
+                        e.preventDefault()
+                        void handleOpenShareUrl()
+                      }}
+                      style={{
+                        height: 40, borderRadius: 12, boxSizing: 'border-box', display: 'flex', alignItems: 'center',
+                        justifyContent: 'center', background: 'linear-gradient(180deg, rgba(26,38,96,0.72) 0%, rgba(10,16,48,0.86) 100%)',
+                        border: '1.3px solid rgba(212,175,55,0.6)', color: '#f7e7a8', fontWeight: 800, fontSize: 12,
+                        cursor: 'pointer', textDecoration: 'none', opacity: shareRemote ? 1 : 0.72,
+                      }}
+                    >
+                      ↗ {t('pl.share.openUrl')}
+                    </a>
+                  </div>
+                )}
               </>
             )}
             <p style={{ marginTop: 8, textAlign: 'center', fontSize: 9.8, color: '#a99bd8' }}>
@@ -1220,7 +1601,7 @@ export function PastLifeSection({
             <button
               type="button"
               data-pl="share-close"
-              onClick={() => setShareOpen(false)}
+              onClick={closeShareModal}
               style={{
                 marginTop: 8, width: '100%', height: 38, borderRadius: 12, cursor: 'pointer', fontWeight: 700, fontSize: 12,
                 border: '1px solid rgba(212,175,55,0.4)', background: 'rgba(20,12,46,0.8)', color: '#e9d9a3',
