@@ -1279,7 +1279,9 @@ export function ZodiacEastWestSection({
 
   const renderBirthSelects = (opts: {
     y: string; m: string; d: string
-    setY: (v: string) => void; setM: (v: string) => void; setD: (v: string) => void
+    setY: React.Dispatch<React.SetStateAction<string>>
+    setM: React.Dispatch<React.SetStateAction<string>>
+    setD: React.Dispatch<React.SetStateAction<string>>
     idPrefix: string
   }) => {
     const yearId = `${opts.idPrefix}-year`
@@ -1308,6 +1310,12 @@ export function ZodiacEastWestSection({
               opts.setY(v)
               if (v.length === 4) focusById(monthId)
             }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                focusById(monthId)
+              }
+            }}
           />
         </div>
         <div>
@@ -1328,13 +1336,29 @@ export function ZodiacEastWestSection({
             value={opts.m}
             onChange={(e) => {
               const v = digitsOnly(e.target.value, 2)
+              // 2~9 한 자리는 두 자리 월(10~12)이 될 수 없으므로 바로 '0X'로 확정하고 일로 이동
+              if (/^[2-9]$/.test(v)) {
+                opts.setM(`0${v}`)
+                focusById(dayId)
+                return
+              }
               opts.setM(v)
               const n = Number(v)
               if (v.length === 2 && n >= 1 && n <= 12) focusById(dayId)
             }}
             onBlur={() => {
-              const n = Number(opts.m)
-              if (opts.m && Number.isInteger(n) && n >= 1 && n <= 12) opts.setM(String(n).padStart(2, '0'))
+              // 자동 포커스 이동(focusById) 직후 blur가 같은 렌더의 낡은 월('1')을 읽어
+              // '11'이 '01'로 덮이던 버그 → 함수형 업데이트로 항상 최신 대기값을 패딩한다.
+              opts.setM((prev) => {
+                const n = Number(prev)
+                return prev && Number.isInteger(n) && n >= 1 && n <= 12 ? String(n).padStart(2, '0') : prev
+              })
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                focusById(dayId)
+              }
             }}
           />
         </div>
@@ -1356,8 +1380,16 @@ export function ZodiacEastWestSection({
             value={opts.d}
             onChange={(e) => opts.setD(digitsOnly(e.target.value, 2))}
             onBlur={() => {
-              const n = Number(opts.d)
-              if (opts.d && Number.isInteger(n) && n >= 1 && n <= 31) opts.setD(String(n).padStart(2, '0'))
+              opts.setD((prev) => {
+                const n = Number(prev)
+                return prev && Number.isInteger(n) && n >= 1 && n <= 31 ? String(n).padStart(2, '0') : prev
+              })
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                e.currentTarget.blur()
+              }
             }}
           />
         </div>
