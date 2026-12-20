@@ -20,6 +20,10 @@ import { getCommunityUgcMessages } from './i18n/community-ugc-i18n'
 import { getZodiacEastWestMessages } from './i18n/zodiac-eastwest'
 import { getYearEndTeaserMessages } from './i18n/year-end-teaser'
 import { getTarotUpgradeMessages } from './i18n/tarot-deep-upgrade-i18n'
+import { getPastLifeMessages, loadPastLifeMessages } from './i18n/past-life'
+import { getTalismanMessages } from './i18n/talisman'
+import { getPalmReadingMessages } from './i18n/palm-reading'
+import { getAuspiciousCalendarMessages, loadAuspiciousCalendarMessages } from './i18n/auspicious-calendar'
 
 export { resolveTranslation } from './i18n/resolve-translation'
 
@@ -777,6 +781,10 @@ function buildLangPack(language: Language, pack: Record<string, string>): Record
     ...getDeepReadingMessages(language),
     ...getTarotPeriodMessages(language),
     ...getTarotUpgradeMessages(language),
+    ...getPastLifeMessages(language),
+    ...getTalismanMessages(language),
+    ...getPalmReadingMessages(language),
+    ...getAuspiciousCalendarMessages(language),
     // 별자리(Big 3) × 오행 — 17개국어 전체를 이 모듈이 직접 담는다.
     ...getZodiacEastWestMessages(language),
     ...getYearEndTeaserMessages(language),
@@ -807,6 +815,10 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getDeepReadingMessages('ko'),
     ...getTarotPeriodMessages('ko'),
     ...getTarotUpgradeMessages('ko'),
+    ...getPastLifeMessages('ko'),
+    ...getTalismanMessages('ko'),
+    ...getPalmReadingMessages('ko'),
+    ...getAuspiciousCalendarMessages('ko'),
     ...getZodiacEastWestMessages('ko'),
     ...getYearEndTeaserMessages('ko'),
     ...getPlaystoreMessages('ko'),
@@ -863,6 +875,14 @@ export function loadLanguagePack(language: Language): Promise<void> {
         } catch (err) {
           console.error('[i18n] fortune pool load failed', language, err)
         }
+      }
+      try {
+        await Promise.all([
+          loadPastLifeMessages(language),
+          loadAuspiciousCalendarMessages(language),
+        ])
+      } catch (err) {
+        console.error('[i18n] v4 feature language pack load failed', language, err)
       }
       translations[language] = buildLangPack(language, pack)
       loadedLanguages.add(language)

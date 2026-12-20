@@ -28,6 +28,10 @@ function shouldSkipIntro(pathname: string | null): boolean {
   if (pathname && PAYMENT_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
     return true
   }
+  // 🔮 AI 관상(/face-reading)은 마법사 인트로 없이 바로 열린다.
+  if (pathname === '/face-reading' || (pathname?.startsWith('/face-reading/') ?? false)) {
+    return true
+  }
   try {
     const params = new URLSearchParams(window.location.search)
     const skip = (params.get('skipIntro') ?? '').trim().toLowerCase()

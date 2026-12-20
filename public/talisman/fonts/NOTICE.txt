@@ -1,0 +1,13 @@
+Talisman Canvas 전용 폰트 서브셋 — 『운명과 타로』 2027 맞춤 행운 부적
+
+- talisman-serif-kr-900.woff2
+    Noto Serif KR (wght 900) 서브셋 — KS X 1001 한글 2,350자 + 60갑자 한자·年·福·倒 + 라틴/가나/문장부호
+- talisman-serif-sc-900.woff2
+    Noto Serif SC (wght 900) 서브셋 — GB2312 1급 상용 한자 + 중/일 부적 문구 + 라틴/가나/문장부호
+    저작권: Copyright 2017-2024 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+    Noto is a trademark of Google LLC. SIL Open Font License 1.1 (OFL-NotoSerifKR-SC.txt).
+- 중앙 `福` 글리프 외곽선(lib/talisman-fu-glyph.ts): Ma Shan Zheng Regular (v2.003)
+    Copyright 2018 The Ma Shan Zheng Project Authors (https://github.com/googlefonts/mashanzheng)
+    SIL Open Font License 1.1 (OFL-MaShanZheng.txt).
+
+세 폰트 모두 SIL Open Font License 1.1 로 배포되며, Canvas 합성용으로만 지연 로드됩니다.

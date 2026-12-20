@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback } from 'react'
+import { usePathname } from 'next/navigation'
 import type { Language } from '@/lib/i18n'
 import { useLanguage } from '@/lib/language-context'
 import { useUser } from '@/lib/user-context'
@@ -15,10 +16,13 @@ export function OnboardingGate({ children }: { children: React.ReactNode }) {
     completeLanguageOnboarding,
   } = useLanguage()
   const { isHydrated: userHydrated, needsNickname, saveNickname } = useUser()
+  const pathname = usePathname()
+  // 🔮 AI 관상(/face-reading)은 닉네임·언어 온보딩 없이 바로 열린다.
+  const isStandalonePreview = pathname === '/face-reading' || (pathname?.startsWith('/face-reading/') ?? false)
 
-  const showLanguageOnboarding = isLanguageReady && !hasCompletedLanguageOnboarding
+  const showLanguageOnboarding = !isStandalonePreview && isLanguageReady && !hasCompletedLanguageOnboarding
   const showNicknameOnboarding =
-    isLanguageReady && hasCompletedLanguageOnboarding && userHydrated && needsNickname
+    !isStandalonePreview && isLanguageReady && hasCompletedLanguageOnboarding && userHydrated && needsNickname
 
   const handleLanguageComplete = useCallback(
     (lang: Language) => {

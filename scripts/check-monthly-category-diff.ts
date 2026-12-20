@@ -1,5 +1,5 @@
 // 월별운세 6개 카테고리 차별화 확인 — lib/saju-interpretation.ts 의 buildMonthlySajuText 를
-// 12개국어 × 6개 카테고리로 돌려, 같은 달 안에서 문장이 서로 겹치지 않는지 본다.
+// 지원 언어 × 6개 카테고리로 돌려, 같은 달 안에서 문장이 서로 겹치지 않는지 본다.
 import { computeSajuChart } from '../lib/saju-engine'
 import { buildMonthlySajuText } from '../lib/saju-interpretation'
 import type { FortuneCategory } from '../lib/types'

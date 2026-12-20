@@ -73,7 +73,7 @@ export function AnnouncementModal({ isOpen, onClose }: AnnouncementModalProps) {
 
   return (
     <div
-      className={`fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 transition-opacity duration-300 ${
+      className={`fixed inset-0 bg-black/50 flex items-center justify-center z-[80] p-4 transition-opacity duration-300 ${
         isClosing ? 'opacity-0' : 'opacity-100'
       }`}
       onClick={handleClose}
