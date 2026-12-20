@@ -82,13 +82,13 @@ export const ko: Record<string, string> = {
   'ew.share.generating': '카드를 만드는 중…',
   'ew.share.error': '카드 이미지를 만들지 못했습니다.',
   'ew.share.copiedToast': '링크가 복사됐어요! 위 이미지를 길게 눌러 저장해 함께 보내세요',
-  'ew.share.urlCopied': '이미지 주소가 복사됐어요 · 크롬/사파리에서 열어 저장하세요',
+  'ew.share.urlCopied': '주소가 복사됐어요! 카톡·크롬에 붙여넣으면 바로 저장돼요',
   'ew.share.copyUrl': '주소 복사',
   'ew.share.openUrl': '브라우저로 열기',
   'ew.share.preparingUrl': '저장 주소를 준비하는 중…',
   'ew.share.urlError': '저장 주소를 만들지 못했어요. 잠시 후 다시 시도해 주세요.',
   'ew.share.linkCopied': '링크가 복사됐어요!',
-  'ew.share.webviewHint': '다운로드가 열리지 않으면 \'주소 복사\'로 크롬·사파리에서 열어 저장하세요.',
+  'ew.share.webviewHint': '이 앱에선 직접 저장이 막혀 있어요. \'주소 복사\' 후 카톡·크롬에서 열어 저장하세요.',
 
   // ── 친구 궁합 ──
   'ew.compare.eyebrow': '우주 궁합',
@@ -285,13 +285,13 @@ export const en: Record<string, string> = {
   'ew.share.generating': 'Preparing your card…',
   'ew.share.error': 'Could not create the card image.',
   'ew.share.copiedToast': 'Link copied! Long-press the image above to save it and send it along',
-  'ew.share.urlCopied': 'Image link copied · open it in Chrome/Safari to save',
+  'ew.share.urlCopied': 'Link copied! Paste it into KakaoTalk or Chrome to save it right away',
   'ew.share.copyUrl': 'Copy link',
   'ew.share.openUrl': 'Open in browser',
   'ew.share.preparingUrl': 'Preparing the download link…',
   'ew.share.urlError': 'Could not create the download link. Please try again in a moment.',
   'ew.share.linkCopied': 'Link copied!',
-  'ew.share.webviewHint': 'If the download does not open, tap Copy link and open it in Chrome/Safari to save.',
+  'ew.share.webviewHint': 'Saving is blocked in this app. Tap Copy link, then open it in KakaoTalk or Chrome to save.',
 
   // ── Compare with a friend ──
   'ew.compare.eyebrow': 'COSMIC COMPATIBILITY',
