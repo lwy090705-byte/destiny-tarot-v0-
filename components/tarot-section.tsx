@@ -8,6 +8,7 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Volume2, VolumeX } from "lucide-react"
 import { tarotCards } from "@/lib/tarot"
+import { getTarotCardImagePath } from "@/lib/tarot-image-map"
 import { loadTarotReading, type TarotCachedPayload, type TarotReadingPeriod } from "@/lib/fortune-tarot-bundle"
 import type { TarotDetailBlock, TarotSpreadDetail } from "@/lib/tarot-deep"
 import { userProfileToFortuneContext } from "@/lib/fortune"
@@ -19,9 +20,26 @@ import { shouldSkipFortunePointCharge } from "@/lib/premium-access"
 import { PointsInsufficientModal } from "./points-insufficient-modal"
 import type { Language } from "@/lib/i18n"
 import { useResultScroll } from "@/hooks/use-result-scroll"
+import {
+  CONCERN_MAX_LENGTH,
+  CONCERN_PRESETS,
+  DEFAULT_TOPIC_BY_TAROT_TYPE,
+  SPREAD_CARD_COUNT,
+  SPREAD_META,
+  SPREAD_ORDER,
+  SPREAD_POSITION_LABEL_KEYS,
+  concernTopicLabel,
+  getOrientationPeriodKey,
+  isReversedDraw,
+  sanitizeConcernText,
+  type TarotConcernTopic,
+  type TarotSpreadType,
+} from "@/lib/tarot-advanced"
 
 type TarotType = 'love' | 'wealth' | 'career' | 'health'
-type TarotMode = 'category' | 'mode' | 'cards'
+type TarotCardItem = (typeof tarotCards)[number]
+/** 뽑은 카드 한 장 — 카드 정보와 이번 뽑기에서의 방향(정/역)을 함께 보관한다. */
+type DrawnCard = { card: TarotCardItem; reversed: boolean }
 
 interface TarotSectionProps {
   selectedProfile?: UserProfile | null
@@ -38,6 +56,8 @@ type RevealState = {
   phase: RevealPhase
   from: { cx: number; cy: number; w: number }
   to?: { cx: number; cy: number; w: number }
+  /** 이번에 뽑은 카드가 역방향인지 */
+  reversed: boolean
 }
 
 /** 중앙에 크게 서는 카드의 기준 크기(px) — 화면 폭이 좁아도 넘치지 않게 106px */
@@ -91,6 +111,8 @@ const PERIOD_TAB_ORDER: TarotReadingPeriod[] = ['daily', 'monthly', 'yearly']
 const PERIOD_TAB_FONT: Partial<Record<Language, number>> = {
   de: 13,
   fr: 14,
+  // Filipino: 'Ngayong buwan' 이 3등분 탭 폭(360px 기준)에서 2px 넘쳐 잘리지 않게 줄인다.
+  tl: 13,
 }
 const GLASS_PANEL: CSSProperties = {
   background: 'linear-gradient(160deg, rgba(19,28,74,0.78) 0%, rgba(8,12,38,0.86) 100%)',
@@ -179,8 +201,13 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
 
   const [tarotType, setTarotType] = useState<TarotType | null>(null)
   const [tarotPeriod, setTarotPeriod] = useState<TarotReadingPeriod>('daily')
-  const [tarotMode, setTarotMode] = useState<'one' | 'three' | null>(null)
-  const [selectedCards, setSelectedCards] = useState<typeof tarotCards>([])
+  const [tarotMode, setTarotMode] = useState<TarotSpreadType | null>(null)
+  const [selectedCards, setSelectedCards] = useState<DrawnCard[]>([])
+  // 고민 한 줄 입력 — 원문은 화면 상태에만 두고 저장·캐시 키에 넣지 않는다.
+  const [concernText, setConcernText] = useState('')
+  const [concernTopic, setConcernTopic] = useState<TarotConcernTopic | null>(null)
+  // 정방향/역방향 옵션 — 기본 ON(역방향 카드가 섞여 나온다).
+  const [allowReversed, setAllowReversed] = useState(true)
   const [showResult, setShowResult] = useState(false)
   const [showPointsModal, setShowPointsModal] = useState(false)
   const [tarotPayload, setTarotPayload] = useState<TarotCachedPayload | null>(null)
@@ -236,6 +263,9 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
     setTarotPayload(null)
     setReveal(null)
     setAllOpen(false)
+    setConcernText('')
+    setConcernTopic(null)
+    setAllowReversed(true)
   }, [language])
 
   useEffect(() => {
@@ -358,7 +388,11 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
     }
   }
 
-  const requiredCount = tarotMode === 'one' ? 1 : tarotMode === 'three' ? 3 : 0
+  const requiredCount = tarotMode ? SPREAD_CARD_COUNT[tarotMode] : 0
+
+  // 이번 리딩의 고민 주제 — 프리셋/입력으로 고른 주제가 우선, 없으면 카테고리에서 기본 주제를 받는다.
+  const effectiveTopic: TarotConcernTopic =
+    concernTopic ?? (tarotType ? DEFAULT_TOPIC_BY_TAROT_TYPE[tarotType] : undefined) ?? 'today'
 
   const cards = useMemo(() => [...tarotCards].sort(() => Math.random() - 0.5), [tarotType, tarotMode])
 
@@ -371,98 +405,14 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
   }, [t])
 
   const cardSelectHint =
-    tarotMode === 'one' ? t('tarot.hintSelectOneCard') : t('tarot.hintSelectThreeOrdered')
+    tarotMode === 'one'
+      ? t('tarot.hintSelectOneCard')
+      : tarotMode === 'five'
+      ? t('tarot.hintSelectFiveOrdered')
+      : t('tarot.hintSelectThreeOrdered')
 
-  const getCardImagePath = (cardId: number): string => {
-    // 실제 존재하는 이미지 파일에 직접 매핑
-    const cardImageMap: Record<number, string> = {
-      // Major Arcana (0-21)
-      0: '/tarot/00-fool.jpg',
-      1: '/tarot/01-magician.jpg',
-      2: '/tarot/02-priestess.jpg',
-      3: '/tarot/03-empress.jpg',
-      4: '/tarot/04-emperor.jpg',
-      5: '/tarot/05-hierophant.jpg',
-      6: '/tarot/06-lovers.jpg',
-      7: '/tarot/07-chariot.jpg',
-      8: '/tarot/08-strength.jpg',
-      9: '/tarot/09-hermit.jpg',
-      10: '/tarot/10-wheel.jpg',
-      11: '/tarot/11-justice.jpg',
-      12: '/tarot/12-hanged.jpg',
-      13: '/tarot/13-death.jpg',
-      14: '/tarot/14-temperance.jpg',
-      15: '/tarot/15-devil.jpg',
-      16: '/tarot/16-tower.jpg',
-      17: '/tarot/17-star.jpg',
-      18: '/tarot/18-moon.jpg',
-      19: '/tarot/19-sun.jpg',
-      20: '/tarot/20-judgement.jpg',
-      21: '/tarot/21-world.jpg',
-      // Cups (22-35)
-      22: '/tarot/36-cups-ace.jpg',
-      23: '/tarot/23-cups-two.jpg',
-      24: '/tarot/38-cups-3.jpg',
-      25: '/tarot/39-cups-4.jpg',
-      26: '/tarot/40-cups-5.jpg',
-      27: '/tarot/27-cups-six.jpg',
-      28: '/tarot/42-cups-7.jpg',
-      29: '/tarot/43-cups-8.jpg',
-      30: '/tarot/44-cups-9.jpg',
-      31: '/tarot/31-cups-ten.jpg',
-      32: '/tarot/46-cups-page.jpg',
-      33: '/tarot/47-cups-knight.jpg',
-      34: '/tarot/48-cups-queen.jpg',
-      35: '/tarot/49-cups-king.jpg',
-      // Swords (36-49)
-      36: '/tarot/50-swords-ace.jpg',
-      37: '/tarot/51-swords-2.jpg',
-      38: '/tarot/52-swords-3.jpg',
-      39: '/tarot/53-swords-4.jpg',
-      40: '/tarot/54-swords-5.jpg',
-      41: '/tarot/55-swords-6.jpg',
-      42: '/tarot/29-swords-eight.jpg',
-      43: '/tarot/29-wands-8.jpg',
-      44: '/tarot/29-swords-eight.jpg',
-      45: '/tarot/31-cups-ten.jpg',
-      46: '/tarot/32-wands-page.jpg',
-      47: '/tarot/33-wands-knight.jpg',
-      48: '/tarot/34-wands-queen.jpg',
-      49: '/tarot/35-wands-king.jpg',
-      // Wands (50-63)
-      50: '/tarot/22-wands-ace.jpg',
-      51: '/tarot/23-wands-2.jpg',
-      52: '/tarot/24-wands-3.jpg',
-      53: '/tarot/25-wands-4.jpg',
-      54: '/tarot/26-wands-5.jpg',
-      55: '/tarot/27-wands-6.jpg',
-      56: '/tarot/28-wands-7.jpg',
-      57: '/tarot/29-wands-8.jpg',
-      58: '/tarot/30-wands-9.jpg',
-      59: '/tarot/31-wands-10.jpg',
-      60: '/tarot/32-wands-page.jpg',
-      61: '/tarot/33-wands-knight.jpg',
-      62: '/tarot/34-wands-queen.jpg',
-      63: '/tarot/35-wands-king.jpg',
-      // Pentacles (64-77) - 사용 가능한 이미지로 매핑
-      64: '/tarot/22-wands-ace.jpg',
-      65: '/tarot/23-cups-two.jpg',
-      66: '/tarot/24-pentacles-three.jpg',
-      67: '/tarot/25-swords-four.jpg',
-      68: '/tarot/26-wands-5.jpg',
-      69: '/tarot/27-cups-six.jpg',
-      70: '/tarot/28-pentacles-seven.jpg',
-      71: '/tarot/29-swords-eight.jpg',
-      72: '/tarot/30-wands-9.jpg',
-      73: '/tarot/31-cups-ten.jpg',
-      74: '/tarot/32-wands-page.jpg',
-      75: '/tarot/33-wands-knight.jpg',
-      76: '/tarot/34-wands-queen.jpg',
-      77: '/tarot/35-wands-king.jpg',
-    }
-    
-    return cardImageMap[cardId] || '/tarot/00-fool.jpg'
-  }
+  // 카드 ID → 카드 그림 경로: 78장 전수 검수된 단일 맵(lib/tarot-image-map.ts)에서 가져온다.
+  const getCardImagePath = (cardId: number): string => getTarotCardImagePath(cardId)
 
   const getCardName = (cardId: number, lang: Language): string => {
     const card = tarotCards.find(c => c.id === cardId)
@@ -496,23 +446,24 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
   }
 
   // 뽑기 방식 선택 → 카드 뽑기(카드 덱) 화면으로 이동
-  const handleModeSelect = (mode: 'one' | 'three') => {
+  const handleModeSelect = (mode: TarotSpreadType) => {
     setTarotMode(mode)
     setSelectedCards([])
     setAllOpen(false)
+    setReveal(null)
     requestCardGridScroll()
   }
 
   const getPositionLabel = (index: number): string => {
-    if (tarotMode === 'three') {
-      const labels = [t('tarot.past'), t('tarot.present'), t('tarot.future')]
-      return labels[index] || String(index + 1)
-    }
-    return t('tarot.card')
+    const keys = tarotMode ? SPREAD_POSITION_LABEL_KEYS[tarotMode] : ['tarot.card']
+    return t(keys[index] || 'tarot.card')
   }
 
+  const positionLabelsFor = (spread: TarotSpreadType): string[] =>
+    SPREAD_POSITION_LABEL_KEYS[spread].map((key) => t(key))
+
   /** 리딩을 열어 결과 화면으로 넘어간다(포인트 차감은 이 시점). */
-  const openReading = useCallback(async (cardsForReading: typeof tarotCards) => {
+  const openReading = useCallback(async (cardsForReading: DrawnCard[]) => {
     if (!tarotType || !tarotMode || cardsForReading.length < requiredCount) return
 
     if (!skipPointCharge) {
@@ -531,21 +482,20 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
     }
 
     setLoading(true)
-    const positionLabels =
-      tarotMode === 'three'
-        ? [t('tarot.past'), t('tarot.present'), t('tarot.future')]
-        : []
+    const positionLabels = tarotMode === 'one' ? [] : positionLabelsFor(tarotMode)
 
     try {
       const payload = await loadTarotReading({
         profile: profileSeed,
         tarotKind: tarotType,
-        cardIds: cardsForReading.map((c) => c.id),
+        cardIds: cardsForReading.map((c) => c.card.id),
         mode: tarotMode,
         period: tarotPeriod,
         language,
         userCode: userCode ?? null,
         positionLabels,
+        orientations: cardsForReading.map((c) => c.reversed),
+        topic: effectiveTopic,
       })
 
       setTarotPayload(payload)
@@ -566,32 +516,33 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
     profileSeed,
     language,
     userCode,
+    effectiveTopic,
     t,
     requestResultScroll,
   ])
 
   /** 카드가 슬롯에 안착한 뒤 처리: 마지막 장이면 리딩을 열거나 황금빛 하이라이트를 켠다. */
-  const finishReveal = useCallback((card: typeof tarotCards[0]) => {
-    const next = [...selectedCards, card]
+  const finishReveal = useCallback((drawn: DrawnCard) => {
+    const next = [...selectedCards, drawn]
     setSelectedCards(next)
     setReveal(null)
     revealLockRef.current = false
 
     if (tarotMode && next.length === requiredCount) {
       setAllOpen(true)
-      // 세 장이 모두 열리면 황금빛 하이라이트를 잠깐 보여 준 뒤 종합 리딩이 열린다.
+      // 모든 카드가 열리면 황금빛 하이라이트를 잠깐 보여 준 뒤 종합 리딩이 열린다.
       const openTimer = window.setTimeout(() => {
         void openReading(next)
-      }, tarotMode === 'three' ? 950 : 280)
+      }, tarotMode === 'one' ? 280 : 950)
       timersRef.current.push(openTimer)
     }
   }, [selectedCards, tarotMode, requiredCount, openReading])
 
   /** 카드 선택 → 중앙 확대 · 3D 뒤집기 · 슬롯 안착 연출 */
-  const startReveal = (card: typeof tarotCards[0], deckEl: HTMLElement) => {
+  const startReveal = (card: TarotCardItem, deckEl: HTMLElement) => {
     if (revealLockRef.current) return
     if (!tarotMode) return
-    const already = selectedCards.find((c) => c.id === card.id)
+    const already = selectedCards.find((c) => c.card.id === card.id)
     if (already) return
     if (selectedCards.length >= requiredCount) return
 
@@ -600,6 +551,9 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
       window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
 
     const slotIndex = selectedCards.length
+    // 방향은 기간 키·카드·자리로 결정되는 고정 난수 — 같은 날 같은 카드는 같은 방향으로 나온다.
+    const reversed =
+      allowReversed && isReversedDraw(card.id, slotIndex, getOrientationPeriodKey(tarotPeriod))
     const rect = deckEl.getBoundingClientRect()
     const viewportH = typeof window !== 'undefined' ? window.innerHeight : 844
     const speed = reduceMotion ? 0.45 : 1
@@ -610,6 +564,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
       cardId: card.id,
       slotIndex,
       phase: 'from-deck',
+      reversed,
       from: {
         cx: rect.left + rect.width / 2,
         cy: rect.top + rect.height / 2,
@@ -654,10 +609,10 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
     }, 1750 * speed)
 
     // 4) 슬롯에 카드 두기
-    push(() => finishReveal(card), 2450 * speed)
+    push(() => finishReveal({ card, reversed }), 2450 * speed)
   }
 
-  const handleCardClick = (card: typeof tarotCards[0], deckEl: HTMLElement) => {
+  const handleCardClick = (card: TarotCardItem, deckEl: HTMLElement) => {
     startReveal(card, deckEl)
   }
 
@@ -682,6 +637,10 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
     const cardInterpretations = tarotPayload.cardInterpretations
     const spread: TarotSpreadDetail | undefined = tarotPayload.spread
     const isThree = tarotMode === 'three'
+    const isFive = tarotMode === 'five'
+    const isSpread = isThree || isFive
+    const readingTopic = tarotPayload.topic ?? effectiveTopic
+    const trimmedConcern = concernText.trim()
 
     return (
       <div ref={resultRef} data-tarot-result className="space-y-4 scroll-mt-4">
@@ -694,6 +653,51 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
         </Button>
 
         <div className="space-y-5 rounded-2xl p-5" style={GLASS_PANEL}>
+          {/* 고민 배너 — 결과 화면 맨 위에 사용자의 고민 문구(또는 고른 주제)를 보여 준다 */}
+          <div
+            data-tarot-concern-banner
+            data-tarot-topic={readingTopic}
+            className="rounded-xl p-3"
+            style={{
+              background: 'linear-gradient(160deg, rgba(212,175,55,0.14) 0%, rgba(2,6,24,0.35) 100%)',
+              border: '1px solid rgba(212,175,55,0.45)',
+            }}
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-bold tracking-wide" style={{ color: GOLD_TEXT }}>
+                <span aria-hidden>💭</span> {t('tarot.concern.label')}
+              </span>
+              <span
+                data-tarot-concern-topic="1"
+                className="rounded-full px-2 py-0.5 text-[10px] font-bold"
+                style={{
+                  background: 'rgba(251,191,36,0.18)',
+                  border: '1px solid rgba(251,191,36,0.6)',
+                  color: '#ffe9a8',
+                }}
+              >
+                {concernTopicLabel(readingTopic, t)}
+              </span>
+            </div>
+            {trimmedConcern ? (
+              <p
+                data-tarot-concern-text="1"
+                className="mt-1.5 break-words text-[13.5px] font-semibold leading-snug"
+                style={{ color: '#fff8dc' }}
+              >
+                “{trimmedConcern}”
+              </p>
+            ) : null}
+            {tarotPayload.topicAdvice ? (
+              <p className="mt-1.5 text-[12px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.82)' }}>
+                <span className="font-bold" style={{ color: GOLD_TEXT }}>
+                  {t('tarot.concern.answerLabel')} ·{' '}
+                </span>
+                {tarotPayload.topicAdvice}
+              </p>
+            ) : null}
+          </div>
+
           <div className="flex flex-col items-center gap-2">
             {(() => {
               const tab = PERIOD_TAB_STYLE[tarotPeriod]
@@ -719,43 +723,79 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
             </h3>
           </div>
 
-          <div className={`grid gap-3 ${isThree ? 'grid-cols-3' : 'mx-auto max-w-[140px] grid-cols-1'}`}>
-            {selectedCards.map((card, index) => (
-              <div
-                key={`${card.id}-${index}`}
-                className="rounded-xl p-2.5 text-center"
-                style={{
-                  background: 'rgba(255,255,255,0.05)',
-                  border: '1px solid rgba(212,175,55,0.28)',
-                }}
-              >
+          <div
+            className={`grid gap-3 ${
+              isThree
+                ? 'grid-cols-3'
+                : isFive
+                ? 'grid-cols-6 gap-2'
+                : 'mx-auto max-w-[140px] grid-cols-1'
+            }`}
+          >
+            {selectedCards.map((drawn, index) => {
+              const card = drawn.card
+              const reversed = drawn.reversed
+              const cellSpan = isFive
+                ? `col-span-2 ${index === 3 ? 'col-start-2' : index === 4 ? 'col-start-4' : ''}`
+                : ''
+              return (
                 <div
-                  className="relative mx-auto mb-2 overflow-hidden rounded-lg"
+                  key={`${card.id}-${index}`}
+                  data-tarot-result-card={index}
+                  data-tarot-orientation={reversed ? 'reversed' : 'upright'}
+                  className={`rounded-xl p-2.5 text-center ${cellSpan}`}
                   style={{
-                    width: isThree ? 56 : 84,
-                    height: isThree ? 84 : 126,
-                    boxShadow: '0 4px 16px rgba(2,6,24,0.6), 0 0 0 1px rgba(212,175,55,0.45)',
+                    background: 'rgba(255,255,255,0.05)',
+                    border: reversed
+                      ? '1px solid rgba(248,113,113,0.55)'
+                      : '1px solid rgba(212,175,55,0.28)',
                   }}
                 >
-                  <Image
-                    src={getCardImagePath(card.id)}
-                    alt={getCardName(card.id, language)}
-                    fill
-                    className="object-cover"
-                    sizes={isThree ? '56px' : '84px'}
-                  />
+                  <div
+                    className="relative mx-auto mb-2 overflow-hidden rounded-lg"
+                    style={{
+                      width: isFive ? 54 : isThree ? 56 : 84,
+                      height: isFive ? 81 : isThree ? 84 : 126,
+                      boxShadow: reversed
+                        ? '0 4px 16px rgba(2,6,24,0.6), 0 0 0 1.5px rgba(248,113,113,0.7)'
+                        : '0 4px 16px rgba(2,6,24,0.6), 0 0 0 1px rgba(212,175,55,0.45)',
+                    }}
+                  >
+                    <Image
+                      src={getCardImagePath(card.id)}
+                      alt={getCardName(card.id, language)}
+                      fill
+                      className="object-cover"
+                      sizes={isFive ? '54px' : isThree ? '56px' : '84px'}
+                      style={reversed ? { transform: 'rotate(180deg)' } : undefined}
+                    />
+                  </div>
+                  <p className="mb-0.5 break-words text-[10.5px] font-bold leading-tight" style={{ color: GOLD_TEXT }}>
+                    {getPositionLabel(index)}
+                  </p>
+                  <p className="break-words text-[10.5px] font-medium leading-tight" style={{ color: 'rgba(255,255,255,0.9)' }}>
+                    {getCardName(card.id, language)}
+                  </p>
+                  {reversed && (
+                    <span
+                      data-tarot-reversed-badge
+                      className="mt-1 inline-block rounded-full px-1.5 py-0.5 text-[8.5px] font-extrabold leading-none"
+                      style={{
+                        background: 'rgba(248,113,113,0.2)',
+                        border: '1px solid rgba(248,113,113,0.75)',
+                        color: '#fecaca',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      ↻ {t('tarot.reversed.badge')}
+                    </span>
+                  )}
                 </div>
-                <p className="mb-0.5 text-[11px] font-bold" style={{ color: GOLD_TEXT }}>
-                  {getPositionLabel(index)}
-                </p>
-                <p className="text-[11px] font-medium leading-tight" style={{ color: 'rgba(255,255,255,0.9)' }}>
-                  {getCardName(card.id, language)}
-                </p>
-              </div>
-            ))}
+              )
+            })}
           </div>
 
-          {isThree && spread ? (
+          {isSpread && spread ? (
             <>
               {/* 종합 리딩 — 세 장이 모두 열린 뒤 황금빛으로 강조 */}
               <div
@@ -804,14 +844,41 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                     <h5 className="mb-1 flex flex-wrap items-center gap-1.5 text-sm font-bold" style={{ color: GOLD_TEXT }}>
                       <span>{interp.position}</span>
                       <span className="text-[11px] font-medium" style={{ color: 'rgba(255,255,255,0.6)' }}>
-                        · {getCardName(selectedCards[idx]?.id ?? 0, language)}
+                        · {getCardName(interp.cardId ?? selectedCards[idx]?.card.id ?? 0, language)}
                       </span>
+                      {interp.reversed && (
+                        <span
+                          data-tarot-interp-reversed
+                          className="rounded-full px-2 py-0.5 text-[10px] font-extrabold leading-none"
+                          style={{
+                            background: 'rgba(248,113,113,0.2)',
+                            border: '1px solid rgba(248,113,113,0.75)',
+                            color: '#fecaca',
+                          }}
+                        >
+                          ↻ {t('tarot.reversed.fullBadge')}
+                        </span>
+                      )}
                     </h5>
-                    <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.88)' }}>
-                      {interp.message}
-                    </p>
+                    {/* 정방향은 카테고리 메시지 → 카드 핵심 순서. 역방향은 일반 카테고리 문단이
+                        그림자 의미와 어긋날 수 있으므로 역방향 핵심 문장을 바로 보여 준다. */}
+                    {!interp.reversed && (
+                      <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.88)' }}>
+                        {interp.message}
+                      </p>
+                    )}
                     {interp.detail?.core && (
-                      <p className="mt-2 border-t pt-2 text-[12.5px] leading-relaxed" style={{ borderColor: 'rgba(212,175,55,0.22)', color: 'rgba(255,255,255,0.78)' }}>
+                      <p
+                        className={
+                          interp.reversed
+                            ? 'text-sm leading-relaxed'
+                            : 'mt-2 border-t pt-2 text-[12.5px] leading-relaxed'
+                        }
+                        style={{
+                          borderColor: 'rgba(212,175,55,0.22)',
+                          color: interp.reversed ? 'rgba(254,226,226,0.92)' : 'rgba(255,255,255,0.78)',
+                        }}
+                      >
                         {interp.detail.core}
                       </p>
                     )}
@@ -838,22 +905,25 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
             </>
           ) : (
             <>
-              {/* 한 장 뽑기: 카드의 메시지 + 심층 리딩 */}
-              <div
-                className="rounded-xl p-4"
-                style={{
-                  background: 'rgba(255,255,255,0.05)',
-                  borderLeft: '3px solid rgba(212,175,55,0.7)',
-                }}
-              >
-                <h4 className="mb-1 flex items-center gap-1.5 text-sm font-bold" style={{ color: GOLD_TEXT }}>
-                  <span aria-hidden>🔮</span>
-                  {t('tarot.deep.whisper')}
-                </h4>
-                <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.88)' }}>
-                  {reading.message}
-                </p>
-              </div>
+              {/* 한 장 뽑기: 카드의 메시지 + 심층 리딩.
+                  역방향 카드는 일반 카테고리 문단이 그림자 의미와 어긋날 수 있어 심층 리딩만 보여 준다. */}
+              {!selectedCards[0]?.reversed && (
+                <div
+                  className="rounded-xl p-4"
+                  style={{
+                    background: 'rgba(255,255,255,0.05)',
+                    borderLeft: '3px solid rgba(212,175,55,0.7)',
+                  }}
+                >
+                  <h4 className="mb-1 flex items-center gap-1.5 text-sm font-bold" style={{ color: GOLD_TEXT }}>
+                    <span aria-hidden>🔮</span>
+                    {t('tarot.deep.whisper')}
+                  </h4>
+                  <p className="text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.88)' }}>
+                    {reading.message}
+                  </p>
+                </div>
+              )}
               <DeepDetailBlock detail={tarotPayload.overall} period={tarotPeriod} />
             </>
           )}
@@ -1028,9 +1098,101 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
         })}
       </div>
 
-      {/* 기간(오늘·이번 달·올해) + 한 장/세 장 선택 (카테고리 선택 후에만 표시) */}
+      {/* 고민 입력 + 기간 + 스프레드 선택 (카테고리 선택 후에만 표시) */}
       {tarotType && !tarotMode && (
         <div ref={tarotModeRef} className="scroll-mt-4 rounded-2xl p-3 pt-3" style={GLASS_PANEL}>
+          {/* 고민 한 줄 입력 + 주제 프리셋 칩 4개 */}
+          <div
+            data-tarot-concern
+            className="mb-3 rounded-xl p-3"
+            style={{
+              background: 'rgba(2,6,24,0.35)',
+              border: '1px solid rgba(212,175,55,0.35)',
+            }}
+          >
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label
+                htmlFor="tarot-concern-input"
+                className="text-[12px] font-bold tracking-wide"
+                style={{ color: GOLD_TEXT }}
+              >
+                <span aria-hidden>💭</span> {t('tarot.concern.title')}
+              </label>
+              <span className="flex items-center gap-2">
+                <span className="text-[10px]" style={{ color: 'rgba(255,255,255,0.5)' }}>
+                  {concernText.length}/{CONCERN_MAX_LENGTH}
+                </span>
+                {concernText ? (
+                  <button
+                    type="button"
+                    data-tarot-concern-clear
+                    onClick={() => {
+                      setConcernText('')
+                      setConcernTopic(null)
+                    }}
+                    className="rounded-full px-2 py-0.5 text-[10px] font-semibold transition-colors"
+                    style={{
+                      background: 'rgba(255,255,255,0.07)',
+                      border: '1px solid rgba(212,175,55,0.35)',
+                      color: '#e9d9a3',
+                    }}
+                  >
+                    {t('tarot.concern.clear')}
+                  </button>
+                ) : null}
+              </span>
+            </div>
+            <input
+              id="tarot-concern-input"
+              data-tarot-concern-input
+              type="text"
+              inputMode="text"
+              autoComplete="off"
+              value={concernText}
+              maxLength={CONCERN_MAX_LENGTH}
+              placeholder={t('tarot.concern.placeholder')}
+              onChange={(event) => {
+                const next = sanitizeConcernText(event.target.value)
+                setConcernText(next)
+                if (!next.trim()) setConcernTopic(null)
+              }}
+              className="w-full rounded-lg px-3 py-2 text-[13px] outline-none placeholder:text-[#b9ad8d]"
+              style={{
+                background: 'rgba(255,255,255,0.06)',
+                border: '1px solid rgba(212,175,55,0.4)',
+                color: '#fff8dc',
+              }}
+            />
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {CONCERN_PRESETS.map((preset) => {
+                const isActive = concernTopic === preset.id
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    data-tarot-concern-preset={preset.id}
+                    aria-pressed={isActive}
+                    onClick={() => {
+                      setConcernTopic(preset.id)
+                      setConcernText(t(preset.textKey))
+                    }}
+                    className="rounded-full px-2.5 py-1.5 text-center text-[11px] font-semibold leading-tight transition-all duration-150 active:scale-[0.97]"
+                    style={{
+                      background: isActive ? 'rgba(251,191,36,0.22)' : 'rgba(255,255,255,0.06)',
+                      border: isActive
+                        ? '1px solid rgba(251,191,36,0.9)'
+                        : '1px solid rgba(212,175,55,0.4)',
+                      color: isActive ? '#fff3c4' : '#e9d9a3',
+                      boxShadow: isActive ? '0 0 12px rgba(251,191,36,0.25)' : 'none',
+                    }}
+                  >
+                    {t(preset.chipKey)}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
           <div
             role="tablist"
             aria-label={t('tarot.period.selectorLabel')}
@@ -1085,23 +1247,107 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
             })}
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <button
-              data-tarot-mode="one"
-              onClick={() => handleModeSelect('one')}
-              className="rounded-2xl px-4 py-3.5 text-center text-sm font-semibold transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
-              style={modeButtonStyle}
+          {/* 스프레드(배열법) 선택 3종 — 원카드 · 쓰리카드 · 파이브카드 */}
+          <div className="mt-3">
+            <p className="mb-1.5 text-[11px] font-bold tracking-wide" style={{ color: GOLD_TEXT }}>
+              {t('tarot.spread.sectionLabel')}
+            </p>
+            <div className="grid grid-cols-1 gap-2">
+              {SPREAD_ORDER.map((spread) => {
+                const meta = SPREAD_META[spread]
+                const stars = spread === 'one' ? '✦' : spread === 'three' ? '✦✦✦' : '✦✦✦✦✦'
+                return (
+                  <button
+                    key={spread}
+                    type="button"
+                    data-tarot-mode={spread}
+                    data-tarot-spread={spread}
+                    onClick={() => handleModeSelect(spread)}
+                    className="flex w-full items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-left transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
+                    style={modeButtonStyle}
+                  >
+                    <span
+                      aria-hidden
+                      className="shrink-0 text-[10px] leading-none tracking-tight"
+                      style={{ color: '#f7d774' }}
+                    >
+                      {stars}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13.5px] font-bold leading-tight">
+                        {t(meta.nameKey)}
+                      </span>
+                      <span
+                        className="mt-0.5 block text-[10.5px] leading-snug"
+                        style={{ color: 'rgba(233,217,163,0.85)' }}
+                      >
+                        {t(meta.descKey)}
+                      </span>
+                    </span>
+                    <span
+                      aria-hidden
+                      className="shrink-0 text-[16px] leading-none"
+                      style={{ color: '#f6d365' }}
+                    >
+                      ›
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+
+            {/* 정방향/역방향 옵션 토글 — 기본 ON */}
+            <div
+              className="mt-3 flex items-center justify-between gap-3 rounded-xl px-3 py-2.5"
+              style={{
+                background: 'rgba(2,6,24,0.3)',
+                border: '1px solid rgba(212,175,55,0.3)',
+              }}
             >
-              {t('tarot.pickOne')}
-            </button>
-            <button
-              data-tarot-mode="three"
-              onClick={() => handleModeSelect('three')}
-              className="rounded-2xl px-4 py-3.5 text-center text-sm font-semibold transition-all duration-200 hover:brightness-110 active:scale-[0.98]"
-              style={modeButtonStyle}
-            >
-              {t('tarot.pickThree')}
-            </button>
+              <div className="min-w-0">
+                <p className="text-[12px] font-bold leading-tight" style={{ color: '#fff8dc' }}>
+                  <span aria-hidden>🔄</span> {t('tarot.reversed.toggle')}
+                </p>
+                <p
+                  className="mt-0.5 text-[10.5px] leading-snug"
+                  style={{ color: 'rgba(233,217,163,0.8)' }}
+                >
+                  {t('tarot.reversed.toggleDesc')}
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={allowReversed}
+                aria-label={t('tarot.reversed.toggle')}
+                data-tarot-reversed-toggle
+                onClick={() => setAllowReversed((value) => !value)}
+                className="relative shrink-0 rounded-full transition-all duration-200"
+                style={{
+                  width: 44,
+                  height: 26,
+                  background: allowReversed
+                    ? 'linear-gradient(135deg, #f7d774 0%, #d4af37 100%)'
+                    : 'rgba(255,255,255,0.14)',
+                  border: allowReversed
+                    ? '1px solid rgba(255,255,255,0.5)'
+                    : '1px solid rgba(212,175,55,0.35)',
+                  boxShadow: allowReversed ? '0 0 14px rgba(212,175,55,0.4)' : 'none',
+                }}
+              >
+                <span
+                  aria-hidden
+                  className="absolute top-1/2 block -translate-y-1/2 rounded-full transition-all duration-200"
+                  style={{
+                    width: 20,
+                    height: 20,
+                    left: allowReversed ? 21 : 3,
+                    background: allowReversed ? '#241705' : '#cfc6b0',
+                    boxShadow: '0 2px 6px rgba(0,0,0,0.4)',
+                  }}
+                />
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -1187,20 +1433,35 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
               </div>
             </div>
 
-            <div className={requiredCount === 1 ? 'flex justify-center' : 'grid grid-cols-3 gap-2'}>
+            <div
+              className={
+                requiredCount === 1
+                  ? 'flex justify-center'
+                  : requiredCount === 3
+                  ? 'grid grid-cols-3 gap-2'
+                  : 'grid grid-cols-6 gap-2'
+              }
+            >
               {Array.from({ length: requiredCount }).map((_, index) => {
-                const card = selectedCards[index]
+                const drawn = selectedCards[index]
+                const card = drawn?.card
+                const reversed = drawn?.reversed ?? false
                 const isLanding = reveal?.slotIndex === index && reveal.phase === 'settle'
+                const isFiveSlot = requiredCount === 5
                 const slotStyle: CSSProperties = {
                   background: card ? 'rgba(255,255,255,0.05)' : 'rgba(2,6,24,0.28)',
                   border: card
-                    ? '1px solid rgba(251,191,36,0.75)'
+                    ? reversed
+                      ? '1px solid rgba(248,113,113,0.75)'
+                      : '1px solid rgba(251,191,36,0.75)'
                     : isLanding
                     ? '1.5px solid rgba(251,191,36,0.9)'
                     : '1.5px dashed rgba(212,175,55,0.42)',
                   boxShadow: card
                     ? allOpen
-                      ? '0 0 22px rgba(251,191,36,0.6), inset 0 1px 0 rgba(255,255,255,0.2)'
+                      ? reversed
+                        ? '0 0 20px rgba(248,113,113,0.45), inset 0 1px 0 rgba(255,255,255,0.2)'
+                        : '0 0 22px rgba(251,191,36,0.6), inset 0 1px 0 rgba(255,255,255,0.2)'
                       : '0 0 16px rgba(212,175,55,0.28), inset 0 1px 0 rgba(255,255,255,0.12)'
                     : isLanding
                     ? '0 0 18px rgba(251,191,36,0.45)'
@@ -1216,6 +1477,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                       <div
                         ref={(el) => { slotRefs.current[index] = el }}
                         data-tarot-slot={index}
+                        data-tarot-slot-reversed={reversed ? '1' : '0'}
                         className="relative flex aspect-[2/3] w-full items-center justify-center overflow-hidden rounded-xl"
                         style={slotStyle}
                       >
@@ -1226,6 +1488,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                             fill
                             className="object-cover"
                             sizes="132px"
+                            style={reversed ? { transform: 'rotate(180deg)' } : undefined}
                           />
                         ) : (
                           <span className="text-xl" style={{ color: 'rgba(212,175,55,0.55)' }}>✦</span>
@@ -1240,6 +1503,19 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                             {getCardName(card.id, language)}
                           </p>
                         )}
+                        {reversed && (
+                          <span
+                            data-tarot-slot-badge
+                            className="mt-1 inline-block rounded-full px-1.5 py-0.5 text-[9px] font-extrabold leading-none"
+                            style={{
+                              background: 'rgba(248,113,113,0.2)',
+                              border: '1px solid rgba(248,113,113,0.75)',
+                              color: '#fecaca',
+                            }}
+                          >
+                            ↻ {t('tarot.reversed.badge')}
+                          </span>
+                        )}
                       </div>
                     </div>
                   )
@@ -1250,7 +1526,14 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                     key={index}
                     ref={(el) => { slotRefs.current[index] = el }}
                     data-tarot-slot={index}
-                    className="relative flex h-[118px] flex-col items-center justify-center rounded-xl"
+                    data-tarot-slot-reversed={reversed ? '1' : '0'}
+                    className={`relative flex flex-col items-center justify-center rounded-xl px-0.5 ${
+                      isFiveSlot
+                        ? `min-h-[124px] py-2 col-span-2 ${
+                            index === 3 ? 'col-start-2' : index === 4 ? 'col-start-4' : ''
+                          }`
+                        : 'h-[118px]'
+                    }`}
                     style={slotStyle}
                   >
                     {card ? (
@@ -1258,9 +1541,11 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                         <div
                           className="relative overflow-hidden rounded-lg"
                           style={{
-                            width: 54,
-                            height: 81,
-                            boxShadow: '0 4px 14px rgba(2,6,24,0.6), 0 0 0 1px rgba(212,175,55,0.55)',
+                            width: isFiveSlot ? 42 : 54,
+                            height: isFiveSlot ? 63 : 81,
+                            boxShadow: reversed
+                              ? '0 4px 14px rgba(2,6,24,0.6), 0 0 0 1.5px rgba(248,113,113,0.7)'
+                              : '0 4px 14px rgba(2,6,24,0.6), 0 0 0 1px rgba(212,175,55,0.55)',
                           }}
                         >
                           <Image
@@ -1268,20 +1553,46 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                             alt={getCardName(card.id, language)}
                             fill
                             className="object-cover"
-                            sizes="54px"
+                            sizes={isFiveSlot ? '42px' : '54px'}
+                            style={reversed ? { transform: 'rotate(180deg)' } : undefined}
                           />
                         </div>
-                        <p className="mt-1.5 text-[10px] font-bold" style={{ color: GOLD_TEXT }}>
+                        <p
+                          className={`mt-1 text-center font-bold leading-tight ${
+                            isFiveSlot ? 'text-[9.5px]' : 'text-[10px]'
+                          }`}
+                          style={{ color: GOLD_TEXT }}
+                        >
                           {getPositionLabel(index)}
                         </p>
-                        <p className="text-[9px] leading-tight" style={{ color: 'rgba(255,255,255,0.72)' }}>
+                        <p
+                          className="text-center text-[9px] leading-tight"
+                          style={{ color: 'rgba(255,255,255,0.72)' }}
+                        >
                           {getCardName(card.id, language)}
                         </p>
+                        {reversed && (
+                          <span
+                            data-tarot-slot-badge
+                            className="mt-1 inline-block rounded-full px-1.5 py-0.5 text-[8.5px] font-extrabold leading-none"
+                            style={{
+                              background: 'rgba(248,113,113,0.2)',
+                              border: '1px solid rgba(248,113,113,0.75)',
+                              color: '#fecaca',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            ↻ {t('tarot.reversed.badge')}
+                          </span>
+                        )}
                       </>
                     ) : (
                       <>
                         <span className="text-lg" style={{ color: 'rgba(212,175,55,0.55)' }}>✦</span>
-                        <p className="mt-1 text-[10px] font-bold" style={{ color: 'rgba(233,217,163,0.75)' }}>
+                        <p
+                          className="mt-1 px-0.5 text-center text-[10px] font-bold leading-tight"
+                          style={{ color: 'rgba(233,217,163,0.75)' }}
+                        >
                           {getPositionLabel(index)}
                         </p>
                       </>
@@ -1296,7 +1607,13 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                 className="mt-2 text-center text-[11px] font-semibold"
                 style={{ color: '#ffe9a8', textShadow: '0 0 10px rgba(251,191,36,0.65)' }}
               >
-                ✨ {tarotMode === 'three' ? t('tarot.deep.allOpen') : t('tarot.deep.spreadTitle')} ✨
+                ✨{' '}
+                {tarotMode === 'three'
+                  ? t('tarot.deep.allOpen')
+                  : tarotMode === 'five'
+                  ? t('tarot.deep.allOpenAny')
+                  : t('tarot.deep.spreadTitle')}{' '}
+                ✨
               </p>
             )}
           </div>
@@ -1329,8 +1646,9 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
             >
               <div className="flex px-4 py-5" style={{ gap: 0 }}>
                 {cards.map((card, idx) => {
-                  const isSelected = !!selectedCards.find(c => c.id === card.id)
-                  const selIdx = selectedCards.findIndex(c => c.id === card.id)
+                  const selectedEntry = selectedCards.find((c) => c.card.id === card.id)
+                  const isSelected = !!selectedEntry
+                  const selIdx = selectedCards.findIndex((c) => c.card.id === card.id)
                   const isDisabled = selectedCards.length >= requiredCount && !isSelected
 
                   return (
@@ -1371,6 +1689,11 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                           fill
                           className="object-cover"
                           sizes="72px"
+                          style={
+                            isSelected && selectedEntry?.reversed
+                              ? { transform: 'rotate(180deg)' }
+                              : undefined
+                          }
                         />
                       </div>
                       {isSelected && (
@@ -1428,6 +1751,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
       {portalReady && reveal && revealCard && createPortal((
         <div
           data-tarot-reveal={reveal.phase}
+          data-tarot-reveal-reversed={reveal.reversed ? '1' : '0'}
           className="fixed inset-0 z-[80] flex items-center justify-center"
           style={{ pointerEvents: 'none' }}
           aria-hidden
@@ -1523,7 +1847,9 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                   backfaceVisibility: 'hidden',
                   WebkitBackfaceVisibility: 'hidden',
                   transform: 'rotateY(180deg)',
-                  boxShadow: '0 0 0 1.5px rgba(251,191,36,0.9), 0 0 26px rgba(251,191,36,0.45)',
+                  boxShadow: reveal.reversed
+                    ? '0 0 0 1.5px rgba(248,113,113,0.9), 0 0 26px rgba(248,113,113,0.45)'
+                    : '0 0 0 1.5px rgba(251,191,36,0.9), 0 0 26px rgba(251,191,36,0.45)',
                 }}
               >
                 <Image
@@ -1533,6 +1859,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                   className="object-cover"
                   sizes="220px"
                   priority
+                  style={reveal.reversed ? { transform: 'rotate(180deg)' } : undefined}
                 />
               </div>
               </div>
@@ -1543,7 +1870,7 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
           <p
             className="lux-gold-text pointer-events-none absolute text-base font-extrabold"
             style={{
-              bottom: '22%',
+              bottom: reveal.reversed ? '24.5%' : '22%',
               opacity: isFlipped ? 1 : 0,
               transform: isFlipped ? 'translateY(0)' : 'translateY(10px)',
               transition: 'opacity 420ms ease 180ms, transform 420ms ease 180ms',
@@ -1551,6 +1878,26 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
           >
             {getCardName(reveal.cardId, language)}
           </p>
+
+          {/* 역방향 배지 — 카드가 거꾸로 열렸을 때 이름 아래에 함께 떠오른다 */}
+          {reveal.reversed && (
+            <p
+              data-tarot-reveal-badge
+              className="pointer-events-none absolute rounded-full px-2.5 py-1 text-[11.5px] font-extrabold leading-none"
+              style={{
+                bottom: '18.5%',
+                background: 'rgba(248,113,113,0.22)',
+                border: '1px solid rgba(248,113,113,0.8)',
+                color: '#fecaca',
+                opacity: isFlipped ? 1 : 0,
+                transform: isFlipped ? 'translateY(0)' : 'translateY(10px)',
+                transition: 'opacity 420ms ease 260ms, transform 420ms ease 260ms',
+                textShadow: '0 1px 4px rgba(0,0,0,0.6)',
+              }}
+            >
+              ↻ {t('tarot.reversed.fullBadge')}
+            </p>
+          )}
         </div>
       ), document.body)}
 
