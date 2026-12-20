@@ -148,7 +148,7 @@ interface GoldSelectOption {
 }
 
 /**
- * 다크 골드 커스텀 선택기 — Android WebView(Pi Browser)에서 화면을 꽉 채우는
+ * 다크 골드 커스텀 선택기 — Android WebView에서 화면을 꽉 채우는
  * 네이티브 `<select>` 대신, 앱과 같은 다크 글래스 모달 목록으로 열고 닫는다.
  */
 function GoldSelect({
@@ -319,7 +319,7 @@ function GoldSelect({
   )
 }
 
-/** 클립보드 복사 — Pi Browser 등 WebView에서도 clipboard API 실패 시 textarea+execCommand로 폴백. */
+/** 클립보드 복사 — 모바일 WebView에서도 clipboard API 실패 시 textarea+execCommand로 폴백. */
 async function copyTextToClipboard(text: string): Promise<boolean> {
   if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
     try {
@@ -1053,10 +1053,10 @@ export function ZodiacEastWestSection({
     } catch (error) {
       console.error('[zodiac-eastwest] download failed', error)
     }
-    // Pi Browser 등 WebView에서는 <a download>가 반응 없이 끝날 수 있어
+    // 모바일 WebView에서는 <a download>가 반응 없이 끝날 수 있어
     // 누른 직후 '길게 눌러 저장' 안내를 강조 토스트로 띄운다.
     const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
-    if (/Android|iPhone|iPad|iPod|Mobile|wv|PiBrowser/i.test(ua)) {
+    if (/Android|iPhone|iPad|iPod|Mobile|wv/i.test(ua)) {
       showShareNotice(t('ew.share.hint'))
     }
   }, [shareDataUrl, chart, t, showShareNotice])
