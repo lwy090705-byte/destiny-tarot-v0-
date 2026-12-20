@@ -47,7 +47,7 @@ export const ja: Record<string, string> = {
   'ew.gloss.big3': 'BIG 3 = 西洋チャートの三つの核となる星座（太陽・月・アセンダント）',
   'ew.gloss.trine': 'トライン = 二つの星座が120°でつくる調和の角度',
   'ew.gloss.balance': '情熱・直感・財運・宿命 — 二つのチャートを合わせて読んだ四つの指標',
-  'ew.gloss.pair': '火の獅子座 = 西洋の太陽星座（火のエレメント）· 金の龍（金·辰）= 東洋の年柱（金の気、辰年）',
+  'ew.gloss.pair': '{westSign} = 西洋の太陽星座（{westElem}のエレメント）· {eastLabel}（{eastHanja}）= 東洋の年柱（{eastElem}の気 · {animal}年）',
   'ew.gloss.westRel': 'トライン・セクスタイル = 星座どうしの調和角 · テンション = 互いを刺激し合う角度',
   'ew.synergyEyebrow': 'クロスマッチ・シナジー',
   'ew.rare': '希少度 {p}% マッチ',
@@ -74,6 +74,7 @@ export const ja: Record<string, string> = {
   'ew.share.close': '閉じる',
   'ew.share.generating': 'カードを作成中…',
   'ew.share.error': 'カード画像を作成できませんでした。',
+  'ew.share.copiedToast': 'リンクをコピーしました！上の画像を長押しして保存し、一緒に送ってください',
 
   'ew.compare.eyebrow': '宇宙の相性',
   'ew.compare.title': 'あなたの宇宙の縁',
@@ -233,7 +234,7 @@ export const zh: Record<string, string> = {
   'ew.gloss.big3': 'BIG 3 = 西方星盘三大核心星座（太阳·月亮·上升）',
   'ew.gloss.trine': '三分相（Trine）= 两个星座相隔120°的和谐角度',
   'ew.gloss.balance': '热情·直觉·财富·命运 —— 融合两张命盘的四项指标',
-  'ew.gloss.pair': '火狮子 = 西方太阳星座（火象）· 金龙（金·辰）= 东方年柱（金气、龙年）',
+  'ew.gloss.pair': '{westSign} = 西方太阳星座（{westElem}象）· {eastLabel}（{eastHanja}）= 东方年柱（{eastElem}之气 · {animal}年）',
   'ew.gloss.westRel': '三分相·六分相 = 星座之间的和谐角度 · 紧张 = 彼此激发活力的角度',
   'ew.synergyEyebrow': '交叉匹配协同',
   'ew.rare': '稀有度 {p}% 匹配',
@@ -260,6 +261,7 @@ export const zh: Record<string, string> = {
   'ew.share.close': '关闭',
   'ew.share.generating': '正在生成卡片…',
   'ew.share.error': '无法生成卡片图片。',
+  'ew.share.copiedToast': '链接已复制！请长按上方图片保存，一起发送吧',
 
   'ew.compare.eyebrow': '宇宙合盘',
   'ew.compare.title': '你的宇宙缘分',

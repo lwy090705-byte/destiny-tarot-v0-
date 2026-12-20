@@ -67,9 +67,8 @@ const ANALYSIS_COST = 10
 const FONT_DISPLAY = "var(--font-playfair, 'Playfair Display'), 'Playfair Display', var(--font-sans), 'Noto Sans KR', 'Noto Serif KR', 'Noto Serif CJK KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', serif"
 /** 본문·라벨용 글꼴 — 앱 본문 글꼴 + 한글 폴백 */
 const FONT_SANS = "var(--font-sans), 'Noto Sans KR', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif"
-const YEARS = Array.from({ length: 101 }, (_, i) => 2026 - i)
-const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1)
-const DAYS = Array.from({ length: 31 }, (_, i) => i + 1)
+const MIN_BIRTH_YEAR = 1926
+const MAX_BIRTH_YEAR = 2026
 
 const GOLD_TEXT_STYLE: React.CSSProperties = {
   background: 'linear-gradient(180deg, #fff8dc 0%, #f7e7a8 30%, #e8c86a 55%, #d4af37 72%, #b8902f 100%)',
@@ -127,6 +126,228 @@ function parseHourSelect(value: string): number | undefined {
   if (value === 'unknown' || value === '') return undefined
   const n = Number(value)
   return Number.isFinite(n) ? n : undefined
+}
+
+/** 입력값에서 숫자만 남기고 최대 길이로 자른다(년·월·일 직접 입력용). */
+function digitsOnly(raw: string, max: number): string {
+  return raw.replace(/[^0-9]/g, '').slice(0, max)
+}
+
+function focusById(id: string): void {
+  if (typeof document === 'undefined') return
+  document.getElementById(id)?.focus()
+}
+
+function isValidInputBirthDate(year: number, month: number, day: number): boolean {
+  return year >= MIN_BIRTH_YEAR && year <= MAX_BIRTH_YEAR && isValidBirthDate(year, month, day)
+}
+
+interface GoldSelectOption {
+  value: string
+  label: string
+}
+
+/**
+ * 다크 골드 커스텀 선택기 — Android WebView(Pi Browser)에서 화면을 꽉 채우는
+ * 네이티브 `<select>` 대신, 앱과 같은 다크 글래스 모달 목록으로 열고 닫는다.
+ */
+function GoldSelect({
+  id,
+  value,
+  options,
+  onChange,
+  ariaLabel,
+  menuTitle,
+  closeLabel,
+  dataAttr,
+  dir = 'ltr',
+}: {
+  id: string
+  value: string
+  options: GoldSelectOption[]
+  onChange: (v: string) => void
+  ariaLabel: string
+  menuTitle: string
+  closeLabel: string
+  dataAttr: string
+  dir?: 'ltr' | 'rtl'
+}) {
+  const [open, setOpen] = useState(false)
+  const current = options.find((o) => o.value === value) ?? options[0]
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <>
+      <button
+        id={id}
+        type="button"
+        data-ew={dataAttr}
+        aria-label={ariaLabel}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+        style={{
+          ...SELECT_STYLE,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 6,
+          padding: '0 10px',
+          cursor: 'pointer',
+          textAlign: dir === 'rtl' ? 'right' : 'left',
+        }}
+      >
+        <span
+          style={{
+            minWidth: 0,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+            fontWeight: value === 'unknown' || value === '' ? 600 : 700,
+            color: value === 'unknown' || value === '' ? '#cfc5e8' : '#fff7dc',
+          }}
+        >
+          {current?.label ?? ''}
+        </span>
+        <span aria-hidden style={{ flexShrink: 0, color: '#f7d774', fontSize: 10 }}>▼</span>
+      </button>
+      {open && typeof document !== 'undefined' && createPortal(
+        <div
+          role="presentation"
+          dir={dir}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setOpen(false)
+          }}
+          style={{
+            position: 'fixed', inset: 0, zIndex: 130,
+            background: 'rgba(2,5,20,0.74)', backdropFilter: 'blur(4px)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '18px 16px',
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={menuTitle}
+            data-ew-dialog={dataAttr}
+            style={{
+              width: '100%', maxWidth: 360, maxHeight: 'min(62dvh, 480px)',
+              display: 'flex', flexDirection: 'column', overflow: 'hidden',
+              borderRadius: 20,
+              background: 'linear-gradient(180deg, rgba(20,26,72,0.98) 0%, rgba(8,12,38,0.99) 100%)',
+              border: '1.5px solid rgba(212,175,55,0.72)',
+              boxShadow: '0 22px 60px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.12)',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8,
+                padding: '12px 14px', borderBottom: '1px solid rgba(212,175,55,0.25)',
+              }}
+            >
+              <span dir="auto" style={{ fontSize: 12.5, fontWeight: 800, color: '#ffe9a8' }}>{menuTitle}</span>
+              <button
+                type="button"
+                aria-label={closeLabel}
+                onClick={() => setOpen(false)}
+                style={{
+                  width: 28, height: 28, borderRadius: '50%', flexShrink: 0,
+                  background: 'rgba(10,14,44,0.82)', border: '1px solid rgba(212,175,55,0.55)',
+                  color: '#f7e7a8', fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                }}
+              >
+                ✕
+              </button>
+            </div>
+            <div
+              role="listbox"
+              aria-label={menuTitle}
+              style={{
+                overflowY: 'auto', WebkitOverflowScrolling: 'touch',
+                padding: 6, display: 'flex', flexDirection: 'column', gap: 4,
+              }}
+            >
+              {options.map((o) => {
+                const selected = o.value === value
+                return (
+                  <button
+                    key={o.value || 'none'}
+                    type="button"
+                    role="option"
+                    aria-selected={selected}
+                    data-ew-option={dataAttr}
+                    data-value={o.value}
+                    onClick={() => {
+                      onChange(o.value)
+                      setOpen(false)
+                    }}
+                    style={{
+                      display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8,
+                      minHeight: 40, padding: '8px 10px', borderRadius: 11,
+                      border: selected ? '1px solid rgba(255,246,208,0.85)' : '1px solid rgba(212,175,55,0.2)',
+                      background: selected
+                        ? 'linear-gradient(135deg, rgba(255,243,196,0.96) 0%, rgba(212,175,55,0.92) 100%)'
+                        : 'rgba(13,20,54,0.66)',
+                      color: selected ? '#2a1a03' : '#f2e9ff',
+                      fontSize: 12, fontWeight: selected ? 900 : 600,
+                      textAlign: dir === 'rtl' ? 'right' : 'left', cursor: 'pointer',
+                    }}
+                  >
+                    <span dir="auto" style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{o.label}</span>
+                    {selected && <span aria-hidden style={{ fontSize: 11, fontWeight: 900 }}>✓</span>}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
+    </>
+  )
+}
+
+/** 클립보드 복사 — Pi Browser 등 WebView에서도 clipboard API 실패 시 textarea+execCommand로 폴백. */
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch {
+      /* fall through to legacy copy */
+    }
+  }
+  if (typeof document === 'undefined') return false
+  try {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.setAttribute('readonly', '')
+    ta.style.position = 'fixed'
+    ta.style.left = '-9999px'
+    ta.style.top = '0'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.focus()
+    ta.select()
+    ta.setSelectionRange(0, ta.value.length)
+    const ok = document.execCommand('copy')
+    document.body.removeChild(ta)
+    return ok
+  } catch {
+    return false
+  }
 }
 
 export function ZodiacEastWestSection({
@@ -199,6 +420,33 @@ export function ZodiacEastWestSection({
   const [shareDataUrl, setShareDataUrl] = useState<string | null>(null)
   const [shareBusy, setShareBusy] = useState(false)
   const [shareError, setShareError] = useState(false)
+  /** 공유·다운로드 폴백 안내 토스트(4초 이상 표시) */
+  const [shareNotice, setShareNotice] = useState<string | null>(null)
+  const shareNoticeTimerRef = useRef<number | null>(null)
+
+  const showShareNotice = useCallback((message: string) => {
+    if (typeof window === 'undefined') return
+    if (shareNoticeTimerRef.current) window.clearTimeout(shareNoticeTimerRef.current)
+    setShareNotice(message)
+    shareNoticeTimerRef.current = window.setTimeout(() => {
+      setShareNotice(null)
+      shareNoticeTimerRef.current = null
+    }, 4200)
+  }, [])
+
+  const clearShareNotice = useCallback(() => {
+    if (typeof window !== 'undefined' && shareNoticeTimerRef.current) {
+      window.clearTimeout(shareNoticeTimerRef.current)
+      shareNoticeTimerRef.current = null
+    }
+    setShareNotice(null)
+  }, [])
+
+  useEffect(() => () => {
+    if (typeof window !== 'undefined' && shareNoticeTimerRef.current) {
+      window.clearTimeout(shareNoticeTimerRef.current)
+    }
+  }, [])
 
   // ── 친구 궁합 상태 ──
   const [friendYear, setFriendYear] = useState('')
@@ -286,6 +534,18 @@ export function ZodiacEastWestSection({
     (eastElem: EastElement, branch: number) => `${eastElemName(eastElem)} ${animalName(branch)}`,
     [animalName, eastElemName],
   )
+  /** 결과·공유 카드의 작은 풀이줄 — 실제 계산된 태양궁·연주 값으로 동적 치환한다. */
+  const pairGlossText = useCallback(
+    (c: EastWestChart) => fillVars(t('ew.gloss.pair'), {
+      westSign: westPersonLabel(c.sunSign, c.sunElement),
+      westElem: westElemName(c.sunElement),
+      eastLabel: eastPersonLabel(c.eastElement, c.eastBranch),
+      eastHanja: eastIdentityHanja(toIdentity(c)),
+      eastElem: eastElemName(c.eastElement),
+      animal: animalName(c.eastBranch),
+    }),
+    [t, westPersonLabel, westElemName, eastPersonLabel, eastElemName, animalName],
+  )
 
   // ── 조회(10P) ──
   const handleReveal = useCallback(() => {
@@ -297,7 +557,7 @@ export function ZodiacEastWestSection({
     const y = Number(year)
     const m = Number(month)
     const d = Number(day)
-    if (!isValidBirthDate(y, m, d)) {
+    if (!isValidInputBirthDate(y, m, d)) {
       setFormError(t('ew.form.needValidDate'))
       return
     }
@@ -338,7 +598,7 @@ export function ZodiacEastWestSection({
     const y = Number(friendYear)
     const m = Number(friendMonth)
     const d = Number(friendDay)
-    if (!isValidBirthDate(y, m, d)) {
+    if (!isValidInputBirthDate(y, m, d)) {
       setFriendError(t('ew.form.needValidDate'))
       return
     }
@@ -369,7 +629,7 @@ export function ZodiacEastWestSection({
     const y = Number(ownCompareYear)
     const m = Number(ownCompareMonth)
     const d = Number(ownCompareDay)
-    if (!isValidBirthDate(y, m, d)) {
+    if (!isValidInputBirthDate(y, m, d)) {
       setOwnCompareError(t('ew.form.needValidDate'))
       return
     }
@@ -404,25 +664,12 @@ export function ZodiacEastWestSection({
         return
       }
     } catch {
-      /* user cancelled → fall through to copy */
+      /* 미지원·거절·예외 → 아래 클립보드 폴백으로 진행 */
     }
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(inviteUrl)
-      } else if (typeof document !== 'undefined') {
-        const ta = document.createElement('textarea')
-        ta.value = inviteUrl
-        ta.style.position = 'fixed'
-        ta.style.opacity = '0'
-        document.body.appendChild(ta)
-        ta.select()
-        document.execCommand('copy')
-        document.body.removeChild(ta)
-      }
-      setCopiedInvite(true)
-      window.setTimeout(() => setCopiedInvite(false), 2600)
-    } catch {
-      setCopiedInvite(true)
+    await copyTextToClipboard(inviteUrl)
+    setCopiedInvite(true)
+    if (typeof window !== 'undefined') {
+      window.setTimeout(() => setCopiedInvite(false), 3200)
     }
   }, [inviteUrl])
 
@@ -708,7 +955,7 @@ export function ZodiacEastWestSection({
     ctx.font = `600 22px ${FONT}`
     ctx.fillStyle = '#b9add6'
     ctx.textAlign = 'center'
-    const pairGlossLines = wrapLines(t('ew.gloss.pair'), W - 130)
+    const pairGlossLines = wrapLines(pairGlossText(chart), W - 130)
     pairGlossLines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, cx, 1500 + i * 30))
 
     // 4대 밸런스
@@ -768,10 +1015,11 @@ export function ZodiacEastWestSection({
     ctx.fillText(winText, cx, 1871)
 
     return canvas.toDataURL('image/png')
-  }, [chart, isRtl, t, signName, westPersonLabel, eastPersonLabel])
+  }, [chart, isRtl, t, signName, westPersonLabel, eastPersonLabel, pairGlossText])
 
   const handleOpenShare = useCallback(async () => {
     if (!chart) return
+    clearShareNotice()
     setShareOpen(true)
     setShareError(false)
     setShareBusy(true)
@@ -786,7 +1034,12 @@ export function ZodiacEastWestSection({
     } finally {
       setShareBusy(false)
     }
-  }, [chart, buildShareCard])
+  }, [chart, buildShareCard, clearShareNotice])
+
+  const closeShareModal = useCallback(() => {
+    clearShareNotice()
+    setShareOpen(false)
+  }, [clearShareNotice])
 
   const handleDownloadCard = useCallback(() => {
     if (!shareDataUrl) return
@@ -800,25 +1053,49 @@ export function ZodiacEastWestSection({
     } catch (error) {
       console.error('[zodiac-eastwest] download failed', error)
     }
-  }, [shareDataUrl, chart])
+    // Pi Browser 등 WebView에서는 <a download>가 반응 없이 끝날 수 있어
+    // 누른 직후 '길게 눌러 저장' 안내를 강조 토스트로 띄운다.
+    const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
+    if (/Android|iPhone|iPad|iPod|Mobile|wv|PiBrowser/i.test(ua)) {
+      showShareNotice(t('ew.share.hint'))
+    }
+  }, [shareDataUrl, chart, t, showShareNotice])
 
   const handleNativeShareCard = useCallback(async () => {
     if (!shareDataUrl) return
-    try {
-      const blob = await (await fetch(shareDataUrl)).blob()
-      const file = new File([blob], 'destiny-tarot-east-west.png', { type: 'image/png' })
-      const nav = navigator as Navigator & { canShare?: (data: { files: File[] }) => boolean }
-      if (typeof navigator.share === 'function' && nav.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: t('ew.title') })
-      } else if (typeof navigator.share === 'function') {
-        await navigator.share({ title: t('ew.title'), text: t(`ew.combo.${chart?.combo.id ?? 0}.name`) })
-      } else {
-        handleDownloadCard()
+    const shareTitle = chart ? `${t('ew.title')} ✦ ${t(`ew.combo.${chart.combo.id}.name`)}` : t('ew.title')
+    const link = inviteUrl || (typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '')
+    const shareText = link ? `${shareTitle}\n${link}` : shareTitle
+
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      let triedFileShare = false
+      try {
+        const blob = await (await fetch(shareDataUrl)).blob()
+        const file = new File([blob], 'destiny-tarot-east-west.png', { type: 'image/png' })
+        const nav = navigator as Navigator & { canShare?: (data: { files: File[] }) => boolean }
+        if (nav.canShare?.({ files: [file] })) {
+          triedFileShare = true
+          await navigator.share({ files: [file], title: shareTitle, text: shareText })
+          return
+        }
+      } catch {
+        /* 파일 공유 미지원·거절·예외 → 클립보드 폴백 */
+        if (triedFileShare) {
+          await copyTextToClipboard(shareText)
+          showShareNotice(t('ew.share.copiedToast'))
+          return
+        }
       }
-    } catch {
-      /* cancelled */
+      try {
+        await navigator.share({ title: shareTitle, text: shareText })
+        return
+      } catch {
+        /* 문구 공유도 거절·예외 → 클립보드 폴백 */
+      }
     }
-  }, [shareDataUrl, t, chart, handleDownloadCard])
+    await copyTextToClipboard(shareText)
+    showShareNotice(t('ew.share.copiedToast'))
+  }, [shareDataUrl, t, chart, inviteUrl, showShareNotice])
 
   // ── 재사용 조각 ────────────────────────────────────────────────────────────
 
@@ -835,59 +1112,101 @@ export function ZodiacEastWestSection({
     </div>
   )
 
+  const DATE_INPUT_STYLE: React.CSSProperties = {
+    ...SELECT_STYLE,
+    padding: '0 4px',
+    textAlign: 'center',
+    fontSize: 14,
+    fontVariantNumeric: 'tabular-nums',
+  }
+
   const renderBirthSelects = (opts: {
     y: string; m: string; d: string
     setY: (v: string) => void; setM: (v: string) => void; setD: (v: string) => void
     idPrefix: string
-  }) => (
-    <div style={{ display: 'grid', gridTemplateColumns: '1.25fr 1fr 1fr', gap: 6 }}>
-      <div>
-        <label style={LABEL_STYLE} htmlFor={`${opts.idPrefix}-year`}>{t('ew.form.year')}</label>
-        <select
-          id={`${opts.idPrefix}-year`}
-          data-ew="year"
-          style={SELECT_STYLE}
-          value={opts.y}
-          onChange={(e) => opts.setY(e.target.value)}
-        >
-          <option value="">—</option>
-          {YEARS.map((y) => (
-            <option key={y} value={y}>{y}</option>
-          ))}
-        </select>
+  }) => {
+    const yearId = `${opts.idPrefix}-year`
+    const monthId = `${opts.idPrefix}-month`
+    const dayId = `${opts.idPrefix}-day`
+    return (
+      <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr 1fr', gap: 6 }}>
+        <div>
+          <label style={LABEL_STYLE} htmlFor={yearId}>{t('ew.form.year')}</label>
+          <input
+            id={yearId}
+            data-ew="year"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            autoComplete="off"
+            enterKeyHint="next"
+            dir="ltr"
+            placeholder="YYYY"
+            maxLength={4}
+            className="placeholder:text-[#7f78a8]"
+            style={DATE_INPUT_STYLE}
+            value={opts.y}
+            onChange={(e) => {
+              const v = digitsOnly(e.target.value, 4)
+              opts.setY(v)
+              if (v.length === 4) focusById(monthId)
+            }}
+          />
+        </div>
+        <div>
+          <label style={LABEL_STYLE} htmlFor={monthId}>{t('ew.form.month')}</label>
+          <input
+            id={monthId}
+            data-ew="month"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            autoComplete="off"
+            enterKeyHint="next"
+            dir="ltr"
+            placeholder="MM"
+            maxLength={2}
+            className="placeholder:text-[#7f78a8]"
+            style={DATE_INPUT_STYLE}
+            value={opts.m}
+            onChange={(e) => {
+              const v = digitsOnly(e.target.value, 2)
+              opts.setM(v)
+              const n = Number(v)
+              if (v.length === 2 && n >= 1 && n <= 12) focusById(dayId)
+            }}
+            onBlur={() => {
+              const n = Number(opts.m)
+              if (opts.m && Number.isInteger(n) && n >= 1 && n <= 12) opts.setM(String(n).padStart(2, '0'))
+            }}
+          />
+        </div>
+        <div>
+          <label style={LABEL_STYLE} htmlFor={dayId}>{t('ew.form.day')}</label>
+          <input
+            id={dayId}
+            data-ew="day"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            autoComplete="off"
+            enterKeyHint="done"
+            dir="ltr"
+            placeholder="DD"
+            maxLength={2}
+            className="placeholder:text-[#7f78a8]"
+            style={DATE_INPUT_STYLE}
+            value={opts.d}
+            onChange={(e) => opts.setD(digitsOnly(e.target.value, 2))}
+            onBlur={() => {
+              const n = Number(opts.d)
+              if (opts.d && Number.isInteger(n) && n >= 1 && n <= 31) opts.setD(String(n).padStart(2, '0'))
+            }}
+          />
+        </div>
       </div>
-      <div>
-        <label style={LABEL_STYLE} htmlFor={`${opts.idPrefix}-month`}>{t('ew.form.month')}</label>
-        <select
-          id={`${opts.idPrefix}-month`}
-          data-ew="month"
-          style={SELECT_STYLE}
-          value={opts.m}
-          onChange={(e) => opts.setM(e.target.value)}
-        >
-          <option value="">—</option>
-          {MONTHS.map((m) => (
-            <option key={m} value={m}>{m}</option>
-          ))}
-        </select>
-      </div>
-      <div>
-        <label style={LABEL_STYLE} htmlFor={`${opts.idPrefix}-day`}>{t('ew.form.day')}</label>
-        <select
-          id={`${opts.idPrefix}-day`}
-          data-ew="day"
-          style={SELECT_STYLE}
-          value={opts.d}
-          onChange={(e) => opts.setD(e.target.value)}
-        >
-          <option value="">—</option>
-          {DAYS.map((d) => (
-            <option key={d} value={d}>{d}</option>
-          ))}
-        </select>
-      </div>
-    </div>
-  )
+    )
+  }
 
   const renderHourGender = (opts: {
     hour: string; setHour: (v: string) => void
@@ -897,35 +1216,39 @@ export function ZodiacEastWestSection({
     <div style={{ display: 'grid', gridTemplateColumns: opts.setGender ? '1.2fr 1fr' : '1fr', gap: 6 }}>
       <div>
         <label style={LABEL_STYLE} htmlFor={`${opts.idPrefix}-hour`}>{t('ew.form.birthTime')}</label>
-        <select
+        <GoldSelect
           id={`${opts.idPrefix}-hour`}
-          data-ew="hour"
-          style={SELECT_STYLE}
+          dataAttr="hour"
+          dir={textDir}
           value={opts.hour}
-          onChange={(e) => opts.setHour(e.target.value)}
-        >
-          <option value="unknown">{t('ew.form.hourUnknown')}</option>
-          {hourOptions.map((o) => (
-            <option key={o.value} value={String(o.value)}>
-              {o.label} ({o.time})
-            </option>
-          ))}
-        </select>
+          onChange={opts.setHour}
+          ariaLabel={t('ew.form.birthTime')}
+          menuTitle={t('ew.form.birthTime')}
+          closeLabel={t('ew.share.close')}
+          options={[
+            { value: 'unknown', label: t('ew.form.hourUnknown') },
+            ...hourOptions.map((o) => ({ value: String(o.value), label: `${o.label} (${o.time})` })),
+          ]}
+        />
       </div>
       {opts.setGender && (
         <div>
           <label style={LABEL_STYLE} htmlFor={`${opts.idPrefix}-gender`}>{t('ew.form.gender')}</label>
-          <select
+          <GoldSelect
             id={`${opts.idPrefix}-gender`}
-            data-ew="gender"
-            style={SELECT_STYLE}
+            dataAttr="gender"
+            dir={textDir}
             value={opts.gender ?? ''}
-            onChange={(e) => opts.setGender?.(e.target.value)}
-          >
-            <option value="">{t('ew.form.genderNone')}</option>
-            <option value="male">{t('ew.form.male')}</option>
-            <option value="female">{t('ew.form.female')}</option>
-          </select>
+            onChange={(v) => opts.setGender?.(v)}
+            ariaLabel={t('ew.form.gender')}
+            menuTitle={t('ew.form.gender')}
+            closeLabel={t('ew.share.close')}
+            options={[
+              { value: '', label: t('ew.form.genderNone') },
+              { value: 'male', label: t('ew.form.male') },
+              { value: 'female', label: t('ew.form.female') },
+            ]}
+          />
         </div>
       )}
     </div>
@@ -1260,7 +1583,7 @@ export function ZodiacEastWestSection({
           {t(`ew.combo.${chart.combo.id}.name`)}
         </div>
         <p dir="auto" style={{ marginTop: 6, fontSize: 9.2, lineHeight: 1.4, color: '#a99bd8' }}>
-          {t('ew.gloss.pair')}
+          {pairGlossText(chart)}
         </p>
       </div>
 
@@ -1853,7 +2176,7 @@ export function ZodiacEastWestSection({
             overflowY: 'auto', WebkitOverflowScrolling: 'touch',
           }}
           onClick={(e) => {
-            if (e.target === e.currentTarget) setShareOpen(false)
+            if (e.target === e.currentTarget) closeShareModal()
           }}
         >
           <div
@@ -1890,9 +2213,42 @@ export function ZodiacEastWestSection({
                     userSelect: 'auto',
                   }}
                 />
-                <p dir="auto" style={{ fontSize: 10.5, lineHeight: 1.45, color: '#c4b5e8', textAlign: 'center' }}>
+                <p
+                  data-ew="share-hint"
+                  role={shareNotice === t('ew.share.hint') ? 'status' : undefined}
+                  aria-live={shareNotice === t('ew.share.hint') ? 'polite' : undefined}
+                  dir="auto"
+                  style={
+                    shareNotice === t('ew.share.hint')
+                      ? {
+                          width: '100%', borderRadius: 12, padding: '9px 11px',
+                          background: 'linear-gradient(135deg, #fff6cf 0%, #ffe184 32%, #f0c23c 68%, #c99a24 100%)',
+                          border: '1px solid rgba(255,246,208,0.9)', color: '#2a1a03',
+                          fontSize: 11.5, fontWeight: 800, lineHeight: 1.4, textAlign: 'center',
+                          boxShadow: '0 8px 22px rgba(251,191,36,0.34), inset 0 1px 0 rgba(255,255,255,0.7)',
+                        }
+                      : { fontSize: 10.5, lineHeight: 1.45, color: '#c4b5e8', textAlign: 'center' }
+                  }
+                >
                   {t('ew.share.hint')}
                 </p>
+                {shareNotice && shareNotice !== t('ew.share.hint') && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    data-ew="share-toast"
+                    dir="auto"
+                    style={{
+                      width: '100%', borderRadius: 12, padding: '9px 11px',
+                      background: 'linear-gradient(135deg, #fff6cf 0%, #ffe184 32%, #f0c23c 68%, #c99a24 100%)',
+                      border: '1px solid rgba(255,246,208,0.9)', color: '#2a1a03',
+                      fontSize: 11.5, fontWeight: 800, lineHeight: 1.4, textAlign: 'center',
+                      boxShadow: '0 8px 22px rgba(251,191,36,0.34), inset 0 1px 0 rgba(255,255,255,0.7)',
+                    }}
+                  >
+                    {shareNotice}
+                  </div>
+                )}
                 <div style={{ display: 'flex', gap: 6, width: '100%' }}>
                   <button
                     type="button"
@@ -1924,7 +2280,7 @@ export function ZodiacEastWestSection({
             <button
               type="button"
               data-ew="share-close"
-              onClick={() => setShareOpen(false)}
+              onClick={closeShareModal}
               style={{
                 width: '100%', height: 36, borderRadius: 12,
                 background: 'rgba(28,14,58,0.85)', color: '#e9d9a3',

@@ -29,9 +29,8 @@ export const hi: Record<string, string> = {
   'teaser.vote.hint': 'वोट देने के लिए विकल्प दबाएँ',
   'teaser.vote.saved': 'आपकी पसंद सेव हो गई',
   'teaser.vote.myPick': 'आपकी पसंद',
-  'teaser.vote.changeHint': 'पसंद बदलने के लिए दूसरा विकल्प दबाएँ',
-  'teaser.vote.localNote':
-    'यह इस डिवाइस पर सेव वोट के आधार पर दिखाया गया है। कुल आँकड़े सर्वर वोट जुड़ने के बाद दिखेंगे।',
+  'teaser.vote.lockedNote': 'वोट पूरा हो गया (बदलाव संभव नहीं)',
+  'teaser.vote.localNote': 'कुल परिणाम बाद में दिखाए जाएँगे',
   'teaser.vote.opt.palm': 'विकल्प-आधारित हस्तरेखा',
   'teaser.vote.opt.palmDesc': 'फ़ोटो नहीं · सिर्फ़ विकल्प',
   'teaser.vote.opt.calendar': 'शुभ दिन (मुहूर्त) कैलेंडर',
@@ -68,9 +67,8 @@ export const bn: Record<string, string> = {
   'teaser.vote.hint': 'ভোট দিতে একটি বিকল্পে চাপ দিন',
   'teaser.vote.saved': 'আপনার পছন্দ সংরক্ষিত হয়েছে',
   'teaser.vote.myPick': 'আপনার পছন্দ',
-  'teaser.vote.changeHint': 'পছন্দ বদলাতে অন্য বিকল্পে চাপ দিন',
-  'teaser.vote.localNote':
-    'এই ডিভাইসে সংরক্ষিত ভোট অনুযায়ী দেখানো হচ্ছে। সার্ভার ভোট যুক্ত হলে মোট হিসাব দেখা যাবে।',
+  'teaser.vote.lockedNote': 'ভোট সম্পন্ন হয়েছে (পরিবর্তন করা যাবে না)',
+  'teaser.vote.localNote': 'মোট ফলাফল পরে দেখানো হবে',
   'teaser.vote.opt.palm': 'পছন্দভিত্তিক হস্তরেখা',
   'teaser.vote.opt.palmDesc': 'ছবি ছাড়াই · শুধু বিকল্প',
   'teaser.vote.opt.calendar': 'শুভ দিনের (তিথি বাছাই) ক্যালেন্ডার',

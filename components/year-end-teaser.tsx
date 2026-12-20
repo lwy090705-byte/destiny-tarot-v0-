@@ -9,16 +9,16 @@
  * 머지 충돌을 최소화한다.
  *
  * - 자물쇠 티저 2장(2탄 전생 리포트 / 3탄 2027 맞춤 행운 부적) → 티저 모달
- * - 다음 업데이트 투표 3후보 → localStorage 저장 · 이 기기 기준 결과 바(%)
- *   (서버 투표 테이블이 없으므로 전체 누적 수치를 꾸며내지 않는다.
+ * - 다음 업데이트 투표 3후보 → localStorage 저장 · 1인 1회 고정(변경 불가)
+ *   (서버 투표 테이블이 없으므로 전체 누적 수치를 꾸며내지 않는다 — % 표시 없이
+ *    선택한 카드만 ✓ 내 선택으로 강조하고 "전체 집계는 추후 반영됩니다"를 안내.
  *    자세한 확장 지점은 lib/year-end-vote.ts 참고.)
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { useLanguage } from "@/lib/language-context"
 import {
-  computeYearEndVoteStats,
   daysUntilKst,
   readYearEndVote,
   saveYearEndVote,
@@ -200,14 +200,19 @@ export function YearEndTeaser() {
     [t],
   )
 
-  const stats = useMemo(() => computeYearEndVoteStats(vote), [vote])
-
   const handleVote = useCallback((choice: TeaserVoteChoice) => {
+    // 1인 1회 고정 — 이미 투표한 기기에서는 어떤 후보를 눌러도 선택이 바뀌지 않는다.
+    if (vote) return
+    const existing = readYearEndVote()
+    if (existing) {
+      setVote(existing)
+      return
+    }
     const record = saveYearEndVote(choice)
     setVote(record)
     // 서버 투표 API 확장 지점(env 미설정 시 아무 요청도 안 보냄). 포인트 지급은 없음.
     submitYearEndVoteRemote(record.choice, record.votedAt)
-  }, [])
+  }, [vote])
 
   // 모달의 "투표하고 기다리기" → 모달을 닫고 투표 영역으로 이동.
   const handleVoteCta = useCallback(() => {
@@ -415,7 +420,6 @@ export function YearEndTeaser() {
         >
           {VOTE_CONFIG.map((opt) => {
             const isPicked = vote?.choice === opt.id
-            const pct = stats.pct[opt.id]
             return (
               <button
                 key={opt.id}
@@ -423,8 +427,9 @@ export function YearEndTeaser() {
                 data-vote-choice={opt.id}
                 data-testid={`vote-option-${opt.id}`}
                 aria-pressed={isPicked}
+                disabled={Boolean(vote)}
                 onClick={() => handleVote(opt.id)}
-                className="relative min-w-0 overflow-hidden rounded-[12px] px-1.5 py-1.5 text-left transition-all active:scale-[0.97]"
+                className="relative min-w-0 overflow-hidden rounded-[12px] px-1.5 py-1.5 text-left transition-all active:scale-[0.97] disabled:cursor-default disabled:active:scale-100"
                 style={
                   isPicked
                     ? {
@@ -432,21 +437,20 @@ export function YearEndTeaser() {
                         border: '1.3px solid rgba(255,246,208,0.95)',
                         boxShadow: '0 0 14px rgba(251,191,36,0.4), inset 0 1px 0 rgba(255,255,255,0.7)',
                       }
-                    : {
-                        background: 'linear-gradient(180deg, rgba(26,32,78,0.72) 0%, rgba(10,14,44,0.86) 100%)',
-                        border: '1.2px solid rgba(212,175,55,0.42)',
-                        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.08)',
-                      }
+                    : vote
+                      ? {
+                          background: 'linear-gradient(180deg, rgba(26,32,78,0.5) 0%, rgba(10,14,44,0.62) 100%)',
+                          border: '1.2px solid rgba(212,175,55,0.26)',
+                          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.04)',
+                          opacity: 0.72,
+                        }
+                      : {
+                          background: 'linear-gradient(180deg, rgba(26,32,78,0.72) 0%, rgba(10,14,44,0.86) 100%)',
+                          border: '1.2px solid rgba(212,175,55,0.42)',
+                          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.08)',
+                        }
                 }
               >
-                {/* 결과 바 — 이 기기에 저장된 투표 기준(서버 집계 아님) */}
-                {vote && !isPicked && pct > 0 && (
-                  <span
-                    aria-hidden
-                    className="absolute inset-y-0 left-0"
-                    style={{ width: `${pct}%`, background: 'rgba(251,191,36,0.28)' }}
-                  />
-                )}
                 <span className="relative block min-w-0">
                   <span className="flex items-start gap-1">
                     <span
@@ -455,11 +459,6 @@ export function YearEndTeaser() {
                     >
                       {t(opt.nameKey)}
                     </span>
-                    {isPicked && (
-                      <span aria-hidden className="shrink-0 text-[10px] font-black leading-none" style={{ color: '#3a2400' }}>
-                        ✓
-                      </span>
-                    )}
                   </span>
                   <span
                     className="mt-0.5 block break-words text-[8.5px] leading-tight"
@@ -467,23 +466,14 @@ export function YearEndTeaser() {
                   >
                     {t(opt.descKey)}
                   </span>
-                  {vote && (
-                    <span className="mt-1 flex items-center justify-between gap-1">
-                      <span
-                        data-testid={`vote-pct-${opt.id}`}
-                        className="text-[10px] font-black leading-none"
-                        style={{ color: isPicked ? '#2a1a03' : '#ffe9a8' }}
-                      >
-                        {pct}%
-                      </span>
-                      {isPicked && (
-                        <span
-                          className="truncate rounded-full px-1 py-[1px] text-[7.5px] font-black leading-none"
-                          style={{ background: 'rgba(58,36,0,0.85)', color: '#ffe9a8' }}
-                        >
-                          {t('teaser.vote.myPick')}
-                        </span>
-                      )}
+                  {isPicked && (
+                    <span
+                      data-testid="vote-my-pick"
+                      className="mt-1.5 inline-flex max-w-full items-center gap-0.5 rounded-full px-1.5 py-[2px] text-[8px] font-black leading-none"
+                      style={{ background: 'rgba(58,36,0,0.88)', color: '#ffe9a8' }}
+                    >
+                      <span aria-hidden>✓</span>
+                      <span className="truncate">{t('teaser.vote.myPick')}</span>
                     </span>
                   )}
                 </span>
@@ -494,14 +484,18 @@ export function YearEndTeaser() {
 
         <p
           data-testid="vote-note"
-          className="mt-1.5 break-words text-[9px] leading-snug"
-          style={{ color: vote ? '#b8aadc' : '#e9d9a3' }}
+          className="mt-1.5 break-words text-[9px] font-bold leading-snug"
+          style={{ color: '#e9d9a3' }}
         >
-          {vote ? t('teaser.vote.localNote') : t('teaser.vote.hint')}
+          {vote ? t('teaser.vote.lockedNote') : t('teaser.vote.hint')}
         </p>
         {vote ? (
-          <p className="mt-0.5 break-words text-[8.5px] leading-snug" style={{ color: '#8f86b8' }}>
-            {t('teaser.vote.changeHint')}
+          <p
+            data-testid="vote-total-note"
+            className="mt-0.5 break-words text-[8.5px] leading-snug"
+            style={{ color: '#8f86b8' }}
+          >
+            {t('teaser.vote.localNote')}
           </p>
         ) : null}
       </div>
