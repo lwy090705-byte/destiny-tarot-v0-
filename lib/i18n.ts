@@ -15,8 +15,11 @@ import { getLuckyMessages } from './i18n/lucky-i18n'
 import { getNewYear2027Messages } from './i18n/new-year-2027-i18n'
 import { getDeepReadingMessages } from './i18n/deep-reading-i18n'
 import { getTarotPeriodMessages } from './i18n/tarot-period-i18n'
+import { getTarotUpgradeMessages } from './i18n/tarot-deep-upgrade-i18n'
 import { getMainnetMigrationMessages } from './i18n/mainnet-migration-i18n'
 import { getTalismanMessages } from './i18n/talisman'
+import { getZodiacEastWestMessages } from './i18n/zodiac-eastwest'
+import { getYearEndTeaserMessages } from './i18n/year-end-teaser'
 
 export { resolveTranslation } from './i18n/resolve-translation'
 
@@ -773,10 +776,14 @@ function buildLangPack(language: Language, pack: Record<string, string>): Record
     ...getNewYear2027Messages(language),
     ...getDeepReadingMessages(language),
     ...getTarotPeriodMessages(language),
+    ...getTarotUpgradeMessages(language),
     // 정식 메인넷 이동 안내 팝업 — 17개국어. 새 5개 언어(tl·tr·ar·bn·ru)의
     // 문구는 언어팩 청크에 없으므로 이 모듈이 마지막에 덮어써야 화면에 뜬다.
     ...getMainnetMigrationMessages(language),
     ...getTalismanMessages(language),
+    // 별자리(Big 3) × 오행 — 17개국어 전체를 이 모듈이 직접 담는다.
+    ...getZodiacEastWestMessages(language),
+    ...getYearEndTeaserMessages(language),
   }
 }
 
@@ -800,8 +807,11 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getNewYear2027Messages('ko'),
     ...getDeepReadingMessages('ko'),
     ...getTarotPeriodMessages('ko'),
+    ...getTarotUpgradeMessages('ko'),
     ...getMainnetMigrationMessages('ko'),
     ...getTalismanMessages('ko'),
+    ...getZodiacEastWestMessages('ko'),
+    ...getYearEndTeaserMessages('ko'),
   },
   en: {},
   ja: {},

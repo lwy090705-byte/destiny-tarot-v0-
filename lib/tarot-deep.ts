@@ -22,7 +22,7 @@ export type TarotSpreadDetail = TarotDetailBlock & {
   flow: string
 }
 
-type TarotDeepContent = {
+export type TarotDeepContent = {
   core: string[]
   advice: string[]
   caution: string[]
@@ -451,7 +451,7 @@ const idContent: TarotDeepContent = {
   flow: '‘{past}’ meninggalkan pengalamannya; ‘{present}’ berdiri di atasnya sekarang, dan arus itu terbuka menuju ‘{future}’.',
 }
 
-const contents: Record<Language, TarotDeepContent> = {
+export const TAROT_DEEP_CONTENTS: Record<Language, TarotDeepContent> = {
   ko: koContent,
   en: enContent,
   ja: jaContent,
@@ -467,13 +467,18 @@ const contents: Record<Language, TarotDeepContent> = {
   ...tarotDeepNew,
 }
 
-function pick<T>(arr: T[], index: number): T {
+/** 공용 심층 풀(정방향 core·advice·caution·keywords·synthesis·flow)을 언어별로 돌려준다. */
+export function getTarotDeepContent(language: Language): TarotDeepContent {
+  return TAROT_DEEP_CONTENTS[language] ?? TAROT_DEEP_CONTENTS.en
+}
+
+export function pick<T>(arr: T[], index: number): T {
   if (!arr.length) return undefined as unknown as T
   const i = ((Math.trunc(index) % arr.length) + arr.length) % arr.length
   return arr[i]
 }
 
-function fill(template: string, values: Record<string, string>): string {
+export function fill(template: string, values: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (match, key: string) =>
     Object.prototype.hasOwnProperty.call(values, key) ? values[key] : match
   )
@@ -486,7 +491,7 @@ export function buildCardDetail(params: {
   seed: number
   offset: number
 }): TarotDetailBlock {
-  const content = contents[params.language] ?? contents.en
+  const content = getTarotDeepContent(params.language)
   const base = params.seed + params.offset * 41
   return {
     core: fill(pick(content.core, base), { card: params.cardName }),
@@ -504,7 +509,7 @@ export function buildSpreadDetail(params: {
   /** 위치 이름은 화면에서 따로 보여 주므로 흐름 문장에는 카드 이름만 넣는다. */
   positionLabels?: [string, string, string]
 }): TarotSpreadDetail {
-  const content = contents[params.language] ?? contents.en
+  const content = getTarotDeepContent(params.language)
   const base = params.seed
   return {
     core: pick(content.synthesis, base),

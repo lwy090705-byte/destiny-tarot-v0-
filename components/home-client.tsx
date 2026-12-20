@@ -9,6 +9,8 @@ import dynamic from "next/dynamic"
 import { Header } from "@/components/header"
 import { ProfileManager } from "@/components/profile-manager"
 import { CategoryTabs } from "@/components/category-tabs"
+// 연말 3연타 업데이트 — 홈 자물쇠 티저·다음 업데이트 투표(독립 컴포넌트, 행운번호 버튼 바로 아래).
+import { YearEndTeaser } from "@/components/year-end-teaser"
 import { FortuneViewToggle, type FortuneView } from "@/components/fortune-view-toggle"
 import { NewYear2027Banner } from "@/components/new-year-2027-banner"
 
@@ -62,6 +64,11 @@ const LuckyLottoSection = dynamic(
 // 3탄 · 2027 맞춤 행운 부적 — 카테고리 6카드 아래 독립 입구로 연다.
 const TalismanSection = dynamic(
   () => import("@/components/talisman-section").then((m) => m.TalismanSection),
+  { ssr: false, loading: SectionLoading },
+)
+// ✨ 별자리(Big 3) × 동양 오행 — East × West Chart (별도 섹션, 누를 때만 받는다)
+const ZodiacEastWestSection = dynamic(
+  () => import("@/components/zodiac-eastwest-section").then((m) => m.ZodiacEastWestSection),
   { ssr: false, loading: SectionLoading },
 )
 import { BottomNav } from "@/components/bottom-nav"
@@ -128,6 +135,23 @@ export function HomeClient({ children }: HomeClientProps) {
     setIsHydrated(true)
   }, [])
 
+  // 초대 링크(?ew=sun-moon-rising-elem-branch)로 들어오면 별자리×오행 비교 화면을 연다.
+  // URL에는 Big 3·오행 코드만 있고 생년월일은 없다.
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const code = params.get('ew')
+      if (!code) return
+      // 형식 검증: 숫자-숫자-(숫자|x)-숫자-숫자
+      if (!/^\d{1,2}-\d{1,2}-(\d{1,2}|x)-\d-\d{1,2}$/.test(code)) return
+      setActiveCategory('zodiac')
+      setHasClickedCategory(true)
+    } catch {
+      /* ignore malformed URL */
+    }
+  }, [])
+
   // 언어·닉네임 온보딩·인트로 완료 후 공지사항 표시
   useEffect(() => {
     if (!introFinished) return
@@ -183,6 +207,18 @@ export function HomeClient({ children }: HomeClientProps) {
     // 카테고리를 직접 고르면 사주·운세 화면은 그 카테고리의 기본 보기로 돌린다.
     // ('2027 신년운세' 배너로 열어 둔 상태에서 '오늘의 운세' 카드를 눌러도 신년운세가 남던 문제)
     if (category === 'daily') setFortuneView('today')
+    // 초대 코드(?ew=)로 별자리 화면에 들어온 뒤 다른 카테고리를 고르면 주소의 코드를 지운다.
+    if (category !== 'zodiac' && typeof window !== 'undefined') {
+      try {
+        const url = new URL(window.location.href)
+        if (url.searchParams.has('ew')) {
+          url.searchParams.delete('ew')
+          window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`)
+        }
+      } catch {
+        /* ignore */
+      }
+    }
     setCategoryScrollCount((count) => count + 1)
     // 하단 안내글은 사용자가 카테고리를 직접 누른 뒤에만 숨긴다(AdSense 심사용 SSR 노출 유지).
     setHasClickedCategory(true)
@@ -375,6 +411,10 @@ export function HomeClient({ children }: HomeClientProps) {
           </span>
         </button>
 
+        {/* 연말 3연타 업데이트 — 2탄·3탄 자물쇠 티저 + 다음 업데이트 투표.
+            `이번 주 행운번호 3D` 바로 아래, `카테고리 선택` 그리드 위에 독립 섹션으로 둔다. */}
+        <YearEndTeaser />
+
         {/* 카테고리 선택 — 바깥 흰 박스 대신 은은한 다크 유리 */}
         <div
           className="rounded-3xl p-4 mb-2"
@@ -448,7 +488,7 @@ export function HomeClient({ children }: HomeClientProps) {
             </div>
           )}
 
-          {/* 기본정보 + 결과 영역 - 타로/MBTI는 숨김 */}
+          {/* 기본정보 + 결과 영역 - 타로/MBTI/별자리×오행은 자체 입력 폼을 쓴다. 부적은 생년월일 저장 영역을 쓴다. */}
           {(activeCategory === 'myungli' || activeCategory === 'daily' || activeCategory === 'compatibility' || activeCategory === 'talisman') && (
             <div className="mb-4">
               <ProfileManager
@@ -543,6 +583,23 @@ export function HomeClient({ children }: HomeClientProps) {
                   key={language}
                   selectedProfile={talismanProfile}
                   nickname={selectedProfile?.name || user?.nickname}
+                />
+              )}
+
+              {activeCategory === 'zodiac' && (
+                <ZodiacEastWestSection
+                  key={language}
+                  profileId={selectedProfile?.id}
+                  userCode={user?.referralCode}
+                  nickname={user?.nickname}
+                  initialYear={fortuneBirth.year}
+                  initialMonth={fortuneBirth.month}
+                  initialDay={fortuneBirth.day}
+                  initialHour={fortuneBirth.hour}
+                  initialName={selectedProfile?.name}
+                  initialGender={fortuneBirth.gender}
+                  calendarType={fortuneBirth.calendar}
+                  onCalendarTypeChange={handleCalendarTypeChange}
                 />
               )}
             </ErrorBoundary>
