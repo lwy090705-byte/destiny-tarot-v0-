@@ -1179,7 +1179,7 @@ export function PastLifeSection({
             setResult(null)
           }}
           style={{
-            borderRadius: 999, padding: '4px 10px', fontSize: 10.5, fontWeight: 700,
+            borderRadius: 999, padding: '4px 10px', fontSize: 11.5, fontWeight: 700,
             background: 'rgba(28,14,58,0.85)', color: '#e9d9a3',
             border: '1px solid rgba(212,175,55,0.42)', cursor: 'pointer',
           }}
@@ -1197,13 +1197,13 @@ export function PastLifeSection({
             border: '1px solid rgba(251,191,36,0.55)', background: 'linear-gradient(180deg, rgba(46,30,10,0.55) 0%, rgba(14,18,52,0.78) 100%)',
           }}
         >
-          <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: '0.12em', color: '#ffd98a' }}>
+          <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '0.12em', color: '#ffd98a' }}>
             ✉ {t('pl.friend.banner')}
           </div>
-          <div dir="auto" style={{ marginTop: 3, fontSize: 12, fontWeight: 800, color: '#fff3d0' }}>
+          <div dir="auto" style={{ marginTop: 3, fontSize: 13, fontWeight: 800, color: '#fff3d0' }}>
             {t('pl.friend.label')}: {t(`pl.type.${friendType.id}.title`)}
           </div>
-          <div dir="auto" style={{ marginTop: 2, fontSize: 11.5, fontWeight: 800, color: '#ffe9a8' }}>
+          <div dir="auto" style={{ marginTop: 2, fontSize: 12.5, fontWeight: 800, color: '#ffe9a8' }}>
             {friendType.id === result.type.id
               ? t('pl.friend.same')
               : fillVars(t('pl.friend.harmony'), { p: harmony ?? 0 })}
@@ -1223,7 +1223,7 @@ export function PastLifeSection({
           className="pointer-events-none absolute inset-[5px] rounded-[14px]"
           style={{ border: '1px solid rgba(247,231,168,0.22)' }}
         />
-        <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: '0.22em', color: '#f7e7a8' }}>
+        <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '0.22em', color: '#f7e7a8' }}>
           {fillVars(t('pl.arcana'), { arcana: result.type.arcana })}
         </div>
         <div style={{ display: 'flex', justifyContent: 'center', margin: '2px auto 0', maxWidth: 190 }}>
@@ -1239,7 +1239,7 @@ export function PastLifeSection({
           {result.type.hanja}
         </div>
         {language === 'ko' && (
-          <div style={{ fontSize: 10.5, fontWeight: 700, color: '#cbbfe9', letterSpacing: '0.12em' }}>
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: '#cbbfe9', letterSpacing: '0.12em' }}>
             {result.type.hanjaKo}
           </div>
         )}
@@ -1252,7 +1252,7 @@ export function PastLifeSection({
         >
           {t(`pl.type.${result.type.id}.title`)}
         </h2>
-        <div dir="auto" style={{ marginTop: 4, fontSize: 12, fontWeight: 700, color: '#ffe9a8' }}>
+        <div dir="auto" style={{ marginTop: 4, fontSize: 13, fontWeight: 700, color: '#ffe9a8' }}>
           {t(`pl.type.${result.type.id}.pastJob`)}
         </div>
         <div style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 5 }}>
@@ -1260,7 +1260,7 @@ export function PastLifeSection({
             style={{
               display: 'inline-flex', alignItems: 'center', gap: 3, minHeight: 22, padding: '2px 10px', borderRadius: 999,
               background: 'linear-gradient(135deg, #fff3c4 0%, #f7d774 45%, #d4af37 100%)',
-              color: '#33230a', fontSize: 10.5, fontWeight: 900,
+              color: '#33230a', fontSize: 11.5, fontWeight: 900,
               boxShadow: '0 0 12px rgba(251,191,36,0.34), inset 0 1px 0 rgba(255,255,255,0.6)',
             }}
           >
@@ -1270,30 +1270,30 @@ export function PastLifeSection({
             style={{
               display: 'inline-flex', alignItems: 'center', padding: '2px 10px', borderRadius: 999,
               background: 'rgba(8,12,38,0.72)', border: '1px solid rgba(212,175,55,0.55)',
-              color: '#ffe9a8', fontSize: 10.5, fontWeight: 800,
+              color: '#ffe9a8', fontSize: 11.5, fontWeight: 800,
             }}
           >
             {t(`pl.tier.${result.type.tier}`)}
           </span>
         </div>
-        <p dir="auto" style={{ marginTop: 8, fontSize: 12, lineHeight: 1.5, color: '#e6dcff', fontStyle: 'italic' }}>
+        <p dir="auto" style={{ marginTop: 8, fontSize: 13, lineHeight: 1.55, color: '#e6dcff', fontStyle: 'italic' }}>
           “{t(`pl.type.${result.type.id}.tagline`)}”
         </p>
       </div>
 
       {/* 쉬운 뜻풀이 */}
       <div style={{ ...GLASS_SOFT_STYLE, padding: '10px 12px' }}>
-        <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', color: '#f7e7a8', marginBottom: 4 }}>
+        <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', color: '#f7e7a8', marginBottom: 4 }}>
           ✦ {t('pl.section.easy')}
         </div>
-        <p dir="auto" style={{ fontSize: 11.5, lineHeight: 1.6, color: '#e2d9fb' }}>
+        <p dir="auto" style={{ fontSize: 13, lineHeight: 1.65, color: '#e2d9fb' }}>
           {t(`pl.type.${result.type.id}.easy`)}
         </p>
       </div>
 
       {/* 능력치 4종 */}
       <div style={{ ...GLASS_CARD_STYLE, padding: '10px 12px 12px' }}>
-        <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', color: '#f7e7a8', marginBottom: 6 }}>
+        <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', color: '#f7e7a8', marginBottom: 6 }}>
           ✦ {t('pl.section.stats')}
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
@@ -1302,7 +1302,7 @@ export function PastLifeSection({
             const [c1, c2] = STAT_COLORS[k]
             return (
               <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ width: 64, flexShrink: 0, fontSize: 11, fontWeight: 800, color: '#f0e2b6', textAlign: 'start' }}>
+                <span style={{ width: 64, flexShrink: 0, fontSize: 12, fontWeight: 800, color: '#f0e2b6', textAlign: 'start' }}>
                   {t(`pl.stat.${k}`)}
                 </span>
                 <span style={{ flex: 1, height: 8, borderRadius: 999, background: 'rgba(255,255,255,0.12)', overflow: 'hidden' }}>
@@ -1314,7 +1314,7 @@ export function PastLifeSection({
                     }}
                   />
                 </span>
-                <span style={{ width: 26, flexShrink: 0, textAlign: 'end', fontSize: 13, fontWeight: 800, fontFamily: FONT_DISPLAY, color: '#ffe9a8' }}>
+                <span style={{ width: 26, flexShrink: 0, textAlign: 'end', fontSize: 14, fontWeight: 800, fontFamily: FONT_DISPLAY, color: '#ffe9a8' }}>
                   {val}
                 </span>
               </div>
@@ -1325,12 +1325,12 @@ export function PastLifeSection({
 
       {/* 전생 이야기 */}
       <div style={{ ...GLASS_SOFT_STYLE, padding: '10px 12px' }}>
-        <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', color: '#f7e7a8', marginBottom: 5 }}>
+        <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', color: '#f7e7a8', marginBottom: 5 }}>
           ✦ {t('pl.section.story')}
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           {[0, 1, 2].map((i) => (
-            <p key={i} dir="auto" style={{ fontSize: 12, lineHeight: 1.6, color: '#ece6ff' }}>
+            <p key={i} dir="auto" style={{ fontSize: 13.5, lineHeight: 1.65, color: '#ece6ff' }}>
               {t(`pl.type.${result.type.id}.story.${i}`)}
             </p>
           ))}
@@ -1345,11 +1345,11 @@ export function PastLifeSection({
           border: '1.5px solid rgba(196,181,232,0.55)',
         }}
       >
-        <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '0.08em', color: '#ffd98a', marginBottom: 5 }}>
+        <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.08em', color: '#ffd98a', marginBottom: 5 }}>
           ★ {t('pl.section.advice')}
         </div>
         {[0, 1].map((i) => (
-          <p key={i} dir="auto" style={{ fontSize: 12.5, lineHeight: 1.6, color: '#f3eeff', marginTop: i ? 3 : 0 }}>
+          <p key={i} dir="auto" style={{ fontSize: 14, lineHeight: 1.65, color: '#f3eeff', marginTop: i ? 3 : 0 }}>
             {t(`pl.type.${result.type.id}.advice.${i}`)}
           </p>
         ))}
@@ -1386,11 +1386,11 @@ export function PastLifeSection({
           👥 {t('pl.invite')}
         </button>
         {copiedInvite && (
-          <p role="status" aria-live="polite" style={{ textAlign: 'center', fontSize: 11, fontWeight: 700, color: '#a5f3d0' }}>
+          <p role="status" aria-live="polite" style={{ textAlign: 'center', fontSize: 12, fontWeight: 700, color: '#a5f3d0' }}>
             ✓ {t('pl.copied')}
           </p>
         )}
-        <p dir="auto" style={{ textAlign: 'center', fontSize: 9.8, lineHeight: 1.5, color: '#a99bd8' }}>
+        <p dir="auto" style={{ textAlign: 'center', fontSize: 10.8, lineHeight: 1.55, color: '#a99bd8' }}>
           🔒 {t('pl.share.privacy')}
         </p>
       </div>
@@ -1405,7 +1405,7 @@ export function PastLifeSection({
           style={{
             width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6,
             background: 'transparent', border: 'none', cursor: 'pointer', padding: '8px 0',
-            color: '#ffe9a8', fontSize: 11.5, fontWeight: 800,
+            color: '#ffe9a8', fontSize: 12.5, fontWeight: 800,
           }}
         >
           <span>☽ {t('pl.gloss.title')}</span>
@@ -1414,7 +1414,7 @@ export function PastLifeSection({
         {glossOpen && (
           <div style={{ paddingBottom: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
             {(['whatIsThis', 'howCalculated', 'birthMonth', 'dayStem', 'dayBranch', 'hanja', 'privacy'] as const).map((k) => (
-              <p key={k} dir="auto" style={{ fontSize: 10.5, lineHeight: 1.55, color: '#d6cef2' }}>
+              <p key={k} dir="auto" style={{ fontSize: 11.5, lineHeight: 1.6, color: '#d6cef2' }}>
                 <span style={{ color: '#f7d774', fontWeight: 800 }}>✦ </span>
                 {t(`pl.gloss.${k}`)}
               </p>
