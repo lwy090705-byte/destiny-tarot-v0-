@@ -11,7 +11,7 @@
  *      - `usePointsExemption()`(운영자 면제) · 프리미엄 `shouldSkipFortunePointCharge`
  *      - 부족하면 `PointsInsufficientModal`
  *  · 결과: 천구 휠(Big 3) · Cross-Match Synergy(20조합) · 4대 밸런스 · 리딩 · 2027 Power Window
- *  · 카드 저장·공유: HTML5 Canvas 1080×1920 PNG → 다운로드 / Web Share / 길게 눌러 저장 모달
+ *  · 카드 저장·공유: HTML5 Canvas 1080×1920 PNG → 서버 https 다운로드(POST /api/share-card) / Web Share / 모바일 WebView 대응 모달
  *  · 친구 궁합: 비교 링 · Cosmic Synergy · East/West 관계 · 초대 링크(?ew=코드만)
  *  · 모든 한자/동양 용어와 서양 별자리 용어 옆에 쉬운 1줄 설명(17개국어) 병기
  */
@@ -44,6 +44,7 @@ import {
   type WesternElement,
   type EastElement,
 } from '@/lib/zodiac-eastwest'
+import { isPiBrowserEnvironment } from '@/lib/pi-browser'
 
 interface ZodiacEastWestSectionProps {
   profileId?: string
@@ -61,6 +62,15 @@ interface ZodiacEastWestSectionProps {
 }
 
 type Step = 'form' | 'result' | 'compare'
+
+/** POST /api/share-card 응답 — 서버에 임시 보관된 카드 PNG의 https 주소들 */
+type ShareCardRemote = {
+  id: string
+  /** Content-Disposition: attachment 로 내려받는 주소(?dl=1) */
+  downloadUrl: string
+  /** 브라우저에서 이미지로 바로 보는 주소(inline) */
+  viewUrl: string
+}
 
 const ANALYSIS_COST = 10
 /** 제목용 글꼴 — Playfair(라틴 세리프) + 한글 세리프 폴백(리눅스에서도 한글이 깨지지 않게) */
@@ -423,6 +433,25 @@ export function ZodiacEastWestSection({
   /** 공유·다운로드 폴백 안내 토스트(4초 이상 표시) */
   const [shareNotice, setShareNotice] = useState<string | null>(null)
   const shareNoticeTimerRef = useRef<number | null>(null)
+  /** 서버(POST /api/share-card)가 돌려준 https 저장 주소 — 다운로드·주소 복사·브라우저 열기용 */
+  const [shareRemote, setShareRemote] = useState<ShareCardRemote | null>(null)
+  const [shareUploading, setShareUploading] = useState(false)
+  /** Android WebView(Pi Browser)처럼 downloads 가 막힐 수 있는 환경인지(마운트 후 1회 판별) */
+  const [isPiApp, setIsPiApp] = useState(false)
+  const [isMobileUa, setIsMobileUa] = useState(false)
+  /** 같은 카드의 중복 업로드를 막고, 닫았다 다시 연 뒤 늦게 도착한 응답을 버리기 위한 값 */
+  const shareUploadPromiseRef = useRef<Promise<ShareCardRemote | null> | null>(null)
+  const shareRemoteSourceRef = useRef<string | null>(null)
+  const shareGenRef = useRef(0)
+
+  useEffect(() => {
+    try {
+      setIsPiApp(isPiBrowserEnvironment())
+      setIsMobileUa(/Android|iPhone|iPad|iPod|Mobile|wv/i.test(navigator.userAgent || ''))
+    } catch {
+      /* ignore */
+    }
+  }, [])
 
   const showShareNotice = useCallback((message: string) => {
     if (typeof window === 'undefined') return
@@ -1017,9 +1046,78 @@ export function ZodiacEastWestSection({
     return canvas.toDataURL('image/png')
   }, [chart, isRtl, t, signName, westPersonLabel, eastPersonLabel, pairGlossText])
 
+  /**
+   * 카드 PNG를 서버(POST /api/share-card)에 임시 보관하고 https 주소를 받는다.
+   * 같은 카드(dataUrl)에 대해서는 한 번만 업로드한다.
+   */
+  const prepareShareUrl = useCallback(async (dataUrl: string): Promise<ShareCardRemote | null> => {
+    if (shareRemoteSourceRef.current === dataUrl && shareUploadPromiseRef.current) {
+      return shareUploadPromiseRef.current
+    }
+    const gen = shareGenRef.current
+    const name = `destiny-tarot-east-west-${chart?.sunSign ?? 0}-${chart?.eastElement ?? 'x'}`
+    const origin = typeof window !== 'undefined' ? window.location.origin : ''
+    const trimSlash = (p: string) => p.replace(/\/$/, '')
+    const promise = (async (): Promise<ShareCardRemote | null> => {
+      try {
+        const res = await fetch('/api/share-card', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dataUrl, name }),
+        })
+        if (!res.ok) {
+          console.error('[zodiac-eastwest] share card upload status', res.status)
+          return null
+        }
+        const json = (await res.json()) as { id?: string; downloadUrl?: string; viewUrl?: string }
+        if (!json?.id || !json.downloadUrl || !json.viewUrl) return null
+        const remote: ShareCardRemote = {
+          id: json.id,
+          downloadUrl: json.downloadUrl.startsWith('http')
+            ? json.downloadUrl
+            : `${trimSlash(origin)}${json.downloadUrl}`,
+          viewUrl: json.viewUrl.startsWith('http') ? json.viewUrl : `${trimSlash(origin)}${json.viewUrl}`,
+        }
+        // 모달을 닫았다 다시 연 뒤 늦게 도착한 응답은 버린다.
+        if (shareGenRef.current === gen) setShareRemote(remote)
+        return remote
+      } catch (error) {
+        console.error('[zodiac-eastwest] share card upload failed', error)
+        return null
+      }
+    })()
+    shareRemoteSourceRef.current = dataUrl
+    shareUploadPromiseRef.current = promise
+    setShareUploading(true)
+    void promise.finally(() => {
+      if (shareGenRef.current === gen) setShareUploading(false)
+    })
+    return promise
+  }, [chart])
+
+  /** 숨겨진 <a download>를 눌러 저장을 시도한다(일부 WebView는 이 클릭을 막는다). */
+  const clickDownloadAnchor = useCallback((href: string, filename: string): void => {
+    try {
+      const a = document.createElement('a')
+      a.href = href
+      a.download = filename
+      a.rel = 'noopener'
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+    } catch (error) {
+      console.error('[zodiac-eastwest] download failed', error)
+    }
+  }, [])
+
   const handleOpenShare = useCallback(async () => {
     if (!chart) return
     clearShareNotice()
+    shareGenRef.current += 1
+    shareRemoteSourceRef.current = null
+    shareUploadPromiseRef.current = null
+    setShareRemote(null)
+    setShareUploading(false)
     setShareOpen(true)
     setShareError(false)
     setShareBusy(true)
@@ -1028,38 +1126,88 @@ export function ZodiacEastWestSection({
       const url = await buildShareCard()
       if (!url) throw new Error('no canvas')
       setShareDataUrl(url)
+      // 카드가 만들어지면 곧바로 https 저장 주소를 백그라운드로 준비해 둔다.
+      // (다운로드·주소 복사·브라우저 열기 버튼이 사용자 동작 안에서 바로 동작하도록)
+      void prepareShareUrl(url)
     } catch (error) {
       console.error('[zodiac-eastwest] share card failed', error)
       setShareError(true)
     } finally {
       setShareBusy(false)
     }
-  }, [chart, buildShareCard, clearShareNotice])
+  }, [chart, buildShareCard, clearShareNotice, prepareShareUrl])
 
   const closeShareModal = useCallback(() => {
     clearShareNotice()
+    shareGenRef.current += 1
+    shareRemoteSourceRef.current = null
+    shareUploadPromiseRef.current = null
+    setShareRemote(null)
+    setShareUploading(false)
     setShareOpen(false)
   }, [clearShareNotice])
 
-  const handleDownloadCard = useCallback(() => {
+  const handleDownloadCard = useCallback(async () => {
     if (!shareDataUrl) return
-    try {
-      const a = document.createElement('a')
-      a.href = shareDataUrl
-      a.download = `destiny-tarot-east-west-${chart?.sunSign ?? 0}-${chart?.eastElement ?? 'x'}.png`
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
-    } catch (error) {
-      console.error('[zodiac-eastwest] download failed', error)
+    const filename = `destiny-tarot-east-west-${chart?.sunSign ?? 0}-${chart?.eastElement ?? 'x'}.png`
+
+    // 1) 서버에 준비된 https 주소가 있으면 그것으로 시도한다.
+    //    아직 준비 중이면(WebView는 기다렸다가 쓴다) 기다린다.
+    let remote = shareRemote
+    if (!remote && isPiApp) remote = await prepareShareUrl(shareDataUrl)
+
+    if (isPiApp) {
+      // WebView(Pi Browser)는 <a download>·이미지 길게 누르기를 막는 경우가 많다.
+      // · https 주소로 실제 다운로드를 한 번 시도하고
+      // · 같은 주소를 클립보드에 복사한 뒤, 외부 브라우저에서 열 수 있는 버튼을 함께 보여 준다.
+      if (!remote) {
+        showShareNotice(t('ew.share.urlError'))
+        return
+      }
+      clickDownloadAnchor(remote.downloadUrl, filename)
+      const copied = await copyTextToClipboard(remote.downloadUrl)
+      showShareNotice(copied ? t('ew.share.urlCopied') : remote.downloadUrl)
+      return
     }
-    // Pi Browser 등 WebView에서는 <a download>가 반응 없이 끝날 수 있어
-    // 누른 직후 '길게 눌러 저장' 안내를 강조 토스트로 띄운다.
-    const ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''
-    if (/Android|iPhone|iPad|iPod|Mobile|wv|PiBrowser/i.test(ua)) {
+
+    // 일반 브라우저 / Play 판: https 주소가 준비됐으면 그것으로(서버 PNG),
+    // 아직이면 기존처럼 data URL로 즉시 저장한다.
+    clickDownloadAnchor(remote?.downloadUrl ?? shareDataUrl, filename)
+    if (isMobileUa && !remote) {
       showShareNotice(t('ew.share.hint'))
     }
-  }, [shareDataUrl, chart, t, showShareNotice])
+  }, [
+    shareDataUrl, shareRemote, isPiApp, isMobileUa, chart, prepareShareUrl, clickDownloadAnchor, t, showShareNotice,
+  ])
+
+  /** 모달의 '주소 복사' 버튼 — https 저장 주소를 클립보드에 넣는다. */
+  const handleCopyShareUrl = useCallback(async () => {
+    if (!shareDataUrl) return
+    let remote = shareRemote
+    if (!remote) remote = await prepareShareUrl(shareDataUrl)
+    if (!remote) {
+      showShareNotice(t('ew.share.urlError'))
+      return
+    }
+    const copied = await copyTextToClipboard(remote.downloadUrl)
+    showShareNotice(copied ? t('ew.share.urlCopied') : remote.downloadUrl)
+  }, [shareDataUrl, shareRemote, prepareShareUrl, showShareNotice, t])
+
+  /** 모달의 '브라우저로 열기' — 주소가 아직 준비 전일 때만 막고 기다렸다가 연다. */
+  const handleOpenShareUrl = useCallback(async () => {
+    if (!shareDataUrl) return
+    let remote = shareRemote
+    if (!remote) remote = await prepareShareUrl(shareDataUrl)
+    if (!remote) {
+      showShareNotice(t('ew.share.urlError'))
+      return
+    }
+    try {
+      window.open(remote.viewUrl, '_blank', 'noopener,noreferrer')
+    } catch (error) {
+      console.error('[zodiac-eastwest] open share url failed', error)
+    }
+  }, [shareDataUrl, shareRemote, prepareShareUrl, showShareNotice, t])
 
   const handleNativeShareCard = useCallback(async () => {
     if (!shareDataUrl) return
@@ -1082,7 +1230,7 @@ export function ZodiacEastWestSection({
         /* 파일 공유 미지원·거절·예외 → 클립보드 폴백 */
         if (triedFileShare) {
           await copyTextToClipboard(shareText)
-          showShareNotice(t('ew.share.copiedToast'))
+          showShareNotice(isPiApp ? t('ew.share.linkCopied') : t('ew.share.copiedToast'))
           return
         }
       }
@@ -1094,8 +1242,8 @@ export function ZodiacEastWestSection({
       }
     }
     await copyTextToClipboard(shareText)
-    showShareNotice(t('ew.share.copiedToast'))
-  }, [shareDataUrl, t, chart, inviteUrl, showShareNotice])
+    showShareNotice(isPiApp ? t('ew.share.linkCopied') : t('ew.share.copiedToast'))
+  }, [shareDataUrl, t, chart, inviteUrl, isPiApp, showShareNotice])
 
   // ── 재사용 조각 ────────────────────────────────────────────────────────────
 
@@ -2199,10 +2347,11 @@ export function ZodiacEastWestSection({
             )}
             {shareDataUrl && !shareBusy && (
               <>
-                {/* 길게 눌러 저장(Pi Browser·모바일) */}
+                {/* 미리보기 — 서버 저장 주소가 준비되면 WebView(모바일)에서는 그 https 이미지를 보여 준다.
+                    (data: URL 이미지는 WebView에서 길게 눌러 저장이 막히지만 https 이미지는 동작할 수 있다.) */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={shareDataUrl}
+                  src={isPiApp && shareRemote ? shareRemote.viewUrl : shareDataUrl}
                   alt={t('ew.share.title')}
                   data-ew="share-preview"
                   style={{
@@ -2213,25 +2362,50 @@ export function ZodiacEastWestSection({
                     userSelect: 'auto',
                   }}
                 />
-                <p
-                  data-ew="share-hint"
-                  role={shareNotice === t('ew.share.hint') ? 'status' : undefined}
-                  aria-live={shareNotice === t('ew.share.hint') ? 'polite' : undefined}
-                  dir="auto"
-                  style={
-                    shareNotice === t('ew.share.hint')
-                      ? {
-                          width: '100%', borderRadius: 12, padding: '9px 11px',
-                          background: 'linear-gradient(135deg, #fff6cf 0%, #ffe184 32%, #f0c23c 68%, #c99a24 100%)',
-                          border: '1px solid rgba(255,246,208,0.9)', color: '#2a1a03',
-                          fontSize: 11.5, fontWeight: 800, lineHeight: 1.4, textAlign: 'center',
-                          boxShadow: '0 8px 22px rgba(251,191,36,0.34), inset 0 1px 0 rgba(255,255,255,0.7)',
-                        }
-                      : { fontSize: 10.5, lineHeight: 1.45, color: '#c4b5e8', textAlign: 'center' }
-                  }
-                >
-                  {t('ew.share.hint')}
-                </p>
+                {isPiApp ? (
+                  <>
+                    {/* Android WebView(예: Pi Browser)는 data: 이미지 길게 누르기를 막으므로
+                        거짓 안내('길게 눌러 저장') 대신 실제 저장 경로를 보여 준다. */}
+                    <p
+                      data-ew="share-hint"
+                      dir="auto"
+                      style={{ fontSize: 10.5, lineHeight: 1.45, color: '#c4b5e8', textAlign: 'center', margin: 0 }}
+                    >
+                      {t('ew.share.webviewHint')}
+                    </p>
+                    {shareUploading && !shareRemote && (
+                      <p
+                        data-ew="share-preparing"
+                        role="status"
+                        aria-live="polite"
+                        dir="auto"
+                        style={{ fontSize: 10.5, lineHeight: 1.4, color: '#f7e7a8', textAlign: 'center', margin: 0 }}
+                      >
+                        {t('ew.share.preparingUrl')}
+                      </p>
+                    )}
+                  </>
+                ) : isMobileUa ? (
+                  <p
+                    data-ew="share-hint"
+                    role={shareNotice === t('ew.share.hint') ? 'status' : undefined}
+                    aria-live={shareNotice === t('ew.share.hint') ? 'polite' : undefined}
+                    dir="auto"
+                    style={
+                      shareNotice === t('ew.share.hint')
+                        ? {
+                            width: '100%', borderRadius: 12, padding: '9px 11px',
+                            background: 'linear-gradient(135deg, #fff6cf 0%, #ffe184 32%, #f0c23c 68%, #c99a24 100%)',
+                            border: '1px solid rgba(255,246,208,0.9)', color: '#2a1a03',
+                            fontSize: 11.5, fontWeight: 800, lineHeight: 1.4, textAlign: 'center',
+                            boxShadow: '0 8px 22px rgba(251,191,36,0.34), inset 0 1px 0 rgba(255,255,255,0.7)',
+                          }
+                        : { fontSize: 10.5, lineHeight: 1.45, color: '#c4b5e8', textAlign: 'center' }
+                    }
+                  >
+                    {t('ew.share.hint')}
+                  </p>
+                ) : null}
                 {shareNotice && shareNotice !== t('ew.share.hint') && (
                   <div
                     role="status"
@@ -2244,6 +2418,7 @@ export function ZodiacEastWestSection({
                       border: '1px solid rgba(255,246,208,0.9)', color: '#2a1a03',
                       fontSize: 11.5, fontWeight: 800, lineHeight: 1.4, textAlign: 'center',
                       boxShadow: '0 8px 22px rgba(251,191,36,0.34), inset 0 1px 0 rgba(255,255,255,0.7)',
+                      overflowWrap: 'anywhere',
                     }}
                   >
                     {shareNotice}
@@ -2275,6 +2450,42 @@ export function ZodiacEastWestSection({
                     ↗ {t('ew.share.share')}
                   </button>
                 </div>
+                {isPiApp && (
+                  <div style={{ display: 'flex', gap: 6, width: '100%' }}>
+                    <button
+                      type="button"
+                      data-ew="share-copy-url"
+                      onClick={handleCopyShareUrl}
+                      style={{
+                        flex: 1, height: 38, borderRadius: 12,
+                        background: 'linear-gradient(180deg, rgba(26,38,96,0.72) 0%, rgba(10,16,48,0.86) 100%)',
+                        border: '1.3px solid rgba(212,175,55,0.6)', color: '#f7e7a8', fontWeight: 800, fontSize: 12, cursor: 'pointer',
+                      }}
+                    >
+                      ⧉ {t('ew.share.copyUrl')}
+                    </button>
+                    <a
+                      data-ew="share-open-url"
+                      href={shareRemote ? shareRemote.viewUrl : undefined}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => {
+                        if (shareRemote) return
+                        e.preventDefault()
+                        void handleOpenShareUrl()
+                      }}
+                      style={{
+                        flex: 1, height: 38, borderRadius: 12, boxSizing: 'border-box',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        background: 'linear-gradient(180deg, rgba(26,38,96,0.72) 0%, rgba(10,16,48,0.86) 100%)',
+                        border: '1.3px solid rgba(212,175,55,0.6)', color: '#f7e7a8', fontWeight: 800, fontSize: 12, cursor: 'pointer',
+                        textDecoration: 'none', opacity: shareRemote ? 1 : 0.72,
+                      }}
+                    >
+                      ↗ {t('ew.share.openUrl')}
+                    </a>
+                  </div>
+                )}
               </>
             )}
             <button
