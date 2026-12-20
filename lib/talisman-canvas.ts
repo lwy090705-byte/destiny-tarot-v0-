@@ -5,8 +5,11 @@
  *
  * - 베이스 이미지는 `public/talisman/*.webp` (UI 크롬·샘플 문구를 제거한 깨끗한 부적).
  * - 개인화 문구(이름·간지·기원·일련번호)를 정확한 빈 슬롯에 그린다.
- * - `倒福` 부적의 `福`은 베이스에 굽지 않고 여기서 **정확히 180° 회전**해 그린다:
- *       ctx.translate(cx, cy); ctx.rotate(Math.PI); ctx.fillText('福', 0, 0)
+ * - `倒福` 부적의 `福`은 베이스에 굽지 않고, 최종 확정된 3번 행서 붓글씨 Ma Shan Zheng 글리프의
+ *   정식 외곽선(SVG Path, `lib/talisman-fu-glyph.ts`)을 **정확히 180° 회전**해 그린다.
+ *   (`ctx.fillText('福')`는 붓글씨/세리프 CJK 글꼴이 없는 기기에서 고딕체로 떨어지므로 쓰지 않는다.)
+ * - 개인화 문구의 한글/한자는 목업과 같은 Noto Serif 서브셋(`/talisman/fonts/*.woff2`)을
+ *   필요할 때만 지연 로드해 `FontFace` 로 등록한다. 로드 실패 시 시스템 세리프로 폴백한다.
  * - 결제 전 미리보기는 `watermark: true`로만 그린다.
  * - 결제 후 원본은 `watermark: false`로 그려 1080×1920 PNG를 만든다.
  */
@@ -16,11 +19,72 @@ import {
   TALISMAN_WIDTH,
   type TalismanItem,
 } from '@/lib/talisman-catalog'
+import { FU_GLYPH_METRICS, FU_GLYPH_PATH } from '@/lib/talisman-fu-glyph'
 
 export const TALISMAN_FONT_SERIF =
-  '"Noto Serif KR", "Noto Serif CJK KR", "Noto Serif SC", "Noto Serif CJK SC", "AppleMyungjo", "Batang", Georgia, serif'
+  '"Noto Serif KR", "Noto Serif CJK KR", "Noto Serif SC", "Noto Serif CJK SC", "Songti SC", "STSong", "SimSun", "Yu Mincho", "Hiragino Mincho ProN", "AppleMyungjo", "Batang", Georgia, serif'
+/** 목업(Noto Serif KR/SC 900) 서브셋을 먼저 쓰는 세리프 스택 — 한글 이름·간지·한자 문구용. */
+export const TALISMAN_FONT_SERIF_CJK = `"Talisman Serif KR", "Talisman Serif SC", ${TALISMAN_FONT_SERIF}`
 export const TALISMAN_FONT_SANS =
   '"Noto Sans KR", "Noto Sans CJK KR", "Noto Sans SC", "Noto Sans CJK SC", "Malgun Gothic", Arial, sans-serif'
+
+/**
+ * 탈리스만 캔버스 전용 세리프 서브셋 (Noto Serif KR/SC 900, SIL OFL 1.1).
+ * 앱 전체 폰트가 아니라 Canvas 로 부적을 그릴 때만, 문구에 필요한 것만 로드한다.
+ */
+const TALISMAN_SERIF_FACES = {
+  kr: { family: 'Talisman Serif KR', url: '/talisman/fonts/talisman-serif-kr-900.woff2' },
+  sc: { family: 'Talisman Serif SC', url: '/talisman/fonts/talisman-serif-sc-900.woff2' },
+} as const
+
+/** 60갑자(간지) 한자 + 年·福·倒 — KR 서브셋이 품고 있는 한자 집합. */
+const TALISMAN_GANJI_HANJA = new Set(
+  Array.from('甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥年福倒')
+)
+
+const serifFontTasks = new Map<string, Promise<void>>()
+
+function loadSerifFace(face: { family: string; url: string }): Promise<void> {
+  if (typeof document === 'undefined' || typeof FontFace === 'undefined') return Promise.resolve()
+  const cached = serifFontTasks.get(face.family)
+  if (cached) return cached
+  const task = (async () => {
+    try {
+      const fontFace = new FontFace(face.family, `url(${face.url})`, {
+        weight: '900',
+        style: 'normal',
+        display: 'swap',
+      })
+      await fontFace.load()
+      document.fonts.add(fontFace)
+    } catch (error) {
+      // 글꼴 로드 실패는 치명적이지 않다 — 시스템 세리프 폴백으로 계속 그린다.
+      console.warn('[talisman] serif subset font unavailable, using system fallback', face.family, error)
+    }
+  })()
+  serifFontTasks.set(face.family, task)
+  return task
+}
+
+/** 부적 문구에 필요한 한글/한자 계열 세리프 서브셋만 골라 로드한다. */
+export async function ensureTalismanSerifFonts(text: string): Promise<void> {
+  const needKr = /[\u1100-\u11FF\uAC00-\uD7A3]/.test(text)
+  let needSc = /[\u3040-\u30FF]/.test(text)
+  if (!needSc) {
+    for (const ch of text) {
+      const code = ch.codePointAt(0) ?? 0
+      if (code >= 0x4e00 && code <= 0x9fff && !TALISMAN_GANJI_HANJA.has(ch)) {
+        needSc = true
+        break
+      }
+    }
+  }
+  const tasks: Promise<void>[] = []
+  if (needKr) tasks.push(loadSerifFace(TALISMAN_SERIF_FACES.kr))
+  if (needSc) tasks.push(loadSerifFace(TALISMAN_SERIF_FACES.sc))
+  if (tasks.length === 0) return
+  await Promise.all(tasks)
+}
 
 /**
  * 베이스 이미지 좌표(472×770 카드 → 540×960 화면 중앙 스케일 1.1440678 → 2x)
@@ -56,8 +120,9 @@ const POS = {
     serialY: slotY(710.5),
   },
   daofu: {
-    fuX: slotX(235.09),
-    fuY: slotY(300),
+    // 비교 시안 3번(style-3) 글리프 중심 — 실측 보정 포함(카드 좌표 235.95, 294.5)
+    fuX: slotX(FU_GLYPH_METRICS.anchorCardX),
+    fuY: slotY(FU_GLYPH_METRICS.anchorCardY),
     line1Y: slotY(597.5),
     serialY: slotY(624),
   },
@@ -229,34 +294,83 @@ function drawSerialLine(
   ctx.restore()
 }
 
+/** 시안 3번 `.fu-glyph` 의 글리프 박스 — 185.8px, line-height 1 (CSS px). */
+const FU_CSS_FONT_SIZE = FU_GLYPH_METRICS.cssFontSize
+
+let fuGlyphPath: Path2D | null = null
+function getFuGlyphPath(): Path2D {
+  if (!fuGlyphPath) fuGlyphPath = new Path2D(FU_GLYPH_PATH)
+  return fuGlyphPath
+}
+
 /**
  * 倒福: 福을 정확히 180° 회전해 그린다.
  * 베이스 이미지에는 福이 비어 있고, 이 함수가 유일한 福 렌더러다.
+ *
+ * 시안 `mockup-daofu-brush` style-3(`#fu-glyph` override)의 배치·그라데이션·그림자를 그대로 재현한다:
+ *  - Ma Shan Zheng Regular, 185.8px 박스(카드 스케일 1.1440678 × 2배)를 카드 좌표
+ *    (235.95, 294.5) 중심에 놓고 180° 회전. (원래 시안과 같은 금박 그라데이션·drop-shadow 사용)
+ *  - baseline 은 line-height 1 + hhea 메트릭(ascent 880 / descent -120)에서 계산.
+ *  - 시스템 글꼴을 전혀 쓰지 않으므로 고딕 폴백이 생길 수 없다.
  */
 function drawUpsideDownFu(ctx: CanvasRenderingContext2D): void {
   const { fuX, fuY } = POS.daofu
-  const fontSize = 400
+  const m = FU_GLYPH_METRICS
+  const scale2x = CARD_SCALE * 2
+  const fontSize = FU_CSS_FONT_SIZE * scale2x
+  const unit = fontSize / m.unitsPerEm
+
+  // 시안: line-height 1 박스 안에서의 baseline 위치 → 박스 중심 기준 오프셋
+  const contentHeight = ((m.ascent - m.descent) / m.unitsPerEm) * FU_CSS_FONT_SIZE
+  const halfLeading = (FU_CSS_FONT_SIZE - contentHeight) / 2
+  const baselineFromTop = halfLeading + (m.ascent / m.unitsPerEm) * FU_CSS_FONT_SIZE
+  const baselineOffset = (baselineFromTop - FU_CSS_FONT_SIZE / 2) * scale2x
+  // 현재(스케일 전) 사용자 좌표(em 단위)에서 글자 박스의 세로 중심
+  const boxCenterY = baselineOffset / unit
+
+  const path = getFuGlyphPath()
 
   ctx.save()
   ctx.translate(fuX, fuY)
   // ★ 필수: 福을 정확히 180° 회전 (倒福 = 거꾸로 福, 福到了)
   ctx.rotate(Math.PI)
-  // 회전된 로컬 좌표계에서 그라데이션을 만든다.
-  // 회전 후 로컬 +y가 화면 위쪽이므로, +y(밝은 금) → -y(진한 금)로 정의한다.
-  const gradient = ctx.createLinearGradient(0, fontSize / 2, 0, -fontSize / 2)
-  gradient.addColorStop(0, '#fff8d8')
-  gradient.addColorStop(0.3, '#ffe29a')
-  gradient.addColorStop(0.62, '#e7b33d')
-  gradient.addColorStop(0.86, '#bd841b')
-  gradient.addColorStop(1, '#94600f')
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.font = `900 ${fontSize}px ${TALISMAN_FONT_SERIF}`
+  // 글리프 좌표(em, y 위쪽 +) → 회전 전 박스 로컬 좌표(px)
+  ctx.translate(-fontSize / 2, baselineOffset)
+  ctx.scale(unit, -unit)
+
+  // 시안 background-clip 그라데이션: 박스 아래(0%)→위(100%), 회전 후 화면 위쪽이 밝은 금.
+  const gradient = ctx.createLinearGradient(
+    0,
+    boxCenterY - m.unitsPerEm / 2,
+    0,
+    boxCenterY + m.unitsPerEm / 2
+  )
+  gradient.addColorStop(0, '#fff7d6')
+  gradient.addColorStop(0.2, '#ffe8a0')
+  gradient.addColorStop(0.42, '#ffd166')
+  gradient.addColorStop(0.64, '#e8b23a')
+  gradient.addColorStop(0.84, '#c48a1e')
+  gradient.addColorStop(1, '#9c6410')
+
+  // 시안 filter: drop-shadow(...) 3겹 — 캔버스 그림자 패스로 근사한다(오프셋·블러는 기기 px).
+  // CSS filter 는 180° 회전 *전* 요소 로컬 좌표에서 적용되므로, 화면에서는 y 오프셋이 반대로 뒤집힌다.
+  const shadowPasses = [
+    { color: 'rgba(0, 0, 0, 0.5)', blur: 16 * scale2x, offsetY: -10 * scale2x },
+    { color: 'rgba(255, 200, 90, 0.42)', blur: 22 * scale2x, offsetY: 0 },
+    { color: 'rgba(70, 20, 4, 0.78)', blur: 0, offsetY: -3 * scale2x },
+  ]
   ctx.fillStyle = gradient
-  ctx.shadowColor = 'rgba(62, 14, 3, 0.85)'
-  ctx.shadowBlur = 6
-  ctx.shadowOffsetY = 5
-  ctx.fillText('福', 0, 0)
+  for (const pass of shadowPasses) {
+    ctx.shadowColor = pass.color
+    ctx.shadowBlur = pass.blur
+    ctx.shadowOffsetX = 0
+    ctx.shadowOffsetY = pass.offsetY
+    ctx.fill(path)
+  }
+  ctx.shadowColor = 'rgba(0, 0, 0, 0)'
+  ctx.shadowBlur = 0
+  ctx.shadowOffsetY = 0
+  ctx.fill(path)
   ctx.restore()
 }
 
@@ -321,6 +435,9 @@ export async function drawTalisman(
   const yearPillar = clampText(ganji || '2027 丁未年', 12)
   const wishText = clampText(wish, 44)
 
+  // 개인화 문구에 한글/한자가 있으면 목업과 같은 Noto Serif 서브셋을 먼저 등록한다.
+  await ensureTalismanSerifFonts(`${name} ${yearPillar} ${wishText}`)
+
   if (item.layout === 'daofu') {
     drawUpsideDownFu(ctx)
 
@@ -331,7 +448,7 @@ export async function drawTalisman(
       maxWidth: 800,
       size: 46,
       minSize: 24,
-      family: TALISMAN_FONT_SERIF,
+      family: TALISMAN_FONT_SERIF_CJK,
       weight: 800,
       fill: goldGradient(ctx, POS.daofu.line1Y, 52),
       stroke: 'rgba(40, 4, 4, 0.55)',
@@ -353,7 +470,7 @@ export async function drawTalisman(
       maxWidth: 820,
       size: 44,
       minSize: 22,
-      family: TALISMAN_FONT_SERIF,
+      family: TALISMAN_FONT_SERIF_CJK,
       weight: 900,
       fill: goldGradient(ctx, POS.classic.line1Y, 50),
       stroke: 'rgba(22, 10, 3, 0.55)',
@@ -413,7 +530,7 @@ export async function drawTalisman(
       maxWidth: 840,
       size: 56,
       minSize: 26,
-      family: TALISMAN_FONT_SERIF,
+      family: TALISMAN_FONT_SERIF_CJK,
       weight: 900,
       fill: goldGradient(ctx, POS.kr.nameY, 64),
       letterSpacingPx: 2,
