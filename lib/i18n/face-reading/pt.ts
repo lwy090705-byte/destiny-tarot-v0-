@@ -255,6 +255,28 @@ export const pt: FaceReadingCopy = {
       social: 'Seu amplo acolhimento convive bem com todo tipo de gente',
     },
   },
+  camera: {
+    title: 'Enquadre o rosto dentro da guia dourada',
+    subtitle: 'De frente e com boa luz, o resultado fica mais preciso',
+    shutter: 'Capturar',
+    switchCam: 'Trocar câmara',
+    album: 'Álbum',
+    starting: 'A preparar a câmara…',
+    privacy: 'As fotos são analisadas apenas no seu dispositivo',
+    errDeniedTitle: 'Permita o acesso à câmara',
+    errDeniedBody:
+      'Permita a câmara na barra de endereço do navegador e tente novamente, ou use a câmara padrão ou o álbum.',
+    errNoDeviceTitle: 'Nenhuma câmara encontrada',
+    errNoDeviceBody:
+      'Não há câmara disponível neste dispositivo. Tire a foto com a câmara padrão ou escolha uma do álbum.',
+    errBusyTitle: 'Não foi possível abrir a câmara',
+    errBusyBody:
+      'Outra aplicação pode estar a usar a câmara ou ocorreu um erro temporário. Tente novamente daqui a pouco ou escolha uma foto do álbum.',
+    errUnsupportedTitle: 'Câmara na aplicação indisponível',
+    errUnsupportedBody:
+      'Este navegador não consegue abrir a pré-visualização da câmara. Use a câmara padrão ou escolha uma foto do álbum.',
+    nativeCam: 'Usar câmara padrão',
+  },
   share: {
     modalTitle: 'Salvar · Compartilhar cartão',
     preparing: 'Criando seu cartão…',

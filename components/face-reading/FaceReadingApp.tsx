@@ -45,6 +45,7 @@ import {
   getFaceLandmarker,
 } from '@/lib/face-reading-mediapipe'
 import { buildFaceReadingCardPng } from '@/lib/face-reading-share-card'
+import FaceCameraModal from './FaceCameraModal'
 import {
   FaceArt,
   Stars,
@@ -158,6 +159,8 @@ export default function FaceReadingApp() {
 
   const [step, setStep] = useState<Step>('entry')
   const [result, setResult] = useState<FaceReadingResult | null>(null)
+  // 앱 안 실시간 카메라 모달(금빛 얼굴 가이드) — 닫히면 스트림 해제
+  const [cameraOpen, setCameraOpen] = useState(false)
 
   // 사진 분석 상태
   const [progress, setProgress] = useState(0)
@@ -355,6 +358,34 @@ export default function FaceReadingApp() {
       galleryInputRef.current?.click()
     }
   }, [startPhotoAnalysis])
+
+  /* ── 카메라 모달 ↔ 기존 촬영·앨범 폴백 ─────────────────────── */
+
+  const openCamera = useCallback(() => {
+    setCameraOpen(true)
+  }, [])
+
+  const closeCamera = useCallback(() => {
+    setCameraOpen(false)
+  }, [])
+
+  const handleCameraCapture = useCallback(
+    (file: File) => {
+      setCameraOpen(false)
+      startPhotoAnalysis(file)
+    },
+    [startPhotoAnalysis],
+  )
+
+  const handleCameraAlbum = useCallback(() => {
+    setCameraOpen(false)
+    galleryInputRef.current?.click()
+  }, [])
+
+  const handleCameraNative = useCallback(() => {
+    setCameraOpen(false)
+    cameraInputRef.current?.click()
+  }, [])
 
   const goManual = useCallback(() => {
     runIdRef.current += 1
@@ -670,7 +701,7 @@ export default function FaceReadingApp() {
           <button
             type="button"
             className="fr-btn-gold"
-            onClick={() => cameraInputRef.current?.click()}
+            onClick={openCamera}
           >
             <IconCamera />
             <span>{copy.entry.camBtn}</span>
@@ -1248,6 +1279,20 @@ export default function FaceReadingApp() {
       </div>
 
       {renderShareModal()}
+
+      {cameraOpen && (
+        <FaceCameraModal
+          copy={copy.camera}
+          albumLabel={copy.entry.pickBtn}
+          retryLabel={copy.scanning.retry}
+          closeLabel={copy.share.close}
+          textDir={textDir}
+          onClose={closeCamera}
+          onCapture={handleCameraCapture}
+          onPickAlbum={handleCameraAlbum}
+          onUseNativeCamera={handleCameraNative}
+        />
+      )}
 
       {notice && (
         <div className="fr-toast" role="status" aria-live="polite">{notice}</div>

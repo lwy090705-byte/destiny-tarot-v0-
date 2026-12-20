@@ -139,6 +139,24 @@ export interface FaceReadingCopy {
     }
   >
   fortunes: Record<ElementKey, { wealth: string; love: string; social: string }>
+  camera: {
+    title: string
+    subtitle: string
+    shutter: string
+    switchCam: string
+    album: string
+    starting: string
+    privacy: string
+    errDeniedTitle: string
+    errDeniedBody: string
+    errNoDeviceTitle: string
+    errNoDeviceBody: string
+    errBusyTitle: string
+    errBusyBody: string
+    errUnsupportedTitle: string
+    errUnsupportedBody: string
+    nativeCam: string
+  }
   share: {
     modalTitle: string
     preparing: string

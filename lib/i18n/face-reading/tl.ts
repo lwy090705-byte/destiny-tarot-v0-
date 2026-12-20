@@ -259,6 +259,28 @@ export const tl: FaceReadingCopy = {
       social: 'Ang malawak na pagtanggap ay kaagapay ng lahat ng uri ng tao',
     },
   },
+  camera: {
+    title: 'Iayos ang mukha sa loob ng gintong gabay',
+    subtitle: 'Mas tumpak ang resulta kapag nakaharap at maliwanag ang kuha',
+    shutter: 'Kunan',
+    switchCam: 'Lumipat ng camera',
+    album: 'Album',
+    starting: 'Inihahanda ang camera…',
+    privacy: 'Sinusuri lang ang mga photo sa iyong device',
+    errDeniedTitle: 'Payagan ang camera',
+    errDeniedBody:
+      'Payagan ang camera sa address bar ng browser at subukan muli, o gamitin ang default na camera o ang album.',
+    errNoDeviceTitle: 'Walang nahanap na camera',
+    errNoDeviceBody:
+      'Walang magagamit na camera ang device na ito. Kumuha ng photo gamit ang default na camera o pumili sa album.',
+    errBusyTitle: 'Hindi mabuksan ang camera',
+    errBusyBody:
+      'Baka ginagamit ng ibang app ang camera o may pansamantalang error. Subukan muli maya-maya o pumili ng photo sa album.',
+    errUnsupportedTitle: 'Hindi available ang camera sa app',
+    errUnsupportedBody:
+      'Hindi mabuksan ng browser na ito ang live na view ng camera. Gamitin ang default na camera o pumili ng photo sa album.',
+    nativeCam: 'Gamitin ang default na camera',
+  },
   share: {
     modalTitle: 'I-save · Ibahagi ang result card',
     preparing: 'Ginagawa ang card…',

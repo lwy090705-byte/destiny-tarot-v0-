@@ -257,6 +257,28 @@ export const de: FaceReadingCopy = {
       social: 'Deine weite Aufnahme kommt mit allen Arten von Menschen aus',
     },
   },
+  camera: {
+    title: 'Richte dein Gesicht in der goldenen Führung aus',
+    subtitle: 'Von vorne und bei hellem Licht wird es noch genauer',
+    shutter: 'Aufnehmen',
+    switchCam: 'Kamera wechseln',
+    album: 'Album',
+    starting: 'Kamera wird vorbereitet…',
+    privacy: 'Fotos werden nur auf deinem Gerät analysiert',
+    errDeniedTitle: 'Kamerazugriff erlauben',
+    errDeniedBody:
+      'Erlaube die Kamera in der Adressleiste des Browsers und versuche es erneut, oder nutze die Standardkamera bzw. das Album.',
+    errNoDeviceTitle: 'Keine Kamera gefunden',
+    errNoDeviceBody:
+      'Auf diesem Gerät gibt es keine nutzbare Kamera. Fotografiere mit der Standardkamera oder wähle ein Foto aus dem Album.',
+    errBusyTitle: 'Kamera konnte nicht geöffnet werden',
+    errBusyBody:
+      'Vielleicht nutzt eine andere App die Kamera oder es gab einen vorübergehenden Fehler. Versuche es gleich noch einmal oder wähle ein Foto aus dem Album.',
+    errUnsupportedTitle: 'In-App-Kamera nicht verfügbar',
+    errUnsupportedBody:
+      'Dieser Browser kann keine Live-Kameravorschau öffnen. Nutze die Standardkamera oder wähle ein Foto aus dem Album.',
+    nativeCam: 'Standardkamera nutzen',
+  },
   share: {
     modalTitle: 'Ergebniskarte speichern · teilen',
     preparing: 'Karte wird erstellt…',

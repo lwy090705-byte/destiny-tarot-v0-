@@ -254,6 +254,28 @@ export const vi: FaceReadingCopy = {
       social: 'Bao dung rộng rãi hòa hợp với mọi kiểu người',
     },
   },
+  camera: {
+    title: 'Căn khuôn mặt vào trong khung vàng',
+    subtitle: 'Chụp chính diện ở nơi sáng sẽ cho kết quả chính xác hơn',
+    shutter: 'Chụp',
+    switchCam: 'Đổi camera',
+    album: 'Thư viện',
+    starting: 'Đang chuẩn bị camera…',
+    privacy: 'Ảnh chỉ được phân tích trên thiết bị của bạn',
+    errDeniedTitle: 'Hãy cho phép truy cập camera',
+    errDeniedBody:
+      'Hãy cấp quyền camera trên thanh địa chỉ của trình duyệt rồi thử lại, hoặc dùng camera mặc định hay thư viện ảnh.',
+    errNoDeviceTitle: 'Không tìm thấy camera',
+    errNoDeviceBody:
+      'Thiết bị này không có camera khả dụng. Hãy chụp bằng camera mặc định hoặc chọn ảnh từ thư viện.',
+    errBusyTitle: 'Không thể mở camera',
+    errBusyBody:
+      'Có thể ứng dụng khác đang dùng camera hoặc gặp lỗi tạm thời. Hãy thử lại sau giây lát hoặc chọn ảnh từ thư viện.',
+    errUnsupportedTitle: 'Không dùng được camera trong ứng dụng',
+    errUnsupportedBody:
+      'Trình duyệt này không thể mở khung hình camera trực tiếp. Hãy dùng camera mặc định hoặc chọn ảnh từ thư viện.',
+    nativeCam: 'Dùng camera mặc định',
+  },
   share: {
     modalTitle: 'Lưu · Chia sẻ thẻ kết quả',
     preparing: 'Đang tạo thẻ…',

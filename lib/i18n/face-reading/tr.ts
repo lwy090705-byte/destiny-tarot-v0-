@@ -257,6 +257,28 @@ export const tr: FaceReadingCopy = {
       social: 'Geniş kucaklaman her türlü insanla geçinmeni sağlar',
     },
   },
+  camera: {
+    title: 'Yüzünü altın kılavuz çizgisinin içine hizala',
+    subtitle: 'Aydınlıkta tam karşıdan çekersen sonuç daha doğru olur',
+    shutter: 'Çek',
+    switchCam: 'Kamerayı değiştir',
+    album: 'Albüm',
+    starting: 'Kamera hazırlanıyor…',
+    privacy: 'Fotoğraflar yalnızca cihazında analiz edilir',
+    errDeniedTitle: 'Kamera erişimine izin ver',
+    errDeniedBody:
+      'Tarayıcının adres çubuğundan kamera iznini verip yeniden dene ya da varsayılan kamerayı veya albümü kullan.',
+    errNoDeviceTitle: 'Kamera bulunamadı',
+    errNoDeviceBody:
+      'Bu cihazda kullanılabilir bir kamera yok. Varsayılan kamerayla fotoğraf çek ya da albümden seç.',
+    errBusyTitle: 'Kamera açılamadı',
+    errBusyBody:
+      'Başka bir uygulama kamerayı kullanıyor olabilir ya da geçici bir hata oluştu. Birazdan yeniden dene veya albümden fotoğraf seç.',
+    errUnsupportedTitle: 'Uygulama içi kamera kullanılamıyor',
+    errUnsupportedBody:
+      'Bu tarayıcı canlı kamera görüntüsünü açamıyor. Varsayılan kamerayı kullan veya albümden fotoğraf seç.',
+    nativeCam: 'Varsayılan kamerayı kullan',
+  },
   share: {
     modalTitle: 'Sonuç kartını kaydet · paylaş',
     preparing: 'Kart hazırlanıyor…',

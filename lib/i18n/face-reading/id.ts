@@ -255,6 +255,28 @@ export const id: FaceReadingCopy = {
       social: 'Penerimaan luas membuatmu cocok dengan banyak tipe orang',
     },
   },
+  camera: {
+    title: 'Posisikan wajah di dalam garis panduan emas',
+    subtitle: 'Foto menghadap depan di tempat terang agar hasil lebih akurat',
+    shutter: 'Ambil',
+    switchCam: 'Ganti kamera',
+    album: 'Album',
+    starting: 'Menyiapkan kamera…',
+    privacy: 'Foto hanya dianalisis di perangkat Anda',
+    errDeniedTitle: 'Izinkan akses kamera',
+    errDeniedBody:
+      'Izinkan kamera di bilah alamat browser lalu coba lagi, atau gunakan kamera bawaan atau album.',
+    errNoDeviceTitle: 'Kamera tidak ditemukan',
+    errNoDeviceBody:
+      'Perangkat ini tidak memiliki kamera yang bisa dipakai. Ambil foto dengan kamera bawaan atau pilih dari album.',
+    errBusyTitle: 'Tidak bisa membuka kamera',
+    errBusyBody:
+      'Mungkin aplikasi lain sedang memakai kamera atau terjadi gangguan sementara. Coba lagi sebentar lagi atau pilih foto dari album.',
+    errUnsupportedTitle: 'Kamera dalam aplikasi tidak tersedia',
+    errUnsupportedBody:
+      'Browser ini tidak dapat membuka pratinjau kamera langsung. Gunakan kamera bawaan atau pilih foto dari album.',
+    nativeCam: 'Pakai kamera bawaan',
+  },
   share: {
     modalTitle: 'Simpan · Bagikan kartu hasil',
     preparing: 'Membuat kartu…',

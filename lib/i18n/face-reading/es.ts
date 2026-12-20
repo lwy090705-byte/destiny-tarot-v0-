@@ -254,6 +254,28 @@ export const es: FaceReadingCopy = {
       social: 'Tu amplia acogida te lleva a congeniar con todo tipo de gente',
     },
   },
+  camera: {
+    title: 'Alinea tu rostro dentro de la guía dorada',
+    subtitle: 'Para mayor precisión, toma la foto de frente y con buena luz',
+    shutter: 'Capturar',
+    switchCam: 'Cambiar cámara',
+    album: 'Álbum',
+    starting: 'Preparando la cámara…',
+    privacy: 'Las fotos se analizan solo en tu dispositivo',
+    errDeniedTitle: 'Permite el acceso a la cámara',
+    errDeniedBody:
+      'Permite el permiso de cámara en la barra de direcciones del navegador e inténtalo de nuevo, o usa la cámara predeterminada o el álbum.',
+    errNoDeviceTitle: 'No se encontró ninguna cámara',
+    errNoDeviceBody:
+      'Este dispositivo no tiene una cámara disponible. Toma la foto con la cámara predeterminada o elige una del álbum.',
+    errBusyTitle: 'No se pudo abrir la cámara',
+    errBusyBody:
+      'Puede que otra aplicación esté usando la cámara o hubo un error temporal. Inténtalo de nuevo en un momento o elige una foto del álbum.',
+    errUnsupportedTitle: 'La cámara en la app no está disponible',
+    errUnsupportedBody:
+      'Este navegador no puede abrir la vista en vivo de la cámara. Usa la cámara predeterminada o elige una foto del álbum.',
+    nativeCam: 'Usar cámara predeterminada',
+  },
   share: {
     modalTitle: 'Guardar · Compartir tarjeta',
     preparing: 'Creando tu tarjeta…',

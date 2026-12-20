@@ -255,6 +255,28 @@ export const en: FaceReadingCopy = {
       social: 'Your wide embrace gets along with all kinds of people',
     },
   },
+  camera: {
+    title: 'Fit your face inside the golden guide',
+    subtitle: 'Shoot straight on in bright light for the best accuracy',
+    shutter: 'Capture',
+    switchCam: 'Flip camera',
+    album: 'Album',
+    starting: 'Preparing camera…',
+    privacy: 'Photos are analyzed only on your device',
+    errDeniedTitle: 'Allow camera access',
+    errDeniedBody:
+      'Allow camera permission in your browser’s address bar and try again, or use the default camera or your album instead.',
+    errNoDeviceTitle: 'No camera found',
+    errNoDeviceBody:
+      'There is no usable camera on this device. Take a photo with the default camera or choose one from your album.',
+    errBusyTitle: 'Couldn’t open the camera',
+    errBusyBody:
+      'Another app may be using the camera or a temporary error occurred. Try again in a moment or choose a photo from your album.',
+    errUnsupportedTitle: 'In-app camera isn’t available',
+    errUnsupportedBody:
+      'This browser can’t open a live camera preview. Use the default camera or choose a photo from your album.',
+    nativeCam: 'Use default camera',
+  },
   share: {
     modalTitle: 'Save · Share result card',
     preparing: 'Making your card…',

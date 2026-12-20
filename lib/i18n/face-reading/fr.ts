@@ -259,6 +259,28 @@ export const fr: FaceReadingCopy = {
       social: 'Votre large accueil vous fait bien vous entendre avec toutes sortes de gens',
     },
   },
+  camera: {
+    title: 'Alignez votre visage dans le guide doré',
+    subtitle: 'De face et bien éclairé, le résultat sera plus précis',
+    shutter: 'Capturer',
+    switchCam: 'Changer de caméra',
+    album: 'Album',
+    starting: 'Préparation de la caméra…',
+    privacy: 'Les photos sont analysées uniquement sur votre appareil',
+    errDeniedTitle: 'Autorisez l’accès à la caméra',
+    errDeniedBody:
+      'Autorisez la caméra dans la barre d’adresse du navigateur puis réessayez, ou utilisez l’appareil photo par défaut ou l’album.',
+    errNoDeviceTitle: 'Aucune caméra trouvée',
+    errNoDeviceBody:
+      'Aucune caméra utilisable sur cet appareil. Prenez la photo avec l’appareil photo par défaut ou choisissez-en une dans l’album.',
+    errBusyTitle: 'Impossible d’ouvrir la caméra',
+    errBusyBody:
+      'Une autre application utilise peut-être la caméra ou une erreur temporaire est survenue. Réessayez dans un instant ou choisissez une photo dans l’album.',
+    errUnsupportedTitle: 'Caméra intégrée indisponible',
+    errUnsupportedBody:
+      'Ce navigateur ne peut pas ouvrir l’aperçu en direct de la caméra. Utilisez l’appareil photo par défaut ou choisissez une photo dans l’album.',
+    nativeCam: 'Utiliser l’appareil photo par défaut',
+  },
   share: {
     modalTitle: 'Enregistrer · Partager la carte',
     preparing: 'Création de votre carte…',
