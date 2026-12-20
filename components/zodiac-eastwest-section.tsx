@@ -1876,7 +1876,7 @@ export function ZodiacEastWestSection({
             )}
             {shareDataUrl && !shareBusy && (
               <>
-                {/* 길게 눌러 저장(Pi Browser·모바일) */}
+                {/* 길게 눌러 저장(모바일 브라우저) */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={shareDataUrl}
