@@ -8,6 +8,7 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Volume2, VolumeX } from "lucide-react"
 import { tarotCards } from "@/lib/tarot"
+import { getTarotCardImagePath } from "@/lib/tarot-image-map"
 import { loadTarotReading, type TarotCachedPayload, type TarotReadingPeriod } from "@/lib/fortune-tarot-bundle"
 import type { TarotDetailBlock, TarotSpreadDetail } from "@/lib/tarot-deep"
 import { userProfileToFortuneContext } from "@/lib/fortune"
@@ -412,96 +413,8 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
       ? t('tarot.hintSelectFiveOrdered')
       : t('tarot.hintSelectThreeOrdered')
 
-  const getCardImagePath = (cardId: number): string => {
-    // 실제 존재하는 이미지 파일에 직접 매핑
-    const cardImageMap: Record<number, string> = {
-      // Major Arcana (0-21)
-      0: '/tarot/00-fool.jpg',
-      1: '/tarot/01-magician.jpg',
-      2: '/tarot/02-priestess.jpg',
-      3: '/tarot/03-empress.jpg',
-      4: '/tarot/04-emperor.jpg',
-      5: '/tarot/05-hierophant.jpg',
-      6: '/tarot/06-lovers.jpg',
-      7: '/tarot/07-chariot.jpg',
-      8: '/tarot/08-strength.jpg',
-      9: '/tarot/09-hermit.jpg',
-      10: '/tarot/10-wheel.jpg',
-      11: '/tarot/11-justice.jpg',
-      12: '/tarot/12-hanged.jpg',
-      13: '/tarot/13-death.jpg',
-      14: '/tarot/14-temperance.jpg',
-      15: '/tarot/15-devil.jpg',
-      16: '/tarot/16-tower.jpg',
-      17: '/tarot/17-star.jpg',
-      18: '/tarot/18-moon.jpg',
-      19: '/tarot/19-sun.jpg',
-      20: '/tarot/20-judgement.jpg',
-      21: '/tarot/21-world.jpg',
-      // Cups (22-35)
-      22: '/tarot/36-cups-ace.jpg',
-      23: '/tarot/23-cups-two.jpg',
-      24: '/tarot/38-cups-3.jpg',
-      25: '/tarot/39-cups-4.jpg',
-      26: '/tarot/40-cups-5.jpg',
-      27: '/tarot/27-cups-six.jpg',
-      28: '/tarot/42-cups-7.jpg',
-      29: '/tarot/43-cups-8.jpg',
-      30: '/tarot/44-cups-9.jpg',
-      31: '/tarot/31-cups-ten.jpg',
-      32: '/tarot/46-cups-page.jpg',
-      33: '/tarot/47-cups-knight.jpg',
-      34: '/tarot/48-cups-queen.jpg',
-      35: '/tarot/49-cups-king.jpg',
-      // Swords (36-49)
-      36: '/tarot/50-swords-ace.jpg',
-      37: '/tarot/51-swords-2.jpg',
-      38: '/tarot/52-swords-3.jpg',
-      39: '/tarot/53-swords-4.jpg',
-      40: '/tarot/54-swords-5.jpg',
-      41: '/tarot/55-swords-6.jpg',
-      42: '/tarot/29-swords-eight.jpg',
-      43: '/tarot/29-wands-8.jpg',
-      44: '/tarot/29-swords-eight.jpg',
-      45: '/tarot/31-cups-ten.jpg',
-      46: '/tarot/32-wands-page.jpg',
-      47: '/tarot/33-wands-knight.jpg',
-      48: '/tarot/34-wands-queen.jpg',
-      49: '/tarot/35-wands-king.jpg',
-      // Wands (50-63)
-      50: '/tarot/22-wands-ace.jpg',
-      51: '/tarot/23-wands-2.jpg',
-      52: '/tarot/24-wands-3.jpg',
-      53: '/tarot/25-wands-4.jpg',
-      54: '/tarot/26-wands-5.jpg',
-      55: '/tarot/27-wands-6.jpg',
-      56: '/tarot/28-wands-7.jpg',
-      57: '/tarot/29-wands-8.jpg',
-      58: '/tarot/30-wands-9.jpg',
-      59: '/tarot/31-wands-10.jpg',
-      60: '/tarot/32-wands-page.jpg',
-      61: '/tarot/33-wands-knight.jpg',
-      62: '/tarot/34-wands-queen.jpg',
-      63: '/tarot/35-wands-king.jpg',
-      // Pentacles (64-77) - 사용 가능한 이미지로 매핑
-      64: '/tarot/22-wands-ace.jpg',
-      65: '/tarot/23-cups-two.jpg',
-      66: '/tarot/24-pentacles-three.jpg',
-      67: '/tarot/25-swords-four.jpg',
-      68: '/tarot/26-wands-5.jpg',
-      69: '/tarot/27-cups-six.jpg',
-      70: '/tarot/28-pentacles-seven.jpg',
-      71: '/tarot/29-swords-eight.jpg',
-      72: '/tarot/30-wands-9.jpg',
-      73: '/tarot/31-cups-ten.jpg',
-      74: '/tarot/32-wands-page.jpg',
-      75: '/tarot/33-wands-knight.jpg',
-      76: '/tarot/34-wands-queen.jpg',
-      77: '/tarot/35-wands-king.jpg',
-    }
-    
-    return cardImageMap[cardId] || '/tarot/00-fool.jpg'
-  }
+  // 카드 ID → 카드 그림 경로: 78장 전수 검수된 단일 맵(lib/tarot-image-map.ts)에서 가져온다.
+  const getCardImagePath = (cardId: number): string => getTarotCardImagePath(cardId)
 
   const getCardName = (cardId: number, lang: Language): string => {
     const card = tarotCards.find(c => c.id === cardId)
