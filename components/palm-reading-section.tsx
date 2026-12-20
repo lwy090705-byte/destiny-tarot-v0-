@@ -374,15 +374,44 @@ function PalmMiniSvg({ optionId, active }: { optionId: PalmOptionId; active: boo
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
- * 앱 안 손바닥 촬영 카메라 — 금빛 손바닥(5손가락 활짝 편) 실루엣 가이드
+ * 앱 안 손바닥 촬영 카메라 — 금빛 손바닥(5손가락 활짝 편) 단일 베지어 실루엣 가이드
  *  · 390×844 좌표계 · preserveAspectRatio slice(비율 유지 — 늘어나거나 찌그러지지 않음)
- *  · 손바닥 비율: 가로 198 × 세로 190(둥근 정사각) + 손가락 길이 손바닥의 약 0.8배
- *  · 손 모양 바깥만 반투명 다크 마스크로 덮고, 손바닥 안에 3선 점선 위치 힌트를 그린다.
+ *  · 손바닥 + 손가락 5개를 하나로 이은 단일 윤곽(왼손 · 엄지 왼쪽):
+ *      가로 약 353px(화면 폭의 약 90%) · 세로 약 478px(y 166~644)
+ *      — 상단 안내문과 하단 `사진은 기기 안에서만 분석돼요` 사이 공간의 약 83%를 채운다.
+ *  · `hand="right"` 이면 손 윤곽·3선 점선·반짝임만 좌우 반전(scale(-1 1))하고
+ *    선 이름 라벨(감정선·두뇌선·생명선)은 거울 좌표로 옮기되 글자는 정상 방향으로 그린다.
  * ───────────────────────────────────────────────────────────────────────────── */
-function PalmCameraGuideSvg({ t }: { t: (key: string) => string }) {
+const PALM_CAM_HAND_PATH =
+  'M 148.9 611 C 153 634.6 175.5 643.8 212.4 643.8 C 251.4 643.8 276 634.6 283.1 617.2 ' +
+  'C 317 594.6 331.3 543.4 327.2 494.2 C 324.1 457.3 319 434.7 316.7 421.2 L 366 293 ' +
+  'C 375.3 268.6 338.9 254.6 329.6 279 L 274.8 421.6 C 274.8 434.9 272.6 434.3 272.6 421 ' +
+  'L 301.7 214.2 C 305.9 183.6 260.3 177.1 256 207.8 L 229.1 399.2 C 229.1 412.5 227.3 412.4 227.3 399.1 ' +
+  'L 220 190.1 C 218.9 157.1 169.7 158.8 170.8 191.8 L 178.7 416.5 C 178.7 429.8 176.8 430.1 176.8 416.8 ' +
+  'L 130.8 217.8 C 123.7 187.1 77.7 197.6 84.8 228.4 L 148 501.7 C 148 516 144.8 517.4 144.8 503.1 ' +
+  'L 62.2 397.4 C 40.1 369.3 -1.9 402.1 20.1 430.2 L 105.3 539.3 C 97.6 565.9 105.8 598.7 148.9 611 Z'
+
+/** 손금 3선 점선 위치 힌트 (왼손 기준 · 오른손은 좌우 반전) */
+const PALM_CAM_GUIDE_LINES: { key: 'heart' | 'head' | 'life'; d: string; stroke: string }[] = [
+  { key: 'heart', d: 'M 321.1 483.9 C 276 453.2 216.5 440.9 157.1 453.2', stroke: '#f472b6' },
+  { key: 'head', d: 'M 134.5 494.2 C 189.9 514.7 253.4 524.9 314.9 535.2', stroke: '#a78bfa' },
+  { key: 'life', d: 'M 138.6 500.3 C 114 537.2 122.2 584.4 169.4 619.2', stroke: '#fbbf24' },
+]
+
+/** 선 이름 라벨 중심 좌표 (왼손 기준 · 오른손은 x 를 390-x 로 거울 이동하고 글자는 그대로 읽힘) */
+const PALM_CAM_GUIDE_LABELS: { key: 'heart' | 'head' | 'life'; x: number; y: number }[] = [
+  { key: 'heart', x: 239.1, y: 432.7 },
+  { key: 'head', x: 239.1, y: 555.7 },
+  { key: 'life', x: 206.3, y: 602.8 },
+]
+
+function PalmCameraGuideSvg({ t, hand = 'left' }: { t: (key: string) => string; hand?: 'left' | 'right' }) {
+  const mirrored = hand === 'right'
+  const mirrorTransform = mirrored ? 'translate(390 0) scale(-1 1)' : undefined
   return (
     <div
       data-palm="camera-guide"
+      data-palm-guide-hand={hand}
       aria-hidden="true"
       style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}
     >
@@ -401,7 +430,7 @@ function PalmCameraGuideSvg({ t }: { t: (key: string) => string }) {
             <stop offset="100%" stopColor="#b8902f" />
           </linearGradient>
           <filter id="palmCamGlow" x="-25%" y="-25%" width="150%" height="150%">
-            <feGaussianBlur stdDeviation="3.6" result="b" />
+            <feGaussianBlur stdDeviation="3.2" result="b" />
             <feMerge>
               <feMergeNode in="b" />
               <feMergeNode in="SourceGraphic" />
@@ -409,14 +438,9 @@ function PalmCameraGuideSvg({ t }: { t: (key: string) => string }) {
           </filter>
           <mask id="palmCamSpot" maskUnits="userSpaceOnUse" x="0" y="0" width="390" height="844">
             <rect x="0" y="0" width="390" height="844" fill="#fff" />
-            {/* 손 모양 구멍 — 손바닥은 둥근 정사각, 손가락은 둥근 캡슐 5개(썸·검지·중지·약지·소지) */}
-            <g fill="#000" stroke="#000" strokeWidth="7">
-              <rect x="96" y="430" width="198" height="190" rx="72" />
-              <rect x="98" y="451" width="44" height="107" rx="22" transform="rotate(-38.2 120 558)" />
-              <rect x="112" y="305" width="44" height="139" rx="22" transform="rotate(-12.4 134 444)" />
-              <rect x="149" y="274" width="46" height="162" rx="23" transform="rotate(-2.1 172 436)" />
-              <rect x="196" y="285" width="44" height="153" rx="22" transform="rotate(7.5 218 438)" />
-              <rect x="242" y="331" width="40" height="121" rx="20" transform="rotate(24.4 262 452)" />
+            {/* 손 모양 구멍 — 손바닥+5손가락을 하나로 이은 단일 베지어 윤곽(바깥으로 4.5px 여유) */}
+            <g transform={mirrorTransform}>
+              <path d={PALM_CAM_HAND_PATH} fill="#000" stroke="#000" strokeWidth="9" strokeLinejoin="round" />
             </g>
           </mask>
         </defs>
@@ -424,48 +448,44 @@ function PalmCameraGuideSvg({ t }: { t: (key: string) => string }) {
         {/* 손 바깥만 어둡게 덮는 반투명 다크 마스크 */}
         <rect x="0" y="0" width="390" height="844" fill="#04081e" fillOpacity="0.58" mask="url(#palmCamSpot)" />
 
-        {/* 금빛 손가락 5개(둥근 캡슐 윤곽) — 손바닥 뒤에 그려 손등 밑으로 이어지게 */}
+        {/* 금빛 손 윤곽 + 손금 3선 점선 — 오른손은 좌우 반전 */}
+        <g transform={mirrorTransform}>
+          <path
+            data-palm="camera-guide-hand"
+            d={PALM_CAM_HAND_PATH}
+            fill="rgba(251,191,36,0.13)"
+            stroke="url(#palmCamGold)"
+            strokeWidth="3.2"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            filter="url(#palmCamGlow)"
+          />
+          {/* 손금 3선 점선 위치 힌트 — 감정선(로즈) · 두뇌선(바이올렛) · 생명선(호박금) */}
+          <g fill="none" strokeLinecap="round" strokeDasharray="9 7" opacity="0.95">
+            {PALM_CAM_GUIDE_LINES.map((l) => (
+              <path key={l.key} d={l.d} stroke={l.stroke} strokeWidth="2.4" />
+            ))}
+          </g>
+          {/* 반짝임 장식 */}
+          <path d="M 350 190 l 3.4 8 l 8 3.4 l -8 3.4 l -3.4 8 l -3.4 -8 l -8 -3.4 l 8 -3.4 z" fill="#fbbf24" fillOpacity="0.85" />
+        </g>
+
+        {/* 선 이름 라벨 — 오른손이면 자리만 거울 이동하고 글자는 좌우 반전되지 않게 정상 방향으로 */}
         <g
-          filter="url(#palmCamGlow)"
-          fill="rgba(251,191,36,0.13)"
-          stroke="url(#palmCamGold)"
-          strokeWidth="2.6"
+          fill="#ffe9a8"
+          fontSize="13"
+          fontWeight="800"
+          stroke="#04081e"
+          strokeWidth="3"
           strokeLinejoin="round"
+          paintOrder="stroke"
         >
-          <rect x="98" y="451" width="44" height="107" rx="22" transform="rotate(-38.2 120 558)" />
-          <rect x="112" y="305" width="44" height="139" rx="22" transform="rotate(-12.4 134 444)" />
-          <rect x="149" y="274" width="46" height="162" rx="23" transform="rotate(-2.1 172 436)" />
-          <rect x="196" y="285" width="44" height="153" rx="22" transform="rotate(7.5 218 438)" />
-          <rect x="242" y="331" width="40" height="121" rx="20" transform="rotate(24.4 262 452)" />
+          {PALM_CAM_GUIDE_LABELS.map((l) => (
+            <text key={l.key} x={mirrored ? 390 - l.x : l.x} y={l.y} textAnchor="middle">
+              {t(`palm.line.${l.key}`)}
+            </text>
+          ))}
         </g>
-
-        {/* 금빛 손바닥 윤곽 — 가로 198 × 세로 190의 둥근 정사각(실제 손바닥 비율) */}
-        <rect
-          x="96"
-          y="430"
-          width="198"
-          height="190"
-          rx="72"
-          fill="rgba(4,8,30,0.3)"
-          stroke="url(#palmCamGold)"
-          strokeWidth="3.4"
-          filter="url(#palmCamGlow)"
-        />
-
-        {/* 손금 3선 점선 위치 힌트 — 감정선(로즈) · 두뇌선(바이올렛) · 생명선(호박금) */}
-        <g fill="none" strokeLinecap="round" strokeDasharray="7 6" opacity="0.92">
-          <path d="M280 510 C 246 486 196 480 130 496" stroke="#f472b6" strokeWidth="2" />
-          <path d="M128 540 C 172 552 226 552 282 568" stroke="#a78bfa" strokeWidth="2" />
-          <path d="M138 514 C 108 548 114 590 158 620" stroke="#fbbf24" strokeWidth="2" />
-        </g>
-        <g fill="#ffe9a8" fontSize="10.5" fontWeight="800" opacity="0.95">
-          <text x="205" y="475" textAnchor="middle">{t('palm.line.heart')}</text>
-          <text x="205" y="580" textAnchor="middle">{t('palm.line.head')}</text>
-          <text x="140" y="596" textAnchor="middle">{t('palm.line.life')}</text>
-        </g>
-
-        {/* 반짝임 장식 */}
-        <path d="M195 228 l4 9 l9 4 l-9 4 l-4 9 l-4 -9 l-9 -4 l9 -4 z" fill="#fbbf24" fillOpacity="0.85" />
       </svg>
     </div>
   )
@@ -509,6 +529,10 @@ export function PalmReadingSection() {
   const [camFacing, setCamFacing] = useState<'user' | 'environment'>('environment')
   const [camStatus, setCamStatus] = useState<'starting' | 'live' | 'error'>('starting')
   const [camError, setCamError] = useState<'denied' | 'nodevice' | 'busy' | 'unsupported' | null>(null)
+  /** 카메라 가이드 손 선택 — 기본 왼손(엄지 왼쪽), 오른손은 가이드 좌우 반전 */
+  const [camHand, setCamHand] = useState<'left' | 'right'>('left')
+  /** 촬영에 쓴 손 — 결과 화면 상단 배지(왼손 · 타고난 기질 / 오른손 · 만들어 가는 흐름) */
+  const [palmHand, setPalmHand] = useState<'left' | 'right'>('left')
   const camVideoRef = useRef<HTMLVideoElement | null>(null)
   const camStreamRef = useRef<MediaStream | null>(null)
   const camReqIdRef = useRef(0)
@@ -589,6 +613,7 @@ export function PalmReadingSection() {
     setLineError(false)
     setSel({})
     setStage(0)
+    setPalmHand('left')
     setView('entry')
     scrollToSectionTop()
   }, [resetPhotoRuntime, scrollToSectionTop])
@@ -1030,6 +1055,7 @@ export function PalmReadingSection() {
     camReqIdRef.current += 1
     stopPalmCamStream()
     setCamOpen(false)
+    setPalmHand(camHand)
     canvas.toBlob(
       (blob) => {
         try {
@@ -1045,17 +1071,19 @@ export function PalmReadingSection() {
       'image/jpeg',
       0.92,
     )
-  }, [camStatus, camFacing, stopPalmCamStream, startPhotoAnalysis])
+  }, [camStatus, camFacing, camHand, stopPalmCamStream, startPhotoAnalysis])
 
   const handleCameraNativeFallback = useCallback(() => {
+    setPalmHand(camHand)
     closePalmCamera()
     window.setTimeout(() => cameraInputRef.current?.click(), 60)
-  }, [closePalmCamera])
+  }, [camHand, closePalmCamera])
 
   const handleCameraAlbumFallback = useCallback(() => {
+    setPalmHand(camHand)
     closePalmCamera()
     window.setTimeout(() => galleryInputRef.current?.click(), 60)
-  }, [closePalmCamera])
+  }, [camHand, closePalmCamera])
 
   // 모달이 열려 있는 동안만 카메라를 켜고, 닫히면(언마운트) 스트림을 반드시 해제한다.
   useEffect(() => {
@@ -2446,13 +2474,13 @@ export function PalmReadingSection() {
             style={{
               width: 20, height: 20, borderRadius: '50%', flexShrink: 0,
               display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: 11, fontWeight: 900, color: '#1a1206', background: iconBg,
+              fontSize: 12, fontWeight: 900, color: '#1a1206', background: iconBg,
               boxShadow: `0 0 10px ${accent}66`,
             }}
           >
             {icon}
           </span>
-          <h3 style={{ margin: 0, fontSize: 12.5, fontWeight: 800, letterSpacing: '0.06em', color: '#f3d98d' }}>
+          <h3 style={{ margin: 0, fontSize: 13.8, fontWeight: 800, letterSpacing: '0.06em', color: '#f3d98d' }}>
             {t(titleKey)}
           </h3>
         </div>
@@ -2470,14 +2498,14 @@ export function PalmReadingSection() {
               <span
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: 4, alignSelf: 'flex-start',
-                  padding: '2px 7px', borderRadius: 999, fontSize: 9, fontWeight: 800, lineHeight: 1.25,
+                  padding: '2px 7px', borderRadius: 999, fontSize: 10.2, fontWeight: 800, lineHeight: 1.25,
                   color: '#fff7dc', background: 'rgba(9,14,42,0.72)', border: `1px solid ${c.mid}`,
                 }}
               >
                 <i style={{ display: 'block', width: 6, height: 6, borderRadius: '50%', background: `linear-gradient(135deg, ${c.from}, ${c.to})`, flexShrink: 0 }} />
                 {t(`palm.line.${line}`)}
               </span>
-              <span dir="auto" style={{ fontSize: 11.6, lineHeight: 1.58, color: 'rgba(246,241,227,0.88)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere' }}>
+              <span dir="auto" style={{ fontSize: 12.9, lineHeight: 1.66, color: 'rgba(246,241,227,0.88)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere' }}>
                 {t(`palm.${kind}.${optId}`)}
               </span>
             </div>
@@ -2495,19 +2523,32 @@ export function PalmReadingSection() {
           <span
             style={{
               display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 999,
-              fontSize: 10, fontWeight: 800, color: '#3a2100',
+              fontSize: 11.2, fontWeight: 800, color: '#3a2100',
               background: 'linear-gradient(180deg, #fff3c3, #e6c05a)',
               boxShadow: '0 0 10px rgba(251,191,36,0.35)', whiteSpace: 'nowrap',
             }}
           >
             ✓ {t('palm.result.badge')}
           </span>
+          {/* 촬영한 손 — 카메라 가이드에서 고른 손(기본 왼손) 표시 */}
+          <span
+            data-palm="hand-badge"
+            data-palm-hand-badge={palmHand}
+            dir="auto"
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 9px', borderRadius: 999,
+              fontSize: 10.8, fontWeight: 800, color: '#fff3c9',
+              background: 'rgba(52,30,10,0.82)', border: '1px solid rgba(212,175,55,0.6)', whiteSpace: 'nowrap',
+            }}
+          >
+            <span aria-hidden="true">✋</span> {t(palmHand === 'right' ? 'palm.hand.right' : 'palm.hand.left')}
+          </span>
           {photo && (
             <span
               data-palm="photo-badge"
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 9px', borderRadius: 999,
-                fontSize: 9.6, fontWeight: 800, color: '#ffe9a8',
+                fontSize: 10.8, fontWeight: 800, color: '#ffe9a8',
                 background: 'rgba(28,14,58,0.85)', border: '1px solid rgba(212,175,55,0.55)', whiteSpace: 'nowrap',
               }}
             >
@@ -2520,7 +2561,7 @@ export function PalmReadingSection() {
           data-palm="back-to-select"
           onClick={handleBackToSelect}
           style={{
-            borderRadius: 999, padding: '4px 10px', fontSize: 10.5, fontWeight: 700,
+            borderRadius: 999, padding: '4px 10px', fontSize: 11.6, fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0,
             background: 'rgba(28,14,58,0.85)', color: '#e9d9a3',
             border: '1px solid rgba(212,175,55,0.42)', cursor: 'pointer',
           }}
@@ -2555,7 +2596,7 @@ export function PalmReadingSection() {
           <div
             style={{
               display: 'flex', alignItems: 'center', gap: 6,
-              fontSize: 9.5, fontWeight: 700, letterSpacing: '0.16em', color: 'rgba(247,224,150,0.72)',
+              fontSize: 10.7, fontWeight: 700, letterSpacing: '0.16em', color: 'rgba(247,224,150,0.72)',
             }}
           >
             <span style={{ width: 14, height: 1, background: 'rgba(212,175,55,0.7)', flexShrink: 0 }} />
@@ -2565,7 +2606,7 @@ export function PalmReadingSection() {
             data-palm="type-name"
             dir="auto"
             style={{
-              margin: '5px 0 0', fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 22, lineHeight: 1.18,
+              margin: '5px 0 0', fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 23, lineHeight: 1.2,
               letterSpacing: '0.005em', ...GOLD_TEXT_STYLE, overflowWrap: 'anywhere',
             }}
           >
@@ -2574,7 +2615,7 @@ export function PalmReadingSection() {
           <div
             data-palm="tagline"
             dir="auto"
-            style={{ marginTop: 6, fontSize: 10.8, fontWeight: 600, color: 'rgba(246,241,227,0.74)', lineHeight: 1.45 }}
+            style={{ marginTop: 6, fontSize: 12, fontWeight: 600, color: 'rgba(246,241,227,0.78)', lineHeight: 1.5 }}
           >
             {t(`palm.tagline.${result.topStat}`)}
           </div>
@@ -2593,7 +2634,7 @@ export function PalmReadingSection() {
         <div
           style={{
             display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 6px',
-            fontSize: 11.4, fontWeight: 700, color: 'rgba(246,241,227,0.9)', lineHeight: 1.45,
+            fontSize: 12.6, fontWeight: 700, color: 'rgba(246,241,227,0.9)', lineHeight: 1.5,
           }}
         >
           {PALM_LINE_ORDER.map((line, i) => (
@@ -2608,14 +2649,14 @@ export function PalmReadingSection() {
             dir="auto"
             style={{
               display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap',
-              fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 14.5, letterSpacing: '0.02em',
+              fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 15.5, letterSpacing: '0.02em',
               color: '#ffe9a8', textShadow: '0 0 12px rgba(251,191,36,0.35)',
             }}
           >
-            <span style={{ fontFamily: FONT_SANS, fontWeight: 700, color: 'rgba(247,231,168,0.62)', fontSize: 12 }}>→</span>
+            <span style={{ fontFamily: FONT_SANS, fontWeight: 700, color: 'rgba(247,231,168,0.62)', fontSize: 13 }}>→</span>
             {typeName}
           </div>
-          <div style={{ fontSize: 9, fontWeight: 600, color: 'rgba(246,241,227,0.45)', letterSpacing: '0.04em' }}>
+          <div style={{ fontSize: 10.2, fontWeight: 600, color: 'rgba(246,241,227,0.5)', letterSpacing: '0.04em' }}>
             {t('palm.result.comboNote')}
           </div>
         </div>
@@ -2633,7 +2674,7 @@ export function PalmReadingSection() {
             display: 'flex', flexDirection: 'column', gap: 8,
           }}
         >
-          <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: '0.07em', color: '#f3d98d', lineHeight: 1.3 }}>
+          <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.2, fontWeight: 800, letterSpacing: '0.07em', color: '#f3d98d', lineHeight: 1.3 }}>
             <span style={{ width: 4, height: 4, background: '#f3d98d', transform: 'rotate(45deg)', boxShadow: '0 0 6px rgba(251,191,36,.7)', flexShrink: 0 }} />
             {t('palm.photo.resultTitle')}
           </h3>
@@ -2649,11 +2690,11 @@ export function PalmReadingSection() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
             <span aria-hidden="true" style={{ width: 36, height: 36, borderRadius: 11, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, background: 'radial-gradient(circle at 50% 46%, rgba(251,191,36,0.22) 0%, rgba(30,20,80,0.62) 74%)', border: '1px solid rgba(255,233,168,0.55)', flexShrink: 0 }}>{PALM_HAND_EMOJI[photo.handType]}</span>
             <div style={{ minWidth: 0, flex: 1 }}>
-              <div data-palm="photo-result-hand" dir="auto" style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 16.5, color: '#ffe9a8', lineHeight: 1.2 }}>{t(`palm.photo.hand.${photo.handType}`)}</div>
-              <div style={{ marginTop: 2, fontSize: 9.6, fontWeight: 600, color: 'rgba(246,241,227,0.55)', lineHeight: 1.3 }}>{t('palm.photo.resultSub')}</div>
+              <div data-palm="photo-result-hand" dir="auto" style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 17.5, color: '#ffe9a8', lineHeight: 1.2 }}>{t(`palm.photo.hand.${photo.handType}`)}</div>
+              <div style={{ marginTop: 2, fontSize: 10.8, fontWeight: 600, color: 'rgba(246,241,227,0.6)', lineHeight: 1.3 }}>{t('palm.photo.resultSub')}</div>
             </div>
           </div>
-          <p dir="auto" style={{ margin: 0, fontSize: 11.2, lineHeight: 1.55, color: 'rgba(246,241,227,0.86)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere' }}>{t(`palm.photo.hand.${photo.handType}.desc`)}</p>
+          <p dir="auto" style={{ margin: 0, fontSize: 12.5, lineHeight: 1.62, color: 'rgba(246,241,227,0.88)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere' }}>{t(`palm.photo.hand.${photo.handType}.desc`)}</p>
           {lineAnalysis && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {PALM_LINE_KEYS.map((key) => {
@@ -2668,17 +2709,17 @@ export function PalmReadingSection() {
           )}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 6 }}>
             <div data-palm="photo-result-ratio" style={{ borderRadius: 12, padding: '7px 9px', background: 'rgba(9,14,44,0.6)', border: '1px solid rgba(212,175,55,0.24)', display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-              <span style={{ fontSize: 9.2, fontWeight: 700, color: 'rgba(247,231,168,0.68)', lineHeight: 1.3, overflowWrap: 'anywhere' }}>{t('palm.photo.ratio2d4dLabel')}</span>
-              <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 15, color: '#ffe9a8', lineHeight: 1.2 }}>{formatRatio(photo.indexRingRatio, language)}</span>
-              <span dir="auto" style={{ fontSize: 8.8, fontWeight: 600, color: 'rgba(246,241,227,0.56)', lineHeight: 1.35, overflowWrap: 'anywhere' }}>{t('palm.photo.ratioNote')}</span>
+              <span style={{ fontSize: 10.4, fontWeight: 700, color: 'rgba(247,231,168,0.72)', lineHeight: 1.3, overflowWrap: 'anywhere' }}>{t('palm.photo.ratio2d4dLabel')}</span>
+              <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 16, color: '#ffe9a8', lineHeight: 1.2 }}>{formatRatio(photo.indexRingRatio, language)}</span>
+              <span dir="auto" style={{ fontSize: 10, fontWeight: 600, color: 'rgba(246,241,227,0.6)', lineHeight: 1.45, overflowWrap: 'anywhere' }}>{t('palm.photo.ratioNote')}</span>
             </div>
             <div data-palm="photo-result-thumb-angle" style={{ borderRadius: 12, padding: '7px 9px', background: 'rgba(9,14,44,0.6)', border: '1px solid rgba(212,175,55,0.24)', display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-              <span style={{ fontSize: 9.2, fontWeight: 700, color: 'rgba(247,231,168,0.68)', lineHeight: 1.3, overflowWrap: 'anywhere' }}>{t('palm.photo.thumbLabel')}</span>
-              <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 15, color: '#ffe9a8', lineHeight: 1.2 }}>{photo.thumbAngle}°</span>
-              <span dir="auto" style={{ fontSize: 8.8, fontWeight: 600, color: 'rgba(246,241,227,0.56)', lineHeight: 1.35, overflowWrap: 'anywhere' }}>{t(thumbLabelKey)}</span>
+              <span style={{ fontSize: 10.4, fontWeight: 700, color: 'rgba(247,231,168,0.72)', lineHeight: 1.3, overflowWrap: 'anywhere' }}>{t('palm.photo.thumbLabel')}</span>
+              <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 16, color: '#ffe9a8', lineHeight: 1.2 }}>{photo.thumbAngle}°</span>
+              <span dir="auto" style={{ fontSize: 10, fontWeight: 600, color: 'rgba(246,241,227,0.6)', lineHeight: 1.45, overflowWrap: 'anywhere' }}>{t(thumbLabelKey)}</span>
             </div>
           </div>
-          <p dir="auto" style={{ margin: 0, fontSize: 9.4, lineHeight: 1.5, color: 'rgba(247,231,168,0.58)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere' }}>{t('palm.photo.resultNote')}</p>
+          <p dir="auto" style={{ margin: 0, fontSize: 10.6, lineHeight: 1.58, color: 'rgba(247,231,168,0.62)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere' }}>{t('palm.photo.resultNote')}</p>
         </section>
       )}
 
@@ -2697,21 +2738,21 @@ export function PalmReadingSection() {
             }}
           >
             <div>
-              <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, fontWeight: 800, letterSpacing: '0.05em', color: '#f3d98d', lineHeight: 1.3 }}>
+              <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.7, fontWeight: 800, letterSpacing: '0.05em', color: '#f3d98d', lineHeight: 1.3 }}>
                 <span aria-hidden="true" style={{ width: 4, height: 4, background: '#f3d98d', transform: 'rotate(45deg)', boxShadow: '0 0 6px rgba(251,191,36,.7)', flexShrink: 0 }} />
                 {t('palm.detail.photo.title')}
               </h3>
-              <p dir="auto" style={{ margin: '4px 0 0', fontSize: 10.2, lineHeight: 1.5, color: 'rgba(246,241,227,0.58)' }}>{t('palm.detail.photo.sub')}</p>
+              <p dir="auto" style={{ margin: '4px 0 0', fontSize: 11.4, lineHeight: 1.5, color: 'rgba(246,241,227,0.62)' }}>{t('palm.detail.photo.sub')}</p>
             </div>
 
             <div data-palm="photo-deep-hand">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 800, color: '#ffe9a8', lineHeight: 1.3 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13.2, fontWeight: 800, color: '#ffe9a8', lineHeight: 1.3 }}>
                 <span aria-hidden="true">{PALM_HAND_EMOJI[photo.handType]}</span>
                 <span dir="auto">{t(`palm.photo.hand.${photo.handType}`)}</span>
               </div>
               <p
                 dir="auto"
-                style={{ margin: '5px 0 0', fontSize: 11.6, lineHeight: 1.68, color: 'rgba(246,241,227,0.88)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere' }}
+                style={{ margin: '5px 0 0', fontSize: 12.9, lineHeight: 1.74, color: 'rgba(246,241,227,0.9)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere' }}
               >
                 {t(`palm.detail.hand.${photo.handType}`)}
               </p>
@@ -2719,11 +2760,11 @@ export function PalmReadingSection() {
 
             <div data-palm="photo-deep-ratio" style={{ borderTop: '1px solid rgba(212,175,55,0.16)', paddingTop: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
-                <span style={{ fontSize: 11, fontWeight: 800, color: '#f3d98d' }}>{t('palm.photo.ratio2d4dLabel')}</span>
-                <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 12.5, color: '#ffe9a8' }}>{formatRatio(photo.indexRingRatio, language)}</span>
+                <span style={{ fontSize: 12.2, fontWeight: 800, color: '#f3d98d' }}>{t('palm.photo.ratio2d4dLabel')}</span>
+                <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 13.5, color: '#ffe9a8' }}>{formatRatio(photo.indexRingRatio, language)}</span>
                 <span
                   style={{
-                    padding: '2px 7px', borderRadius: 999, fontSize: 9, fontWeight: 800, lineHeight: 1.3,
+                    padding: '2px 7px', borderRadius: 999, fontSize: 10.2, fontWeight: 800, lineHeight: 1.3,
                     color: '#fff7dc', background: 'rgba(212,175,55,0.14)', border: '1px solid rgba(212,175,55,0.36)',
                   }}
                 >
@@ -2732,7 +2773,7 @@ export function PalmReadingSection() {
               </div>
               <p
                 dir="auto"
-                style={{ margin: '5px 0 0', fontSize: 11.4, lineHeight: 1.66, color: 'rgba(246,241,227,0.86)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere' }}
+                style={{ margin: '5px 0 0', fontSize: 12.7, lineHeight: 1.72, color: 'rgba(246,241,227,0.88)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere' }}
               >
                 {t(`palm.photo.ratioDeep.${ratioTier}`)}
               </p>
@@ -2740,12 +2781,12 @@ export function PalmReadingSection() {
 
             <div data-palm="photo-deep-thumb" style={{ borderTop: '1px solid rgba(212,175,55,0.16)', paddingTop: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
-                <span style={{ fontSize: 11, fontWeight: 800, color: '#f3d98d' }}>{t('palm.photo.thumbLabel')}</span>
-                <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 12.5, color: '#ffe9a8' }}>{photo.thumbAngle}°</span>
+                <span style={{ fontSize: 12.2, fontWeight: 800, color: '#f3d98d' }}>{t('palm.photo.thumbLabel')}</span>
+                <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 13.5, color: '#ffe9a8' }}>{photo.thumbAngle}°</span>
                 <span
                   dir="auto"
                   style={{
-                    padding: '2px 7px', borderRadius: 999, fontSize: 9, fontWeight: 800, lineHeight: 1.3,
+                    padding: '2px 7px', borderRadius: 999, fontSize: 10.2, fontWeight: 800, lineHeight: 1.3,
                     color: '#fff7dc', background: 'rgba(212,175,55,0.14)', border: '1px solid rgba(212,175,55,0.36)',
                   }}
                 >
@@ -2754,7 +2795,7 @@ export function PalmReadingSection() {
               </div>
               <p
                 dir="auto"
-                style={{ margin: '5px 0 0', fontSize: 11.4, lineHeight: 1.66, color: 'rgba(246,241,227,0.86)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere' }}
+                style={{ margin: '5px 0 0', fontSize: 12.7, lineHeight: 1.72, color: 'rgba(246,241,227,0.88)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere' }}
               >
                 {t(`palm.photo.thumbDeep.${photo.thumbLevel}`)}
               </p>
@@ -2773,17 +2814,17 @@ export function PalmReadingSection() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 800, letterSpacing: '0.07em', color: '#f3d98d', lineHeight: 1.3 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.2, fontWeight: 800, letterSpacing: '0.07em', color: '#f3d98d', lineHeight: 1.3 }}>
             <span style={{ width: 4, height: 4, background: '#f3d98d', transform: 'rotate(45deg)', boxShadow: '0 0 6px rgba(251,191,36,.7)', flexShrink: 0 }} />
             {t('palm.stats.title')}
           </div>
-          <div style={{ fontSize: 10, fontWeight: 600, color: 'rgba(246,241,227,0.56)', whiteSpace: 'nowrap' }}>
+          <div style={{ fontSize: 11.2, fontWeight: 600, color: 'rgba(246,241,227,0.62)', whiteSpace: 'nowrap' }}>
             {t('palm.score.label')}{' '}
-            <b data-palm="total-score" style={{ color: '#ffe9a8', fontFamily: FONT_DISPLAY, fontSize: 13 }}>{result.total}</b>
+            <b data-palm="total-score" style={{ color: '#ffe9a8', fontFamily: FONT_DISPLAY, fontSize: 14.2 }}>{result.total}</b>
             {t('palm.score.unit')}
           </div>
         </div>
-        <p dir="auto" style={{ margin: '0 0 2px', fontSize: 9.6, lineHeight: 1.45, color: 'rgba(247,231,168,0.56)' }}>
+        <p dir="auto" style={{ margin: '0 0 2px', fontSize: 10.8, lineHeight: 1.5, color: 'rgba(247,231,168,0.62)' }}>
           {t('palm.statread.sub')}
         </p>
         {PALM_STAT_KEYS.map((key) => {
@@ -2795,7 +2836,7 @@ export function PalmReadingSection() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 9, minHeight: 26 }}>
                 <span
                   style={{
-                    flex: '0 0 auto', minWidth: 48, maxWidth: 78, fontSize: 11.2, fontWeight: 700,
+                    flex: '0 0 auto', minWidth: 48, maxWidth: 84, fontSize: 12.4, fontWeight: 700,
                     color: 'rgba(246,241,227,0.88)', lineHeight: 1.2,
                   }}
                 >
@@ -2819,7 +2860,7 @@ export function PalmReadingSection() {
                   data-palm-stat={key}
                   style={{
                     width: 27, flexShrink: 0, textAlign: 'right', fontFamily: FONT_DISPLAY, fontWeight: 700,
-                    fontSize: 12, color: '#ffe9a8', fontVariantNumeric: 'tabular-nums',
+                    fontSize: 13.2, color: '#ffe9a8', fontVariantNumeric: 'tabular-nums',
                   }}
                 >
                   {val}
@@ -2838,7 +2879,7 @@ export function PalmReadingSection() {
                 <span
                   style={{
                     flexShrink: 0, marginTop: 1, padding: '2px 7px', borderRadius: 999,
-                    fontSize: 9, fontWeight: 800, lineHeight: 1.3, whiteSpace: 'nowrap',
+                    fontSize: 10.2, fontWeight: 800, lineHeight: 1.3, whiteSpace: 'nowrap',
                     color: tier === 'high' ? '#3a2100' : tier === 'mid' ? '#fff7dc' : '#d9cdf7',
                     background:
                       tier === 'high'
@@ -2854,7 +2895,7 @@ export function PalmReadingSection() {
                 <p
                   dir="auto"
                   style={{
-                    margin: 0, fontSize: 10.8, lineHeight: 1.62, color: 'rgba(246,241,227,0.86)',
+                    margin: 0, fontSize: 12.2, lineHeight: 1.7, color: 'rgba(246,241,227,0.9)',
                     wordBreak: keepAllWordBreak, overflowWrap: 'anywhere',
                   }}
                 >
@@ -2890,10 +2931,10 @@ export function PalmReadingSection() {
             ✋
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 13.5, letterSpacing: '0.02em', color: '#ffe9a8', lineHeight: 1.2 }}>
+            <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 14.5, letterSpacing: '0.02em', color: '#ffe9a8', lineHeight: 1.2 }}>
               {t('palm.summary.title')}
             </div>
-            <div style={{ marginTop: 2, fontSize: 9.2, fontWeight: 600, letterSpacing: '0.04em', color: 'rgba(246,241,227,0.48)', lineHeight: 1.3 }}>
+            <div style={{ marginTop: 2, fontSize: 10.4, fontWeight: 600, letterSpacing: '0.04em', color: 'rgba(246,241,227,0.56)', lineHeight: 1.3 }}>
               {t('palm.summary.sub')}
             </div>
           </div>
@@ -2902,7 +2943,7 @@ export function PalmReadingSection() {
           data-palm="summary-text"
           dir="auto"
           style={{
-            margin: '9px 0 0', fontSize: 12, fontWeight: 500, lineHeight: 1.74,
+            margin: '9px 0 0', fontSize: 13.5, fontWeight: 500, lineHeight: 1.8,
             color: 'rgba(246,241,227,0.88)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere',
           }}
         >
@@ -2914,7 +2955,7 @@ export function PalmReadingSection() {
             <span
               key={line}
               style={{
-                padding: '3px 8px', borderRadius: 999, fontSize: 9.6, fontWeight: 700, letterSpacing: '0.01em',
+                padding: '3px 9px', borderRadius: 999, fontSize: 10.8, fontWeight: 700, letterSpacing: '0.01em',
                 color: 'rgba(255,233,168,0.92)', background: 'rgba(212,175,55,0.10)',
                 border: '1px solid rgba(212,175,55,0.28)',
               }}
@@ -2929,11 +2970,11 @@ export function PalmReadingSection() {
       <section data-palm="detail-section" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '0 2px' }}>
           <span aria-hidden="true" style={{ width: 4, height: 4, background: '#f3d98d', transform: 'rotate(45deg)', boxShadow: '0 0 6px rgba(251,191,36,.7)', flexShrink: 0 }} />
-          <h3 style={{ margin: 0, fontSize: 12.5, fontWeight: 800, letterSpacing: '0.05em', color: '#f3d98d', lineHeight: 1.3 }}>
+          <h3 style={{ margin: 0, fontSize: 13.8, fontWeight: 800, letterSpacing: '0.05em', color: '#f3d98d', lineHeight: 1.3 }}>
             {t('palm.detail.title')}
           </h3>
         </div>
-        <p dir="auto" style={{ margin: '-4px 0 0', fontSize: 10.3, lineHeight: 1.5, color: 'rgba(246,241,227,0.6)', padding: '0 2px' }}>
+        <p dir="auto" style={{ margin: '-3px 0 0', fontSize: 11.5, lineHeight: 1.5, color: 'rgba(246,241,227,0.64)', padding: '0 2px' }}>
           {t('palm.detail.sub')}
         </p>
         {PALM_LINE_ORDER.map((line) => {
@@ -2954,14 +2995,14 @@ export function PalmReadingSection() {
                 <span
                   style={{
                     display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 9px', borderRadius: 999,
-                    fontSize: 10, fontWeight: 800, color: '#fff7dc',
+                    fontSize: 11.2, fontWeight: 800, color: '#fff7dc',
                     background: 'rgba(9,14,42,0.82)', border: `1px solid ${c.mid}`,
                   }}
                 >
                   <i style={{ display: 'block', width: 7, height: 7, borderRadius: '50%', background: `linear-gradient(135deg, ${c.from}, ${c.to})`, boxShadow: `0 0 6px ${c.glow}`, flexShrink: 0 }} />
                   {t(`palm.line.${line}`)}
                 </span>
-                <span dir="auto" style={{ fontSize: 11.6, fontWeight: 800, color: c.from, lineHeight: 1.3, textShadow: '0 1px 2px rgba(2,6,24,0.7)', overflowWrap: 'anywhere' }}>
+                <span dir="auto" style={{ fontSize: 12.8, fontWeight: 800, color: c.from, lineHeight: 1.3, textShadow: '0 1px 2px rgba(2,6,24,0.7)', overflowWrap: 'anywhere' }}>
                   {t(`palm.opt.${optId}.name`)}
                 </span>
               </div>
@@ -2969,14 +3010,14 @@ export function PalmReadingSection() {
                 dir="auto"
                 data-palm={`detail-text-${line}`}
                 style={{
-                  margin: '8px 0 0', fontSize: 12, fontWeight: 500, lineHeight: 1.74,
+                  margin: '8px 0 0', fontSize: 13.5, fontWeight: 500, lineHeight: 1.8,
                   color: 'rgba(246,241,227,0.9)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere',
                 }}
               >
                 {t(`palm.detail.${optId}`)}
               </p>
               <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginTop: 9 }}>
-                <span style={{ fontSize: 9.2, fontWeight: 700, letterSpacing: '0.04em', color: 'rgba(247,231,168,0.55)' }}>
+                <span style={{ fontSize: 10.4, fontWeight: 700, letterSpacing: '0.04em', color: 'rgba(247,231,168,0.6)' }}>
                   {t('palm.detail.kwLabel')}
                 </span>
                 {[t(`palm.kw.${optId}`), t(`palm.kw2.${optId}`)].map((kw, i) => (
@@ -2984,7 +3025,7 @@ export function PalmReadingSection() {
                     key={i}
                     dir="auto"
                     style={{
-                      padding: '3px 9px', borderRadius: 999, fontSize: 10, fontWeight: 800, lineHeight: 1.3,
+                      padding: '3px 9px', borderRadius: 999, fontSize: 11.2, fontWeight: 800, lineHeight: 1.3,
                       color: i === 0 ? c.from : '#fff7dc',
                       background: i === 0 ? 'rgba(9,14,42,0.72)' : 'rgba(212,175,55,0.1)',
                       border: `1px solid ${i === 0 ? c.mid : 'rgba(212,175,55,0.32)'}`,
@@ -3017,11 +3058,11 @@ export function PalmReadingSection() {
         }}
       >
         <div>
-          <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 800, letterSpacing: '0.03em', color: '#ffe9a8', lineHeight: 1.3 }}>
+          <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 6, fontSize: 14.2, fontWeight: 800, letterSpacing: '0.03em', color: '#ffe9a8', lineHeight: 1.3 }}>
             <span aria-hidden="true">✦</span>
             {t('palm.work.title')}
           </h3>
-          <p dir="auto" style={{ margin: '4px 0 0', fontSize: 10.2, lineHeight: 1.5, color: 'rgba(246,241,227,0.55)' }}>
+          <p dir="auto" style={{ margin: '4px 0 0', fontSize: 11.4, lineHeight: 1.5, color: 'rgba(246,241,227,0.6)' }}>
             {t('palm.work.sub')}
           </p>
         </div>
@@ -3029,7 +3070,7 @@ export function PalmReadingSection() {
           dir="auto"
           data-palm="work-text"
           style={{
-            margin: 0, fontSize: 12, fontWeight: 500, lineHeight: 1.74,
+            margin: 0, fontSize: 13.5, fontWeight: 500, lineHeight: 1.8,
             color: 'rgba(246,241,227,0.9)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere',
           }}
         >
@@ -3043,12 +3084,12 @@ export function PalmReadingSection() {
             background: 'rgba(9,14,44,0.56)', border: '1px solid rgba(244,114,182,0.32)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.2, fontWeight: 800, color: '#f9a8d4' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.4, fontWeight: 800, color: '#f9a8d4' }}>
             <span
               aria-hidden="true"
               style={{
                 width: 17, height: 17, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 10, fontWeight: 900, color: '#3a1026', background: 'linear-gradient(180deg, #ffe2ef, #f472b6)', flexShrink: 0,
+                fontSize: 11, fontWeight: 900, color: '#3a1026', background: 'linear-gradient(180deg, #ffe2ef, #f472b6)', flexShrink: 0,
               }}
             >
               !
@@ -3059,7 +3100,7 @@ export function PalmReadingSection() {
             dir="auto"
             data-palm="habit-text"
             style={{
-              margin: '5px 0 0', fontSize: 11.4, lineHeight: 1.64, color: 'rgba(246,241,227,0.86)',
+              margin: '5px 0 0', fontSize: 12.7, lineHeight: 1.7, color: 'rgba(246,241,227,0.9)',
               wordBreak: keepAllWordBreak, overflowWrap: 'anywhere',
             }}
           >
@@ -3067,11 +3108,11 @@ export function PalmReadingSection() {
           </p>
         </div>
         <div data-palm="tips3-block" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.6, fontWeight: 800, color: '#f3d98d' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.8, fontWeight: 800, color: '#f3d98d' }}>
             <span aria-hidden="true">☀</span>
             {t('palm.tips3.title')}
           </div>
-          <p dir="auto" style={{ margin: '-2px 0 0', fontSize: 10, lineHeight: 1.45, color: 'rgba(246,241,227,0.55)' }}>
+          <p dir="auto" style={{ margin: '-2px 0 0', fontSize: 11.2, lineHeight: 1.45, color: 'rgba(246,241,227,0.6)' }}>
             {t('palm.tips3.sub')}
           </p>
           {[1, 2, 3].map((n) => (
@@ -3088,7 +3129,7 @@ export function PalmReadingSection() {
                 style={{
                   flexShrink: 0, width: 20, height: 20, borderRadius: 6,
                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 10.5, fontWeight: 900, color: '#1a1206',
+                  fontSize: 11.5, fontWeight: 900, color: '#1a1206',
                   background: 'linear-gradient(180deg, #fff3c4, #e6c05a)', boxShadow: '0 0 8px rgba(251,191,36,0.35)',
                 }}
               >
@@ -3097,7 +3138,7 @@ export function PalmReadingSection() {
               <p
                 dir="auto"
                 style={{
-                  margin: 0, fontSize: 11.4, lineHeight: 1.62, color: 'rgba(246,241,227,0.9)',
+                  margin: 0, fontSize: 12.7, lineHeight: 1.68, color: 'rgba(246,241,227,0.92)',
                   wordBreak: keepAllWordBreak, overflowWrap: 'anywhere',
                 }}
               >
@@ -3109,10 +3150,10 @@ export function PalmReadingSection() {
       </section>
 
       {/* 고지 */}
-      <p dir="auto" style={{ margin: '2px 0 0', fontSize: 9.4, lineHeight: 1.55, color: 'rgba(247,231,168,0.58)', textAlign: 'center', padding: '0 4px' }}>
+      <p dir="auto" style={{ margin: '2px 0 0', fontSize: 10.6, lineHeight: 1.62, color: 'rgba(247,231,168,0.62)', textAlign: 'center', padding: '0 4px' }}>
         {t('palm.disclaimer')}
       </p>
-      <p dir="auto" style={{ margin: 0, fontSize: 9.2, fontWeight: 600, color: 'rgba(247,231,168,0.5)', textAlign: 'center', padding: '0 4px' }}>
+      <p dir="auto" style={{ margin: 0, fontSize: 10.4, fontWeight: 600, color: 'rgba(247,231,168,0.56)', textAlign: 'center', padding: '0 4px' }}>
         {t('palm.note')}
       </p>
 
@@ -3126,7 +3167,7 @@ export function PalmReadingSection() {
             minHeight: 46, padding: '8px 12px', borderRadius: 15,
             border: '1px solid rgba(255,255,255,0.55)',
             background: 'linear-gradient(135deg, #fff3c4 0%, #f7d774 42%, #d4af37 100%)',
-            color: '#33230a', fontWeight: 900, fontSize: 14.5, lineHeight: 1.25,
+            color: '#33230a', fontWeight: 900, fontSize: 15.2, lineHeight: 1.25,
             boxShadow: '0 10px 26px rgba(212,175,55,0.35), inset 0 1px 0 rgba(255,255,255,0.65)',
             cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
           }}
@@ -3145,7 +3186,7 @@ export function PalmReadingSection() {
             minHeight: 42, padding: '8px 12px', borderRadius: 14,
             background: 'linear-gradient(180deg, rgba(26,38,96,0.72) 0%, rgba(10,16,48,0.86) 100%)',
             border: '1.3px solid rgba(212,175,55,0.6)', color: '#f7e7a8',
-            fontWeight: 800, fontSize: 13.5, lineHeight: 1.25,
+            fontWeight: 800, fontSize: 14.2, lineHeight: 1.25,
             boxShadow: '0 8px 22px rgba(2,6,24,0.45), inset 0 1px 0 rgba(255,255,255,0.14)',
             cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
           }}
@@ -3203,9 +3244,11 @@ export function PalmReadingSection() {
           aria-label={t('palm.camera.title')}
           data-palm="camera-modal"
           data-palm-camera-status={camStatus}
+          data-palm-camera-hand={camHand}
           dir={textDir}
           style={{
-            position: 'fixed', inset: 0, zIndex: 85, background: '#04081e', overflow: 'hidden',
+            // 호스트 앱의 맨 위로/접기 플로팅 버튼(^)보다 항상 위 — 촬영·앨범·전·후면 전환 버튼을 가리지 않게
+            position: 'fixed', inset: 0, zIndex: 1000, background: '#04081e', overflow: 'hidden',
             fontFamily: FONT_SANS,
           }}
         >
@@ -3225,7 +3268,44 @@ export function PalmReadingSection() {
 
           {camStatus !== 'error' && (
             <>
-              <PalmCameraGuideSvg t={t} />
+              <PalmCameraGuideSvg t={t} hand={camHand} />
+
+              {/* 왼손 / 오른손 가이드 전환 — 오른손은 금빛 손 윤곽·3선 점선만 좌우 반전, 글자는 정상 방향 */}
+              <div
+                data-palm="camera-hand-toggle"
+                role="group"
+                dir={textDir}
+                style={{
+                  position: 'absolute', top: 12, ...(isRtl ? { right: 12 } : { left: 12 }), zIndex: 2,
+                  display: 'flex', alignItems: 'center', gap: 2, padding: 3, borderRadius: 999,
+                  background: 'rgba(4,8,30,0.72)', border: '1px solid rgba(212,175,55,0.5)',
+                  boxShadow: '0 4px 14px rgba(2,6,24,0.45)',
+                }}
+              >
+                {(['left', 'right'] as const).map((h) => {
+                  const active = camHand === h
+                  return (
+                    <button
+                      key={h}
+                      type="button"
+                      data-palm={`camera-hand-${h}`}
+                      aria-pressed={active}
+                      onClick={() => setCamHand(h)}
+                      style={{
+                        height: 30, padding: '0 12px', borderRadius: 999, border: 'none', cursor: 'pointer',
+                        fontFamily: FONT_SANS, fontSize: 12, fontWeight: active ? 800 : 700, lineHeight: 1,
+                        whiteSpace: 'nowrap',
+                        background: active ? 'linear-gradient(180deg, #fff3c3, #e6c05a)' : 'transparent',
+                        color: active ? '#3a2100' : '#ffe9a8',
+                        boxShadow: active ? '0 0 10px rgba(251,191,36,0.35)' : 'none',
+                        WebkitTapHighlightColor: 'transparent',
+                      }}
+                    >
+                      {t(h === 'left' ? 'palm.camera.handLeft' : 'palm.camera.handRight')}
+                    </button>
+                  )
+                })}
+              </div>
 
               <div
                 data-palm="camera-head"
@@ -3238,7 +3318,9 @@ export function PalmReadingSection() {
                 <div
                   dir="auto"
                   style={{
-                    fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 17.5, lineHeight: 1.3,
+                    fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 17, lineHeight: 1.32,
+                    // "주세요"만 외톨이로 떨어지지 않게 두 줄을 균형 있게 나눈다
+                    textWrap: 'balance', wordBreak: 'keep-all', overflowWrap: 'break-word',
                     ...GOLD_TEXT_STYLE,
                   }}
                 >

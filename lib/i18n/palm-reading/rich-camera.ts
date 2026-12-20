@@ -23,6 +23,10 @@ export const camKo: Record<string, string> = {
   "palm.camera.nativeCam": "기본 카메라로 촬영",
   "palm.camera.close": "닫기",
   "palm.camera.retry": "다시 시도",
+  "palm.camera.handLeft": "왼손",
+  "palm.camera.handRight": "오른손",
+  "palm.hand.left": "왼손 · 타고난 기질",
+  "palm.hand.right": "오른손 · 만들어 가는 흐름",
 }
 
 export const camEn: Record<string, string> = {
@@ -44,6 +48,10 @@ export const camEn: Record<string, string> = {
   "palm.camera.nativeCam": "Use default camera",
   "palm.camera.close": "Close",
   "palm.camera.retry": "Try again",
+  "palm.camera.handLeft": "Left hand",
+  "palm.camera.handRight": "Right hand",
+  "palm.hand.left": "Left hand · Innate nature",
+  "palm.hand.right": "Right hand · Path you shape",
 }
 
 export const camJa: Record<string, string> = {
@@ -65,6 +73,10 @@ export const camJa: Record<string, string> = {
   "palm.camera.nativeCam": "標準カメラで撮影",
   "palm.camera.close": "閉じる",
   "palm.camera.retry": "もう一度試す",
+  "palm.camera.handLeft": "左手",
+  "palm.camera.handRight": "右手",
+  "palm.hand.left": "左手 · 生まれ持った資質",
+  "palm.hand.right": "右手 · つくっていく流れ",
 }
 
 export const camZh: Record<string, string> = {
@@ -86,6 +98,10 @@ export const camZh: Record<string, string> = {
   "palm.camera.nativeCam": "用系统相机拍摄",
   "palm.camera.close": "关闭",
   "palm.camera.retry": "重试",
+  "palm.camera.handLeft": "左手",
+  "palm.camera.handRight": "右手",
+  "palm.hand.left": "左手 · 先天的气质",
+  "palm.hand.right": "右手 · 后天塑造的运势",
 }
 
 export const camEs: Record<string, string> = {
@@ -107,6 +123,10 @@ export const camEs: Record<string, string> = {
   "palm.camera.nativeCam": "Usar cámara predeterminada",
   "palm.camera.close": "Cerrar",
   "palm.camera.retry": "Reintentar",
+  "palm.camera.handLeft": "Izquierda",
+  "palm.camera.handRight": "Derecha",
+  "palm.hand.left": "Mano izquierda · Naturaleza innata",
+  "palm.hand.right": "Mano derecha · Camino que construyes",
 }
 
 export const camFr: Record<string, string> = {
@@ -128,6 +148,10 @@ export const camFr: Record<string, string> = {
   "palm.camera.nativeCam": "Utiliser l’appareil photo par défaut",
   "palm.camera.close": "Fermer",
   "palm.camera.retry": "Réessayer",
+  "palm.camera.handLeft": "Gauche",
+  "palm.camera.handRight": "Droite",
+  "palm.hand.left": "Main gauche · Nature innée",
+  "palm.hand.right": "Main droite · Chemin que l’on bâtit",
 }
 
 export const camDe: Record<string, string> = {
@@ -149,6 +173,10 @@ export const camDe: Record<string, string> = {
   "palm.camera.nativeCam": "Standardkamera nutzen",
   "palm.camera.close": "Schließen",
   "palm.camera.retry": "Erneut versuchen",
+  "palm.camera.handLeft": "Links",
+  "palm.camera.handRight": "Rechts",
+  "palm.hand.left": "Linke Hand · Angeborene Natur",
+  "palm.hand.right": "Rechte Hand · Selbst geformter Weg",
 }
 
 export const camPt: Record<string, string> = {
@@ -170,6 +198,10 @@ export const camPt: Record<string, string> = {
   "palm.camera.nativeCam": "Usar câmara padrão",
   "palm.camera.close": "Fechar",
   "palm.camera.retry": "Tentar novamente",
+  "palm.camera.handLeft": "Esquerda",
+  "palm.camera.handRight": "Direita",
+  "palm.hand.left": "Mão esquerda · Natureza inata",
+  "palm.hand.right": "Mão direita · Caminho que você constrói",
 }
 
 export const camHi: Record<string, string> = {
@@ -191,6 +223,10 @@ export const camHi: Record<string, string> = {
   "palm.camera.nativeCam": "डिफ़ॉल्ट कैमरे से लें",
   "palm.camera.close": "बंद करें",
   "palm.camera.retry": "फिर कोशिश करें",
+  "palm.camera.handLeft": "बायाँ हाथ",
+  "palm.camera.handRight": "दायाँ हाथ",
+  "palm.hand.left": "बायाँ हाथ · जन्मजात स्वभाव",
+  "palm.hand.right": "दायाँ हाथ · स्वयं गढ़ा मार्ग",
 }
 
 export const camVi: Record<string, string> = {
@@ -212,6 +248,10 @@ export const camVi: Record<string, string> = {
   "palm.camera.nativeCam": "Dùng camera mặc định",
   "palm.camera.close": "Đóng",
   "palm.camera.retry": "Thử lại",
+  "palm.camera.handLeft": "Tay trái",
+  "palm.camera.handRight": "Tay phải",
+  "palm.hand.left": "Tay trái · Bản chất bẩm sinh",
+  "palm.hand.right": "Tay phải · Con đường bạn tạo nên",
 }
 
 export const camTh: Record<string, string> = {
@@ -233,6 +273,10 @@ export const camTh: Record<string, string> = {
   "palm.camera.nativeCam": "ใช้กล้องเริ่มต้น",
   "palm.camera.close": "ปิด",
   "palm.camera.retry": "ลองอีกครั้ง",
+  "palm.camera.handLeft": "มือซ้าย",
+  "palm.camera.handRight": "มือขวา",
+  "palm.hand.left": "มือซ้าย · นิสัยแต่กำเนิด",
+  "palm.hand.right": "มือขวา · เส้นทางที่คุณสร้าง",
 }
 
 export const camId: Record<string, string> = {
@@ -254,6 +298,10 @@ export const camId: Record<string, string> = {
   "palm.camera.nativeCam": "Pakai kamera bawaan",
   "palm.camera.close": "Tutup",
   "palm.camera.retry": "Coba lagi",
+  "palm.camera.handLeft": "Tangan kiri",
+  "palm.camera.handRight": "Tangan kanan",
+  "palm.hand.left": "Tangan kiri · Sifat bawaan",
+  "palm.hand.right": "Tangan kanan · Jalan yang kamu bentuk",
 }
 
 export const camTl: Record<string, string> = {
@@ -275,6 +323,10 @@ export const camTl: Record<string, string> = {
   "palm.camera.nativeCam": "Gamitin ang default na camera",
   "palm.camera.close": "Isara",
   "palm.camera.retry": "Subukan muli",
+  "palm.camera.handLeft": "Kaliwa",
+  "palm.camera.handRight": "Kanan",
+  "palm.hand.left": "Kaliwang kamay · Katutubong ugali",
+  "palm.hand.right": "Kanang kamay · Landas na iyong nililikha",
 }
 
 export const camTr: Record<string, string> = {
@@ -296,6 +348,10 @@ export const camTr: Record<string, string> = {
   "palm.camera.nativeCam": "Varsayılan kamerayı kullan",
   "palm.camera.close": "Kapat",
   "palm.camera.retry": "Yeniden dene",
+  "palm.camera.handLeft": "Sol el",
+  "palm.camera.handRight": "Sağ el",
+  "palm.hand.left": "Sol el · Doğuştan gelen mizaç",
+  "palm.hand.right": "Sağ el · Oluşturduğun akış",
 }
 
 export const camAr: Record<string, string> = {
@@ -317,6 +373,10 @@ export const camAr: Record<string, string> = {
   "palm.camera.nativeCam": "استخدم الكاميرا الافتراضية",
   "palm.camera.close": "إغلاق",
   "palm.camera.retry": "أعد المحاولة",
+  "palm.camera.handLeft": "اليد اليسرى",
+  "palm.camera.handRight": "اليد اليمنى",
+  "palm.hand.left": "اليد اليسرى · الفطرة المولودة",
+  "palm.hand.right": "اليد اليمنى · مسار تصنعه بنفسك",
 }
 
 export const camBn: Record<string, string> = {
@@ -338,6 +398,10 @@ export const camBn: Record<string, string> = {
   "palm.camera.nativeCam": "ডিফল্ট ক্যামেরায় তুলুন",
   "palm.camera.close": "বন্ধ করুন",
   "palm.camera.retry": "আবার চেষ্টা করুন",
+  "palm.camera.handLeft": "বাম হাত",
+  "palm.camera.handRight": "ডান হাত",
+  "palm.hand.left": "বাম হাত · জন্মগত স্বভাব",
+  "palm.hand.right": "ডান হাত · নিজে গড়া পথ",
 }
 
 export const camRu: Record<string, string> = {
@@ -359,4 +423,8 @@ export const camRu: Record<string, string> = {
   "palm.camera.nativeCam": "Обычная камера",
   "palm.camera.close": "Закрыть",
   "palm.camera.retry": "Повторить",
+  "palm.camera.handLeft": "Левая рука",
+  "palm.camera.handRight": "Правая рука",
+  "palm.hand.left": "Левая рука · Врождённый характер",
+  "palm.hand.right": "Правая рука · Путь, который строишь",
 }

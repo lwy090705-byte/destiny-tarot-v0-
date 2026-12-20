@@ -121,9 +121,11 @@ for (const s of STATS) {
 for (const h of ['fire', 'earth', 'air', 'water']) RICH_KEYS.push(`palm.detail.hand.${h}`)
 for (const t of ['ring', 'bal', 'index']) RICH_KEYS.push(`palm.photo.ratioTier.${t}`, `palm.photo.ratioDeep.${t}`)
 for (const t of ['close', 'mid', 'wide']) RICH_KEYS.push(`palm.photo.thumbDeep.${t}`)
-for (const k of ['title', 'subtitle', 'shutter', 'switchCam', 'album', 'starting', 'privacy', 'errDeniedTitle', 'errDeniedBody', 'errNoDeviceTitle', 'errNoDeviceBody', 'errBusyTitle', 'errBusyBody', 'errUnsupportedTitle', 'errUnsupportedBody', 'nativeCam', 'close', 'retry']) {
+for (const k of ['title', 'subtitle', 'shutter', 'switchCam', 'album', 'starting', 'privacy', 'errDeniedTitle', 'errDeniedBody', 'errNoDeviceTitle', 'errNoDeviceBody', 'errBusyTitle', 'errBusyBody', 'errUnsupportedTitle', 'errUnsupportedBody', 'nativeCam', 'close', 'retry', 'handLeft', 'handRight']) {
   RICH_KEYS.push(`palm.camera.${k}`)
 }
+// 왼손/오른손 가이드 선택 → 결과 배지
+for (const k of ['left', 'right']) RICH_KEYS.push(`palm.hand.${k}`)
 for (const k of RICH_KEYS) if (!(k in ko)) fail(`missing rich key ${k}`)
 console.log('rich keys checked:', RICH_KEYS.length)
 
