@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react'
 
 const SITE_URL = 'https://www.destiny-tarot.kr'
 const CONTACT_EMAIL = 'lwy090705@gmail.com'
-const EFFECTIVE_DATE = '2026년 12월 12일'
+const EFFECTIVE_DATE = '2026년 12월 20일'
 
 export const metadata: Metadata = {
   title: '개인정보처리방침 - 운명과 타로',
@@ -30,8 +30,14 @@ const COLLECTED_ITEMS: { kind: string; items: string; required: string }[] = [
   },
   {
     kind: '운세 입력값',
-    items: '이름(선택), 생년월일, 출생시간(모를 경우 제외), 양력·음력 구분, 성별',
+    items:
+      '이름(선택), 생년월일, 출생시간(모를 경우 제외), 양력·음력 구분, 성별 — 동양사주·오늘의 운세·궁합·별자리(Big3)×오행 해석에 사용',
     required: '선택',
+  },
+  {
+    kind: '공유 카드',
+    items: '카드 저장·공유 기능으로 만든 이미지(운세·별자리 결과 포함, 24시간 뒤 자동 정리)',
+    required: '이용 시',
   },
   {
     kind: '커뮤니티 이용',
@@ -40,19 +46,22 @@ const COLLECTED_ITEMS: { kind: string; items: string; required: string }[] = [
   },
   {
     kind: '결제',
-    items: 'Pi 결제 식별자, 결제 금액·상품명·결제 시각, 결제 상태',
+    items: 'Pi 결제 식별자·트랜잭션 ID, 결제 금액·상품명·결제 시각, 결제 상태',
     required: '결제 시',
   },
   {
     kind: '자동 수집',
-    items: '접속 IP, 브라우저·기기 정보, 방문 일시, 방문 페이지, 서비스 이용 기록, 쿠키·광고 식별자',
+    items:
+      '접속 IP, 브라우저·기기 정보, 방문 일시, 방문 페이지, 방문 유입 경로(앱·메인넷·일반 웹), 서비스 이용 기록, 쿠키·광고 식별자',
     required: '자동',
   },
 ]
 
 const RETENTION: { item: string; period: string; basis: string }[] = [
   { item: '계정 정보·프로필', period: '회원 연결 해제 또는 삭제 요청 시까지', basis: '정보주체 동의' },
-  { item: '운세 결과·행운번호 기록', period: '서비스 제공 기간 (삭제 요청 시 즉시)', basis: '서비스 제공' },
+  { item: '운세 결과 기록', period: '서비스 제공 기간 (삭제 요청 시 즉시)', basis: '서비스 제공' },
+  { item: '공유 카드 이미지', period: '업로드 후 24시간 (이후 자동 정리)', basis: '카드 저장·공유' },
+  { item: '행운번호 기록·업데이트 투표', period: '기기에만 보관 (브라우저 데이터 삭제 시 소멸)', basis: '기기 저장 기능' },
   { item: '커뮤니티 게시글·댓글', period: '작성자가 삭제하거나 운영 정책에 따라 삭제할 때까지', basis: '서비스 제공' },
   { item: '접속 기록(로그)', period: '3개월', basis: '통신비밀보호법' },
   { item: '결제·환불 기록', period: '5년', basis: '전자상거래법' },
@@ -168,22 +177,28 @@ export default function PrivacyPage() {
             서비스는 주민등록번호, 여권번호, 계좌번호, 신용카드 번호를 직접 수집하지 않습니다. Pi
             결제는 Pi Network가 처리하며, 서비스는 결제 성공 여부와 금액만 전달받습니다.
           </p>
+          <p className="m-0">
+            별자리(Big3)×오행 해석에는 별도의 출생지 입력을 받지 않으며, 위 운세 입력값(생년월일·
+            출생시간·양력/음력 구분·성별)만 이용합니다. 이번 주 행운번호 기록과 다음 업데이트 투표는
+            서버로 보내지 않고 기기의 브라우저 저장소에만 저장됩니다.
+          </p>
         </Section>
 
         <Section id="purpose" title="2. 개인정보 수집 및 이용 목적">
           <ul className="m-0 pl-5 space-y-1.5 list-disc">
-            <li>타로 카드 뽑기, 사주·오늘의 운세, 궁합, 꿈해몽 결과 제공</li>
+            <li>타로 카드 뽑기, 사주·오늘의 운세, 궁합, 꿈해몽, 별자리(Big3)×오행, 행운번호 결과 제공</li>
             <li>포인트·프리미엄·행운번호 등 앱 내 혜택 제공과 중복 이용 방지</li>
             <li>Pi 로그인 사용자와 기기 간 이용 상태 연결, 닉네임 중복 확인</li>
             <li>커뮤니티 게시글·댓글 운영과 건전한 이용 환경 유지(비속어·광고성 글 제한)</li>
+            <li>별자리 카드 저장·공유 이미지의 임시 보관(24시간)과 친구 궁합 초대 링크 처리</li>
             <li>방문 통계와 서비스 개선을 위한 이용 기록 분석(개인을 식별하지 않는 형태 우선)</li>
-            <li>광고 게재 및 광고 성과 측정(Google 애드센스 등 제3자 광고 사업자)</li>
+            <li>광고 게재 및 광고 성과 측정(일반 웹: Google 애드센스, Pi Browser: Pi Developer Ad Network 보상형 광고)</li>
             <li>문의·신고 응대와 분쟁 처리, 법령상 의무 이행</li>
           </ul>
           <p className="m-0">
             수집한 정보는 위 목적 범위를 넘어 이용하지 않으며, 목적이 바뀌면 필요한 동의를 다시
-            받습니다. 이용자가 입력한 생년월일은 사주 계산에만 쓰이고, 광고나 마케팅 문자 발송에
-            사용하지 않습니다.
+            받습니다. 이용자가 입력한 생년월일은 사주·오늘의 운세·궁합·별자리(Big3)×오행 계산에만
+            쓰이고, 광고나 마케팅 문자 발송에 사용하지 않습니다.
           </p>
         </Section>
 
@@ -259,7 +274,7 @@ export default function PrivacyPage() {
                     Supabase Inc.
                   </td>
                   <td className="border-b border-purple-100 py-2 pr-2 leading-relaxed">
-                    프로필·포인트·커뮤니티 데이터베이스 운영
+                    프로필·포인트·커뮤니티 데이터베이스 운영, 공유 카드 이미지 24시간 임시 보관
                   </td>
                   <td className="border-b border-purple-100 py-2">미국</td>
                 </tr>
@@ -268,7 +283,7 @@ export default function PrivacyPage() {
                     Google LLC
                   </td>
                   <td className="border-b border-purple-100 py-2 pr-2 leading-relaxed">
-                    애드센스 광고 게재, 광고 성과 측정, 접속 통계
+                    애드센스 광고 게재(일반 웹), 광고 성과 측정, 접속 통계
                   </td>
                   <td className="border-b border-purple-100 py-2">미국</td>
                 </tr>
@@ -277,7 +292,7 @@ export default function PrivacyPage() {
                     Pi Network (SocialChain Inc.)
                   </td>
                   <td className="border-b border-purple-100 py-2 pr-2 leading-relaxed">
-                    Pi 로그인 인증과 Pi 결제 처리
+                    Pi 로그인 인증, Pi 결제 처리, Pi Browser 보상형 광고(Pi Developer Ad Network) 게재
                   </td>
                   <td className="border-b border-purple-100 py-2">미국</td>
                 </tr>
@@ -332,6 +347,11 @@ export default function PrivacyPage() {
             <li>
               쿠키를 모두 차단하면 로그인 유지·언어 설정·포인트 적립 등 일부 기능이 정상적으로
               동작하지 않을 수 있습니다.
+            </li>
+            <li>
+              Pi Browser·Pi 앱 래퍼 화면에서는 Google 애드센스 스크립트를 불러오지 않습니다. 이
+              환경의 보상형 광고는 Pi Developer Ad Network(Pi.Ads)를 통해 게재되며, 광고 시청 기록과
+              보상 지급 여부는 Pi Network와 기기 저장소에서 처리됩니다.
             </li>
             <li>
               Google의 데이터 처리 방식은{' '}
@@ -404,8 +424,9 @@ export default function PrivacyPage() {
         <Section id="changes" title="12. 개인정보처리방침의 변경">
           <p className="m-0">
             이 방침은 법령·서비스 변경에 따라 개정될 수 있습니다. 중요한 변경이 있을 때는 시행 7일
-            전부터 앱 내 공지사항과 이 페이지를 통해 알리며, 이용자 권리에 중대한 변경은 30일 전에
-            안내합니다. 이전 방침은 요청 시 제공합니다.
+            전부터 앱 내 공지사항 페이지(<Link href="/announcements" className="text-purple-700 underline underline-offset-2">/announcements</Link>)와
+            이 페이지를 통해 알리며, 이용자 권리에 중대한 변경은 30일 전에 안내합니다. 이전 방침은
+            요청 시 제공합니다.
           </p>
         </Section>
 
@@ -422,6 +443,11 @@ export default function PrivacyPage() {
               </a>
             </li>
             <li>응대 시간: 평일 10:00~18:00 (한국 시간), 주말·공휴일은 다음 영업일</li>
+            <li>운영 사업자: 주식회사 더모아 (대표 이우열, 사업자등록번호 293-88-02200)</li>
+            <li>
+              사업장 주소: 경기도 성남시 분당구 성남대로343번길 10-6, 3층 3265호(정자동)
+            </li>
+            <li>통신판매업 신고번호: 신고 진행 중 (취득 후 기재)</li>
           </ul>
           <p className="m-0">
             개인정보 침해에 대한 신고·상담이 필요하면 개인정보침해신고센터(국번 없이 118,
@@ -440,23 +466,27 @@ export default function PrivacyPage() {
             <ul className="m-0 pl-5 space-y-1.5 list-disc">
               <li>
                 <strong>What we collect:</strong> Pi Network user ID and nickname, in-app points and
-                premium status, optional birth data used for saju readings, community posts, payment
+                premium status, optional birth data (name, birth date, birth time, solar/lunar
+                calendar, gender) used for saju, fortune, compatibility and zodiac (Big 3) × five
+                elements readings, share-card images (kept for 24 hours), community posts, payment
                 records, and automatically collected technical data (IP address, device and browser
-                information, visit logs, cookies and advertising identifiers).
+                information, visit logs and source, cookies and advertising identifiers).
               </li>
               <li>
-                <strong>Why:</strong> to provide tarot, saju, compatibility and dream readings, to
-                manage points and premium benefits, to operate the community, to measure visits, to
-                serve ads, and to answer inquiries.
+                <strong>Why:</strong> to provide tarot, saju, today’s fortune, compatibility, dream
+                and zodiac (Big 3) × five elements readings, to manage points and premium benefits,
+                to operate the community, to measure visits, to serve ads, and to answer inquiries.
               </li>
               <li>
-                <strong>Retention:</strong> account data until deletion or unlinking; access logs for
-                3 months; payment records for 5 years as required by Korean law.
+                <strong>Retention:</strong> account data until deletion or unlinking; share-card
+                images for 24 hours; lucky-number history and update votes stay only on your device;
+                access logs for 3 months; payment records for 5 years as required by Korean law.
               </li>
               <li>
                 <strong>Sharing:</strong> we do not sell personal information. Data is processed by
-                Vercel (hosting), Supabase (database), Google (AdSense advertising) and Pi Network
-                (login and payments), all located in the United States.
+                Vercel (hosting), Supabase (database), Google (AdSense advertising on the web) and
+                Pi Network (login, payments and Pi Ads rewarded ads in Pi Browser), all located in
+                the United States.
               </li>
               <li>
                 <strong>Cookies and ads:</strong> third-party vendors, including Google, use cookies
@@ -479,7 +509,8 @@ export default function PrivacyPage() {
                 >
                   aboutads.info
                 </a>
-                .
+                . In Pi Browser the Google AdSense script is not loaded; rewarded ads there are
+                served through the Pi Developer Ad Network (Pi.Ads).
               </li>
               <li>
                 <strong>Your rights:</strong> you may view, correct or delete your information, or ask
@@ -493,7 +524,14 @@ export default function PrivacyPage() {
                 . We respond within 10 days.
               </li>
             </ul>
-            <p className="m-0">Effective date: 12 December 2026.</p>
+            <p className="m-0">
+              Operator: The More Co., Ltd. (Republic of Korea) · Representative: Uyeol Lee ·
+              Business registration no. 293-88-02200 · Address: 3F, Room 3265, 10-6 Seongnam-daero
+              343beon-gil, Bundang-gu, Seongnam-si, Gyeonggi-do, Republic of Korea · Mail-order sales
+              registration no.: registration in progress (to be added once issued) ·
+              Contact: lwy090705@gmail.com
+            </p>
+            <p className="m-0">Effective date: 20 December 2026.</p>
           </div>
         </Section>
 

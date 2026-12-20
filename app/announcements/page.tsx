@@ -2,6 +2,7 @@
 
 import { useLanguage } from '@/lib/language-context'
 import { useAnnouncement } from '@/lib/announcement-context'
+import { getBuiltinAnnouncements } from '@/lib/builtin-announcements'
 import { useState } from 'react'
 import Link from 'next/link'
 import { Trash2, Plus } from 'lucide-react'
@@ -42,6 +43,19 @@ export default function AnnouncementsPage() {
   }
 
   const dateLocale = announcementDateLocale(language)
+
+  // 코드에 들어 있는 기본 공지(항상 노출, SSR 포함) + 이 기기에 저장된 공지를 최신순으로 합친다.
+  // localStorage 기본 항목(제목·본문이 빈 업데이트 팝업용 안내)은 목록에서 빼고,
+  // 팝업 안내는 기존 팝업(AnnouncementModal)이 그대로 맡는다.
+  const builtinAnnouncements = getBuiltinAnnouncements(language).map((item) => ({
+    ...item,
+    updatedAt: item.createdAt,
+    version: 'builtin',
+  }))
+  const localAnnouncements = announcements.filter(
+    (item) => item.title.trim() !== '' && item.content.trim() !== ''
+  )
+  const visibleAnnouncements = [...builtinAnnouncements, ...localAnnouncements]
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-violet-50/30 via-white to-pink-50/30">
@@ -132,12 +146,12 @@ export default function AnnouncementsPage() {
         )}
 
         <div className="space-y-4">
-          {announcements.length === 0 ? (
+          {visibleAnnouncements.length === 0 ? (
             <div className="text-center py-12">
               <p className="text-gray-500">{t('announcements.empty')}</p>
             </div>
           ) : (
-            announcements.map((announcement, index) => (
+            visibleAnnouncements.map((announcement, index) => (
               <div
                 key={announcement.id}
                 className={`p-6 rounded-2xl shadow-sm border transition-all ${

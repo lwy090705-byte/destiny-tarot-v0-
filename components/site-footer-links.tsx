@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useLanguage } from '@/lib/language-context'
 import { getFooterCopy } from '@/lib/footer-copy'
+import { BUSINESS_INFO } from '@/lib/business-info'
 
 const DICTIONARY_LINKS = [
   {
@@ -19,6 +20,11 @@ const DICTIONARY_LINKS = [
     href: '/guide',
     title: '사주·운세 기초 가이드',
     description: '사주 네 기둥, 천간지지, 음양오행과 오늘의 운세 활용법',
+  },
+  {
+    href: '/zodiac-guide',
+    title: '별자리(Big3)×오행 가이드',
+    description: '태양·달·상승 별자리와 오행의 20가지 조합, 결과 읽는 법',
   },
 ]
 
@@ -43,6 +49,7 @@ export function SiteFooterLinks() {
     { href: '/dreams', ...copy.links[0] },
     { href: '/tarot-guide', ...copy.links[1] },
     { href: '/guide', ...copy.links[2] },
+    { href: '/zodiac-guide', ...copy.links[3] },
   ]
   const POLICY_LINKS = [
     { href: '/privacy', label: copy.policies[0] },
@@ -93,6 +100,44 @@ export function SiteFooterLinks() {
         <p className="text-[11px] text-white/40 leading-relaxed mt-3 mb-0">
           {copy.disclaimer}
         </p>
+        {/* 사업자 정보 — 이용약관·개인정보처리방침과 같은 단일 출처(BUSINESS_INFO).
+            통신판매업 신고번호는 발급 전이라 자리 표시 문구만 둔다. */}
+        <div className="mt-3 pt-3 border-t border-white/10 text-[10px] leading-relaxed text-white/45 space-y-0.5">
+          {language === 'ko' ? (
+            <>
+              <p className="m-0">
+                상호 {BUSINESS_INFO.companyKo} · 대표 {BUSINESS_INFO.ceoKo} · 사업자등록번호{' '}
+                {BUSINESS_INFO.registrationNumber} · 통신판매업 신고번호: 신고 진행 중 (취득 후 기재)
+              </p>
+              <p className="m-0">
+                {BUSINESS_INFO.addressKo} · 문의{' '}
+                <a
+                  href={`mailto:${BUSINESS_INFO.email}`}
+                  className="underline underline-offset-2 hover:text-white/80"
+                >
+                  {BUSINESS_INFO.email}
+                </a>
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="m-0">
+                {BUSINESS_INFO.companyEn} · Representative {BUSINESS_INFO.ceoEn} · Business
+                registration no. {BUSINESS_INFO.registrationNumber} · Mail-order sales no.:
+                registration in progress (to be added once issued)
+              </p>
+              <p className="m-0">
+                {BUSINESS_INFO.addressEn} · Contact{' '}
+                <a
+                  href={`mailto:${BUSINESS_INFO.email}`}
+                  className="underline underline-offset-2 hover:text-white/80"
+                >
+                  {BUSINESS_INFO.email}
+                </a>
+              </p>
+            </>
+          )}
+        </div>
       </div>
     </footer>
   )

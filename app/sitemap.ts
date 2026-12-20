@@ -14,6 +14,7 @@ type PublicRoute = {
 const PUBLIC_ROUTES: PublicRoute[] = [
   { path: '/', changeFrequency: 'daily', priority: 1 },
   { path: '/guide', changeFrequency: 'weekly', priority: 0.8 },
+  { path: '/zodiac-guide', changeFrequency: 'weekly', priority: 0.8 },
   { path: '/tarot-guide', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/dreams', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/community', changeFrequency: 'daily', priority: 0.8 },
