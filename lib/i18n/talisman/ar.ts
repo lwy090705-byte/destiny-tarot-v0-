@@ -26,7 +26,7 @@ const ar: Record<string, string> = {
   'talisman.payFailed': 'فشل الدفع. حاول مرة أخرى بعد قليل.',
   'talisman.download': 'تنزيل PNG الأصلي',
   'talisman.longPress': 'اضغط مطولًا للحفظ',
-  'talisman.longPressHint': 'في متصفح التطبيق، اضغط مطولًا على صورة الأصل أدناه واختر «حفظ الصورة».',
+  'talisman.longPressHint': 'اضغط مطولًا على الصورة لحفظها في الصور.',
   'talisman.cleanTitle': 'تميمتك الأصلية النظيفة',
   'talisman.close': 'إغلاق',
   'talisman.specialBadge': 'SPECIAL',
@@ -69,7 +69,13 @@ const ar: Record<string, string> = {
   'talisman.pointsShort': 'الرصيد {points}P',
   'talisman.freePreview': 'معاينة مجانية',
   'talisman.imageLoading': 'جارٍ تحضير صورة التميمة…',
-  'talisman.downloadError': 'تعذر حفظ الأصل. استخدم الضغط المطوّل للحفظ.',
+  'talisman.downloadError': 'تعذّر إنشاء رابط التنزيل. يرجى المحاولة مرة أخرى بعد قليل.',
+  'talisman.webviewHint': 'الحفظ المباشر محظور في هذا التطبيق. اضغط «نسخ الرابط» ثم افتحه في KakaoTalk أو Chrome للحفظ.',
+  'talisman.copyUrl': 'نسخ الرابط',
+  'talisman.openUrl': 'فتح في المتصفح',
+  'talisman.preparingUrl': 'جارٍ تجهيز رابط التنزيل…',
+  'talisman.urlCopied': 'تم نسخ الرابط! الصقه في KakaoTalk أو Chrome للحفظ فورًا',
+  'talisman.urlError': 'تعذّر إنشاء رابط التنزيل. يرجى المحاولة مرة أخرى بعد قليل.',
 }
 
 export const talismanAr = ar

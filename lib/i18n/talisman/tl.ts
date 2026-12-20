@@ -26,7 +26,7 @@ const tl: Record<string, string> = {
   'talisman.payFailed': 'Nabigo ang bayad. Pakisubukan muli mamaya.',
   'talisman.download': 'I-download ang orihinal na PNG',
   'talisman.longPress': 'Pindutin nang matagal para i-save',
-  'talisman.longPressHint': 'Sa in-app browser, pindutin nang matagal ang orihinal na larawan sa ibaba at piliin ang “I-save ang larawan”.',
+  'talisman.longPressHint': 'Pindutin nang matagal ang larawan para i-save sa photos.',
   'talisman.cleanTitle': 'Ang iyong malinis na talisman',
   'talisman.close': 'Isara',
   'talisman.specialBadge': 'SPECIAL',
@@ -69,7 +69,13 @@ const tl: Record<string, string> = {
   'talisman.pointsShort': 'Balanse {points}P',
   'talisman.freePreview': 'Libreng preview',
   'talisman.imageLoading': 'Inihahanda ang larawan ng talisman…',
-  'talisman.downloadError': 'Hindi na-save ang orihinal. Gamitin ang long-press para mag-save.',
+  'talisman.downloadError': 'Hindi magawa ang download link. Pakisubukang muli mamaya.',
+  'talisman.webviewHint': 'Naka-block ang direktang pag-save sa app na ito. I-tap ang Kopyahin ang link, pagkatapos buksan sa KakaoTalk o Chrome para i-save.',
+  'talisman.copyUrl': 'Kopyahin ang link',
+  'talisman.openUrl': 'Buksan sa browser',
+  'talisman.preparingUrl': 'Inihahanda ang download link…',
+  'talisman.urlCopied': 'Nakopya ang link! I-paste sa KakaoTalk o Chrome para agad na ma-save',
+  'talisman.urlError': 'Hindi magawa ang download link. Pakisubukang muli mamaya.',
 }
 
 export const talismanTl = tl

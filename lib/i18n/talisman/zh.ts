@@ -26,7 +26,7 @@ const zh: Record<string, string> = {
   'talisman.payFailed': '支付失败，请稍后重试。',
   'talisman.download': '下载原图 PNG',
   'talisman.longPress': '长按保存',
-  'talisman.longPressHint': '在应用内浏览器中，请长按下方原图并选择“保存图片”。',
+  'talisman.longPressHint': '长按图片即可保存到相册。',
   'talisman.cleanTitle': '我的专属符原图',
   'talisman.close': '关闭',
   'talisman.specialBadge': 'SPECIAL',
@@ -69,7 +69,13 @@ const zh: Record<string, string> = {
   'talisman.pointsShort': '余额 {points}P',
   'talisman.freePreview': '免费预览',
   'talisman.imageLoading': '正在准备符图…',
-  'talisman.downloadError': '原图保存失败，请使用长按保存。',
+  'talisman.downloadError': '无法生成下载链接，请稍后再试。',
+  'talisman.webviewHint': '此应用内无法直接保存。请点“复制链接”，然后在 KakaoTalk 或 Chrome 中打开并保存。',
+  'talisman.copyUrl': '复制链接',
+  'talisman.openUrl': '在浏览器中打开',
+  'talisman.preparingUrl': '正在准备下载链接…',
+  'talisman.urlCopied': '链接已复制！粘贴到 KakaoTalk 或 Chrome 即可立即保存',
+  'talisman.urlError': '无法生成下载链接，请稍后再试。',
 }
 
 export const talismanZh = zh

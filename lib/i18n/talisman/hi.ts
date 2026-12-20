@@ -26,7 +26,7 @@ const hi: Record<string, string> = {
   'talisman.payFailed': 'भुगतान विफल रहा। कृपया थोड़ी देर बाद फिर कोशिश करें।',
   'talisman.download': 'मूल PNG डाउनलोड करें',
   'talisman.longPress': 'सहेजने के लिए देर तक दबाएँ',
-  'talisman.longPressHint': 'इन-ऐप ब्राउज़र में नीचे की मूल छवि को देर तक दबाकर “छवि सहेजें” चुनें।',
+  'talisman.longPressHint': 'तस्वीर को फ़ोटो में सहेजने के लिए उस पर देर तक दबाएँ।',
   'talisman.cleanTitle': 'आपका साफ़ ताबीज़',
   'talisman.close': 'बंद करें',
   'talisman.specialBadge': 'SPECIAL',
@@ -69,7 +69,13 @@ const hi: Record<string, string> = {
   'talisman.pointsShort': 'शेष {points}P',
   'talisman.freePreview': 'मुफ़्त पूर्वावलोकन',
   'talisman.imageLoading': 'ताबीज़ छवि तैयार हो रही है…',
-  'talisman.downloadError': 'मूल सहेजा नहीं गया। देर तक दबाकर सहेजें।',
+  'talisman.downloadError': 'डाउनलोड लिंक नहीं बन सका। कृपया थोड़ी देर बाद फिर कोशिश करें।',
+  'talisman.webviewHint': 'इस ऐप में सीधे सेव करना बंद है। लिंक कॉपी करें दबाएँ, फिर इसे KakaoTalk या Chrome में खोलकर सेव करें।',
+  'talisman.copyUrl': 'लिंक कॉपी करें',
+  'talisman.openUrl': 'ब्राउज़र में खोलें',
+  'talisman.preparingUrl': 'डाउनलोड लिंक तैयार हो रहा है…',
+  'talisman.urlCopied': 'लिंक कॉपी हो गया! तुरंत सेव करने के लिए इसे KakaoTalk या Chrome में पेस्ट करें',
+  'talisman.urlError': 'डाउनलोड लिंक नहीं बन सका। कृपया थोड़ी देर बाद फिर कोशिश करें।',
 }
 
 export const talismanHi = hi

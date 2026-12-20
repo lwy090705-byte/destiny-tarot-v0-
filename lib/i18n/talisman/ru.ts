@@ -26,7 +26,7 @@ const ru: Record<string, string> = {
   'talisman.payFailed': 'Оплата не прошла. Попробуйте ещё раз чуть позже.',
   'talisman.download': 'Скачать оригинальный PNG',
   'talisman.longPress': 'Нажмите и удерживайте для сохранения',
-  'talisman.longPressHint': 'Во встроенном браузере нажмите и удерживайте оригинал ниже и выберите «Сохранить изображение».',
+  'talisman.longPressHint': 'Нажмите и удерживайте изображение, чтобы сохранить его в галерею.',
   'talisman.cleanTitle': 'Ваш чистый талисман',
   'talisman.close': 'Закрыть',
   'talisman.specialBadge': 'SPECIAL',
@@ -69,7 +69,13 @@ const ru: Record<string, string> = {
   'talisman.pointsShort': 'Баланс {points}P',
   'talisman.freePreview': 'Бесплатный предпросмотр',
   'talisman.imageLoading': 'Подготовка изображения талисмана…',
-  'talisman.downloadError': 'Не удалось сохранить оригинал. Используйте долгое нажатие.',
+  'talisman.downloadError': 'Не удалось создать ссылку для скачивания. Попробуйте ещё раз чуть позже.',
+  'talisman.webviewHint': 'В этом приложении сохранение заблокировано. Нажмите «Копировать ссылку» и откройте её в KakaoTalk или Chrome, чтобы сохранить.',
+  'talisman.copyUrl': 'Копировать ссылку',
+  'talisman.openUrl': 'Открыть в браузере',
+  'talisman.preparingUrl': 'Готовим ссылку для скачивания…',
+  'talisman.urlCopied': 'Ссылка скопирована! Вставьте её в KakaoTalk или Chrome, чтобы сразу сохранить',
+  'talisman.urlError': 'Не удалось создать ссылку для скачивания. Попробуйте ещё раз чуть позже.',
 }
 
 export const talismanRu = ru

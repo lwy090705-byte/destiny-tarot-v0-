@@ -26,7 +26,7 @@ const bn: Record<string, string> = {
   'talisman.payFailed': 'পেমেন্ট ব্যর্থ হয়েছে। একটু পরে আবার চেষ্টা করুন।',
   'talisman.download': 'মূল PNG ডাউনলোড করুন',
   'talisman.longPress': 'সংরক্ষণ করতে চেপে ধরে রাখুন',
-  'talisman.longPressHint': 'ইন-অ্যাপ ব্রাউজারে নিচের মূল ছবিটিতে চেপে ধরে “ছবি সংরক্ষণ” বেছে নিন।',
+  'talisman.longPressHint': 'ছবিটি ফোনের গ্যালারিতে রাখতে চেপে ধরুন।',
   'talisman.cleanTitle': 'আপনার পরিষ্কার তাবিজ',
   'talisman.close': 'বন্ধ করুন',
   'talisman.specialBadge': 'SPECIAL',
@@ -69,7 +69,13 @@ const bn: Record<string, string> = {
   'talisman.pointsShort': 'ব্যালেন্স {points}P',
   'talisman.freePreview': 'বিনামূল্যে পূর্বরূপ',
   'talisman.imageLoading': 'তাবিজের ছবি প্রস্তুত হচ্ছে…',
-  'talisman.downloadError': 'মূল সংরক্ষণ ব্যর্থ। চেপে ধরে সংরক্ষণ করুন।',
+  'talisman.downloadError': 'ডাউনলোড লিংক তৈরি করা যায়নি। একটু পরে আবার চেষ্টা করুন।',
+  'talisman.webviewHint': 'এই অ্যাপে সরাসরি সেভ করা বন্ধ। লিংক কপি করুন চেপে KakaoTalk বা Chrome-এ খুলে সেভ করুন।',
+  'talisman.copyUrl': 'লিংক কপি করুন',
+  'talisman.openUrl': 'ব্রাউজারে খুলুন',
+  'talisman.preparingUrl': 'ডাউনলোড লিংক তৈরি হচ্ছে…',
+  'talisman.urlCopied': 'লিংক কপি হয়েছে! সঙ্গে সঙ্গে সেভ করতে এটি KakaoTalk বা Chrome-এ পেস্ট করুন',
+  'talisman.urlError': 'ডাউনলোড লিংক তৈরি করা যায়নি। একটু পরে আবার চেষ্টা করুন।',
 }
 
 export const talismanBn = bn

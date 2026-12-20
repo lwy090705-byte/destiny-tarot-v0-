@@ -26,7 +26,7 @@ const ko: Record<string, string> = {
   'talisman.payFailed': '결제에 실패했습니다. 잠시 후 다시 시도해 주세요.',
   'talisman.download': '원본 PNG 다운로드',
   'talisman.longPress': '길게 눌러 저장',
-  'talisman.longPressHint': '인앱 브라우저에서는 아래 원본 이미지를 길게 눌러 ‘이미지 저장’을 선택하세요.',
+  'talisman.longPressHint': '이미지를 길게 눌러 사진첩에 저장하세요.',
   'talisman.cleanTitle': '내 맞춤 부적 원본',
   'talisman.close': '닫기',
   'talisman.specialBadge': 'SPECIAL',
@@ -69,7 +69,13 @@ const ko: Record<string, string> = {
   'talisman.pointsShort': '보유 {points}P',
   'talisman.freePreview': '미리보기 무료',
   'talisman.imageLoading': '부적 이미지를 준비하는 중…',
-  'talisman.downloadError': '원본 저장에 실패했습니다. 길게 눌러 저장을 이용해 주세요.',
+  'talisman.downloadError': '저장 주소를 만들지 못했어요. 잠시 후 다시 시도해 주세요.',
+  'talisman.webviewHint': '이 앱에선 직접 저장이 막혀 있어요. \'주소 복사\' 후 카톡·크롬에서 열어 저장하세요.',
+  'talisman.copyUrl': '주소 복사',
+  'talisman.openUrl': '브라우저로 열기',
+  'talisman.preparingUrl': '저장 주소를 준비하는 중…',
+  'talisman.urlCopied': '주소가 복사됐어요! 카톡·크롬에 붙여넣으면 바로 저장돼요',
+  'talisman.urlError': '저장 주소를 만들지 못했어요. 잠시 후 다시 시도해 주세요.',
 }
 
 export const talismanKo = ko

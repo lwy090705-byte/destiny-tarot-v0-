@@ -26,7 +26,7 @@ const tr: Record<string, string> = {
   'talisman.payFailed': 'Ödeme başarısız. Lütfen biraz sonra tekrar dene.',
   'talisman.download': 'Orijinal PNG’yi indir',
   'talisman.longPress': 'Kaydetmek için basılı tut',
-  'talisman.longPressHint': 'Uygulama içi tarayıcıda aşağıdaki orijinal görsele uzun basıp “Görseli kaydet”i seç.',
+  'talisman.longPressHint': 'Fotoğraflarına kaydetmek için görsele uzun bas.',
   'talisman.cleanTitle': 'Temiz tılsımın',
   'talisman.close': 'Kapat',
   'talisman.specialBadge': 'SPECIAL',
@@ -69,7 +69,13 @@ const tr: Record<string, string> = {
   'talisman.pointsShort': 'Bakiye {points}P',
   'talisman.freePreview': 'Ücretsiz önizleme',
   'talisman.imageLoading': 'Tılsım görseli hazırlanıyor…',
-  'talisman.downloadError': 'Orijinal kaydedilemedi. Uzun basarak kaydetmeyi dene.',
+  'talisman.downloadError': 'İndirme bağlantısı oluşturulamadı. Lütfen biraz sonra tekrar dene.',
+  'talisman.webviewHint': 'Bu uygulamada doğrudan kaydetme engelli. Bağlantıyı kopyala’ya dokun, sonra KakaoTalk veya Chrome’da açıp kaydet.',
+  'talisman.copyUrl': 'Bağlantıyı kopyala',
+  'talisman.openUrl': 'Tarayıcıda aç',
+  'talisman.preparingUrl': 'İndirme bağlantısı hazırlanıyor…',
+  'talisman.urlCopied': 'Bağlantı kopyalandı! Hemen kaydetmek için KakaoTalk veya Chrome’a yapıştır',
+  'talisman.urlError': 'İndirme bağlantısı oluşturulamadı. Lütfen biraz sonra tekrar dene.',
 }
 
 export const talismanTr = tr

@@ -26,7 +26,7 @@ const en: Record<string, string> = {
   'talisman.payFailed': 'Payment failed. Please try again shortly.',
   'talisman.download': 'Download original PNG',
   'talisman.longPress': 'Long-press to save',
-  'talisman.longPressHint': 'In an in-app browser, long-press the original image below and choose “Save image”.',
+  'talisman.longPressHint': 'Long-press the image to save it to your photos.',
   'talisman.cleanTitle': 'Your clean talisman',
   'talisman.close': 'Close',
   'talisman.specialBadge': 'SPECIAL',
@@ -69,7 +69,13 @@ const en: Record<string, string> = {
   'talisman.pointsShort': 'Balance {points}P',
   'talisman.freePreview': 'Free preview',
   'talisman.imageLoading': 'Preparing talisman image…',
-  'talisman.downloadError': 'Could not save the original. Please use long-press to save.',
+  'talisman.downloadError': 'Could not create the download link. Please try again in a moment.',
+  'talisman.webviewHint': 'Saving is blocked in this app. Tap Copy link, then open it in KakaoTalk or Chrome to save.',
+  'talisman.copyUrl': 'Copy link',
+  'talisman.openUrl': 'Open in browser',
+  'talisman.preparingUrl': 'Preparing the download link…',
+  'talisman.urlCopied': 'Link copied! Paste it into KakaoTalk or Chrome to save it right away',
+  'talisman.urlError': 'Could not create the download link. Please try again in a moment.',
 }
 
 export const talismanEn = en

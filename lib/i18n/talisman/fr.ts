@@ -26,7 +26,7 @@ const fr: Record<string, string> = {
   'talisman.payFailed': 'Le paiement a échoué. Veuillez réessayer dans un instant.',
   'talisman.download': 'Télécharger le PNG original',
   'talisman.longPress': 'Appui long pour enregistrer',
-  'talisman.longPressHint': 'Dans un navigateur intégré, appuyez longuement sur l’image originale ci-dessous et choisissez « Enregistrer l’image ».',
+  'talisman.longPressHint': 'Appuyez longuement sur l’image pour l’enregistrer dans vos photos.',
   'talisman.cleanTitle': 'Votre talisman original',
   'talisman.close': 'Fermer',
   'talisman.specialBadge': 'SPECIAL',
@@ -69,7 +69,13 @@ const fr: Record<string, string> = {
   'talisman.pointsShort': 'Solde {points}P',
   'talisman.freePreview': 'Aperçu gratuit',
   'talisman.imageLoading': 'Préparation de l’image du talisman…',
-  'talisman.downloadError': 'Impossible d’enregistrer l’original. Utilisez l’appui long pour enregistrer.',
+  'talisman.downloadError': 'Impossible de créer le lien de téléchargement. Réessayez dans un instant.',
+  'talisman.webviewHint': 'L’enregistrement est bloqué dans cette app. Touchez Copier le lien, puis ouvrez-le dans KakaoTalk ou Chrome pour enregistrer.',
+  'talisman.copyUrl': 'Copier le lien',
+  'talisman.openUrl': 'Ouvrir dans le navigateur',
+  'talisman.preparingUrl': 'Préparation du lien de téléchargement…',
+  'talisman.urlCopied': 'Lien copié ! Collez-le dans KakaoTalk ou Chrome pour l’enregistrer tout de suite',
+  'talisman.urlError': 'Impossible de créer le lien de téléchargement. Réessayez dans un instant.',
 }
 
 export const talismanFr = fr

@@ -26,7 +26,7 @@ const ja: Record<string, string> = {
   'talisman.payFailed': '決済に失敗しました。しばらくしてから再度お試しください。',
   'talisman.download': '原画 PNG をダウンロード',
   'talisman.longPress': '長押しで保存',
-  'talisman.longPressHint': 'アプリ内ブラウザでは、下の原画を長押しして「画像を保存」を選んでください。',
+  'talisman.longPressHint': '画像を長押しして写真に保存してください。',
   'talisman.cleanTitle': 'あなただけのお守り原画',
   'talisman.close': '閉じる',
   'talisman.specialBadge': 'SPECIAL',
@@ -69,7 +69,13 @@ const ja: Record<string, string> = {
   'talisman.pointsShort': '保有 {points}P',
   'talisman.freePreview': 'プレビュー無料',
   'talisman.imageLoading': 'お守り画像を準備しています…',
-  'talisman.downloadError': '原画を保存できませんでした。長押し保存をご利用ください。',
+  'talisman.downloadError': '保存用URLを作成できませんでした。しばらくしてからもう一度お試しください。',
+  'talisman.webviewHint': 'このアプリでは直接保存できません。「URLをコピー」してKakaoTalkやChromeで開いて保存してください。',
+  'talisman.copyUrl': 'URLをコピー',
+  'talisman.openUrl': 'ブラウザで開く',
+  'talisman.preparingUrl': '保存用URLを準備中…',
+  'talisman.urlCopied': 'URLをコピーしました！KakaoTalkやChromeに貼り付けるとすぐに保存できます',
+  'talisman.urlError': '保存用URLを作成できませんでした。しばらくしてからもう一度お試しください。',
 }
 
 export const talismanJa = ja

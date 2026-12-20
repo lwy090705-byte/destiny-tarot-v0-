@@ -26,7 +26,7 @@ const es: Record<string, string> = {
   'talisman.payFailed': 'El pago falló. Inténtalo de nuevo en unos momentos.',
   'talisman.download': 'Descargar PNG original',
   'talisman.longPress': 'Mantén pulsado para guardar',
-  'talisman.longPressHint': 'En el navegador integrado, mantén pulsada la imagen original de abajo y elige «Guardar imagen».',
+  'talisman.longPressHint': 'Mantén pulsada la imagen para guardarla en tus fotos.',
   'talisman.cleanTitle': 'Tu talismán original',
   'talisman.close': 'Cerrar',
   'talisman.specialBadge': 'SPECIAL',
@@ -69,7 +69,13 @@ const es: Record<string, string> = {
   'talisman.pointsShort': 'Saldo {points}P',
   'talisman.freePreview': 'Vista previa gratis',
   'talisman.imageLoading': 'Preparando la imagen del talismán…',
-  'talisman.downloadError': 'No se pudo guardar el original. Usa la pulsación larga para guardar.',
+  'talisman.downloadError': 'No se pudo crear el enlace de descarga. Inténtalo de nuevo en un momento.',
+  'talisman.webviewHint': 'En esta app no se puede guardar directamente. Pulsa Copiar enlace y ábrelo en KakaoTalk o Chrome para guardarla.',
+  'talisman.copyUrl': 'Copiar enlace',
+  'talisman.openUrl': 'Abrir en el navegador',
+  'talisman.preparingUrl': 'Preparando el enlace de descarga…',
+  'talisman.urlCopied': '¡Enlace copiado! Pégalo en KakaoTalk o Chrome para guardarla al instante',
+  'talisman.urlError': 'No se pudo crear el enlace de descarga. Inténtalo de nuevo en un momento.',
 }
 
 export const talismanEs = es

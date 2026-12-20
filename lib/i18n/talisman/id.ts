@@ -26,7 +26,7 @@ const id: Record<string, string> = {
   'talisman.payFailed': 'Pembayaran gagal. Silakan coba lagi sebentar lagi.',
   'talisman.download': 'Unduh PNG asli',
   'talisman.longPress': 'Tekan lama untuk menyimpan',
-  'talisman.longPressHint': 'Di browser dalam aplikasi, tekan lama gambar asli di bawah lalu pilih “Simpan gambar”.',
+  'talisman.longPressHint': 'Tekan lama gambar untuk menyimpannya ke galeri foto.',
   'talisman.cleanTitle': 'Jimat asli Anda',
   'talisman.close': 'Tutup',
   'talisman.specialBadge': 'SPECIAL',
@@ -69,7 +69,13 @@ const id: Record<string, string> = {
   'talisman.pointsShort': 'Saldo {points}P',
   'talisman.freePreview': 'Pratinjau gratis',
   'talisman.imageLoading': 'Menyiapkan gambar jimat…',
-  'talisman.downloadError': 'Gagal menyimpan asli. Gunakan tekan lama untuk menyimpan.',
+  'talisman.downloadError': 'Tidak dapat membuat tautan unduhan. Coba lagi sebentar lagi.',
+  'talisman.webviewHint': 'Menyimpan langsung diblokir di aplikasi ini. Ketuk Salin tautan lalu buka di KakaoTalk atau Chrome untuk menyimpan.',
+  'talisman.copyUrl': 'Salin tautan',
+  'talisman.openUrl': 'Buka di browser',
+  'talisman.preparingUrl': 'Menyiapkan tautan unduhan…',
+  'talisman.urlCopied': 'Tautan disalin! Tempel ke KakaoTalk atau Chrome untuk langsung menyimpan',
+  'talisman.urlError': 'Tidak dapat membuat tautan unduhan. Coba lagi sebentar lagi.',
 }
 
 export const talismanId = id

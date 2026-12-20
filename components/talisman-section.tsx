@@ -5,7 +5,8 @@
  *
  * 정책 (오빠 확정):
  *  - 결제 전: 워터마크 미리보기만 표시, 원본 저장·우클릭 잠금.
- *  - 결제 후: 깨끗한 1080×1920 PNG 원본 — 직접 다운로드 + 길게 눌러 저장 모달.
+ *  - 결제 후: 깨끗한 1080×1920 PNG 원본 — 서버 https 다운로드(POST /api/share-card) +
+ *    모바일 WebView(Pi Browser) 대응 모달(주소 복사·브라우저로 열기·화면 맞춤 보기 페이지).
  *  - Pi Browser: Pi 직접 결제만 (5 Pi / 스페셜 10 Pi), 포인트 버튼 숨김.
  *  - Play 스토어·일반 웹: 포인트 결제만 (50P / 스페셜 100P), 기존 부족 모달 재사용.
  */
@@ -49,6 +50,60 @@ interface CleanImageState {
   item: TalismanItem
   serial: string
   operator: boolean
+}
+
+/** POST /api/share-card 응답 — 서버에 임시 보관된 부적 PNG의 https 주소들 */
+interface CleanShareRemote {
+  id: string
+  downloadUrl: string
+  viewUrl: string
+  pageUrl: string
+}
+
+/** 숨겨진 <a download>를 눌러 저장을 시도한다(일부 WebView는 이 클릭을 막는다). */
+function clickDownloadAnchor(href: string, filename: string): void {
+  try {
+    const a = document.createElement('a')
+    a.href = href
+    a.download = filename
+    a.rel = 'noopener'
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+  } catch (error) {
+    console.error('[talisman] download anchor failed', error)
+  }
+}
+
+/** 클립보드 복사 — 모바일 WebView에서도 clipboard API 실패 시 textarea+execCommand로 폴백. */
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch {
+      /* fall through to legacy copy */
+    }
+  }
+  if (typeof document === 'undefined') return false
+  try {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.setAttribute('readonly', '')
+    ta.style.position = 'fixed'
+    ta.style.left = '-9999px'
+    ta.style.top = '0'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.focus()
+    ta.select()
+    ta.setSelectionRange(0, ta.value.length)
+    const ok = document.execCommand('copy')
+    document.body.removeChild(ta)
+    return ok
+  } catch {
+    return false
+  }
 }
 
 const UNLOCKED_STORAGE_KEY = 'destiny-talisman-unlocked-v1'
@@ -105,6 +160,11 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
   const [payErrorKey, setPayErrorKey] = useState<string | null>(null)
   const [payErrorDetail, setPayErrorDetail] = useState<string | null>(null)
   const [cleanImage, setCleanImage] = useState<CleanImageState | null>(null)
+  /** 서버(POST /api/share-card)가 돌려준 https 저장 주소 — 다운로드·주소 복사·브라우저 열기용 */
+  const [cleanRemote, setCleanRemote] = useState<CleanShareRemote | null>(null)
+  const [cleanUploading, setCleanUploading] = useState(false)
+  const [cleanNotice, setCleanNotice] = useState('')
+  const [isMobileUa, setIsMobileUa] = useState(false)
   const [showPointsModal, setShowPointsModal] = useState(false)
   const [isPreviewLoading, setIsPreviewLoading] = useState(false)
   const [previewError, setPreviewError] = useState(false)
@@ -112,9 +172,36 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const previewAreaRef = useRef<HTMLDivElement | null>(null)
   const shouldScrollToPreviewRef = useRef(false)
+  const cleanGenRef = useRef(0)
+  const cleanRemoteSourceRef = useRef<string | null>(null)
+  const cleanUploadPromiseRef = useRef<Promise<CleanShareRemote | null> | null>(null)
+  const cleanNoticeTimerRef = useRef<number | null>(null)
 
   useEffect(() => {
     setIsPiEnv(isPiBrowserEnvironment())
+    try {
+      const ua = navigator.userAgent || ''
+      setIsMobileUa(/Android|iPhone|iPad|iPod|Mobile|wv/i.test(ua))
+    } catch {
+      /* ignore */
+    }
+    return () => {
+      if (cleanNoticeTimerRef.current) window.clearTimeout(cleanNoticeTimerRef.current)
+    }
+  }, [])
+
+  const clearCleanNotice = useCallback(() => {
+    if (cleanNoticeTimerRef.current) {
+      window.clearTimeout(cleanNoticeTimerRef.current)
+      cleanNoticeTimerRef.current = null
+    }
+    setCleanNotice('')
+  }, [])
+
+  const showCleanNotice = useCallback((msg: string) => {
+    setCleanNotice(msg)
+    if (cleanNoticeTimerRef.current) window.clearTimeout(cleanNoticeTimerRef.current)
+    cleanNoticeTimerRef.current = window.setTimeout(() => setCleanNotice(''), 2600)
   }, [])
 
   useEffect(() => {
@@ -249,9 +336,83 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
     })
   }, [])
 
+  /**
+   * 부적 PNG를 서버(POST /api/share-card)에 임시 보관하고 https 주소를 받는다.
+   * 같은 이미지(dataUrl)에 대해서는 한 번만 업로드한다.
+   */
+  const prepareCleanShareUrl = useCallback(
+    async (dataUrl: string, item: TalismanItem, itemSerial: string): Promise<CleanShareRemote | null> => {
+      if (cleanRemoteSourceRef.current === dataUrl && cleanUploadPromiseRef.current) {
+        return cleanUploadPromiseRef.current
+      }
+      const gen = cleanGenRef.current
+      const name = `destiny-talisman-${item.id}-${itemSerial}`
+      const origin = typeof window !== 'undefined' ? window.location.origin : ''
+      const trimSlash = (p: string) => p.replace(/\/$/, '')
+      const promise = (async (): Promise<CleanShareRemote | null> => {
+        try {
+          const res = await fetch('/api/share-card', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ dataUrl, name }),
+          })
+          if (!res.ok) {
+            console.error('[talisman] share card upload status', res.status)
+            return null
+          }
+          const json = (await res.json()) as { id?: string; downloadUrl?: string; viewUrl?: string; pageUrl?: string }
+          if (!json?.id || !json.downloadUrl || !json.viewUrl) return null
+          const pageBase = typeof json.pageUrl === 'string' && json.pageUrl
+            ? json.pageUrl
+            : `${json.viewUrl}&page=1&name=${name}`
+          const pageAbs = pageBase.startsWith('http') ? pageBase : `${trimSlash(origin)}${pageBase}`
+          const pageUrl = `${pageAbs}${pageAbs.includes('?') ? '&' : '?'}lang=${encodeURIComponent(language)}`
+          const remote: CleanShareRemote = {
+            id: json.id,
+            downloadUrl: json.downloadUrl.startsWith('http')
+              ? json.downloadUrl
+              : `${trimSlash(origin)}${json.downloadUrl}`,
+            viewUrl: json.viewUrl.startsWith('http') ? json.viewUrl : `${trimSlash(origin)}${json.viewUrl}`,
+            pageUrl,
+          }
+          // 모달을 닫았다 다시 연 뒤 늦게 도착한 응답은 버린다.
+          if (cleanGenRef.current === gen) setCleanRemote(remote)
+          return remote
+        } catch (error) {
+          console.error('[talisman] share card upload failed', error)
+          return null
+        }
+      })()
+      cleanRemoteSourceRef.current = dataUrl
+      cleanUploadPromiseRef.current = promise
+      setCleanUploading(true)
+      void promise.finally(() => {
+        if (cleanGenRef.current === gen) setCleanUploading(false)
+      })
+      return promise
+    },
+    [language]
+  )
+
+  const closeCleanModal = useCallback(() => {
+    clearCleanNotice()
+    cleanGenRef.current += 1
+    cleanRemoteSourceRef.current = null
+    cleanUploadPromiseRef.current = null
+    setCleanRemote(null)
+    setCleanUploading(false)
+    setCleanImage(null)
+  }, [clearCleanNotice])
+
   const openCleanImage = useCallback(
     async (item: TalismanItem, operator: boolean) => {
       if (!serial) return
+      clearCleanNotice()
+      cleanGenRef.current += 1
+      cleanRemoteSourceRef.current = null
+      cleanUploadPromiseRef.current = null
+      setCleanRemote(null)
+      setCleanUploading(false)
       setIsProcessing(true)
       setPayErrorKey(null)
       setPayErrorDetail(null)
@@ -266,6 +427,9 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
           watermarkText,
         })
         setCleanImage({ url, item, serial, operator })
+        // 원본이 만들어지면 곧바로 https 저장 주소를 백그라운드로 준비해 둔다.
+        // (유료 결제 후 고객이 막히지 않도록 다운로드·주소 복사·브라우저 열기 버튼이 바로 동작)
+        void prepareCleanShareUrl(url, item, serial)
       } catch (error) {
         console.error('[talisman] clean image render failed', error)
         setPayErrorKey('talisman.downloadError')
@@ -274,7 +438,7 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
         setIsProcessing(false)
       }
     },
-    [displayName, ganji, serial, watermarkText, wishLine]
+    [clearCleanNotice, displayName, ganji, prepareCleanShareUrl, serial, watermarkText, wishLine]
   )
 
   // ── Pi 직접 결제 (Pi Browser 전용) ─────────────────────────────
@@ -359,22 +523,69 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
 
   const handleDownload = useCallback(async () => {
     if (!cleanImage) return
+    const filename = talismanFileName(cleanImage.item, cleanImage.serial)
+    let remote = cleanRemote
+    if (!remote) remote = await prepareCleanShareUrl(cleanImage.url, cleanImage.item, cleanImage.serial)
+
+    if (isPiEnv) {
+      // WebView(Pi Browser)는 <a download>·이미지 길게 누르기를 막는 경우가 많다.
+      // https 주소로 실제 다운로드를 한 번 시도하고, 같은 주소를 클립보드에 복사해 둔다.
+      if (!remote) {
+        showCleanNotice(t('talisman.urlError'))
+        return
+      }
+      clickDownloadAnchor(remote.downloadUrl, filename)
+      const copied = await copyTextToClipboard(remote.downloadUrl)
+      showCleanNotice(copied ? t('talisman.urlCopied') : remote.downloadUrl)
+      return
+    }
+
+    // Play 스토어·일반 웹: https 주소가 준비됐으면 그것으로, 아직이면 data URL을 blob으로 저장한다.
+    if (remote) {
+      clickDownloadAnchor(remote.downloadUrl, filename)
+      return
+    }
     try {
       const response = await fetch(cleanImage.url)
       const blob = await response.blob()
       const objectUrl = URL.createObjectURL(blob)
-      const anchor = document.createElement('a')
-      anchor.href = objectUrl
-      anchor.download = talismanFileName(cleanImage.item, cleanImage.serial)
-      document.body.appendChild(anchor)
-      anchor.click()
-      anchor.remove()
+      clickDownloadAnchor(objectUrl, filename)
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 5000)
+      if (isMobileUa) showCleanNotice(t('talisman.longPressHint'))
     } catch (error) {
       console.error('[talisman] download failed', error)
       setPayErrorKey('talisman.downloadError')
     }
-  }, [cleanImage])
+  }, [cleanImage, cleanRemote, isPiEnv, isMobileUa, prepareCleanShareUrl, showCleanNotice, t])
+
+  /** 모달의 '주소 복사' 버튼 — https 저장 주소를 클립보드에 넣는다. */
+  const handleCopyCleanUrl = useCallback(async () => {
+    if (!cleanImage) return
+    let remote = cleanRemote
+    if (!remote) remote = await prepareCleanShareUrl(cleanImage.url, cleanImage.item, cleanImage.serial)
+    if (!remote) {
+      showCleanNotice(t('talisman.urlError'))
+      return
+    }
+    const copied = await copyTextToClipboard(remote.downloadUrl)
+    showCleanNotice(copied ? t('talisman.urlCopied') : remote.downloadUrl)
+  }, [cleanImage, cleanRemote, prepareCleanShareUrl, showCleanNotice, t])
+
+  /** 모달의 '브라우저로 열기' — 화면 맞춤 HTML 보기 페이지(pageUrl)를 연다(확대·잘림 방지). */
+  const handleOpenCleanUrl = useCallback(async () => {
+    if (!cleanImage) return
+    let remote = cleanRemote
+    if (!remote) remote = await prepareCleanShareUrl(cleanImage.url, cleanImage.item, cleanImage.serial)
+    if (!remote) {
+      showCleanNotice(t('talisman.urlError'))
+      return
+    }
+    try {
+      window.open(remote.pageUrl, '_blank', 'noopener,noreferrer')
+    } catch (error) {
+      console.error('[talisman] open share url failed', error)
+    }
+  }, [cleanImage, cleanRemote, prepareCleanShareUrl, showCleanNotice, t])
 
   const priceLabel = selectedItem
     ? isPiEnv
@@ -773,7 +984,7 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
               <button
                 type="button"
                 data-talisman-clean-close="1"
-                onClick={() => setCleanImage(null)}
+                onClick={closeCleanModal}
                 className="rounded-full px-2.5 py-1 text-[11px] font-bold"
                 style={{
                   background: 'rgba(255,255,255,0.08)',
@@ -786,20 +997,70 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
             </div>
 
             <div
-              className="overflow-hidden rounded-2xl"
+              className="flex justify-center overflow-hidden rounded-2xl bg-[#060818]"
               style={{ border: '1px solid rgba(212,175,55,0.45)' }}
             >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 data-talisman-clean-image="1"
-                src={cleanImage.url}
+                src={isPiEnv && cleanRemote ? cleanRemote.viewUrl : cleanImage.url}
                 alt={`${t(cleanImage.item.nameKey)} ${t('talisman.cleanTitle')}`}
-                className="block aspect-[9/16] w-full object-contain"
+                className="block h-auto max-h-[44dvh] w-auto max-w-full object-contain"
+                style={{ WebkitTouchCallout: 'default', userSelect: 'auto' }}
               />
             </div>
 
-            <p className="mt-2 text-center text-[10.5px] leading-relaxed text-[#d6c8a2]">
-              {t('talisman.longPressHint')}
-            </p>
+            {isPiEnv ? (
+              <>
+                {/* Android WebView(예: Pi Browser)는 data: 이미지 길게 누르기를 막으므로
+                    거짓 안내('길게 눌러 저장') 대신 실제 저장 경로를 보여 준다. */}
+                <p
+                  data-talisman-clean-hint="1"
+                  dir="auto"
+                  className="mt-2 text-center text-[10.5px] leading-relaxed text-[#d6c8a2]"
+                >
+                  {t('talisman.webviewHint')}
+                </p>
+                {cleanUploading && !cleanRemote && (
+                  <p
+                    data-talisman-clean-preparing="1"
+                    role="status"
+                    aria-live="polite"
+                    dir="auto"
+                    className="mt-1 text-center text-[10.5px] leading-relaxed text-[#f7e7a8]"
+                  >
+                    {t('talisman.preparingUrl')}
+                  </p>
+                )}
+              </>
+            ) : isMobileUa ? (
+              <p
+                data-talisman-clean-hint="1"
+                dir="auto"
+                className="mt-2 text-center text-[10.5px] leading-relaxed text-[#d6c8a2]"
+              >
+                {t('talisman.longPressHint')}
+              </p>
+            ) : null}
+
+            {cleanNotice && (
+              <div
+                role="status"
+                aria-live="polite"
+                data-talisman-clean-toast="1"
+                dir="auto"
+                className="mt-2 w-full rounded-xl px-3 py-2 text-center text-[11.5px] font-extrabold leading-snug"
+                style={{
+                  background: 'linear-gradient(135deg, #fff6cf 0%, #ffe184 32%, #f0c23c 68%, #c99a24 100%)',
+                  color: '#2a1a03',
+                  border: '1px solid rgba(255,246,208,0.9)',
+                  boxShadow: '0 8px 22px rgba(251,191,36,0.34)',
+                  overflowWrap: 'anywhere',
+                }}
+              >
+                {cleanNotice}
+              </div>
+            )}
 
             <div className="mt-2.5 grid grid-cols-1 gap-2">
               <button
@@ -815,8 +1076,45 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
               >
                 ⬇ {t('talisman.download')}
               </button>
+              {isPiEnv && (
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    data-talisman-copy-url="1"
+                    onClick={() => void handleCopyCleanUrl()}
+                    className="rounded-xl px-3 py-2 text-[12px] font-extrabold transition-all active:scale-[0.985]"
+                    style={{
+                      background: 'linear-gradient(180deg, rgba(26,38,96,0.72) 0%, rgba(10,16,48,0.86) 100%)',
+                      border: '1.3px solid rgba(212,175,55,0.6)',
+                      color: '#ffe9a8',
+                    }}
+                  >
+                    ⧉ {t('talisman.copyUrl')}
+                  </button>
+                  <a
+                    data-talisman-open-url="1"
+                    href={cleanRemote ? cleanRemote.pageUrl : undefined}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      if (cleanRemote) return
+                      e.preventDefault()
+                      void handleOpenCleanUrl()
+                    }}
+                    className="flex items-center justify-center rounded-xl px-3 py-2 text-[12px] font-extrabold no-underline transition-all active:scale-[0.985]"
+                    style={{
+                      background: 'linear-gradient(180deg, rgba(26,38,96,0.72) 0%, rgba(10,16,48,0.86) 100%)',
+                      border: '1.3px solid rgba(212,175,55,0.6)',
+                      color: '#ffe9a8',
+                      opacity: cleanRemote ? 1 : 0.72,
+                    }}
+                  >
+                    ↗ {t('talisman.openUrl')}
+                  </a>
+                </div>
+              )}
               <p className="text-center text-[10px] text-[#bfb3dd]">
-                📱 {t('talisman.longPress')} · {cleanImage.serial}
+                {isPiEnv ? cleanImage.serial : `📱 ${t('talisman.longPress')} · ${cleanImage.serial}`}
               </p>
             </div>
           </div>

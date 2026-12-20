@@ -26,7 +26,7 @@ const th: Record<string, string> = {
   'talisman.payFailed': 'ชำระเงินไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
   'talisman.download': 'ดาวน์โหลด PNG ต้นฉบับ',
   'talisman.longPress': 'แตะค้างเพื่อบันทึก',
-  'talisman.longPressHint': 'ในเบราว์เซอร์ของแอป ให้แตะค้างที่ภาพต้นฉบับด้านล่างแล้วเลือก “บันทึกภาพ”',
+  'talisman.longPressHint': 'แตะค้างที่ภาพเพื่อบันทึกลงอัลบั้ม',
   'talisman.cleanTitle': 'เครื่องรางต้นฉบับของคุณ',
   'talisman.close': 'ปิด',
   'talisman.specialBadge': 'SPECIAL',
@@ -69,7 +69,13 @@ const th: Record<string, string> = {
   'talisman.pointsShort': 'คงเหลือ {points}P',
   'talisman.freePreview': 'ดูตัวอย่างฟรี',
   'talisman.imageLoading': 'กำลังเตรียมภาพเครื่องราง…',
-  'talisman.downloadError': 'บันทึกต้นฉบับไม่สำเร็จ กรุณาแตะค้างเพื่อบันทึก',
+  'talisman.downloadError': 'ไม่สามารถสร้างลิงก์ดาวน์โหลดได้ โปรดลองอีกครั้งในอีกสักครู่',
+  'talisman.webviewHint': 'แอปนี้บันทึกโดยตรงไม่ได้ แตะคัดลอกลิงก์แล้วเปิดใน KakaoTalk หรือ Chrome เพื่อบันทึก',
+  'talisman.copyUrl': 'คัดลอกลิงก์',
+  'talisman.openUrl': 'เปิดในเบราว์เซอร์',
+  'talisman.preparingUrl': 'กำลังเตรียมลิงก์ดาวน์โหลด…',
+  'talisman.urlCopied': 'คัดลอกลิงก์แล้ว! วางใน KakaoTalk หรือ Chrome เพื่อบันทึกได้ทันที',
+  'talisman.urlError': 'ไม่สามารถสร้างลิงก์ดาวน์โหลดได้ โปรดลองอีกครั้งในอีกสักครู่',
 }
 
 export const talismanTh = th

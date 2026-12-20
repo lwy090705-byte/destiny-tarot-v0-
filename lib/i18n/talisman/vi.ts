@@ -26,7 +26,7 @@ const vi: Record<string, string> = {
   'talisman.payFailed': 'Thanh toán thất bại. Vui lòng thử lại sau ít phút.',
   'talisman.download': 'Tải PNG gốc',
   'talisman.longPress': 'Giữ lâu để lưu',
-  'talisman.longPressHint': 'Trong trình duyệt ứng dụng, giữ lâu ảnh gốc bên dưới và chọn “Lưu ảnh”.',
+  'talisman.longPressHint': 'Nhấn giữ hình ảnh để lưu vào thư viện ảnh.',
   'talisman.cleanTitle': 'Bùa gốc của bạn',
   'talisman.close': 'Đóng',
   'talisman.specialBadge': 'SPECIAL',
@@ -69,7 +69,13 @@ const vi: Record<string, string> = {
   'talisman.pointsShort': 'Số dư {points}P',
   'talisman.freePreview': 'Xem trước miễn phí',
   'talisman.imageLoading': 'Đang chuẩn bị hình bùa…',
-  'talisman.downloadError': 'Không lưu được bản gốc. Hãy dùng giữ lâu để lưu.',
+  'talisman.downloadError': 'Không thể tạo liên kết tải xuống. Vui lòng thử lại sau giây lát.',
+  'talisman.webviewHint': 'Ứng dụng này chặn lưu trực tiếp. Nhấn Sao chép liên kết rồi mở trong KakaoTalk hoặc Chrome để lưu.',
+  'talisman.copyUrl': 'Sao chép liên kết',
+  'talisman.openUrl': 'Mở trong trình duyệt',
+  'talisman.preparingUrl': 'Đang chuẩn bị liên kết tải xuống…',
+  'talisman.urlCopied': 'Đã sao chép liên kết! Dán vào KakaoTalk hoặc Chrome để lưu ngay',
+  'talisman.urlError': 'Không thể tạo liên kết tải xuống. Vui lòng thử lại sau giây lát.',
 }
 
 export const talismanVi = vi

@@ -26,7 +26,7 @@ const de: Record<string, string> = {
   'talisman.payFailed': 'Zahlung fehlgeschlagen. Bitte gleich erneut versuchen.',
   'talisman.download': 'Original-PNG herunterladen',
   'talisman.longPress': 'Zum Speichern lange drücken',
-  'talisman.longPressHint': 'Im In-App-Browser das Originalbild unten lange drücken und „Bild speichern“ wählen.',
+  'talisman.longPressHint': 'Halte das Bild gedrückt, um es in deinen Fotos zu speichern.',
   'talisman.cleanTitle': 'Dein sauberer Talisman',
   'talisman.close': 'Schließen',
   'talisman.specialBadge': 'SPECIAL',
@@ -69,7 +69,13 @@ const de: Record<string, string> = {
   'talisman.pointsShort': 'Guthaben {points}P',
   'talisman.freePreview': 'Kostenlose Vorschau',
   'talisman.imageLoading': 'Talisman-Bild wird vorbereitet…',
-  'talisman.downloadError': 'Original konnte nicht gespeichert werden. Bitte mit langem Drücken speichern.',
+  'talisman.downloadError': 'Der Download-Link konnte nicht erstellt werden. Bitte versuche es gleich noch einmal.',
+  'talisman.webviewHint': 'In dieser App ist das direkte Speichern gesperrt. Tippe auf Link kopieren und öffne den Link in KakaoTalk oder Chrome zum Speichern.',
+  'talisman.copyUrl': 'Link kopieren',
+  'talisman.openUrl': 'Im Browser öffnen',
+  'talisman.preparingUrl': 'Download-Link wird vorbereitet…',
+  'talisman.urlCopied': 'Link kopiert! Füge ihn in KakaoTalk oder Chrome ein, um das Bild sofort zu speichern',
+  'talisman.urlError': 'Der Download-Link konnte nicht erstellt werden. Bitte versuche es gleich noch einmal.',
 }
 
 export const talismanDe = de
