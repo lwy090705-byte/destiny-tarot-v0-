@@ -77,6 +77,13 @@ export const ar: Record<string, string> = {
   'ew.share.generating': 'جارٍ تجهيز بطاقتك…',
   'ew.share.error': 'تعذّر إنشاء صورة البطاقة.',
   'ew.share.copiedToast': 'تم نسخ الرابط! اضغط مطولًا على الصورة أعلاه لحفظها وإرسالها معًا',
+  'ew.share.urlCopied': 'تم نسخ رابط الصورة · افتحه في Chrome/Safari للحفظ',
+  'ew.share.copyUrl': 'نسخ الرابط',
+  'ew.share.openUrl': 'فتح في المتصفح',
+  'ew.share.preparingUrl': 'جارٍ تجهيز رابط التنزيل…',
+  'ew.share.urlError': 'تعذّر إنشاء رابط التنزيل. يرجى المحاولة مرة أخرى بعد قليل.',
+  'ew.share.linkCopied': 'تم نسخ الرابط!',
+  'ew.share.webviewHint': 'إذا لم يُفتح التنزيل، اضغط «نسخ الرابط» وافتحه في Chrome/Safari للحفظ.',
 
   'ew.compare.eyebrow': 'التوافق الكوني',
   'ew.compare.title': 'رفيقك الكوني',
