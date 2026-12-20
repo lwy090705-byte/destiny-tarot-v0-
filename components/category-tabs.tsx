@@ -158,7 +158,7 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
         {/* NEW 배지 */}
         {FEATURED_CATEGORY.badge && (
           <span
-            className="absolute right-2.5 top-2.5 z-10 rounded-full px-2 py-0.5 text-[10px] font-extrabold"
+            className="absolute right-2.5 top-2.5 z-10 rounded-full px-2 py-0.5 text-[11px] font-extrabold"
             style={{
               background: FEATURED_CATEGORY.badge.bg,
               color: FEATURED_CATEGORY.badge.color,
@@ -173,7 +173,7 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
         {/* 텍스트 */}
         <div className="absolute inset-y-0 left-0 z-10 flex w-[68%] flex-col justify-center px-4">
           <span
-            className="text-[8.5px] font-extrabold tracking-[0.2em]"
+            className="text-[10px] font-extrabold tracking-[0.2em]"
             style={{ color: '#f7d774', textShadow: '0 1px 6px rgba(2,6,24,0.9)' }}
           >
             ✦ EAST × WEST
@@ -191,13 +191,13 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
             {t(FEATURED_CATEGORY.labelKey)}
           </h3>
           <p
-            className="mt-0.5 line-clamp-2 text-[11px] leading-snug"
+            className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug"
             style={{ color: featuredActive ? '#ffe9a8' : '#e9d9a3', textShadow: '0 1px 6px rgba(2,6,24,0.9)' }}
           >
             {t(FEATURED_CATEGORY.descriptionKey)}
           </p>
           <span
-            className="mt-2 inline-flex w-fit items-center gap-1 rounded-full px-2 py-[2px] text-[9px] font-extrabold"
+            className="mt-2 inline-flex w-fit items-center gap-1 rounded-full px-2 py-[2px] text-[10px] font-extrabold"
             style={{
               background: 'rgba(8,12,38,0.72)',
               border: '1px solid rgba(251,191,36,0.65)',
