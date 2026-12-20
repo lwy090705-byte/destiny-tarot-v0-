@@ -1279,7 +1279,9 @@ export function ZodiacEastWestSection({
 
   const renderBirthSelects = (opts: {
     y: string; m: string; d: string
-    setY: (v: string) => void; setM: (v: string) => void; setD: (v: string) => void
+    setY: React.Dispatch<React.SetStateAction<string>>
+    setM: React.Dispatch<React.SetStateAction<string>>
+    setD: React.Dispatch<React.SetStateAction<string>>
     idPrefix: string
   }) => {
     const yearId = `${opts.idPrefix}-year`
@@ -1328,13 +1330,31 @@ export function ZodiacEastWestSection({
             value={opts.m}
             onChange={(e) => {
               const v = digitsOnly(e.target.value, 2)
+              if (v.length === 1) {
+                const n = Number(v)
+                // 2~9는 두 자리 월이 될 수 없으므로 한 자리에서 바로 "0X"로 확정하고 일 칸으로 넘긴다.
+                // "1"은 10·11·12일 수 있어 두 번째 자리를 기다린다(일 칸 탭/blur 시 "01"로 확정).
+                if (n >= 2 && n <= 9) {
+                  opts.setM(`0${v}`)
+                  focusById(dayId)
+                  return
+                }
+                opts.setM(v)
+                return
+              }
               opts.setM(v)
               const n = Number(v)
               if (v.length === 2 && n >= 1 && n <= 12) focusById(dayId)
             }}
             onBlur={() => {
-              const n = Number(opts.m)
-              if (opts.m && Number.isInteger(n) && n >= 1 && n <= 12) opts.setM(String(n).padStart(2, '0'))
+              // 자동 포커스 이동(focusById)이 같은 틱에 blur를 일으켜도 낡은 값이 아닌
+              // 함수형 업데이트의 최신 값으로 패딩·보존한다("10"·"11"·"12" 유지).
+              opts.setM((prev) => {
+                if (!prev) return prev
+                const n = Number(prev)
+                if (Number.isInteger(n) && n >= 1 && n <= 12) return String(n).padStart(2, '0')
+                return prev
+              })
             }}
           />
         </div>
@@ -1356,8 +1376,12 @@ export function ZodiacEastWestSection({
             value={opts.d}
             onChange={(e) => opts.setD(digitsOnly(e.target.value, 2))}
             onBlur={() => {
-              const n = Number(opts.d)
-              if (opts.d && Number.isInteger(n) && n >= 1 && n <= 31) opts.setD(String(n).padStart(2, '0'))
+              opts.setD((prev) => {
+                if (!prev) return prev
+                const n = Number(prev)
+                if (Number.isInteger(n) && n >= 1 && n <= 31) return String(n).padStart(2, '0')
+                return prev
+              })
             }}
           />
         </div>
