@@ -4,8 +4,7 @@ import {
   EDITORIAL_CARD_STYLE as CARD_STYLE,
   EDITORIAL_PAGE_BACKGROUND as PAGE_BACKGROUND,
 } from '@/lib/editorial-styles'
-
-const SITE_URL = 'https://www.destiny-tarot.kr'
+import { PUBLIC_SITE_ORIGIN, SHARE_OG_IMAGE } from '@/lib/seo'
 
 export const metadata: Metadata = {
   title: '별자리(Big3)×오행 가이드 - 태양·달·상승 별자리와 오행 조합 읽는 법 | 운명과 타로',
@@ -16,12 +15,20 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'article',
-    url: `${SITE_URL}/zodiac-guide`,
+    url: `${PUBLIC_SITE_ORIGIN}/zodiac-guide`,
     siteName: '운명과 타로 - Destiny & Tarot',
     title: '별자리(Big3)×오행 가이드 - 태양·달·상승 별자리와 오행 조합',
     description:
       '태양·달·상승 별자리(Big 3)의 산출 기준, 오행과의 20가지 조합, 결과 읽는 법과 입력 요령을 정리한 안내 페이지입니다.',
     locale: 'ko_KR',
+    images: [SHARE_OG_IMAGE],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: '별자리(Big3)×오행 가이드 - 태양·달·상승 별자리와 오행 조합',
+    description:
+      '태양·달·상승 별자리(Big 3)의 산출 기준, 오행과의 20가지 조합, 결과 읽는 법과 입력 요령을 정리한 안내 페이지입니다.',
+    images: [SHARE_OG_IMAGE],
   },
 }
 
