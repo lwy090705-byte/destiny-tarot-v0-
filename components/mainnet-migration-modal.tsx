@@ -6,6 +6,7 @@ import { useLanguage } from '@/lib/language-context'
 import { useUser } from '@/lib/user-context'
 import { usePiAuth } from '@/lib/pi-auth-context'
 import { isPiNetShellPage } from '@/lib/pi-client'
+import { daysUntilKst } from '@/lib/year-end-vote'
 import {
   MAINNET_MIGRATION_URL,
   markMigrationModalDismissed,
@@ -14,44 +15,137 @@ import {
   wasMigrationModalDismissed,
 } from '@/lib/mainnet-bonus'
 
-/** 한국어 완성본 이미지(1162×1353 원본을 1000×1164로 압축). */
-const KO_IMAGE_SRC = '/images/mainnet-migration-ko.jpg'
-/** 외국어 카드 상단 히어로 배너. */
+/** 외국어 카드 상단 히어로 배너(마법사). */
 const HERO_IMAGE_SRC = '/images/mainnet-wizard-bg.jpg'
-/** 이미지 가로/세로 비율 — 좌표(%)가 그림과 어긋나지 않게 이 비율로만 그린다. */
-const KO_ASPECT_RATIO = 1000 / 1164
 
 /**
- * 한국어 완성본 v7 그림 안의 **해커톤 즐겨찾기(크림색) 배너** 영역(%%, 1162×1353 기준 실측).
- *
- * 그 자리에만 `pointer-events-none` 반짝임 오버레이를 얹는다 — 그림이 바뀌어도
- * 좌표는 그림 비율이라 어떤 화면 폭에서도 배너 위에 정확히 겹친다.
+ * D-day 자물쇠 티저 2칩의 공개일(KST) — 홈 연말 3연타 티저(`components/year-end-teaser.tsx`)와
+ * 같은 날짜다. 날짜를 바꿀 때는 두 곳을 함께 고친다.
  */
-const KO_BANNER_OVERLAY = {
-  left: '24.96%',
-  top: '57.50%',
-  width: '62.48%',
-  height: '15.52%',
-  borderRadius: 'clamp(5px, 2.1vw, 9px)',
-} as const
+const PAST_LIFE_REPORT_OPEN = { year: 2026, month: 12, day: 25 }
+const LUCKY_TALISMAN_OPEN = { year: 2026, month: 12, day: 31 }
+
+type StarDot = { x: number; y: number; r: number; fill: string; o: number }
+type Sparkle = { x: number; y: number; r: number; o: number }
+
+/** 시드 고정 난수 — 서버/클라이언트 렌더가 같은 별자리를 그린다(하이드레이션 불일치 없음). */
+function mulberry32(seed: number) {
+  let a = seed
+  return () => {
+    a |= 0
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+/** 모달 뒤 별밭 — 시안 `stars.js` 와 같은 분포(70개 별 + 5개 반짝이). */
+const BACKDROP_STARS: StarDot[] = (() => {
+  const rnd = mulberry32(20261220)
+  const out: StarDot[] = []
+  for (let i = 0; i < 70; i++) {
+    out.push({
+      x: +(rnd() * 390).toFixed(1),
+      y: +(rnd() * 844).toFixed(1),
+      r: +(0.35 + rnd() * 1.05).toFixed(2),
+      fill: rnd() > 0.72 ? '#ffe9a8' : '#dfe6ff',
+      o: +(0.18 + rnd() * 0.5).toFixed(2),
+    })
+  }
+  return out
+})()
+
+const BACKDROP_SPARKLES: Sparkle[] = (() => {
+  const rnd = mulberry32(20261221)
+  const out: Sparkle[] = []
+  for (let s = 0; s < 5; s++) {
+    out.push({
+      x: +(24 + rnd() * 342).toFixed(1),
+      y: +(30 + rnd() * 780).toFixed(1),
+      r: +(2.2 + rnd() * 2.4).toFixed(2),
+      o: +(0.35 + rnd() * 0.4).toFixed(2),
+    })
+  }
+  return out
+})()
+
+/** 카드 안 별가루 — 카드 아래쪽 66% 영역에 옅게 뿌린다(시안 `.sky`). */
+const CARD_DUST: StarDot[] = (() => {
+  const rnd = mulberry32(777)
+  const out: StarDot[] = []
+  for (let i = 0; i < 42; i++) {
+    out.push({
+      x: +(rnd() * 100).toFixed(2),
+      y: +(34 + rnd() * 66).toFixed(2),
+      r: +(0.35 + rnd() * 0.85).toFixed(2),
+      fill: rnd() > 0.65 ? '#ffe9a8' : '#e6e9ff',
+      o: +(0.12 + rnd() * 0.34).toFixed(2),
+    })
+  }
+  return out
+})()
+
+function sparklePath(x: number, y: number, r: number): string {
+  const k = r * 0.28
+  return `M${x} ${y - r} L${x + k} ${y - k} L${x + r} ${y} L${x + k} ${y + k} L${x} ${y + r} L${x - k} ${y + k} L${x - r} ${y} L${x - k} ${y - k} Z`
+}
+
+/** 새 기능 1줄의 금빛 스파클 아이콘(시안의 인라인 SVG 그대로). */
+function SparkIcon() {
+  return (
+    <svg className="mm8-em-svg" viewBox="0 0 24 24" aria-hidden="true">
+      <defs>
+        <linearGradient id="mm8-spark-gold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fffbe8" />
+          <stop offset="0.5" stopColor="#ffe066" />
+          <stop offset="1" stopColor="#f59e0b" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M13.6 0.8 Q15.01 8.19 22.4 9.6 Q15.01 11.01 13.6 18.4 Q12.19 11.01 4.8 9.6 Q12.19 8.19 13.6 0.8 Z"
+        fill="url(#mm8-spark-gold)"
+        stroke="#fff8dc"
+        strokeWidth="0.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M5.4 12.8 Q6.23 17.17 10.6 18.0 Q6.23 18.83 5.4 23.2 Q4.57 18.83 0.2 18.0 Q4.57 17.17 5.4 12.8 Z"
+        fill="url(#mm8-spark-gold)"
+      />
+      <path
+        d="M19.8 16.9 Q20.25 19.25 22.6 19.7 Q20.25 20.15 19.8 22.5 Q19.35 20.15 17.0 19.7 Q19.35 19.25 19.8 16.9 Z"
+        fill="#fff3c4"
+      />
+    </svg>
+  )
+}
+
+/** D-day 티저 칩 앞의 황금 자물쇠(시안의 인라인 SVG 그대로). */
+function LockIcon() {
+  return (
+    <svg viewBox="0 0 12 14" fill="none" aria-hidden="true">
+      <path d="M3 6V4.4a3 3 0 0 1 6 0V6" stroke="#ffe9a8" strokeWidth="1.5" strokeLinecap="round" />
+      <rect x="1.6" y="6" width="8.8" height="6.8" rx="1.8" fill="#f3d67f" stroke="#8a6a22" strokeWidth="0.6" />
+      <circle cx="6" cy="9" r="1.1" fill="#5a3f08" />
+      <path d="M6 9.7v1.6" stroke="#5a3f08" strokeWidth="1" strokeLinecap="round" />
+    </svg>
+  )
+}
 
 /**
- * 한국어 완성본 이미지 위의 **투명 버튼 좌표(%)**.
- *
- * 좌표는 그림에서 실제로 그려진 버튼 영역을 픽셀로 재서 백분율로 옮긴 값이다
- * (원본 1162×1353: X 1043~1162 / 5~129, 황금 버튼 130~1060 / 1028~1150,
- *  계속 이용하기 220~1035 / 1192~1272). 컨테이너가 같은 비율로 줄어들기 때문에
- * 어떤 화면 폭에서도 그림과 겹친다.
+ * 공개일까지 남은 일수(KST)를 `D-N` 으로. 당일은 `D-DAY`, 지난 뒤에는 짧은 공개 표시.
  */
-const KO_HOTSPOTS = {
-  close: { left: '89.76%', top: '0.37%', width: '10.24%', height: '9.16%' },
-  cta: { left: '11.19%', top: '75.98%', width: '80.03%', height: '9.02%' },
-  stay: { left: '18.93%', top: '88.10%', width: '70.14%', height: '5.91%' },
-} as const
+function ddayText(target: { year: number; month: number; day: number }, openLabel: string): string {
+  const days = daysUntilKst(target)
+  if (days > 0) return `D-${days}`
+  if (days === 0) return 'D-DAY'
+  return openLabel
+}
 
 /**
  * 8위 App Studio 앱 셸(`isPiNetShellPage() === true`)에서만 자동으로 열리는
- * **정식 메인넷 신버전 안내 팝업**.
+ * **정식 메인넷 신버전 안내 팝업 — v8 B안(깔끔 요약형)**.
  *
  * - 정식 메인넷(`destinytarot2286.pinet.com`·`www.destiny-tarot.kr`)에서는 절대 뜨지 않는다
  *   (`isPiNetShellPage()` 가 false).
@@ -59,17 +153,17 @@ const KO_HOTSPOTS = {
  *   같은 세션에서는 다시 열지 않는다.
  * - 황금 버튼은 이동 의사를 서버에 남기고(keepalive) 최상위 창을
  *   `https://destinytarot2286.pinet.com/?promo=mainnet100` 으로 넘긴다.
+ *   (`?promo=mainnet100` 은 2286 유입을 `2286_popup` 으로 기록하는 표식 — v7 과 동일)
+ *
+ * 17개국어 모두 같은 카드 레이아웃을 코드로 그린다(한국어도 그림이 아닌 카드).
+ * 시안: `mockup-popup-v8/b-ko.html` · `base.css` (390×844).
  */
 export function MainnetMigrationModal() {
   const { language, t } = useLanguage()
   const { user } = useUser()
   const { piUser } = usePiAuth()
   const [open, setOpen] = useState(false)
-  const [imageFailed, setImageFailed] = useState(false)
   const [leaving, setLeaving] = useState(false)
-
-  const isKorean = language === 'ko'
-  const useImageLayout = isKorean && !imageFailed
 
   // 셸 안에서만, 세션당 한 번.
   useEffect(() => {
@@ -156,242 +250,175 @@ export function MainnetMigrationModal() {
   if (!open) return null
 
   const labelClose = t('mm.close')
-  const labelCta = t('mm.cta')
+  const labelCta = `${t('mm.cta')} ${t('mm.ctaOnce')}`
   const labelStay = t('mm.stay')
+  /** 버튼 화살표 — 아랍어(오른쪽→왼쪽)는 반대 방향으로 그린다. */
+  const arrow = language === 'ar' ? '←' : '→'
+
+  const ddayPastLife = ddayText(PAST_LIFE_REPORT_OPEN, t('mm.open'))
+  const ddayTalisman = ddayText(LUCKY_TALISMAN_OPEN, t('mm.open'))
 
   return (
     <div
-      className="fixed inset-0 z-[95] flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm"
+      className="mm8-modal"
       role="dialog"
       aria-modal="true"
-      aria-label={useImageLayout ? labelCta : `Destiny & Tarot — ${t('mm.badge')}`}
+      aria-label={`Destiny & Tarot — ${t('mm.badge')}`}
       data-testid="mainnet-migration-modal"
+      data-lang={language}
     >
-      {useImageLayout ? (
-        <div
-          className="relative w-full max-w-[440px]"
-          style={{
-            aspectRatio: `${KO_ASPECT_RATIO}`,
-            width: `min(440px, 94vw, calc(88dvh * ${KO_ASPECT_RATIO}))`,
-          }}
+      <div className="mm8-backdrop" aria-hidden="true" />
+      <div className="mm8-stars" aria-hidden="true">
+        <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">
+          {BACKDROP_STARS.map((s, i) => (
+            <circle key={i} cx={s.x} cy={s.y} r={s.r} fill={s.fill} opacity={s.o} />
+          ))}
+          {BACKDROP_SPARKLES.map((p, i) => (
+            <path key={`sp-${i}`} d={sparklePath(p.x, p.y, p.r)} fill="#ffe9a8" opacity={p.o} />
+          ))}
+        </svg>
+      </div>
+
+      <div className="mm8-card" data-testid="mainnet-migration-card">
+        {/* 카드 안 별가루 */}
+        <div className="mm8-sky" aria-hidden="true">
+          {CARD_DUST.map((s, i) => (
+            <span
+              key={i}
+              className="mm8-dust"
+              style={{
+                left: `${s.x}%`,
+                top: `${s.y}%`,
+                width: `${(s.r * 2).toFixed(2)}px`,
+                height: `${(s.r * 2).toFixed(2)}px`,
+                background: s.fill,
+                opacity: s.o,
+              }}
+            />
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={dismiss}
+          aria-label={labelClose}
+          data-testid="mainnet-migration-card-close"
+          className="mm8-close"
         >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+          </svg>
+        </button>
+
+        <div className="mm8-hero">
           <Image
-            src={KO_IMAGE_SRC}
-            alt={`${t('mm.badge')} — ${labelCta}`}
+            src={HERO_IMAGE_SRC}
+            alt=""
             fill
             priority
-            sizes="(max-width: 480px) 94vw, 440px"
-            className="rounded-2xl object-contain shadow-[0_0_50px_rgba(251,191,36,0.35)]"
-            onError={() => setImageFailed(true)}
+            sizes="(max-width: 480px) 366px, 366px"
+            className="mm8-hero-img"
           />
-          {/*
-            해커톤 즐겨찾기 배너 위의 반짝임 — 강한 황금 네온 테두리 맥박,
-            진한 금빛 + 백색 코어 이중 대각선 빛줄기, 모서리 별빛(✦).
-            `pointer-events-none` 이라 아래 투명 버튼 클릭을 가로막지 않는다.
-          */}
-          <div
-            aria-hidden="true"
-            data-testid="mainnet-migration-banner-glow"
-            className="mm-banner-frame pointer-events-none absolute overflow-hidden"
-            style={KO_BANNER_OVERLAY}
-          >
-            <span className="mm-banner-sheen mm-banner-sheen-a" />
-            <span className="mm-banner-sheen mm-banner-sheen-b" />
-            <span className="mm-spark mm-spark-1">✦</span>
-            <span className="mm-spark mm-spark-2">✦</span>
-            <span className="mm-spark mm-spark-3">✦</span>
-            <span className="mm-spark mm-spark-4">✦</span>
+          <div className="mm8-hero-fade" aria-hidden="true" />
+          <div className="mm8-badge">
+            <span className="mm8-badge-sp" aria-hidden="true">
+              ✦
+            </span>{' '}
+            {t('mm.badge')}{' '}
+            <span className="mm8-badge-sp" aria-hidden="true">
+              ✦
+            </span>
           </div>
-          {/* 보이는 그림과 똑같은 자리에 놓이는 투명 버튼 3개 */}
-          <button
-            type="button"
-            onClick={dismiss}
-            aria-label={labelClose}
-            data-testid="mainnet-migration-close"
-            data-hotspot="close"
-            className="absolute rounded-full bg-transparent transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
-            style={KO_HOTSPOTS.close}
-          />
+        </div>
+
+        <div className="mm8-body">
+          <div className="mm8-head" role="heading" aria-level={2}>
+            <span className="mm8-h1">{t('mm.title1')}</span>
+            <span className="mm8-h2">
+              {t('mm.title2')} <span className="mm8-emph mm8-gold">{t('mm.titleEmph')}</span>
+            </span>
+          </div>
+          <p className="mm8-lead">{t('mm.subtitle')}</p>
+
+          <div className="mm8-rows">
+            <div className="mm8-row" data-testid="mainnet-migration-feature-zodiac">
+              <SparkIcon />
+              <span className="mm8-row-tx">{t('mm.f1')}</span>
+              <span className="mm8-new">NEW</span>
+            </div>
+            <div className="mm8-row" data-testid="mainnet-migration-feature-tarot">
+              <span className="mm8-em" aria-hidden="true">
+                🔮
+              </span>
+              <span className="mm8-row-tx">{t('mm.f2')}</span>
+              <span className="mm8-new">NEW</span>
+            </div>
+          </div>
+
+          <div className="mm8-ddays">
+            <div className="mm8-dday" data-testid="mainnet-migration-dday-pastlife">
+              <LockIcon />
+              <span className="mm8-dday-tx">{t('mm.dday1')}</span>
+              <b>{ddayPastLife}</b>
+            </div>
+            <div className="mm8-dday" data-testid="mainnet-migration-dday-talisman">
+              <LockIcon />
+              <span className="mm8-dday-tx">{t('mm.dday2')}</span>
+              <b>{ddayTalisman}</b>
+            </div>
+          </div>
+
+          {/* v7 크림 골드 해커톤 즐겨찾기 배너 — 반짝임(mm-banner-*)은 기존 스타일을 그대로 쓴다. */}
+          <div className="mm8-hack mm-banner-frame" data-testid="mainnet-migration-hack-banner">
+            <span aria-hidden="true" className="mm-banner-sheen mm-banner-sheen-a" />
+            <span aria-hidden="true" className="mm-banner-sheen mm-banner-sheen-b" />
+            <span aria-hidden="true" className="mm-spark mm-spark-1">
+              ✦
+            </span>
+            <span aria-hidden="true" className="mm-spark mm-spark-2">
+              ✦
+            </span>
+            <span aria-hidden="true" className="mm-spark mm-spark-3">
+              ✦
+            </span>
+            <span aria-hidden="true" className="mm-spark mm-spark-4">
+              ✦
+            </span>
+            <span className="mm8-hack-l1">{t('mm.b3t')}</span>
+            <span className="mm8-hack-l2">{t('mm.b3s')}</span>
+          </div>
+
           <button
             type="button"
             onClick={goToMainnet}
+            disabled={leaving}
+            data-testid="mainnet-migration-card-cta"
             aria-label={labelCta}
-            data-testid="mainnet-migration-cta"
-            data-hotspot="cta"
-            className="absolute rounded-full bg-transparent transition active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
-            style={KO_HOTSPOTS.cta}
-          />
+            className="mm8-cta"
+          >
+            <span className="mm8-cta-tx">
+              {t('mm.cta')}{' '}
+              <span className="mm8-cta-once">{t('mm.ctaOnce')}</span>
+            </span>
+            <span className="mm8-cta-ar" aria-hidden="true">
+              {arrow}
+            </span>
+          </button>
+
           <button
             type="button"
             onClick={dismiss}
+            data-testid="mainnet-migration-card-stay"
             aria-label={labelStay}
-            data-testid="mainnet-migration-stay"
-            data-hotspot="stay"
-            className="absolute rounded-full bg-transparent transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
-            style={KO_HOTSPOTS.stay}
-          />
+            className="mm8-stay"
+          >
+            <svg className="mm8-cal" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3.5" y="5" width="17" height="15" rx="3" stroke="#f3d98a" strokeWidth="1.8" />
+              <path d="M3.5 9.5h17M8 3.5v3M16 3.5v3" stroke="#f3d98a" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+            <span className="mm8-stay-tx">{labelStay}</span>
+          </button>
         </div>
-      ) : (
-        <MigrationCard
-          onClose={dismiss}
-          onMove={goToMainnet}
-          t={t}
-          leaving={leaving}
-          labelClose={labelClose}
-          labelCta={labelCta}
-          labelStay={labelStay}
-          arrow={language === 'ar' ? '←' : '→'}
-        />
-      )}
-    </div>
-  )
-}
-
-/**
- * 외국어(16개국어) 카드형 팝업 — 그림 없이 번역 문구로 그린다.
- * 긴 언어(독일어·포르투갈어·러시아어·아랍어)에서도 넘치지 않도록
- * 제목·본문은 clamp 글자 크기, `break-words`, 줄바꿈 허용으로 받친다.
- */
-function MigrationCard({
-  onClose,
-  onMove,
-  t,
-  leaving,
-  labelClose,
-  labelCta,
-  labelStay,
-  arrow,
-}: {
-  onClose: () => void
-  onMove: () => void
-  t: (key: string) => string
-  leaving: boolean
-  labelClose: string
-  labelCta: string
-  labelStay: string
-  /** 버튼 화살표 — 아랍어(오른쪽→왼쪽)는 반대 방향으로 그린다. */
-  arrow: string
-}) {
-  return (
-    <div
-      className="relative max-h-[92dvh] w-full max-w-[420px] overflow-y-auto overscroll-contain rounded-[26px] border-2 border-amber-300/80 bg-gradient-to-b from-[#201149] via-[#2a1559] to-[#12082e] shadow-[0_0_50px_rgba(251,191,36,0.35)]"
-      data-testid="mainnet-migration-card"
-    >
-      {/* 이중 골드 테두리 */}
-      <div className="pointer-events-none absolute inset-[5px] rounded-[21px] border border-amber-200/35" />
-
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label={labelClose}
-        data-testid="mainnet-migration-card-close"
-        className="absolute right-2.5 top-2.5 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-amber-300/70 bg-[#0d0620]/80 text-amber-200 transition hover:bg-[#1b0f3b] active:scale-95"
-      >
-        <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-          <path
-            d="M6 6l12 12M18 6L6 18"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-        </svg>
-      </button>
-
-      {/* 히어로 배너 */}
-      <div className="relative h-[132px] w-full overflow-hidden rounded-t-[24px] sm:h-[150px]">
-        <Image
-          src={HERO_IMAGE_SRC}
-          alt=""
-          fill
-          priority
-          sizes="(max-width: 480px) 100vw, 420px"
-          className="object-cover object-[50%_18%]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#160a34]/25 via-[#1b0e3f]/55 to-[#201149]" />
-        <span className="absolute bottom-2 left-1/2 max-w-[92%] -translate-x-1/2 whitespace-nowrap rounded-full border border-amber-300/70 bg-[#150a33]/85 px-3 py-1 text-center text-[10.5px] font-semibold tracking-tight text-amber-200 shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
-          {t('mm.badge')}
-        </span>
-      </div>
-
-      <div className="relative z-10 px-4 pb-4 pt-3">
-        <h2 className="text-center font-extrabold leading-tight tracking-tight text-white [text-wrap:balance]">
-          <span className="block text-[clamp(15px,4.2vw,18px)] text-amber-100/95">
-            {t('mm.title1')}
-          </span>
-          <span className="block text-[clamp(15px,4.2vw,18px)] text-amber-100/95">
-            {t('mm.title2')}{' '}
-            <span className="bg-gradient-to-b from-[#fff3c4] via-[#fbbf24] to-[#d97706] bg-clip-text text-[clamp(19px,5.4vw,24px)] text-transparent">
-              {t('mm.titleEmph')}
-            </span>
-          </span>
-        </h2>
-
-        <p className="mx-auto mt-2 max-w-[95%] text-center text-[clamp(11px,3vw,12.5px)] leading-snug text-violet-100/80 break-words">
-          {t('mm.subtitle')}
-        </p>
-
-        <ul className="mt-3.5 space-y-2">
-          {[{ icon: '▶️', title: 'mm.b2t', sub: 'mm.b2s' }].map((row) => (
-            <li
-              key={row.title}
-              className="flex items-start gap-2.5 rounded-xl border border-amber-300/25 bg-white/[0.045] px-2.5 py-2"
-            >
-              <span aria-hidden="true" className="mt-[1px] text-[15px] leading-none">
-                {row.icon}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[clamp(11.5px,3.1vw,13px)] font-bold leading-snug text-amber-100 break-words">
-                  {t(row.title)}
-                </span>
-                <span className="mt-0.5 block text-[clamp(10.5px,2.8vw,11.5px)] leading-snug text-violet-100/75 break-words">
-                  {t(row.sub)}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ul>
-
-        {/*
-          해커톤 즐겨찾기 안내 — 한국어 v7 그림의 크림색 배너와 같은 모양·같은 반짝임.
-          (첫 줄 `+100P 보너스 지급` 안내 행은 그림과 같이 뺐고, 보너스는 아래 이동 버튼에 붙였다.)
-        */}
-        <div
-          data-testid="mainnet-migration-hack-banner"
-          className="mm-banner-frame relative mt-2.5 overflow-hidden rounded-xl bg-[linear-gradient(180deg,#fffdf3_0%,#fdf3d0_55%,#f7e4b0_100%)] px-2.5 py-2 text-center"
-        >
-          <span aria-hidden="true" className="mm-banner-sheen mm-banner-sheen-a" />
-          <span aria-hidden="true" className="mm-banner-sheen mm-banner-sheen-b" />
-          <span aria-hidden="true" className="mm-spark mm-spark-1">✦</span>
-          <span aria-hidden="true" className="mm-spark mm-spark-2">✦</span>
-          <span aria-hidden="true" className="mm-spark mm-spark-3">✦</span>
-          <span aria-hidden="true" className="mm-spark mm-spark-4">✦</span>
-          <span className="relative z-10 block text-[clamp(12px,3.4vw,14px)] font-extrabold leading-tight tracking-tight text-[#241505] break-words">
-            {t('mm.b3t')}
-          </span>
-          <span className="relative z-10 mt-0.5 block text-[clamp(12.5px,3.6vw,15px)] font-extrabold leading-tight tracking-tight text-[#b91c1c] break-words">
-            {t('mm.b3s')}
-          </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={onMove}
-          disabled={leaving}
-          data-testid="mainnet-migration-card-cta"
-          className="mt-4 w-full rounded-full border-2 border-amber-200/90 bg-gradient-to-b from-[#ffe9a3] via-[#f7b733] to-[#d97706] px-3 py-3 text-center text-[clamp(13px,3.5vw,15px)] font-extrabold leading-tight text-[#2a1502] shadow-[0_6px_24px_rgba(251,191,36,0.45)] transition active:scale-[0.99] disabled:opacity-80 break-words"
-        >
-          {labelCta} {arrow}
-        </button>
-
-        <button
-          type="button"
-          onClick={onClose}
-          data-testid="mainnet-migration-card-stay"
-          className="mt-2 w-full rounded-full border border-amber-200/45 bg-[#0e0624]/70 px-3 py-2.5 text-center text-[clamp(11.5px,3.1vw,13px)] font-semibold leading-snug text-amber-100/90 transition hover:bg-[#1a0f3c] active:scale-[0.99] break-words"
-        >
-          {labelStay}
-        </button>
       </div>
     </div>
   )
