@@ -35,11 +35,15 @@ type CamError = 'denied' | 'nodevice' | 'busy' | 'unsupported'
 type CamStatus = 'starting' | 'live' | 'error'
 type Facing = 'user' | 'environment'
 
-/** FaceArt 윤곽(300×380)을 390×844 가이드 좌표로 옮긴 얼굴형 타원(난형). */
+/**
+ * 390×844 가이드 좌표의 둥근 계란형 얼굴 윤곽.
+ * · 가로 243px(기존 204px 대비 +19%), 세로 363px(기존 377px 대비 -3.7%) → 가로:세로 ≈ 1:1.49.
+ * · 턱 끝은 넓게 둥글게, 아래턱은 자연스럽게 좁혀지는 비율.
+ */
 const GUIDE_FACE_PATH =
-  'M195 183.5 C260.3 183.5 293.6 232.8 296.5 302.4 C299.4 357.5 290.7 411.2 276.2 456.1 ' +
-  'C261.7 502.5 232.7 551.8 195 560.5 C157.3 551.8 128.3 502.5 113.8 456.1 ' +
-  'C99.3 411.2 90.6 357.5 93.5 302.4 C96.4 232.8 129.8 183.5 195 183.5 Z'
+  'M195 186 C262 186 312 232 316 315 C318.7 371 312 420 296 462 ' +
+  'C279 504 246 546 195 549 C144 546 111 504 94 462 ' +
+  'C78 420 71.3 371 74 315 C78 232 128 186 195 186 Z'
 
 function CameraGuideSvg() {
   return (
@@ -88,34 +92,34 @@ function CameraGuideSvg() {
           strokeOpacity="0.5"
           strokeWidth="1"
           strokeDasharray="2 6"
-          transform="translate(195 372) scale(0.955) translate(-195 -372)"
+          transform="translate(195 367) scale(0.955) translate(-195 -367)"
         />
 
         {/* 눈 높이선 + 양쪽 눈 위치 표식 */}
-        <line x1="104" y1="335" x2="286" y2="335" stroke="url(#frCamLine)" strokeWidth="1.3" strokeDasharray="6 5" />
-        <ellipse cx="158" cy="335" rx="21" ry="10" fill="none" stroke="#ffe9a8" strokeOpacity="0.85" strokeWidth="1.2" strokeDasharray="3 4" />
-        <ellipse cx="232" cy="335" rx="21" ry="10" fill="none" stroke="#ffe9a8" strokeOpacity="0.85" strokeWidth="1.2" strokeDasharray="3 4" />
-        <circle cx="158" cy="335" r="2" fill="#fff3c4" />
-        <circle cx="232" cy="335" r="2" fill="#fff3c4" />
+        <line x1="87" y1="335" x2="303" y2="335" stroke="url(#frCamLine)" strokeWidth="1.3" strokeDasharray="6 5" />
+        <ellipse cx="152" cy="335" rx="23" ry="10" fill="none" stroke="#ffe9a8" strokeOpacity="0.85" strokeWidth="1.2" strokeDasharray="3 4" />
+        <ellipse cx="238" cy="335" rx="23" ry="10" fill="none" stroke="#ffe9a8" strokeOpacity="0.85" strokeWidth="1.2" strokeDasharray="3 4" />
+        <circle cx="152" cy="335" r="2" fill="#fff3c4" />
+        <circle cx="238" cy="335" r="2" fill="#fff3c4" />
 
         {/* 코 중심선 + 코끝 기준 */}
         <line x1="195" y1="322" x2="195" y2="430" stroke="#ffe9a8" strokeOpacity="0.8" strokeWidth="1.2" strokeDasharray="4 5" />
         <path d="M188 425 L195 432 L202 425" fill="none" stroke="#ffe9a8" strokeOpacity="0.85" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
 
         {/* 입술 기준선 */}
-        <path d="M148 472 Q195 484 242 472" fill="none" stroke="url(#frCamLine)" strokeWidth="1.3" strokeDasharray="6 5" />
+        <path d="M145 472 Q195 485 245 472" fill="none" stroke="url(#frCamLine)" strokeWidth="1.3" strokeDasharray="6 5" />
         <line x1="195" y1="458" x2="195" y2="472" stroke="#ffe9a8" strokeOpacity="0.55" strokeWidth="1" strokeDasharray="2 4" />
 
         {/* 뷰파인더 모서리 브래킷 */}
         <g stroke="#fbbf24" strokeWidth="2.4" strokeLinecap="round" fill="none" opacity="0.9">
-          <path d="M72 208 V190 H90" />
-          <path d="M318 208 V190 H300" />
-          <path d="M72 548 V566 H90" />
-          <path d="M318 548 V566 H300" />
+          <path d="M60 192 V174 H78" />
+          <path d="M330 192 V174 H312" />
+          <path d="M60 556 V574 H78" />
+          <path d="M330 556 V574 H312" />
         </g>
 
         {/* 이마 위 반짝임 */}
-        <path d="M195 152 l4 9 l9 4 l-9 4 l-4 9 l-4 -9 l-9 -4 l9 -4 z" fill="#fbbf24" fillOpacity="0.85" />
+        <path d="M195 155 l4 9 l9 4 l-9 4 l-4 9 l-4 -9 l-9 -4 l9 -4 z" fill="#fbbf24" fillOpacity="0.85" />
       </svg>
     </div>
   )
@@ -315,17 +319,33 @@ export default function FaceCameraModal({
     if (status !== 'live' || !video || video.videoWidth === 0 || video.videoHeight === 0) return
     const w = video.videoWidth
     const h = video.videoHeight
+    // 미리보기는 object-fit: cover(중앙 크롭)로 보여 준다. 촬영도 보이는 영역과
+    // 똑같은 비율로 잘라 저장해, 가이드에 맞춘 얼굴이 그대로 찍히게 한다(왜곡 0).
+    const box = video.getBoundingClientRect()
+    let sx = 0
+    let sy = 0
+    let sw = w
+    let sh = h
+    if (box.width >= 1 && box.height >= 1) {
+      const cover = Math.max(box.width / w, box.height / h)
+      sw = Math.min(w, box.width / cover)
+      sh = Math.min(h, box.height / cover)
+      sx = (w - sw) / 2
+      sy = (h - sh) / 2
+    }
+    const outW = Math.max(1, Math.round(sw))
+    const outH = Math.max(1, Math.round(sh))
     const canvas = document.createElement('canvas')
-    canvas.width = w
-    canvas.height = h
+    canvas.width = outW
+    canvas.height = outH
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     if (facing === 'user') {
       // 미리보기(좌우 반전)와 같은 거울 방향으로 저장한다.
-      ctx.translate(w, 0)
+      ctx.translate(outW, 0)
       ctx.scale(-1, 1)
     }
-    ctx.drawImage(video, 0, 0, w, h)
+    ctx.drawImage(video, sx, sy, sw, sh, 0, 0, outW, outH)
     // 촬영 즉시 카메라 스트림을 깔끔히 해제하고 기존 분석 파이프라인으로 넘긴다.
     reqIdRef.current += 1
     stopStream()
