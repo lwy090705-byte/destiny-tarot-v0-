@@ -66,6 +66,11 @@ const ZodiacEastWestSection = dynamic(
   () => import("@/components/zodiac-eastwest-section").then((m) => m.ZodiacEastWestSection),
   { ssr: false, loading: SectionLoading },
 )
+// ✋ 선택형 손금 풀이 — 사진 없는 3단계 터치 손금(테스트 브랜치 · 무료)
+const PalmReadingSection = dynamic(
+  () => import("@/components/palm-reading-section").then((m) => m.PalmReadingSection),
+  { ssr: false, loading: SectionLoading },
+)
 import { BottomNav } from "@/components/bottom-nav"
 import { CosmicBackground } from "@/components/cosmic-background"
 import { ErrorBoundary } from "@/components/error-boundary"
@@ -147,6 +152,20 @@ export function HomeClient({ children }: HomeClientProps) {
     }
   }, [])
 
+  // 테스트용 바로가기 ?palm=1 — 선택형 손금 화면을 처음부터 열어 둔다.
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    try {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('palm') === '1') {
+        setActiveCategory('palm')
+        setHasClickedCategory(true)
+      }
+    } catch {
+      /* ignore malformed URL */
+    }
+  }, [])
+
   // 언어·닉네임 온보딩·인트로 완료 후 공지사항 표시
   useEffect(() => {
     if (!introFinished) return
@@ -208,6 +227,18 @@ export function HomeClient({ children }: HomeClientProps) {
         const url = new URL(window.location.href)
         if (url.searchParams.has('ew')) {
           url.searchParams.delete('ew')
+          window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`)
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+    // 테스트 바로가기(?palm=1)도 다른 카테고리를 고르면 주소에서 지운다.
+    if (category !== 'palm' && typeof window !== 'undefined') {
+      try {
+        const url = new URL(window.location.href)
+        if (url.searchParams.has('palm')) {
+          url.searchParams.delete('palm')
           window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`)
         }
       } catch {
@@ -573,6 +604,10 @@ export function HomeClient({ children }: HomeClientProps) {
                   calendarType={fortuneBirth.calendar}
                   onCalendarTypeChange={handleCalendarTypeChange}
                 />
+              )}
+
+              {activeCategory === 'palm' && (
+                <PalmReadingSection key={language} />
               )}
             </ErrorBoundary>
           </div>
