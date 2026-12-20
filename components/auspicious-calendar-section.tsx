@@ -1972,6 +1972,8 @@ export function AuspiciousCalendarSection({
             aria-modal="true"
             dir={textDir}
             data-cal-share-dialog="1"
+            data-cal-remote={shareRemote ? 'ready' : shareUploading ? 'uploading' : 'idle'}
+            data-cal-page-url={shareRemote?.pageUrl ?? ''}
             style={{
               position: 'fixed',
               inset: 0,

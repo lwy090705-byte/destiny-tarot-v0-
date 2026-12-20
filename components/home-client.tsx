@@ -135,6 +135,21 @@ export function HomeClient({ children }: HomeClientProps) {
     setIsHydrated(true)
   }, [])
 
+  // 테스트 바로가기(?cal=1) — 길일 캘린더 화면을 바로 연다 (PR Preview 체험용).
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    try {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('cal') === '1') {
+        setShowLucky(false)
+        setActiveCategory('calendar')
+        setHasClickedCategory(true)
+      }
+    } catch {
+      /* ignore malformed URL */
+    }
+  }, [])
+
   // 초대 링크(?ew=sun-moon-rising-elem-branch)로 들어오면 별자리×오행 비교 화면을 연다.
   // URL에는 Big 3·오행 코드만 있고 생년월일은 없다.
   useEffect(() => {
