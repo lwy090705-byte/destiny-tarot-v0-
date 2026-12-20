@@ -600,6 +600,30 @@
 .fr-measure-item .fr-ml { font-size: 8.6px; font-weight: 700; color: #a99bd8; letter-spacing: 0.01em; line-height: 1.3; }
 .fr-measure-item .fr-mv { margin-top: 2px; font-size: 12px; font-weight: 900; color: #ffe9a8; line-height: 1.2; }
 
+/* ── 결과 리포트 rich 확장: 삼정 해석 · 운세 카드 · 기질 · 실천 팁 · 측정 해석 ── */
+.fr-sam-read { background: linear-gradient(180deg, rgba(16, 22, 60, 0.55), rgba(8, 12, 38, 0.7)); }
+.fr-f-row.fr-f-rich { flex-direction: column; align-items: stretch; gap: 5px; padding: 8px 9px 8px 8px; }
+.fr-f-head { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.fr-f-head .fr-f-score { margin-inline-start: auto; }
+.fr-f-rich .fr-f-nm { min-width: 0; white-space: normal; line-height: 1.3; }
+.fr-f-body { font-size: 11px; font-weight: 500; color: #e6dcff; letter-spacing: -0.01em; line-height: 1.62; }
+.fr-f-tip { padding: 5px 8px; border-radius: 9px; background: rgba(212, 175, 55, 0.08); border: 1px dashed rgba(212, 175, 55, 0.32); font-size: 10.2px; font-weight: 600; color: #ffe9b8; line-height: 1.5; }
+.fr-f-tip-label { display: inline-block; margin-inline-end: 5px; font-size: 9px; font-weight: 900; letter-spacing: 0.03em; color: #fbbf24; }
+.fr-trait-list { margin-top: 6px; display: flex; flex-direction: column; gap: 5px; }
+.fr-trait { display: flex; align-items: flex-start; gap: 7px; padding: 6px 8px; border-radius: 11px; background: linear-gradient(180deg, rgba(10, 16, 46, 0.55), rgba(6, 10, 32, 0.65)); border: 1px solid rgba(212, 175, 55, 0.2); }
+.fr-trait-label { flex-shrink: 0; min-width: 54px; max-width: 92px; padding-top: 1px; font-size: 9px; font-weight: 900; letter-spacing: 0.02em; color: #fbbf24; line-height: 1.5; }
+.fr-trait-val { flex: 1; min-width: 0; font-size: 10.6px; font-weight: 600; color: #e6dcff; line-height: 1.55; letter-spacing: -0.005em; }
+.fr-tip-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.fr-tip-item { display: flex; align-items: flex-start; gap: 7px; padding: 7px 9px 7px 8px; border-radius: 11px; background: linear-gradient(180deg, rgba(18, 26, 66, 0.6), rgba(8, 12, 38, 0.7)); border: 1px solid rgba(251, 191, 36, 0.28); }
+.fr-tip-num { flex-shrink: 0; width: 17px; height: 17px; margin-top: 1px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 900; color: #33230a; background: linear-gradient(135deg, #fff3c4, #f7d774 45%, #d4af37); box-shadow: 0 2px 8px rgba(251, 191, 36, 0.35); }
+.fr-tip-txt { flex: 1; min-width: 0; font-size: 10.8px; font-weight: 600; color: #ffeec2; line-height: 1.55; letter-spacing: -0.005em; }
+.fr-measure-list { margin-top: 5px; display: flex; flex-direction: column; gap: 5px; }
+.fr-measure-row { padding: 6px 9px 7px; border-radius: 11px; background: rgba(8, 12, 38, 0.5); border: 1px solid rgba(212, 175, 55, 0.22); }
+.fr-measure-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.fr-measure-row .fr-ml { font-size: 9.6px; font-weight: 800; color: #a99bd8; letter-spacing: 0.01em; line-height: 1.3; }
+.fr-measure-row .fr-mv { flex-shrink: 0; font-size: 13px; font-weight: 900; color: #ffe9a8; line-height: 1.2; }
+.fr-measure-row .fr-mn { margin-top: 3px; font-size: 10.2px; font-weight: 500; color: #e0d6ff; line-height: 1.55; letter-spacing: -0.005em; }
+
 .fr-entertain { margin-top: 9px; text-align: center; font-size: 9.2px; line-height: 1.5; color: #8f86bd; letter-spacing: 0.005em; }
 
 .fr-result-actions { margin-top: 10px; }

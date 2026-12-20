@@ -440,3 +440,37 @@ export function computePhotoResult(points: LandmarkPoint[], width: number, heigh
 export function rankedElements(scores: Record<ElementKey, number>): ElementKey[] {
   return [...ELEMENT_KEYS].sort((a, b) => scores[b] - scores[a])
 }
+
+/* ── 결과 리포트 확장 해석용 구간(band) 선택 — 모두 결정적 ──── */
+
+/** 삼정 중 어느 구간이 앞서는지(균형 포함) — 초·중·말년 흐름 해석 키 */
+export type SamjeongBand = 'upper' | 'middle' | 'lower' | 'balanced'
+
+export function samjeongBand(s: Sanjeong): SamjeongBand {
+  if (s.balance >= 88) return 'balanced'
+  const max = Math.max(s.upper, s.middle, s.lower)
+  if (max === s.upper) return 'upper'
+  if (max === s.middle) return 'middle'
+  return 'lower'
+}
+
+/** 측정값 5부위별 3구간: 0 = 낮음·좁음·짧음·날렵, 1 = 균형, 2 = 높음·넓음·김·둥금 */
+export type MeasureBand = 0 | 1 | 2
+
+export interface MeasureBands {
+  faceRatio: MeasureBand
+  eyeGap: MeasureBand
+  eyeTilt: MeasureBand
+  nose: MeasureBand
+  jaw: MeasureBand
+}
+
+export function measureBands(m: FaceMeasurements): MeasureBands {
+  return {
+    faceRatio: m.faceRatio < 1.5 ? 0 : m.faceRatio > 1.62 ? 2 : 1,
+    eyeGap: m.eyeGap < 0.95 ? 0 : m.eyeGap > 1.15 ? 2 : 1,
+    eyeTilt: m.eyeTilt < -1 ? 0 : m.eyeTilt > 3 ? 2 : 1,
+    nose: m.noseRatio < 0.3 ? 0 : m.noseRatio > 0.35 ? 2 : 1,
+    jaw: m.jawAngle < 128 ? 0 : m.jawAngle > 140 ? 2 : 1,
+  }
+}

@@ -174,6 +174,49 @@ export interface FaceReadingCopy {
   }
 }
 
+/**
+ * 🌟 결과 리포트 프리미엄 확장 문구(17개국어).
+ * 기존 `FaceReadingCopy`(짧은 문구 — 공유 카드·헤더용)는 그대로 두고,
+ * 결과 화면의 깊은 해석은 이 `rich` 묶음에서 가져온다.
+ */
+export interface FaceRichCopy {
+  result: {
+    samReadTitle: string
+    fortuneTipLabel: string
+    strengthLabel: string
+    growthLabel: string
+    workStyleLabel: string
+    adviceTitle: string
+  }
+  /** 삼정 비율에 따른 초·중·말년 흐름 해석 (균형 포함 4가지) */
+  samjeongRead: Record<'upper' | 'middle' | 'lower' | 'balanced', string>
+  /** 세부 타입 10종 — 4~5문장 성향 + 강점·보완점·일 스타일 + 조언 + 실천 팁 3가지 */
+  subtypes: Record<
+    SubtypeKey,
+    {
+      reading: string
+      strength: string
+      growth: string
+      workStyle: string
+      advice: string
+      tips: [string, string, string]
+    }
+  >
+  /** 2027 정미년 운세 — 2~3문장 흐름 + 활용 포인트 */
+  fortunes: Record<ElementKey, { wealth: string; wealthTip: string; love: string; loveTip: string; social: string; socialTip: string }>
+  /** 사진 모드 측정값 5부위 × 3구간 관상 해석 ([낮음/좁음/짧음, 균형, 높음/넓음/김]) */
+  measureRead: {
+    faceRatio: [string, string, string]
+    eyeGap: [string, string, string]
+    eyeTilt: [string, string, string]
+    nose: [string, string, string]
+    jaw: [string, string, string]
+  }
+}
+
+/** 결과 화면이 쓰는 전체 문구 — 기존 문구 + rich 확장 */
+export type FaceReadingFullCopy = FaceReadingCopy & { rich: FaceRichCopy }
+
 /** `{key}` 자리를 값으로 바꾼다. */
 export function fillTemplate(template: string, vars: Record<string, string | number>): string {
   return template.replace(/\{([a-zA-Z0-9_]+)\}/g, (m, k: string) =>

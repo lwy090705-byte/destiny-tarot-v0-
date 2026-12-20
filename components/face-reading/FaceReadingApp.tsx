@@ -32,6 +32,8 @@ import {
   computePhotoResult,
   elementOfSubtype,
   rankedElements,
+  samjeongBand,
+  measureBands,
   type FaceReadingResult,
   type ManualChoices,
   type FaceShapeKey,
@@ -949,20 +951,24 @@ export default function FaceReadingApp() {
     const el = result.element
     const elCopy = copy.elements[el]
     const st = copy.subtypes[result.subtype]
-    const fort = copy.fortunes[el]
     const rankings = rankedElements(result.scores)
     const topEl = rankings[0]
     const radarLabels: Record<string, string> = {}
     ELEMENT_KEYS.forEach((k) => { radarLabels[k] = copy.elements[k].short })
 
     const m = result.measurements
-    const measures = m
+    const rich = copy.rich
+    const stRich = rich.subtypes[result.subtype]
+    const fortRich = rich.fortunes[el]
+    const samBand = samjeongBand(result.sanjeong)
+    const bands = m ? measureBands(m) : null
+    const measures = m && bands
       ? [
-          { label: copy.result.mFaceRatio, value: m.faceRatio.toFixed(2) },
-          { label: copy.result.mEyeGap, value: m.eyeGap.toFixed(1) },
-          { label: copy.result.mEyeTilt, value: `${m.eyeTilt > 0 ? '+' : ''}${m.eyeTilt}°` },
-          { label: copy.result.mNose, value: m.noseRatio.toFixed(2) },
-          { label: copy.result.mJaw, value: `${m.jawAngle}°` },
+          { label: copy.result.mFaceRatio, value: m.faceRatio.toFixed(2), note: rich.measureRead.faceRatio[bands.faceRatio] },
+          { label: copy.result.mEyeGap, value: m.eyeGap.toFixed(1), note: rich.measureRead.eyeGap[bands.eyeGap] },
+          { label: copy.result.mEyeTilt, value: `${m.eyeTilt > 0 ? '+' : ''}${m.eyeTilt}°`, note: rich.measureRead.eyeTilt[bands.eyeTilt] },
+          { label: copy.result.mNose, value: m.noseRatio.toFixed(2), note: rich.measureRead.nose[bands.nose] },
+          { label: copy.result.mJaw, value: `${m.jawAngle}°`, note: rich.measureRead.jaw[bands.jaw] },
         ]
       : []
 
@@ -1084,6 +1090,14 @@ export default function FaceReadingApp() {
                   <div style={{ width: 'calc(33% - 2px)' }}>{copy.result.lowerSub}</div>
                 </div>
               </div>
+              <div className="fr-sec-head" style={{ marginTop: 7 }}>
+                <span className="fr-t">{rich.result.samReadTitle}</span>
+                <span className="fr-sp" />
+              </div>
+              <div className="fr-inline-quote fr-sam-read" style={{ marginTop: 5 }}>
+                <span className="fr-qmark">✦</span>
+                <div className="fr-prose" style={{ marginTop: 0 }}>{rich.samjeongRead[samBand]}</div>
+              </div>
 
               <div className="fr-divider"><span>✦</span></div>
 
@@ -1093,23 +1107,32 @@ export default function FaceReadingApp() {
                 <span className="fr-sub">{copy.result.fortuneSub}</span>
               </div>
               <div className="fr-fortune-list">
-                <div className="fr-f-row">
-                  <div className="fr-f-icon"><IconWealth /></div>
-                  <span className="fr-f-nm">{copy.result.wealth}</span>
-                  <span className="fr-f-txt">{fort.wealth}</span>
-                  <span className="fr-f-score">{result.fortunes.wealth}<small>{copy.result.pointsUnit}</small></span>
+                <div className="fr-f-row fr-f-rich">
+                  <div className="fr-f-head">
+                    <div className="fr-f-icon"><IconWealth /></div>
+                    <span className="fr-f-nm">{copy.result.wealth}</span>
+                    <span className="fr-f-score">{result.fortunes.wealth}<small>{copy.result.pointsUnit}</small></span>
+                  </div>
+                  <div className="fr-f-body">{fortRich.wealth}</div>
+                  <div className="fr-f-tip"><span className="fr-f-tip-label">{rich.result.fortuneTipLabel}</span>{fortRich.wealthTip}</div>
                 </div>
-                <div className="fr-f-row">
-                  <div className="fr-f-icon"><IconLove /></div>
-                  <span className="fr-f-nm">{copy.result.love}</span>
-                  <span className="fr-f-txt">{fort.love}</span>
-                  <span className="fr-f-score">{result.fortunes.love}<small>{copy.result.pointsUnit}</small></span>
+                <div className="fr-f-row fr-f-rich">
+                  <div className="fr-f-head">
+                    <div className="fr-f-icon"><IconLove /></div>
+                    <span className="fr-f-nm">{copy.result.love}</span>
+                    <span className="fr-f-score">{result.fortunes.love}<small>{copy.result.pointsUnit}</small></span>
+                  </div>
+                  <div className="fr-f-body">{fortRich.love}</div>
+                  <div className="fr-f-tip"><span className="fr-f-tip-label">{rich.result.fortuneTipLabel}</span>{fortRich.loveTip}</div>
                 </div>
-                <div className="fr-f-row">
-                  <div className="fr-f-icon"><IconPeople /></div>
-                  <span className="fr-f-nm">{copy.result.social}</span>
-                  <span className="fr-f-txt">{fort.social}</span>
-                  <span className="fr-f-score">{result.fortunes.social}<small>{copy.result.pointsUnit}</small></span>
+                <div className="fr-f-row fr-f-rich">
+                  <div className="fr-f-head">
+                    <div className="fr-f-icon"><IconPeople /></div>
+                    <span className="fr-f-nm">{copy.result.social}</span>
+                    <span className="fr-f-score">{result.fortunes.social}<small>{copy.result.pointsUnit}</small></span>
+                  </div>
+                  <div className="fr-f-body">{fortRich.social}</div>
+                  <div className="fr-f-tip"><span className="fr-f-tip-label">{rich.result.fortuneTipLabel}</span>{fortRich.socialTip}</div>
                 </div>
               </div>
 
@@ -1118,20 +1141,43 @@ export default function FaceReadingApp() {
               <div className="fr-sec-head">
                 <span className="fr-t">{copy.result.readingTitle}</span>
                 <span className="fr-sp" />
+                <span className="fr-sub">{st.name}</span>
               </div>
               <div className="fr-inline-quote" style={{ marginTop: 5 }}>
                 <span className="fr-qmark">✦</span>
-                <div className="fr-prose" style={{ marginTop: 0 }}>{st.reading}</div>
+                <div className="fr-prose" style={{ marginTop: 0 }}>{stRich.reading}</div>
+              </div>
+              <div className="fr-trait-list">
+                <div className="fr-trait">
+                  <span className="fr-trait-label">{rich.result.strengthLabel}</span>
+                  <span className="fr-trait-val">{stRich.strength}</span>
+                </div>
+                <div className="fr-trait">
+                  <span className="fr-trait-label">{rich.result.growthLabel}</span>
+                  <span className="fr-trait-val">{stRich.growth}</span>
+                </div>
+                <div className="fr-trait">
+                  <span className="fr-trait-label">{rich.result.workStyleLabel}</span>
+                  <span className="fr-trait-val">{stRich.workStyle}</span>
+                </div>
               </div>
 
               <div className="fr-sec-head" style={{ marginTop: 8 }}>
-                <span className="fr-t">{copy.result.adviceTitle}</span>
+                <span className="fr-t">{rich.result.adviceTitle}</span>
                 <span className="fr-sp" />
               </div>
               <div className="fr-inline-quote" style={{ marginTop: 5 }}>
                 <span className="fr-qmark">✧</span>
-                <div className="fr-prose advice" style={{ marginTop: 0 }}>{st.advice}</div>
+                <div className="fr-prose advice" style={{ marginTop: 0 }}>{stRich.advice}</div>
               </div>
+              <ol className="fr-tip-list">
+                {stRich.tips.map((tip, i) => (
+                  <li key={i} className="fr-tip-item">
+                    <span className="fr-tip-num" aria-hidden="true">{i + 1}</span>
+                    <span className="fr-tip-txt">{tip}</span>
+                  </li>
+                ))}
+              </ol>
 
               {measures.length > 0 && (
                 <>
@@ -1140,11 +1186,14 @@ export default function FaceReadingApp() {
                     <span className="fr-t">{copy.result.measureTitle}</span>
                     <span className="fr-sp" />
                   </div>
-                  <div className="fr-measure-grid">
+                  <div className="fr-measure-list">
                     {measures.map((it) => (
-                      <div key={it.label} className="fr-measure-item">
-                        <div className="fr-ml">{it.label}</div>
-                        <div className="fr-mv">{it.value}</div>
+                      <div key={it.label} className="fr-measure-row">
+                        <div className="fr-measure-top">
+                          <span className="fr-ml">{it.label}</span>
+                          <span className="fr-mv">{it.value}</span>
+                        </div>
+                        <div className="fr-mn">{it.note}</div>
                       </div>
                     ))}
                   </div>
