@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic'
  *
  * 어떻게 동작하나 (추가 유료 서비스 0원):
  *  · POST /api/share-card  { dataUrl: "data:image/png;base64,...", name?: "destiny-tarot-east-west-..." }
- *      → PNG인지 검증(매직바이트·IHDR 크기·IEND·2MB 이하) → Supabase Storage 비공개 버킷
+ *      → PNG인지 검증(매직바이트·IHDR 크기·IEND·3.2MB 이하) → Supabase Storage 비공개 버킷
  *        `share-cards`에 난수 UUID 파일명(`<uuid>.png`)으로 저장 → 24시간 TTL
  *      → { id, downloadUrl, viewUrl, pageUrl, expiresInSeconds }
  *  · GET  /api/share-card?id=<uuid>&dl=1&name=<파일명>
@@ -40,8 +40,13 @@ export const dynamic = 'force-dynamic'
  */
 
 const BUCKET = 'share-cards'
-/** 업로드 허용 최대 크기(디코딩 후 PNG 바이트). 카드 PNG는 1080×1920에 ~1.5MB. */
-const MAX_IMAGE_BYTES = 2 * 1024 * 1024
+/**
+ * 업로드 허용 최대 크기(디코딩 후 PNG 바이트).
+ * 별자리 카드 PNG는 1080×1920에 ~1.7MB이지만, 사진 질감의 베이스 위에 그리는
+ * 3탄 행운 부적(정통 황지 재물 ~2.5MB · 倒福 ~3.2MB)은 2MB를 넘는다.
+ * Vercel 함수 요청 본문 한도(4.5MB) 안에서 base64(≈3.19MB → 4.25MB)가 들어가도록 3.2MB로 잡는다.
+ */
+const MAX_IMAGE_BYTES = 3.2 * 1024 * 1024
 /** 임시 보관 시간 — 24시간 뒤 정리된다. */
 const TTL_MS = 24 * 60 * 60 * 1000
 /** IHDR 가로·세로 상한(비정상적으로 큰 이미지 거부). */
@@ -75,13 +80,28 @@ export function OPTIONS(): NextResponse {
   return new NextResponse(null, { status: 204, headers: BASE_HEADERS })
 }
 
-/** 버킷이 없으면 service role로 한 번 만들어 둔다(비공개·PNG 전용·2MB 제한). */
+/** 버킷이 없으면 service role로 한 번 만들어 둔다(비공개·PNG 전용·3.2MB 제한). 기존 버킷 한도가 낮으면 올린다. */
 let bucketReady = false
 
 async function ensureBucket(supabase: SupabaseClient): Promise<void> {
   if (bucketReady) return
-  const { error: getError } = await supabase.storage.getBucket(BUCKET)
+  const { data: existing, error: getError } = await supabase.storage.getBucket(BUCKET)
   if (!getError) {
+    // 기존 버킷이 예전 2MB 한도로 만들어져 있으면 새 한도로 올려 준다(안 하면 큰 부적이 거부됨).
+    const currentLimit =
+      typeof (existing as { file_size_limit?: unknown } | null)?.file_size_limit === 'number'
+        ? (existing as { file_size_limit: number }).file_size_limit
+        : 0
+    if (currentLimit < MAX_IMAGE_BYTES) {
+      const { error: updateError } = await supabase.storage.updateBucket(BUCKET, {
+        public: false,
+        allowedMimeTypes: ['image/png'],
+        fileSizeLimit: MAX_IMAGE_BYTES,
+      })
+      if (updateError) {
+        console.error('[share-card] bucket limit update failed', updateError.message)
+      }
+    }
     bucketReady = true
     return
   }
@@ -126,14 +146,14 @@ function parsePngDataUrl(raw: unknown): ParsedPng {
     return { ok: false, status: 400, error: 'Empty image data', code: 'EMPTY_IMAGE' }
   }
   if (base64.length > MAX_BASE64_LENGTH) {
-    return { ok: false, status: 413, error: 'Image is too large (max 2MB)', code: 'IMAGE_TOO_LARGE' }
+    return { ok: false, status: 413, error: 'Image is too large (max 3.2MB)', code: 'IMAGE_TOO_LARGE' }
   }
   if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
     return { ok: false, status: 400, error: 'Invalid base64 data', code: 'BAD_BASE64' }
   }
   const bytes = Buffer.from(base64, 'base64')
   if (bytes.length > MAX_IMAGE_BYTES) {
-    return { ok: false, status: 413, error: 'Image is too large (max 2MB)', code: 'IMAGE_TOO_LARGE' }
+    return { ok: false, status: 413, error: 'Image is too large (max 3.2MB)', code: 'IMAGE_TOO_LARGE' }
   }
   if (bytes.length < 64 || !PNG_SIGNATURE.every((b, i) => bytes[i] === b)) {
     return { ok: false, status: 415, error: 'Only PNG images are supported', code: 'NOT_PNG' }
