@@ -110,6 +110,34 @@ export function isPalmOptionOfLine(id: string, line: PalmLineId): id is PalmOpti
 
 const clampStat = (v: number): number => Math.max(30, Math.min(99, Math.round(v)))
 
+/**
+ * 4대 지수 점수 구간 — 항목별 맞춤 해석 키(`palm.statread.<stat>.<tier>`) 선택에 쓴다.
+ *  · 64조합 분포 기준: 높음 ≥ 78 / 보통 68~77 / 성장형 < 68
+ */
+export type PalmStatTier = 'high' | 'mid' | 'grow'
+export const PALM_STAT_TIER_HIGH = 78
+export const PALM_STAT_TIER_MID = 68
+
+export function getPalmStatTier(value: number): PalmStatTier {
+  if (value >= PALM_STAT_TIER_HIGH) return 'high'
+  if (value >= PALM_STAT_TIER_MID) return 'mid'
+  return 'grow'
+}
+
+/**
+ * 검지/약지 비율(2D:4D) 구간 — 약지 우세 < 0.97 / 균형 0.97~1.01 / 검지 우세 > 1.01
+ *  · 사진 분석 모드(`photo.indexRingRatio`) 전용 — 수동 선택 모드에서는 쓰지 않는다.
+ */
+export type PalmRatioTier = 'ring' | 'bal' | 'index'
+export const PALM_RATIO_RING_MAX = 0.97
+export const PALM_RATIO_INDEX_MIN = 1.01
+
+export function getPalmRatioTier(ratio: number): PalmRatioTier {
+  if (ratio < PALM_RATIO_RING_MAX) return 'ring'
+  if (ratio > PALM_RATIO_INDEX_MIN) return 'index'
+  return 'bal'
+}
+
 /** 선택 3개 → 4대 지수·종합 점수·64조합 인덱스 (결정적) */
 export function computePalmResult(selection: PalmSelection): PalmResult {
   const life = OPTION_INDEX[selection.life]

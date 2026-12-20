@@ -102,6 +102,39 @@ for (const k of ['category.palm', 'category.desc.palm', 'palm.type.template']) {
   if (!(k in ko)) fail(`missing ${k}`)
 }
 
+// ── PR #22 심화 리포트(선별 상세 · 항목별 운세 · 손형 심화 · 일 성향/팁 3가지 · 카메라 모달) 키 존재 확인 ──
+const RICH_KEYS = [
+  'palm.detail.title', 'palm.detail.sub', 'palm.detail.kwLabel',
+  'palm.statread.sub', 'palm.tier.high', 'palm.tier.mid', 'palm.tier.grow',
+  'palm.detail.photo.title', 'palm.detail.photo.sub',
+  'palm.work.title', 'palm.work.sub', 'palm.habit.title',
+  'palm.tips3.title', 'palm.tips3.sub',
+]
+for (const id of OPTION_IDS) {
+  RICH_KEYS.push(`palm.detail.${id}`, `palm.kw2.${id}`, `palm.role.${id}`)
+}
+for (const s of STATS) {
+  for (const t of ['high', 'mid', 'grow']) RICH_KEYS.push(`palm.statread.${s}.${t}`)
+  RICH_KEYS.push(`palm.workstyle.${s}`, `palm.habit.${s}`)
+  for (const n of [1, 2, 3]) RICH_KEYS.push(`palm.tips3.${s}.t${n}`)
+}
+for (const h of ['fire', 'earth', 'air', 'water']) RICH_KEYS.push(`palm.detail.hand.${h}`)
+for (const t of ['ring', 'bal', 'index']) RICH_KEYS.push(`palm.photo.ratioTier.${t}`, `palm.photo.ratioDeep.${t}`)
+for (const t of ['close', 'mid', 'wide']) RICH_KEYS.push(`palm.photo.thumbDeep.${t}`)
+for (const k of ['title', 'subtitle', 'shutter', 'switchCam', 'album', 'starting', 'privacy', 'errDeniedTitle', 'errDeniedBody', 'errNoDeviceTitle', 'errNoDeviceBody', 'errBusyTitle', 'errBusyBody', 'errUnsupportedTitle', 'errUnsupportedBody', 'nativeCam', 'close', 'retry']) {
+  RICH_KEYS.push(`palm.camera.${k}`)
+}
+for (const k of RICH_KEYS) if (!(k in ko)) fail(`missing rich key ${k}`)
+console.log('rich keys checked:', RICH_KEYS.length)
+
+// ── 점수 구간(높음/보통/성장형) · 2D:4D 구간 경계 확인 ──
+if (engine.getPalmStatTier(78) !== 'high' || engine.getPalmStatTier(77) !== 'mid' || engine.getPalmStatTier(68) !== 'mid' || engine.getPalmStatTier(67) !== 'grow') {
+  fail('stat tier boundary mismatch')
+}
+if (engine.getPalmRatioTier(0.96) !== 'ring' || engine.getPalmRatioTier(0.97) !== 'bal' || engine.getPalmRatioTier(1.01) !== 'bal' || engine.getPalmRatioTier(1.02) !== 'index') {
+  fail('ratio tier boundary mismatch')
+}
+
 // ── 컴포넌트가 쓰는 palm.* 키가 실제로 있는지 ──
 const compPath = path.join(ROOT, 'components', 'palm-reading-section.tsx')
 if (fs.existsSync(compPath)) {

@@ -29,6 +29,8 @@ import {
   PALM_LINE_COLORS,
   computePalmResult,
   getPalmOption,
+  getPalmStatTier,
+  getPalmRatioTier,
   palmOptionColor,
   type PalmLineId,
   type PalmOptionId,
@@ -372,6 +374,104 @@ function PalmMiniSvg({ optionId, active }: { optionId: PalmOptionId; active: boo
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
+ * 앱 안 손바닥 촬영 카메라 — 금빛 손바닥(5손가락 활짝 편) 실루엣 가이드
+ *  · 390×844 좌표계 · preserveAspectRatio slice(비율 유지 — 늘어나거나 찌그러지지 않음)
+ *  · 손바닥 비율: 가로 198 × 세로 190(둥근 정사각) + 손가락 길이 손바닥의 약 0.8배
+ *  · 손 모양 바깥만 반투명 다크 마스크로 덮고, 손바닥 안에 3선 점선 위치 힌트를 그린다.
+ * ───────────────────────────────────────────────────────────────────────────── */
+function PalmCameraGuideSvg({ t }: { t: (key: string) => string }) {
+  return (
+    <div
+      data-palm="camera-guide"
+      aria-hidden="true"
+      style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}
+    >
+      <svg
+        viewBox="0 0 390 844"
+        preserveAspectRatio="xMidYMid slice"
+        focusable="false"
+        aria-hidden="true"
+        style={{ width: '100%', height: '100%', display: 'block' }}
+      >
+        <defs>
+          <linearGradient id="palmCamGold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#fff6d0" />
+            <stop offset="38%" stopColor="#f7d774" />
+            <stop offset="72%" stopColor="#d4af37" />
+            <stop offset="100%" stopColor="#b8902f" />
+          </linearGradient>
+          <filter id="palmCamGlow" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="3.6" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <mask id="palmCamSpot" maskUnits="userSpaceOnUse" x="0" y="0" width="390" height="844">
+            <rect x="0" y="0" width="390" height="844" fill="#fff" />
+            {/* 손 모양 구멍 — 손바닥은 둥근 정사각, 손가락은 둥근 캡슐 5개(썸·검지·중지·약지·소지) */}
+            <g fill="#000" stroke="#000" strokeWidth="7">
+              <rect x="96" y="430" width="198" height="190" rx="72" />
+              <rect x="98" y="451" width="44" height="107" rx="22" transform="rotate(-38.2 120 558)" />
+              <rect x="112" y="305" width="44" height="139" rx="22" transform="rotate(-12.4 134 444)" />
+              <rect x="149" y="274" width="46" height="162" rx="23" transform="rotate(-2.1 172 436)" />
+              <rect x="196" y="285" width="44" height="153" rx="22" transform="rotate(7.5 218 438)" />
+              <rect x="242" y="331" width="40" height="121" rx="20" transform="rotate(24.4 262 452)" />
+            </g>
+          </mask>
+        </defs>
+
+        {/* 손 바깥만 어둡게 덮는 반투명 다크 마스크 */}
+        <rect x="0" y="0" width="390" height="844" fill="#04081e" fillOpacity="0.58" mask="url(#palmCamSpot)" />
+
+        {/* 금빛 손가락 5개(둥근 캡슐 윤곽) — 손바닥 뒤에 그려 손등 밑으로 이어지게 */}
+        <g
+          filter="url(#palmCamGlow)"
+          fill="rgba(251,191,36,0.13)"
+          stroke="url(#palmCamGold)"
+          strokeWidth="2.6"
+          strokeLinejoin="round"
+        >
+          <rect x="98" y="451" width="44" height="107" rx="22" transform="rotate(-38.2 120 558)" />
+          <rect x="112" y="305" width="44" height="139" rx="22" transform="rotate(-12.4 134 444)" />
+          <rect x="149" y="274" width="46" height="162" rx="23" transform="rotate(-2.1 172 436)" />
+          <rect x="196" y="285" width="44" height="153" rx="22" transform="rotate(7.5 218 438)" />
+          <rect x="242" y="331" width="40" height="121" rx="20" transform="rotate(24.4 262 452)" />
+        </g>
+
+        {/* 금빛 손바닥 윤곽 — 가로 198 × 세로 190의 둥근 정사각(실제 손바닥 비율) */}
+        <rect
+          x="96"
+          y="430"
+          width="198"
+          height="190"
+          rx="72"
+          fill="rgba(4,8,30,0.3)"
+          stroke="url(#palmCamGold)"
+          strokeWidth="3.4"
+          filter="url(#palmCamGlow)"
+        />
+
+        {/* 손금 3선 점선 위치 힌트 — 감정선(로즈) · 두뇌선(바이올렛) · 생명선(호박금) */}
+        <g fill="none" strokeLinecap="round" strokeDasharray="7 6" opacity="0.92">
+          <path d="M280 510 C 246 486 196 480 130 496" stroke="#f472b6" strokeWidth="2" />
+          <path d="M128 540 C 172 552 226 552 282 568" stroke="#a78bfa" strokeWidth="2" />
+          <path d="M138 514 C 108 548 114 590 158 620" stroke="#fbbf24" strokeWidth="2" />
+        </g>
+        <g fill="#ffe9a8" fontSize="10.5" fontWeight="800" opacity="0.95">
+          <text x="205" y="475" textAnchor="middle">{t('palm.line.heart')}</text>
+          <text x="205" y="580" textAnchor="middle">{t('palm.line.head')}</text>
+          <text x="140" y="596" textAnchor="middle">{t('palm.line.life')}</text>
+        </g>
+
+        {/* 반짝임 장식 */}
+        <path d="M195 228 l4 9 l9 4 l-9 4 l-4 9 l-4 -9 l-9 -4 l9 -4 z" fill="#fbbf24" fillOpacity="0.85" />
+      </svg>
+    </div>
+  )
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
  * 본체
  * ───────────────────────────────────────────────────────────────────────────── */
 
@@ -403,6 +503,16 @@ export function PalmReadingSection() {
   const lastPhotoFileRef = useRef<File | null>(null)
   const cameraInputRef = useRef<HTMLInputElement | null>(null)
   const galleryInputRef = useRef<HTMLInputElement | null>(null)
+
+  // ── 앱 안 손바닥 촬영 카메라 모달(getUserMedia + 금빛 손 가이드) 상태 ──
+  const [camOpen, setCamOpen] = useState(false)
+  const [camFacing, setCamFacing] = useState<'user' | 'environment'>('environment')
+  const [camStatus, setCamStatus] = useState<'starting' | 'live' | 'error'>('starting')
+  const [camError, setCamError] = useState<'denied' | 'nodevice' | 'busy' | 'unsupported' | null>(null)
+  const camVideoRef = useRef<HTMLVideoElement | null>(null)
+  const camStreamRef = useRef<MediaStream | null>(null)
+  const camReqIdRef = useRef(0)
+  const camMountedRef = useRef(false)
 
   const currentLine = PALM_LINE_ORDER[stage]
   const currentOptions = PALM_OPTIONS_BY_LINE[currentLine]
@@ -754,6 +864,218 @@ export function PalmReadingSection() {
     },
     [startPhotoAnalysis],
   )
+
+  /* ── 앱 안 손바닥 촬영 카메라 모달 ─────────────────────────────────────── */
+
+  const stopPalmCamStream = useCallback(() => {
+    const stream = camStreamRef.current
+    camStreamRef.current = null
+    if (stream) {
+      stream.getTracks().forEach((tr) => {
+        try {
+          tr.stop()
+        } catch {
+          /* ignore */
+        }
+      })
+    }
+    const video = camVideoRef.current
+    if (video) {
+      try {
+        video.pause()
+      } catch {
+        /* ignore */
+      }
+      try {
+        video.srcObject = null
+      } catch {
+        /* ignore */
+      }
+    }
+  }, [])
+
+  const startPalmCamera = useCallback(
+    async (nextFacing: 'user' | 'environment') => {
+      const reqId = ++camReqIdRef.current
+      stopPalmCamStream()
+      setCamError(null)
+      setCamStatus('starting')
+
+      if (
+        typeof navigator === 'undefined' ||
+        !navigator.mediaDevices?.getUserMedia ||
+        (typeof window !== 'undefined' && window.isSecureContext === false)
+      ) {
+        setCamError('unsupported')
+        setCamStatus('error')
+        return
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: {
+            facingMode: { ideal: nextFacing },
+            width: { ideal: 1280 },
+            height: { ideal: 960 },
+          },
+        })
+        if (!camMountedRef.current || camReqIdRef.current !== reqId) {
+          stream.getTracks().forEach((tr) => {
+            try {
+              tr.stop()
+            } catch {
+              /* ignore */
+            }
+          })
+          return
+        }
+        camStreamRef.current = stream
+        const video = camVideoRef.current
+        if (video) {
+          video.muted = true
+          video.srcObject = stream
+          try {
+            await video.play()
+          } catch {
+            /* 자동재생이 잠시 막히면 다음 프레임에서 재생된다 */
+          }
+        }
+        const track = stream.getVideoTracks()[0]
+        if (track) {
+          track.addEventListener('ended', () => {
+            if (camReqIdRef.current !== reqId || camStreamRef.current !== stream) return
+            setCamError('busy')
+            setCamStatus('error')
+          })
+        }
+        if (!camMountedRef.current || camReqIdRef.current !== reqId) return
+        setCamStatus('live')
+      } catch (err) {
+        if (!camMountedRef.current || camReqIdRef.current !== reqId) return
+        const name =
+          err && typeof err === 'object' && 'name' in err ? String((err as { name?: string }).name || '') : ''
+        let kind: 'denied' | 'nodevice' | 'busy' | 'unsupported' = 'busy'
+        if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+          kind = 'denied'
+        } else if (
+          name === 'NotFoundError' ||
+          name === 'DevicesNotFoundError' ||
+          name === 'OverconstrainedError' ||
+          name === 'ConstraintNotSatisfiedError'
+        ) {
+          kind = 'nodevice'
+        } else if (name === 'TypeError' || name === 'NotSupportedError') {
+          kind = 'unsupported'
+        }
+        setCamError(kind)
+        setCamStatus('error')
+      }
+    },
+    [stopPalmCamStream],
+  )
+
+  const openPalmCamera = useCallback(() => {
+    let supported = false
+    try {
+      supported =
+        typeof navigator !== 'undefined' &&
+        !!navigator.mediaDevices?.getUserMedia &&
+        window.isSecureContext !== false
+    } catch {
+      supported = false
+    }
+    if (!supported) {
+      // getUserMedia 미지원 → 기존 기본 카메라(<input capture>)로 폴백
+      cameraInputRef.current?.click()
+      return
+    }
+    setCamFacing('environment')
+    setCamError(null)
+    setCamStatus('starting')
+    setCamOpen(true)
+  }, [])
+
+  const closePalmCamera = useCallback(() => {
+    camReqIdRef.current += 1
+    stopPalmCamStream()
+    setCamOpen(false)
+  }, [stopPalmCamStream])
+
+  const switchPalmCamera = useCallback(() => {
+    if (camStatus === 'starting') return
+    const next: 'user' | 'environment' = camFacing === 'user' ? 'environment' : 'user'
+    setCamFacing(next)
+    void startPalmCamera(next)
+  }, [camFacing, camStatus, startPalmCamera])
+
+  const capturePalmPhoto = useCallback(() => {
+    const video = camVideoRef.current
+    if (camStatus !== 'live' || !video || video.videoWidth === 0 || video.videoHeight === 0) return
+    const w = video.videoWidth
+    const h = video.videoHeight
+    if (w < 2 || h < 2) return
+    const canvas = document.createElement('canvas')
+    canvas.width = w
+    canvas.height = h
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    if (camFacing === 'user') {
+      // 미리보기(좌우 반전)와 같은 거울 방향으로 저장한다.
+      ctx.translate(w, 0)
+      ctx.scale(-1, 1)
+    }
+    // <video> 미리보기(object-fit: cover)와 별개로 원본 영상 비율 그대로(w×h) 캔버스에 그린다 → 찌그러짐 0
+    ctx.drawImage(video, 0, 0, w, h)
+    camReqIdRef.current += 1
+    stopPalmCamStream()
+    setCamOpen(false)
+    canvas.toBlob(
+      (blob) => {
+        try {
+          canvas.width = 1
+          canvas.height = 1
+        } catch {
+          /* ignore */
+        }
+        if (!blob) return
+        const file = new File([blob], `palm-capture-${Date.now()}.jpg`, { type: 'image/jpeg' })
+        startPhotoAnalysis(file)
+      },
+      'image/jpeg',
+      0.92,
+    )
+  }, [camStatus, camFacing, stopPalmCamStream, startPhotoAnalysis])
+
+  const handleCameraNativeFallback = useCallback(() => {
+    closePalmCamera()
+    window.setTimeout(() => cameraInputRef.current?.click(), 60)
+  }, [closePalmCamera])
+
+  const handleCameraAlbumFallback = useCallback(() => {
+    closePalmCamera()
+    window.setTimeout(() => galleryInputRef.current?.click(), 60)
+  }, [closePalmCamera])
+
+  // 모달이 열려 있는 동안만 카메라를 켜고, 닫히면(언마운트) 스트림을 반드시 해제한다.
+  useEffect(() => {
+    if (!camOpen) return
+    camMountedRef.current = true
+    void startPalmCamera('environment')
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closePalmCamera()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      camMountedRef.current = false
+      camReqIdRef.current += 1
+      stopPalmCamStream()
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [camOpen, startPalmCamera, stopPalmCamStream, closePalmCamera])
 
   const retryPhoto = useCallback(() => {
     const file = lastPhotoFileRef.current
@@ -1504,7 +1826,7 @@ export function PalmReadingSection() {
       {renderHeader('palm.photo.subtitle')}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-        <button type="button" data-palm="photo-camera" onClick={() => cameraInputRef.current?.click()} style={goldBtnStyle}>
+        <button type="button" data-palm="photo-camera" onClick={openPalmCamera} style={goldBtnStyle}>
           <span aria-hidden="true" style={{ fontSize: 18 }}>📷</span>
           <span>{t('palm.photo.camBtn')}</span>
         </button>
@@ -2360,6 +2682,87 @@ export function PalmReadingSection() {
         </section>
       )}
 
+      {/* 손형·손가락·엄지 심화 해석 (사진 분석 모드 전용 — photoAnalysis 있을 때만) */}
+      {photo && (() => {
+        const ratioTier = getPalmRatioTier(photo.indexRingRatio)
+        return (
+          <section
+            data-palm="photo-detail-card"
+            style={{
+              borderRadius: 20, padding: '11px 14px 12px',
+              background: 'linear-gradient(180deg, rgba(18,26,70,0.72) 0%, rgba(8,12,38,0.86) 100%)',
+              border: '1px solid rgba(212,175,55,0.34)',
+              boxShadow: '0 10px 26px rgba(2,6,24,0.4), inset 0 1px 0 rgba(255,255,255,0.09)',
+              display: 'flex', flexDirection: 'column', gap: 9,
+            }}
+          >
+            <div>
+              <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, fontWeight: 800, letterSpacing: '0.05em', color: '#f3d98d', lineHeight: 1.3 }}>
+                <span aria-hidden="true" style={{ width: 4, height: 4, background: '#f3d98d', transform: 'rotate(45deg)', boxShadow: '0 0 6px rgba(251,191,36,.7)', flexShrink: 0 }} />
+                {t('palm.detail.photo.title')}
+              </h3>
+              <p dir="auto" style={{ margin: '4px 0 0', fontSize: 10.2, lineHeight: 1.5, color: 'rgba(246,241,227,0.58)' }}>{t('palm.detail.photo.sub')}</p>
+            </div>
+
+            <div data-palm="photo-deep-hand">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 800, color: '#ffe9a8', lineHeight: 1.3 }}>
+                <span aria-hidden="true">{PALM_HAND_EMOJI[photo.handType]}</span>
+                <span dir="auto">{t(`palm.photo.hand.${photo.handType}`)}</span>
+              </div>
+              <p
+                dir="auto"
+                style={{ margin: '5px 0 0', fontSize: 11.6, lineHeight: 1.68, color: 'rgba(246,241,227,0.88)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere' }}
+              >
+                {t(`palm.detail.hand.${photo.handType}`)}
+              </p>
+            </div>
+
+            <div data-palm="photo-deep-ratio" style={{ borderTop: '1px solid rgba(212,175,55,0.16)', paddingTop: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+                <span style={{ fontSize: 11, fontWeight: 800, color: '#f3d98d' }}>{t('palm.photo.ratio2d4dLabel')}</span>
+                <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 12.5, color: '#ffe9a8' }}>{formatRatio(photo.indexRingRatio, language)}</span>
+                <span
+                  style={{
+                    padding: '2px 7px', borderRadius: 999, fontSize: 9, fontWeight: 800, lineHeight: 1.3,
+                    color: '#fff7dc', background: 'rgba(212,175,55,0.14)', border: '1px solid rgba(212,175,55,0.36)',
+                  }}
+                >
+                  {t(`palm.photo.ratioTier.${ratioTier}`)}
+                </span>
+              </div>
+              <p
+                dir="auto"
+                style={{ margin: '5px 0 0', fontSize: 11.4, lineHeight: 1.66, color: 'rgba(246,241,227,0.86)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere' }}
+              >
+                {t(`palm.photo.ratioDeep.${ratioTier}`)}
+              </p>
+            </div>
+
+            <div data-palm="photo-deep-thumb" style={{ borderTop: '1px solid rgba(212,175,55,0.16)', paddingTop: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+                <span style={{ fontSize: 11, fontWeight: 800, color: '#f3d98d' }}>{t('palm.photo.thumbLabel')}</span>
+                <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 12.5, color: '#ffe9a8' }}>{photo.thumbAngle}°</span>
+                <span
+                  dir="auto"
+                  style={{
+                    padding: '2px 7px', borderRadius: 999, fontSize: 9, fontWeight: 800, lineHeight: 1.3,
+                    color: '#fff7dc', background: 'rgba(212,175,55,0.14)', border: '1px solid rgba(212,175,55,0.36)',
+                  }}
+                >
+                  {t(thumbLabelKey)}
+                </span>
+              </div>
+              <p
+                dir="auto"
+                style={{ margin: '5px 0 0', fontSize: 11.4, lineHeight: 1.66, color: 'rgba(246,241,227,0.86)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere' }}
+              >
+                {t(`palm.photo.thumbDeep.${photo.thumbLevel}`)}
+              </p>
+            </div>
+          </section>
+        )
+      })()}
+
       {/* 4대 지수 */}
       <section
         style={{
@@ -2380,42 +2783,84 @@ export function PalmReadingSection() {
             {t('palm.score.unit')}
           </div>
         </div>
+        <p dir="auto" style={{ margin: '0 0 2px', fontSize: 9.6, lineHeight: 1.45, color: 'rgba(247,231,168,0.56)' }}>
+          {t('palm.statread.sub')}
+        </p>
         {PALM_STAT_KEYS.map((key) => {
           const val = result.stats[key]
           const visual = STAT_VISUALS[key]
+          const tier = getPalmStatTier(val)
           return (
-            <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 9, minHeight: 26, marginTop: 6 }}>
-              <span
-                style={{
-                  flex: '0 0 auto', minWidth: 48, maxWidth: 78, fontSize: 11.2, fontWeight: 700,
-                  color: 'rgba(246,241,227,0.88)', lineHeight: 1.2,
-                }}
-              >
-                {t(`palm.stat.${key}`)}
-              </span>
-              <div
-                style={{
-                  flex: 1, height: 7, borderRadius: 999, background: 'rgba(247,231,168,0.11)',
-                  boxShadow: 'inset 0 1px 2px rgba(0,0,0,.55)', overflow: 'hidden',
-                }}
-              >
-                <div
-                  data-palm-bar={key}
+            <div key={key} data-palm-statblock={key} style={{ marginTop: 7 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 9, minHeight: 26 }}>
+                <span
                   style={{
-                    width: `${val}%`, height: '100%', borderRadius: 999,
-                    background: visual.grad, boxShadow: `0 0 10px ${visual.glow}`,
+                    flex: '0 0 auto', minWidth: 48, maxWidth: 78, fontSize: 11.2, fontWeight: 700,
+                    color: 'rgba(246,241,227,0.88)', lineHeight: 1.2,
                   }}
-                />
+                >
+                  {t(`palm.stat.${key}`)}
+                </span>
+                <div
+                  style={{
+                    flex: 1, height: 7, borderRadius: 999, background: 'rgba(247,231,168,0.11)',
+                    boxShadow: 'inset 0 1px 2px rgba(0,0,0,.55)', overflow: 'hidden',
+                  }}
+                >
+                  <div
+                    data-palm-bar={key}
+                    style={{
+                      width: `${val}%`, height: '100%', borderRadius: 999,
+                      background: visual.grad, boxShadow: `0 0 10px ${visual.glow}`,
+                    }}
+                  />
+                </div>
+                <span
+                  data-palm-stat={key}
+                  style={{
+                    width: 27, flexShrink: 0, textAlign: 'right', fontFamily: FONT_DISPLAY, fontWeight: 700,
+                    fontSize: 12, color: '#ffe9a8', fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
+                  {val}
+                </span>
               </div>
-              <span
-                data-palm-stat={key}
+              {/* 항목별 맞춤 해석 — 점수 구간 × 주 연관 선 */}
+              <div
+                data-palm={`statread-${key}`}
+                data-palm-tier={tier}
                 style={{
-                  width: 27, flexShrink: 0, textAlign: 'right', fontFamily: FONT_DISPLAY, fontWeight: 700,
-                  fontSize: 12, color: '#ffe9a8', fontVariantNumeric: 'tabular-nums',
+                  marginTop: 5, display: 'flex', alignItems: 'flex-start', gap: 7,
+                  borderRadius: 12, padding: '6px 9px 7px',
+                  background: 'rgba(9,14,44,0.5)', border: '1px solid rgba(212,175,55,0.2)',
                 }}
               >
-                {val}
-              </span>
+                <span
+                  style={{
+                    flexShrink: 0, marginTop: 1, padding: '2px 7px', borderRadius: 999,
+                    fontSize: 9, fontWeight: 800, lineHeight: 1.3, whiteSpace: 'nowrap',
+                    color: tier === 'high' ? '#3a2100' : tier === 'mid' ? '#fff7dc' : '#d9cdf7',
+                    background:
+                      tier === 'high'
+                        ? 'linear-gradient(180deg, #fff3c3, #e6c05a)'
+                        : tier === 'mid'
+                          ? 'rgba(212,175,55,0.22)'
+                          : 'rgba(124,58,237,0.3)',
+                    border: tier === 'high' ? '1px solid #fff1bf' : '1px solid rgba(212,175,55,0.36)',
+                  }}
+                >
+                  {t(`palm.tier.${tier}`)}
+                </span>
+                <p
+                  dir="auto"
+                  style={{
+                    margin: 0, fontSize: 10.8, lineHeight: 1.62, color: 'rgba(246,241,227,0.86)',
+                    wordBreak: keepAllWordBreak, overflowWrap: 'anywhere',
+                  }}
+                >
+                  {t(`palm.statread.${key}.${tier}`)}
+                </p>
+              </div>
             </div>
           )
         })}
@@ -2480,10 +2925,188 @@ export function PalmReadingSection() {
         </div>
       </section>
 
+      {/* 선별 상세 풀이 카드 3장 (생명선 · 감정선 · 두뇌선) */}
+      <section data-palm="detail-section" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '0 2px' }}>
+          <span aria-hidden="true" style={{ width: 4, height: 4, background: '#f3d98d', transform: 'rotate(45deg)', boxShadow: '0 0 6px rgba(251,191,36,.7)', flexShrink: 0 }} />
+          <h3 style={{ margin: 0, fontSize: 12.5, fontWeight: 800, letterSpacing: '0.05em', color: '#f3d98d', lineHeight: 1.3 }}>
+            {t('palm.detail.title')}
+          </h3>
+        </div>
+        <p dir="auto" style={{ margin: '-4px 0 0', fontSize: 10.3, lineHeight: 1.5, color: 'rgba(246,241,227,0.6)', padding: '0 2px' }}>
+          {t('palm.detail.sub')}
+        </p>
+        {PALM_LINE_ORDER.map((line) => {
+          const optId = result.selection[line]
+          const c = PALM_LINE_COLORS[line]
+          return (
+            <article
+              key={line}
+              data-palm={`detail-card-${line}`}
+              style={{
+                borderRadius: 20, padding: '11px 14px 12px',
+                background: `radial-gradient(70% 90% at 100% 0%, ${c.glow} 0%, transparent 34%), linear-gradient(180deg, rgba(18,26,70,0.72) 0%, rgba(8,12,38,0.86) 100%)`,
+                border: `1px solid ${c.mid}`,
+                boxShadow: `0 10px 26px rgba(2,6,24,0.4), inset 0 1px 0 rgba(255,255,255,0.09)`,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
+                <span
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 9px', borderRadius: 999,
+                    fontSize: 10, fontWeight: 800, color: '#fff7dc',
+                    background: 'rgba(9,14,42,0.82)', border: `1px solid ${c.mid}`,
+                  }}
+                >
+                  <i style={{ display: 'block', width: 7, height: 7, borderRadius: '50%', background: `linear-gradient(135deg, ${c.from}, ${c.to})`, boxShadow: `0 0 6px ${c.glow}`, flexShrink: 0 }} />
+                  {t(`palm.line.${line}`)}
+                </span>
+                <span dir="auto" style={{ fontSize: 11.6, fontWeight: 800, color: c.from, lineHeight: 1.3, textShadow: '0 1px 2px rgba(2,6,24,0.7)', overflowWrap: 'anywhere' }}>
+                  {t(`palm.opt.${optId}.name`)}
+                </span>
+              </div>
+              <p
+                dir="auto"
+                data-palm={`detail-text-${line}`}
+                style={{
+                  margin: '8px 0 0', fontSize: 12, fontWeight: 500, lineHeight: 1.74,
+                  color: 'rgba(246,241,227,0.9)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere',
+                }}
+              >
+                {t(`palm.detail.${optId}`)}
+              </p>
+              <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginTop: 9 }}>
+                <span style={{ fontSize: 9.2, fontWeight: 700, letterSpacing: '0.04em', color: 'rgba(247,231,168,0.55)' }}>
+                  {t('palm.detail.kwLabel')}
+                </span>
+                {[t(`palm.kw.${optId}`), t(`palm.kw2.${optId}`)].map((kw, i) => (
+                  <span
+                    key={i}
+                    dir="auto"
+                    style={{
+                      padding: '3px 9px', borderRadius: 999, fontSize: 10, fontWeight: 800, lineHeight: 1.3,
+                      color: i === 0 ? c.from : '#fff7dc',
+                      background: i === 0 ? 'rgba(9,14,42,0.72)' : 'rgba(212,175,55,0.1)',
+                      border: `1px solid ${i === 0 ? c.mid : 'rgba(212,175,55,0.32)'}`,
+                    }}
+                  >
+                    #{kw}
+                  </span>
+                ))}
+              </div>
+            </article>
+          )
+        })}
+      </section>
+
       {/* 강점 · 주의 · 오늘의 팁 */}
       {listCard('palm.strength.title', 'strength', '✦', '#fbbf24', 'linear-gradient(180deg, #fff3c4, #e6c05a)')}
       {listCard('palm.caution.title', 'caution', '!', '#f472b6', 'linear-gradient(180deg, #ffe2ef, #f472b6)')}
       {listCard('palm.tip.title', 'tip', '☀', '#34d399', 'linear-gradient(180deg, #d1fae5, #34d399)')}
+
+      {/* 대인·직업 성향 + 주의할 습관 + 오늘의 실천 팁 3가지 */}
+      <section
+        data-palm="work-card"
+        style={{
+          borderRadius: 20, padding: '12px 14px 13px',
+          background:
+            'radial-gradient(70% 90% at 0% 0%, rgba(124,58,237,0.16) 0%, transparent 62%), linear-gradient(180deg, rgba(25,26,76,0.72) 0%, rgba(8,11,36,0.86) 100%)',
+          border: '1px solid rgba(212,175,55,0.36)',
+          boxShadow: '0 10px 26px rgba(2,6,24,0.4), inset 0 1px 0 rgba(255,255,255,0.09)',
+          display: 'flex', flexDirection: 'column', gap: 10,
+        }}
+      >
+        <div>
+          <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 800, letterSpacing: '0.03em', color: '#ffe9a8', lineHeight: 1.3 }}>
+            <span aria-hidden="true">✦</span>
+            {t('palm.work.title')}
+          </h3>
+          <p dir="auto" style={{ margin: '4px 0 0', fontSize: 10.2, lineHeight: 1.5, color: 'rgba(246,241,227,0.55)' }}>
+            {t('palm.work.sub')}
+          </p>
+        </div>
+        <p
+          dir="auto"
+          data-palm="work-text"
+          style={{
+            margin: 0, fontSize: 12, fontWeight: 500, lineHeight: 1.74,
+            color: 'rgba(246,241,227,0.9)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere',
+          }}
+        >
+          {t(`palm.role.${result.selection.life}`)} {t(`palm.role.${result.selection.heart}`)}{' '}
+          {t(`palm.role.${result.selection.head}`)} {t(`palm.workstyle.${result.topStat}`)}
+        </p>
+        <div
+          data-palm="habit-block"
+          style={{
+            borderRadius: 14, padding: '9px 11px 10px',
+            background: 'rgba(9,14,44,0.56)', border: '1px solid rgba(244,114,182,0.32)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.2, fontWeight: 800, color: '#f9a8d4' }}>
+            <span
+              aria-hidden="true"
+              style={{
+                width: 17, height: 17, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: 10, fontWeight: 900, color: '#3a1026', background: 'linear-gradient(180deg, #ffe2ef, #f472b6)', flexShrink: 0,
+              }}
+            >
+              !
+            </span>
+            {t('palm.habit.title')}
+          </div>
+          <p
+            dir="auto"
+            data-palm="habit-text"
+            style={{
+              margin: '5px 0 0', fontSize: 11.4, lineHeight: 1.64, color: 'rgba(246,241,227,0.86)',
+              wordBreak: keepAllWordBreak, overflowWrap: 'anywhere',
+            }}
+          >
+            {t(`palm.habit.${result.lowStat}`)}
+          </p>
+        </div>
+        <div data-palm="tips3-block" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.6, fontWeight: 800, color: '#f3d98d' }}>
+            <span aria-hidden="true">☀</span>
+            {t('palm.tips3.title')}
+          </div>
+          <p dir="auto" style={{ margin: '-2px 0 0', fontSize: 10, lineHeight: 1.45, color: 'rgba(246,241,227,0.55)' }}>
+            {t('palm.tips3.sub')}
+          </p>
+          {[1, 2, 3].map((n) => (
+            <div
+              key={n}
+              data-palm={`tips3-item-${n}`}
+              style={{
+                display: 'flex', alignItems: 'flex-start', gap: 8, borderRadius: 13, padding: '8px 10px',
+                background: 'rgba(9,14,44,0.5)', border: '1px solid rgba(212,175,55,0.26)',
+              }}
+            >
+              <span
+                aria-hidden="true"
+                style={{
+                  flexShrink: 0, width: 20, height: 20, borderRadius: 6,
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                  fontSize: 10.5, fontWeight: 900, color: '#1a1206',
+                  background: 'linear-gradient(180deg, #fff3c4, #e6c05a)', boxShadow: '0 0 8px rgba(251,191,36,0.35)',
+                }}
+              >
+                {n}
+              </span>
+              <p
+                dir="auto"
+                style={{
+                  margin: 0, fontSize: 11.4, lineHeight: 1.62, color: 'rgba(246,241,227,0.9)',
+                  wordBreak: keepAllWordBreak, overflowWrap: 'anywhere',
+                }}
+              >
+                {t(`palm.tips3.${result.topStat}.t${n}`)}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* 고지 */}
       <p dir="auto" style={{ margin: '2px 0 0', fontSize: 9.4, lineHeight: 1.55, color: 'rgba(247,231,168,0.58)', textAlign: 'center', padding: '0 4px' }}>
@@ -2563,6 +3186,7 @@ export function PalmReadingSection() {
         .palm-scan-beam { position: absolute; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #fde68a 20%, #fbbf24 50%, #fde68a 80%, transparent); box-shadow: 0 0 14px 3px rgba(251,191,36,0.6); animation: palmScanBeam 1.9s linear infinite; pointer-events: none; z-index: 2; }
         .palm-scan-dot { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fffbe6, #fbbf24 60%, #d97706 100%); box-shadow: 0 0 8px rgba(251,191,36,0.85); transform: translate(-50%, -50%); animation: palmScanDot 1.5s ease-in-out infinite; pointer-events: none; z-index: 3; }
         .palm-scan-grid { position: absolute; inset: 0; border-radius: 14px; background-image: linear-gradient(rgba(253,230,138,0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(253,230,138,0.22) 1px, transparent 1px); background-size: 24px 24px; mix-blend-mode: screen; opacity: .55; pointer-events: none; z-index: 1; }
+        @keyframes palmCamSpin { to { transform: rotate(360deg) } }
         @media (prefers-reduced-motion: reduce) { .palm-scan-beam { animation: none; top: 50%; } .palm-scan-dot { animation: none; } }
       `}</style>
       {view === 'entry' && entryView}
@@ -2570,6 +3194,290 @@ export function PalmReadingSection() {
       {view === 'photo-summary' && photoSummaryView}
       {view === 'select' && selectView}
       {view === 'result' && resultView}
+
+      {/* 앱 안 손바닥 촬영 카메라 모달 — 금빛 손 가이드 + getUserMedia(기본 후면 카메라) */}
+      {camOpen && typeof document !== 'undefined' && createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('palm.camera.title')}
+          data-palm="camera-modal"
+          data-palm-camera-status={camStatus}
+          dir={textDir}
+          style={{
+            position: 'fixed', inset: 0, zIndex: 85, background: '#04081e', overflow: 'hidden',
+            fontFamily: FONT_SANS,
+          }}
+        >
+          <video
+            ref={camVideoRef}
+            data-palm="camera-video"
+            playsInline
+            autoPlay
+            muted
+            aria-hidden="true"
+            style={{
+              position: 'absolute', inset: 0, width: '100%', height: '100%',
+              objectFit: 'cover', backgroundColor: '#04081e',
+              transform: camFacing === 'user' ? 'scaleX(-1)' : 'none',
+            }}
+          />
+
+          {camStatus !== 'error' && (
+            <>
+              <PalmCameraGuideSvg t={t} />
+
+              <div
+                data-palm="camera-head"
+                style={{
+                  position: 'absolute', top: 54, left: 0, right: 0, padding: '0 44px',
+                  textAlign: 'center', pointerEvents: 'none',
+                  display: 'flex', flexDirection: 'column', gap: 4,
+                }}
+              >
+                <div
+                  dir="auto"
+                  style={{
+                    fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: 17.5, lineHeight: 1.3,
+                    ...GOLD_TEXT_STYLE,
+                  }}
+                >
+                  {t('palm.camera.title')}
+                </div>
+                <div
+                  dir="auto"
+                  style={{
+                    fontSize: 11.5, fontWeight: 600, lineHeight: 1.45,
+                    color: 'rgba(246,241,227,0.88)', textShadow: '0 1px 6px rgba(2,6,24,0.9)',
+                  }}
+                >
+                  {t('palm.camera.subtitle')}
+                </div>
+              </div>
+
+              {camStatus === 'starting' && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  data-palm="camera-starting"
+                  style={{
+                    position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)',
+                    display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', borderRadius: 999,
+                    background: 'rgba(4,8,30,0.84)', border: '1px solid rgba(212,175,55,0.5)',
+                    fontSize: 11.5, fontWeight: 700, color: '#ffe9a8', whiteSpace: 'nowrap',
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      width: 13, height: 13, borderRadius: '50%', display: 'inline-block',
+                      border: '2px solid rgba(255,233,168,0.35)', borderTopColor: '#ffe9a8',
+                      animation: 'palmCamSpin .9s linear infinite',
+                    }}
+                  />
+                  {t('palm.camera.starting')}
+                </div>
+              )}
+
+              <div
+                style={{
+                  position: 'absolute', left: 0, right: 0, bottom: 0, padding: '44px 16px 20px',
+                  background: 'linear-gradient(180deg, transparent 0%, rgba(4,8,30,0.72) 44%, rgba(4,8,30,0.94) 100%)',
+                  display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12,
+                }}
+              >
+                <div
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 999,
+                    fontSize: 9.8, fontWeight: 700, color: '#f7e7a8', background: 'rgba(9,14,44,0.72)',
+                    border: '1px solid rgba(212,175,55,0.42)', maxWidth: '100%',
+                  }}
+                >
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">
+                    <rect x="5" y="11" width="14" height="10" rx="2" />
+                    <path d="M8 11V8a4 4 0 018 0v3" />
+                  </svg>
+                  <span dir="auto">{t('palm.camera.privacy')}</span>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', width: '100%', maxWidth: 330, gap: 10 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, width: 78 }}>
+                    <button
+                      type="button"
+                      data-palm="camera-album"
+                      onClick={handleCameraAlbumFallback}
+                      aria-label={t('palm.camera.album')}
+                      style={{
+                        width: 46, height: 46, borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        background: 'rgba(18,26,70,0.82)', border: '1px solid rgba(212,175,55,0.5)', color: '#f7e7a8', cursor: 'pointer',
+                      }}
+                    >
+                      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="3.5" y="5" width="17" height="14" rx="2.5" />
+                        <circle cx="8.5" cy="10" r="1.6" />
+                        <path d="M4 17l5-4.5 3.5 3 3-2.5L20 17" />
+                      </svg>
+                    </button>
+                    <span style={{ fontSize: 9.5, fontWeight: 700, color: 'rgba(247,231,168,0.82)', textAlign: 'center', lineHeight: 1.25 }}>
+                      {t('palm.camera.album')}
+                    </span>
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5 }}>
+                    <button
+                      type="button"
+                      data-palm="camera-shutter"
+                      onClick={capturePalmPhoto}
+                      disabled={camStatus !== 'live'}
+                      aria-label={t('palm.camera.shutter')}
+                      style={{
+                        width: 76, height: 76, borderRadius: '50%', padding: 5,
+                        background: 'conic-gradient(from 210deg, #fff3c4, #d4af37, #8a6515, #f7d774, #fff3c4)',
+                        border: '1px solid rgba(255,241,191,0.9)', boxShadow: '0 0 24px rgba(212,175,55,0.42)',
+                        cursor: camStatus === 'live' ? 'pointer' : 'not-allowed', opacity: camStatus === 'live' ? 1 : 0.55,
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      }}
+                    >
+                      <span
+                        style={{
+                          display: 'block', width: '100%', height: '100%', borderRadius: '50%',
+                          background: 'radial-gradient(circle at 38% 32%, #fffdf2 0%, #fdf0bf 42%, #e6c05a 100%)',
+                          border: '2px solid rgba(86,54,4,0.35)',
+                        }}
+                      />
+                    </button>
+                    <span style={{ fontSize: 10, fontWeight: 800, color: '#ffe9a8', textAlign: 'center', lineHeight: 1.25 }}>
+                      {t('palm.camera.shutter')}
+                    </span>
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, width: 78 }}>
+                    <button
+                      type="button"
+                      data-palm="camera-switch"
+                      onClick={switchPalmCamera}
+                      disabled={camStatus === 'starting'}
+                      aria-label={t('palm.camera.switchCam')}
+                      style={{
+                        width: 46, height: 46, borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        background: 'rgba(18,26,70,0.82)', border: '1px solid rgba(212,175,55,0.5)', color: '#f7e7a8',
+                        cursor: camStatus === 'starting' ? 'wait' : 'pointer', opacity: camStatus === 'starting' ? 0.6 : 1,
+                      }}
+                    >
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M4.5 9A2.5 2.5 0 0 1 7 6.5h1.6l1.1-1.7h4.6l1.1 1.7H17A2.5 2.5 0 0 1 19.5 9v7A2.5 2.5 0 0 1 17 18.5H7A2.5 2.5 0 0 1 4.5 16V9Z" />
+                        <path d="M9.1 12.7a3 3 0 0 1 5.2-1.9l1.1 1" />
+                        <path d="M15.4 9.8v2.1h-2.1" />
+                        <path d="M14.9 13.3a3 3 0 0 1-5.2 1.9l-1.1-1" />
+                        <path d="M8.6 16.2V14h2.1" />
+                      </svg>
+                    </button>
+                    <span style={{ fontSize: 9.5, fontWeight: 700, color: 'rgba(247,231,168,0.82)', textAlign: 'center', lineHeight: 1.25 }}>
+                      {t('palm.camera.switchCam')}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+
+          {camStatus === 'error' && (
+            <div
+              role="alert"
+              data-palm="camera-error"
+              style={{
+                position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                padding: '22px 18px', background: 'rgba(4,8,30,0.92)',
+              }}
+            >
+              <div
+                style={{
+                  width: '100%', maxWidth: 340, ...GLASS_CARD_STYLE, padding: '18px 15px 15px',
+                  display: 'flex', flexDirection: 'column', gap: 10, textAlign: 'center',
+                }}
+              >
+                <div
+                  aria-hidden="true"
+                  style={{
+                    width: 52, height: 52, margin: '0 auto', borderRadius: '50%',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    background: 'radial-gradient(circle at 50% 44%, rgba(251,191,36,0.22) 0%, rgba(30,20,80,0.66) 74%)',
+                    border: '1px solid rgba(255,233,168,0.55)',
+                  }}
+                >
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffe9a8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4.5 9A2.5 2.5 0 0 1 7 6.5h1.6l1.1-1.7h4.6l1.1 1.7H17A2.5 2.5 0 0 1 19.5 9v7A2.5 2.5 0 0 1 17 18.5H7A2.5 2.5 0 0 1 4.5 16V9Z" />
+                    <circle cx="12" cy="12.5" r="3.1" />
+                    <path d="M4 4l16 16" strokeWidth="1.7" />
+                  </svg>
+                </div>
+                <div dir="auto" style={{ fontSize: 15, fontWeight: 800, color: '#ffe9a8', lineHeight: 1.35 }}>
+                  {t(
+                    camError === 'denied'
+                      ? 'palm.camera.errDeniedTitle'
+                      : camError === 'nodevice'
+                        ? 'palm.camera.errNoDeviceTitle'
+                        : camError === 'unsupported'
+                          ? 'palm.camera.errUnsupportedTitle'
+                          : 'palm.camera.errBusyTitle',
+                  )}
+                </div>
+                <p
+                  dir="auto"
+                  style={{
+                    margin: 0, fontSize: 11.5, lineHeight: 1.6, color: 'rgba(246,241,227,0.84)',
+                    wordBreak: keepAllWordBreak, overflowWrap: 'anywhere',
+                  }}
+                >
+                  {t(
+                    camError === 'denied'
+                      ? 'palm.camera.errDeniedBody'
+                      : camError === 'nodevice'
+                        ? 'palm.camera.errNoDeviceBody'
+                        : camError === 'unsupported'
+                          ? 'palm.camera.errUnsupportedBody'
+                          : 'palm.camera.errBusyBody',
+                  )}
+                </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 7, marginTop: 2 }}>
+                  <button type="button" data-palm="camera-native" onClick={handleCameraNativeFallback} style={goldBtnStyle}>
+                    <span aria-hidden="true">📷</span>
+                    <span>{t('palm.camera.nativeCam')}</span>
+                  </button>
+                  <button type="button" data-palm="camera-error-album" onClick={handleCameraAlbumFallback} style={glassBtnStyle}>
+                    <span aria-hidden="true">🖼</span>
+                    <span>{t('palm.camera.album')}</span>
+                  </button>
+                  {(camError === 'denied' || camError === 'busy') && (
+                    <button type="button" data-palm="camera-retry" onClick={() => void startPalmCamera(camFacing)} style={glassBtnStyle}>
+                      <span aria-hidden="true">↺</span>
+                      <span>{t('palm.camera.retry')}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          <button
+            type="button"
+            data-palm="camera-close"
+            onClick={closePalmCamera}
+            aria-label={t('palm.camera.close')}
+            style={{
+              position: 'absolute', top: 12, ...(isRtl ? { left: 12 } : { right: 12 }),
+              width: 40, height: 40, borderRadius: '50%', zIndex: 3,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: 'rgba(4,8,30,0.7)', border: '1px solid rgba(212,175,55,0.5)', color: '#ffe9a8', cursor: 'pointer',
+            }}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>,
+        document.body,
+      )}
 
       {/* 카드 저장 모달 — 홈 컨테이너의 backdropFilter/transform을 피해 body로 포털 렌더 */}
       {shareOpen && typeof document !== 'undefined' && createPortal(
