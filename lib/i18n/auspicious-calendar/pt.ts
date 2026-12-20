@@ -105,6 +105,12 @@ export const pt: Record<string, string> = {
   'cal.reason.stemHap': 'Forma combinação de troncos (天干合) com o seu mestre do dia',
   'cal.reason.sameStem': 'A própria energia do seu mestre do dia dá força extra',
   'cal.reason.calm': 'Um dia que flui sem grandes contratempos',
+  'cal.reason.personalSource': 'Mestre do dia {stem} · yongsin {yongsin} — a energia {elem} de hoje nutre seu yongsin',
+  'cal.reason.personalFlow': 'Mestre do dia {stem} · yongsin {yongsin} — a energia {elem} de hoje faz seu yongsin se expandir',
+  'cal.reason.personalPress': 'Mestre do dia {stem} · yongsin {yongsin} — a energia {elem} de hoje pressiona seu yongsin',
+  'cal.reason.personalGusin': 'Mestre do dia {stem} · heesin {heesin} — a energia {elem} de hoje pressiona seu heesin',
+  'cal.reason.personalControl': 'Mestre do dia {stem} · yongsin {yongsin} — seu yongsin governa a energia {elem} de hoje',
+  'cal.reason.personalNeutral': 'Mestre do dia {stem} · yongsin {yongsin} — a energia {elem} de hoje flui sem atrito',
 
   'cal.avoid.officerWarn': '{officer} — melhor descansar do que começar algo grande',
   'cal.avoid.heidao': 'Dia Heidao — a energia fica pesada e parada',

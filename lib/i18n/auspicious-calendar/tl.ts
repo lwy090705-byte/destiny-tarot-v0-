@@ -105,6 +105,12 @@ export const tl: Record<string, string> = {
   'cal.reason.stemHap': 'Bumubuo ng kombinasyon ng heavenly stem (天干合) sa iyong day master',
   'cal.reason.sameStem': 'Ang sariling enerhiya ng iyong day master ay nagbibigay ng dagdag na lakas',
   'cal.reason.calm': 'Araw na dumadaloy nang maayos na walang malaking problema',
+  'cal.reason.personalSource': 'Day master {stem} · yongsin {yongsin} — ang enerhiyang {elem} ngayon ay nagpapalusog sa iyong yongsin',
+  'cal.reason.personalFlow': 'Day master {stem} · yongsin {yongsin} — ang enerhiyang {elem} ngayon ay nagpapadaloy sa iyong yongsin',
+  'cal.reason.personalPress': 'Day master {stem} · yongsin {yongsin} — ang enerhiyang {elem} ngayon ay dumidiin sa iyong yongsin',
+  'cal.reason.personalGusin': 'Day master {stem} · heesin {heesin} — ang enerhiyang {elem} ngayon ay dumidiin sa iyong heesin',
+  'cal.reason.personalControl': 'Day master {stem} · yongsin {yongsin} — pinamamahalaan ng iyong yongsin ang enerhiyang {elem} ngayon',
+  'cal.reason.personalNeutral': 'Day master {stem} · yongsin {yongsin} — ang enerhiyang {elem} ngayon ay umaagos nang maayos',
 
   'cal.avoid.officerWarn': '{officer} — mas mabuti pang magpahinga kaysa magsimula ng malaki',
   'cal.avoid.heidao': 'Araw ng Heidao — mabigat at nakatigil ang enerhiya',

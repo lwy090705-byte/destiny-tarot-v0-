@@ -105,6 +105,12 @@ export const fr: Record<string, string> = {
   'cal.reason.stemHap': 'Forme une combinaison de troncs (天干合) avec votre maître du jour',
   'cal.reason.sameStem': 'L’énergie même de votre maître du jour vous donne un surplus de force',
   'cal.reason.calm': 'Une journée qui s’écoule sans heurts majeurs',
+  'cal.reason.personalSource': 'Maître du jour {stem} · yongsin {yongsin} — l’énergie {elem} du jour nourrit votre yongsin',
+  'cal.reason.personalFlow': 'Maître du jour {stem} · yongsin {yongsin} — l’énergie {elem} du jour laisse rayonner votre yongsin',
+  'cal.reason.personalPress': 'Maître du jour {stem} · yongsin {yongsin} — l’énergie {elem} du jour pèse sur votre yongsin',
+  'cal.reason.personalGusin': 'Maître du jour {stem} · heesin {heesin} — l’énergie {elem} du jour pèse sur votre heesin',
+  'cal.reason.personalControl': 'Maître du jour {stem} · yongsin {yongsin} — votre yongsin maîtrise l’énergie {elem} du jour',
+  'cal.reason.personalNeutral': 'Maître du jour {stem} · yongsin {yongsin} — l’énergie {elem} du jour s’écoule sans heurt',
 
   'cal.avoid.officerWarn': '{officer} — mieux vaut se reposer que lancer un grand projet',
   'cal.avoid.heidao': 'Jour Heidao — l’énergie reste lourde',

@@ -55,6 +55,75 @@ export const GRADE_THRESHOLDS: Record<Exclude<CalendarGrade, 'caution'>, number>
   normal: 58,
 }
 
+/**
+ * 최고점 상한 — 100점 도배를 피하기 위해 86점 초과 구간은
+ * (1) 86→92 구간은 기울기 0.45의 완만한 직선,
+ * (2) 92점 이후는 98점 부근(점근선 98.6)에 점근하는 비선형 곡선으로 압축한다.
+ * (86점 이하는 기존 선형 그대로)
+ */
+export const SCORE_CEILING = 98
+const SCORE_KNEE = 92
+const SCORE_SLOPE = 0.45
+const SCORE_ASYMPTOTE = 98.6
+const SCORE_COMPRESS_K = 8
+const SCORE_KNEE_RAW = GRADE_THRESHOLDS.great + (SCORE_KNEE - GRADE_THRESHOLDS.great) / SCORE_SLOPE
+
+/** 원점수(소수 포함)를 5~98점 구간으로 단조 압축한다. */
+function compressScore(raw: number): number {
+  if (raw <= GRADE_THRESHOLDS.great) return raw
+  if (raw <= SCORE_KNEE_RAW) {
+    return GRADE_THRESHOLDS.great + SCORE_SLOPE * (raw - GRADE_THRESHOLDS.great)
+  }
+  return (
+    SCORE_ASYMPTOTE -
+    (SCORE_ASYMPTOTE - SCORE_KNEE) * Math.exp(-(raw - SCORE_KNEE_RAW) / SCORE_COMPRESS_K)
+  )
+}
+
+/** 월지(0=자 … 11=해) → 계절 구분 */
+type SeasonKey = 'spring' | 'summer' | 'autumn' | 'winter' | 'earth'
+const MONTH_SEASON: SeasonKey[] = [
+  'winter', 'earth', 'spring', 'spring', 'earth', 'summer',
+  'summer', 'earth', 'autumn', 'autumn', 'earth', 'winter',
+]
+
+/** 왕상휴수사(旺相休囚死) — 계절별 오행의 기세 */
+type SeasonState = 'wang' | 'sang' | 'hyu' | 'su' | 'sa'
+const SEASON_ELEMENT_STATE: Record<SeasonKey, Record<Element, SeasonState>> = {
+  spring: { wood: 'wang', fire: 'sang', water: 'hyu', metal: 'su', earth: 'sa' },
+  summer: { fire: 'wang', earth: 'sang', wood: 'hyu', water: 'su', metal: 'sa' },
+  autumn: { metal: 'wang', water: 'sang', earth: 'hyu', fire: 'su', wood: 'sa' },
+  winter: { water: 'wang', wood: 'sang', metal: 'hyu', earth: 'su', fire: 'sa' },
+  earth: { earth: 'wang', metal: 'sang', fire: 'hyu', wood: 'su', water: 'sa' },
+}
+/** 왕상휴수 미세 가점 — 기세가 클수록 조금 더한다(수·사는 0) */
+const SEASON_STATE_FINE: Record<SeasonState, number> = {
+  wang: 0.6,
+  sang: 0.4,
+  hyu: 0.2,
+  su: 0,
+  sa: 0,
+}
+/** 大黃道 6길신 미세 가점 — 天德을 으뜸으로(동점 완화용, 모두 황도일 가점 위에 더해진다) */
+const HUANGDAO_FINE: Record<number, number> = {
+  5: 0.5, // 天德
+  1: 0.4, // 明堂
+  4: 0.3, // 金匱
+  7: 0.2, // 玉堂
+  10: 0.1, // 司命
+  // 0 靑龍: 0
+}
+/** 천간·지지 음양 배합(순음·순양) 미세 가점 */
+const POLARITY_FINE = 0.3
+
+/** 천간합(天干合)의 化氣 오행 — 甲己土·乙庚金·丙辛水·丁壬木·戊癸火 (STEM_HAP_PAIRS 순서) */
+const STEM_HAP_HUA: Element[] = ['earth', 'metal', 'water', 'wood', 'fire']
+/** 지지 육합(六合)의 化氣 오행 — 子丑土·寅亥木·卯戌火·辰酉金·巳申水·午未土 (지지 index 순) */
+const BRANCH_HAP_HUA: Element[] = [
+  'earth', 'earth', 'wood', 'fire', 'metal', 'water',
+  'earth', 'earth', 'water', 'metal', 'fire', 'wood',
+]
+
 export const ELEMENT_HANJA: Record<Element, string> = {
   wood: '木',
   fire: '火',
@@ -153,6 +222,13 @@ export type DayFactorCode =
   | 'gisin'
   | 'gusin'
   | 'chung'
+  // 내 사주 기준 한 줄(긍정 요소가 없는 날의 일진 오행 관계 — getPersonalReasonHeadline)
+  | 'personal_source'
+  | 'personal_flow'
+  | 'personal_press'
+  | 'personal_gusin'
+  | 'personal_control'
+  | 'personal_neutral'
 
 export interface DayFactor {
   code: DayFactorCode
@@ -552,7 +628,7 @@ export function getDayInfo(
         }
       }
     }
-    const roundedElemScore = Math.round(personalElemScore)
+    const roundedElemScore = Math.round(personalElemScore * 10) / 10 // 0.1점 단위(미세 변별)
     if (roundedElemScore > 0 && favKind && favElem) {
       addGood({ code: favKind, points: roundedElemScore, elem: favElem })
     } else if (roundedElemScore < 0 && badKind && badElem) {
@@ -569,26 +645,49 @@ export function getDayInfo(
       }
     }
 
-    // (c) 내 일지와의 관계 (육합·삼합·충)
+    // (c) 내 일지와의 관계 (육합·삼합·충) — 육합 7, 천간합 6으로 기존 순서(육합>천간합) 유지
     const rel = branchRelation(personal.dayBranchIndex, branchIndex)
-    if (rel === 'hap') addGood({ code: 'hap', points: 6 })
+    // 합화(合化) 득기 — 합의 化氣 오행이 내 용신·희신·부족 오행·일간 오행이면 미세 가점
+    const huaBonusOf = (hua: Element): number => {
+      if (hua === personal.yongsin) return 3
+      if (hua === personal.heesin) return 2
+      if (personal.missingElements.includes(hua)) return 1.5
+      if (hua === personal.dayMasterElement) return 1
+      return 0
+    }
+    if (rel === 'hap') addGood({ code: 'hap', points: 7 + huaBonusOf(BRANCH_HAP_HUA[branchIndex]) })
     else if (rel === 'samhap') addGood({ code: 'samhap', points: 3 })
     else if (rel === 'chung') addBad({ code: 'chung', points: -8 })
 
     // (d) 내 일간과 천간합 / 같은 천간
     if (stemIndex === personal.dayMasterStemIndex) {
       addGood({ code: 'same_stem', points: 2 })
-    } else if (STEM_HAP_PAIRS.some(([a, b]) =>
-      (a === stemIndex && b === personal.dayMasterStemIndex) ||
-      (b === stemIndex && a === personal.dayMasterStemIndex))) {
-      addGood({ code: 'stem_hap', points: 4 })
+    } else {
+      const hapPairIndex = STEM_HAP_PAIRS.findIndex(([a, b]) =>
+        (a === stemIndex && b === personal.dayMasterStemIndex) ||
+        (b === stemIndex && a === personal.dayMasterStemIndex))
+      if (hapPairIndex >= 0) {
+        addGood({ code: 'stem_hap', points: 6 + huaBonusOf(STEM_HAP_HUA[hapPairIndex]) })
+      }
     }
   }
 
+  // 9) 세부 미세 변별 (0.1점 단위) — 기존 전통 요소의 순서·방향은 그대로 두고,
+  //    같은 점수가 겹쳐 보이지 않도록 전통 세부 규칙으로 작은 가점을 더한다.
+  // (a) 월령 왕상휴수 — 그날 천간·지지 오행이 계절 기세를 받는 정도
+  const seasonState = SEASON_ELEMENT_STATE[MONTH_SEASON[monthBranchIndex]]
+  let fine = SEASON_STATE_FINE[seasonState[stemElement]] + SEASON_STATE_FINE[seasonState[branchElement]]
+  // (b) 천간·지지 음양 배합 — 같은 음양(순음·순양)으로 힘이 모이면 미세 가점
+  if (stemIndex % 2 === branchIndex % 2) fine += POLARITY_FINE
+  // (c) 황도 12신 중 길신 세분 — 天德을 으뜸으로 길신별 미세 가점
+  if (isHuangdao) fine += HUANGDAO_FINE[huangdaoGodIndex] ?? 0
+
   // 기본 62점(평균적 일진)에 요소별 가점·감점을 더한다. 대길(86+)은 여러 길신이
   // 겹치는 날에만 드물게 나오고, 주의(58 미만)는 흉신·충이 겹친 날에 나온다.
-  const rawScore = 62 + modifier
-  const score = Math.round(clamp(rawScore, 5, 100))
+  // 86점을 넘는 구간은 98점 상한에 점근하는 비선형 곡선으로 압축해, 어떤 날도
+  // 100점에 몰리지 않고 최고점이 92~98점 범위에 자연스럽게 분포하게 한다.
+  const rawScore = 62 + modifier + fine
+  const score = Math.round(clamp(compressScore(rawScore), 5, SCORE_CEILING))
   const grade = gradeOfScore(score)
 
   reasons.sort((a, b) => b.points - a.points)
@@ -674,4 +773,51 @@ export function getTopDays(
   }
   list.sort((a, b) => b.score - a.score || a.day - b.day)
   return list.slice(0, count)
+}
+
+// ─── 내 사주 기준 추천 이유 한 줄 ────────────────────────────────────────────
+
+/** 내 사주(생년월일)에서 나오는 긍정 요소 코드 */
+const PERSONAL_POSITIVE_CODES: DayFactorCode[] = [
+  'yongsin',
+  'heesin',
+  'missing',
+  'hap',
+  'samhap',
+  'stem_hap',
+  'same_stem',
+]
+
+type PersonalRelationRank = { code: DayFactorCode; rank: number }
+
+/**
+ * 긍정 요소가 없는 날에도 보여 줄 "내 사주 기준" 한 줄을 일진 오행과의 관계로 만든다.
+ * (일간·용신·희신·기신·구신 및 오행 상생/상극 방향을 그대로 따른다)
+ */
+function personalFallbackFactor(info: DayInfo, personal: CalendarPersonal): DayFactor {
+  const classify = (elem: Element): PersonalRelationRank => {
+    if (elem === personal.gisin) return { code: 'personal_press', rank: 0 } // 일진이 용신을 극함
+    if (elem === personal.gusin) return { code: 'personal_gusin', rank: 1 } // 일진이 희신을 극함
+    if (ELEMENT_GENERATES[elem] === personal.yongsin) return { code: 'personal_source', rank: 2 } // 일진이 용신을 생함
+    if (ELEMENT_GENERATES[personal.yongsin] === elem) return { code: 'personal_flow', rank: 3 } // 용신이 일진을 생함
+    if (ELEMENT_CONTROLS[personal.yongsin] === elem) return { code: 'personal_control', rank: 4 } // 용신이 일진을 극함
+    return { code: 'personal_neutral', rank: 5 }
+  }
+  const stemRel = classify(info.stemElement)
+  const branchRel = classify(info.branchElement)
+  if (stemRel.rank <= branchRel.rank) {
+    return { code: stemRel.code, points: 0, elem: info.stemElement }
+  }
+  return { code: branchRel.code, points: 0, elem: info.branchElement }
+}
+
+/**
+ * 날짜 상세 카드의 `추천 이유` 맨 위(1번 줄)에 둘 "내 사주 기준" 이유.
+ *  · 긍정 요소(용신·희신·부족 오행·합충·천간합·일간 같은 천간)가 있으면 그중 가장 큰 점수의 요소
+ *  · 긍정 요소가 없는 날에도 내 일간·용신과 그날 일진 오행의 관계 한 줄(personal_* 코드)을 돌려준다
+ */
+export function getPersonalReasonHeadline(info: DayInfo, personal: CalendarPersonal): DayFactor {
+  const positive = info.reasons.find((f) => PERSONAL_POSITIVE_CODES.includes(f.code))
+  if (positive) return positive
+  return personalFallbackFactor(info, personal)
 }

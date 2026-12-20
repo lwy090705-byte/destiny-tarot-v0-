@@ -105,6 +105,12 @@ export const es: Record<string, string> = {
   'cal.reason.stemHap': 'Forma una combinación de troncos (天干合) con tu día maestro',
   'cal.reason.sameStem': 'La propia energía de tu día maestro te da fuerza extra',
   'cal.reason.calm': 'Un día que fluye con calma y sin grandes contratiempos',
+  'cal.reason.personalSource': 'Día maestro {stem} · yongsin {yongsin} — la energía {elem} de hoy nutre tu yongsin',
+  'cal.reason.personalFlow': 'Día maestro {stem} · yongsin {yongsin} — la energía {elem} de hoy deja fluir tu yongsin',
+  'cal.reason.personalPress': 'Día maestro {stem} · yongsin {yongsin} — la energía {elem} de hoy presiona tu yongsin',
+  'cal.reason.personalGusin': 'Día maestro {stem} · heesin {heesin} — la energía {elem} de hoy presiona tu heesin',
+  'cal.reason.personalControl': 'Día maestro {stem} · yongsin {yongsin} — tu yongsin gobierna la energía {elem} de hoy',
+  'cal.reason.personalNeutral': 'Día maestro {stem} · yongsin {yongsin} — la energía {elem} de hoy fluye sin roces',
 
   'cal.avoid.officerWarn': '{officer}: mejor descansar que empezar algo grande',
   'cal.avoid.heidao': 'Día Heidao: la energía pesa y se queda quieta',

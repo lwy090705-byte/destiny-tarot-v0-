@@ -22,6 +22,7 @@ import {
   CALENDAR_PURPOSES,
   buildMonthCells,
   computeCalendarPersonal,
+  getPersonalReasonHeadline,
   getTopDays,
   ymdString,
   type CalendarGrade,
@@ -353,7 +354,12 @@ export function AuspiciousCalendarSection({
   const purposeLabel = useCallback((p: CalendarPurpose) => t(`cal.purpose.${p}`), [t])
 
   const describeFactor = useCallback(
-    (f: DayFactor, p: CalendarPurpose): string => {
+    (f: DayFactor, p: CalendarPurpose, personalForText?: CalendarPersonal | null): string => {
+      const stemText = personalForText
+        ? language === 'ko'
+          ? `${personalForText.dayMasterStemKr}(${personalForText.dayMasterStemHanja})`
+          : personalForText.dayMasterStemHanja
+        : ''
       switch (f.code) {
         case 'officer_good':
           return t(`cal.officer.${f.officer ?? 0}`)
@@ -419,11 +425,48 @@ export function AuspiciousCalendarSection({
           })
         case 'chung':
           return t('cal.avoid.chung')
+        // ── 내 사주 기준 한줄 (긍정 요소가 없는 날의 일진 오행 관계) ──
+        case 'personal_source':
+          return tf('cal.reason.personalSource', {
+            stem: stemText,
+            yongsin: elemLabel(personalForText?.yongsin),
+            elem: elemLabel(f.elem),
+          })
+        case 'personal_flow':
+          return tf('cal.reason.personalFlow', {
+            stem: stemText,
+            yongsin: elemLabel(personalForText?.yongsin),
+            elem: elemLabel(f.elem),
+          })
+        case 'personal_press':
+          return tf('cal.reason.personalPress', {
+            stem: stemText,
+            yongsin: elemLabel(personalForText?.yongsin),
+            elem: elemLabel(f.elem),
+          })
+        case 'personal_gusin':
+          return tf('cal.reason.personalGusin', {
+            stem: stemText,
+            heesin: elemLabel(personalForText?.heesin),
+            elem: elemLabel(f.elem),
+          })
+        case 'personal_control':
+          return tf('cal.reason.personalControl', {
+            stem: stemText,
+            yongsin: elemLabel(personalForText?.yongsin),
+            elem: elemLabel(f.elem),
+          })
+        case 'personal_neutral':
+          return tf('cal.reason.personalNeutral', {
+            stem: stemText,
+            yongsin: elemLabel(personalForText?.yongsin),
+            elem: elemLabel(f.elem),
+          })
         default:
           return ''
       }
     },
-    [t, tf, elemLabel, purposeLabel],
+    [t, tf, elemLabel, purposeLabel, language],
   )
 
   // ── 오늘(KST) · 화면 상태 ───────────────────────────────────────────────────
@@ -500,6 +543,37 @@ export function AuspiciousCalendarSection({
   const selectedInfo: DayInfo | null = useMemo(
     () => monthDays.find((c) => c.ymd === effectiveSelectedYmd)?.info ?? null,
     [monthDays, effectiveSelectedYmd],
+  )
+
+  /**
+   * 추천 이유 문구 목록.
+   * 내 생년월일이 입력된 상태에서는 **맨 첫 줄이 반드시 내 사주 기준 한 줄**이다:
+   *  · 긍정 요소가 있으면 그중 가장 큰 점수의 요소
+   *  · 긍정 요소가 없는 날에도 내 일간·용신과 그날 일진 오행의 관계 한 줄
+   * 3줄 제한에서도 내 사주 기준 줄이 잘리지 않는다.
+   */
+  const buildReasonTexts = useCallback(
+    (info: DayInfo | null, limit: number): string[] => {
+      if (!info) return []
+      if (!personal) {
+        return info.reasons.length
+          ? info.reasons.slice(0, limit).map((f) => describeFactor(f, purpose))
+          : [t('cal.reason.calm')]
+      }
+      const headline = getPersonalReasonHeadline(info, personal)
+      const texts: string[] = [describeFactor(headline, purpose, personal)]
+      let skippedHeadline = false
+      for (const f of info.reasons) {
+        if (texts.length >= limit) break
+        if (!skippedHeadline && f === headline) {
+          skippedHeadline = true
+          continue
+        }
+        texts.push(describeFactor(f, purpose))
+      }
+      return texts
+    },
+    [personal, purpose, describeFactor, t],
   )
 
   const monthTitle = tf('cal.monthTitle', { y: viewYear, m: viewMonth })
@@ -762,9 +836,7 @@ export function AuspiciousCalendarSection({
     y += 56
     ctx.font = `500 32px ${CARD_FONT_SANS}`
     ctx.fillStyle = '#efe9ff'
-    const reasonTexts = selectedInfo.reasons.length
-      ? selectedInfo.reasons.slice(0, 2).map((f) => describeFactor(f, purpose))
-      : [t('cal.reason.calm')]
+    const reasonTexts = buildReasonTexts(selectedInfo, 2)
     for (const rt of reasonTexts) {
       for (const ln of wrapCanvasText(ctx, `• ${rt}`, boxW).slice(0, 2)) {
         ctx.fillText(ln, tx, y)
@@ -864,6 +936,7 @@ export function AuspiciousCalendarSection({
     elemLabel,
     describeFactor,
     dateHeadingOf,
+    buildReasonTexts,
     isRtl,
   ])
 
@@ -1843,15 +1916,30 @@ export function AuspiciousCalendarSection({
             </h4>
             <ul
               data-cal="detail-reasons"
+              data-cal-personal-reason={personal ? '1' : '0'}
               style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 4 }}
             >
-              {(selectedInfo.reasons.length
-                ? selectedInfo.reasons.slice(0, 3).map((f) => describeFactor(f, purpose))
-                : [t('cal.reason.calm')]
-              ).map((txt, i) => (
+              {buildReasonTexts(selectedInfo, 3).map((txt, i) => (
                 <li
                   key={i}
-                  style={{ display: 'flex', gap: 6, fontSize: 12.5, lineHeight: 1.55, color: '#f1ecff' }}
+                  data-cal-reason-index={i}
+                  data-cal-reason-personal={personal && i === 0 ? '1' : undefined}
+                  style={{
+                    display: 'flex',
+                    gap: 6,
+                    fontSize: 12.5,
+                    lineHeight: 1.55,
+                    color: '#f1ecff',
+                    ...(personal && i === 0
+                      ? {
+                          padding: '5px 8px',
+                          borderRadius: 10,
+                          background: 'rgba(251,191,36,0.12)',
+                          border: '1px solid rgba(251,191,36,0.42)',
+                          fontWeight: 700,
+                        }
+                      : {}),
+                  }}
                 >
                   <span aria-hidden="true" style={{ color: '#f7d774', flexShrink: 0 }}>
                     ✦

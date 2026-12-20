@@ -105,6 +105,12 @@ export const ar: Record<string, string> = {
   'cal.reason.stemHap': 'يشكّل اتحاد الجذور السماوية (天干合) مع سيد يومك',
   'cal.reason.sameStem': 'طاقة سيد يومك نفسها تمنحك قوة إضافية',
   'cal.reason.calm': 'يوم يمضي بسلاسة دون عقبات كبيرة',
+  'cal.reason.personalSource': 'سيد اليوم {stem} · يونغسن {yongsin} — طاقة {elem} اليوم تغذي يونغسنك',
+  'cal.reason.personalFlow': 'سيد اليوم {stem} · يونغسن {yongsin} — طاقة {elem} اليوم تُفيض يونغسنك',
+  'cal.reason.personalPress': 'سيد اليوم {stem} · يونغسن {yongsin} — طاقة {elem} اليوم تضغط على يونغسنك',
+  'cal.reason.personalGusin': 'سيد اليوم {stem} · هيسن {heesin} — طاقة {elem} اليوم تضغط على هيسنك',
+  'cal.reason.personalControl': 'سيد اليوم {stem} · يونغسن {yongsin} — يونغسنك يضبط طاقة {elem} اليوم',
+  'cal.reason.personalNeutral': 'سيد اليوم {stem} · يونغسن {yongsin} — طاقة {elem} اليوم تجري بسلاسة بلا تعارض',
 
   'cal.avoid.officerWarn': '{officer} — الراحة أفضل من بدء أمر كبير',
   'cal.avoid.heidao': 'يوم هيداو — الطاقة ثقيلة راكدة',

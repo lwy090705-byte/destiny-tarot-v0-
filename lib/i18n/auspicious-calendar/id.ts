@@ -105,6 +105,12 @@ export const id: Record<string, string> = {
   'cal.reason.stemHap': 'Membentuk gabungan batang (天干合) dengan tuan harimu',
   'cal.reason.sameStem': 'Energi tuan harimu sendiri memberi kekuatan tambahan',
   'cal.reason.calm': 'Hari yang mengalir lancar tanpa kendala besar',
+  'cal.reason.personalSource': 'Tuan hari {stem} · yongsin {yongsin} — energi {elem} hari ini memelihara yongsin Anda',
+  'cal.reason.personalFlow': 'Tuan hari {stem} · yongsin {yongsin} — energi {elem} hari ini membuat yongsin Anda mengalir keluar',
+  'cal.reason.personalPress': 'Tuan hari {stem} · yongsin {yongsin} — energi {elem} hari ini menekan yongsin Anda',
+  'cal.reason.personalGusin': 'Tuan hari {stem} · heesin {heesin} — energi {elem} hari ini menekan heesin Anda',
+  'cal.reason.personalControl': 'Tuan hari {stem} · yongsin {yongsin} — yongsin Anda menguasai energi {elem} hari ini',
+  'cal.reason.personalNeutral': 'Tuan hari {stem} · yongsin {yongsin} — energi {elem} hari ini mengalir mulus tanpa gesekan',
 
   'cal.avoid.officerWarn': '{officer} — lebih baik beristirahat daripada memulai hal besar',
   'cal.avoid.heidao': 'Hari Heidao — energi berat dan diam',

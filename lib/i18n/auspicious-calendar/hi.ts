@@ -105,6 +105,12 @@ export const hi: Record<string, string> = {
   'cal.reason.stemHap': 'आपके दिन-स्वामी के साथ तना-संयोजन (天干合) बनाता है',
   'cal.reason.sameStem': 'आपके दिन-स्वामी की अपनी ऊर्जा अतिरिक्त बल देती है',
   'cal.reason.calm': 'बिना बड़ी बाधा के सहज बीतने वाला दिन',
+  'cal.reason.personalSource': 'दिन-स्वामी {stem} · योंगसिन {yongsin} — आज की {elem} ऊर्जा आपके योंगसिन को पोषित करती है',
+  'cal.reason.personalFlow': 'दिन-स्वामी {stem} · योंगसिन {yongsin} — आज की {elem} ऊर्जा में आपका योंगसिन प्रवाहित होता है',
+  'cal.reason.personalPress': 'दिन-स्वामी {stem} · योंगसिन {yongsin} — आज की {elem} ऊर्जा आपके योंगसिन पर दबाव डालती है',
+  'cal.reason.personalGusin': 'दिन-स्वामी {stem} · हीसिन {heesin} — आज की {elem} ऊर्जा आपके हीसिन पर दबाव डालती है',
+  'cal.reason.personalControl': 'दिन-स्वामी {stem} · योंगसिन {yongsin} — आपका योंगसिन आज की {elem} ऊर्जा को नियंत्रित करता है',
+  'cal.reason.personalNeutral': 'दिन-स्वामी {stem} · योंगसिन {yongsin} — आज की {elem} ऊर्जा बिना टकराव के सहज बहती है',
 
   'cal.avoid.officerWarn': '{officer} — बड़ा काम शुरू करने से बेहतर है आराम करना',
   'cal.avoid.heidao': 'हेइदाओ दिन — ऊर्जा भारी और स्थिर रहती है',

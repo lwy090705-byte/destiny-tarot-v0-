@@ -105,6 +105,12 @@ export const bn: Record<string, string> = {
   'cal.reason.stemHap': 'আপনার দিন-স্বামীর সঙ্গে কাণ্ড-সংযোগ (天干合) তৈরি করে',
   'cal.reason.sameStem': 'আপনার দিন-স্বামীর নিজের শক্তিই বাড়তি বল দেয়',
   'cal.reason.calm': 'বড় বাধা ছাড়াই সহজে কেটে যাওয়া দিন',
+  'cal.reason.personalSource': 'দিন-স্বামী {stem} · ইয়ংসিন {yongsin} — আজকের {elem} শক্তি আপনার ইয়ংসিনকে পুষ্ট করে',
+  'cal.reason.personalFlow': 'দিন-স্বামী {stem} · ইয়ংসিন {yongsin} — আজকের {elem} শক্তিতে আপনার ইয়ংসিন প্রবাহিত হয়',
+  'cal.reason.personalPress': 'দিন-স্বামী {stem} · ইয়ংসিন {yongsin} — আজকের {elem} শক্তি আপনার ইয়ংসিনের উপর চাপ দেয়',
+  'cal.reason.personalGusin': 'দিন-স্বামী {stem} · হিসিন {heesin} — আজকের {elem} শক্তি আপনার হিসিনের উপর চাপ দেয়',
+  'cal.reason.personalControl': 'দিন-স্বামী {stem} · ইয়ংসিন {yongsin} — আপনার ইয়ংসিন আজকের {elem} শক্তিকে নিয়ন্ত্রণ করে',
+  'cal.reason.personalNeutral': 'দিন-স্বামী {stem} · ইয়ংসিন {yongsin} — আজকের {elem} শক্তি কোনো ঘর্ষণ ছাড়াই মসৃণভাবে বয়ে যায়',
 
   'cal.avoid.officerWarn': '{officer} — বড় কাজ শুরুর চেয়ে বিশ্রাম ভালো',
   'cal.avoid.heidao': 'হেইদাও দিন — শক্তি ভারী হয়ে স্থির থাকে',

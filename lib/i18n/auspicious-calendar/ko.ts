@@ -117,6 +117,12 @@ export const ko: Record<string, string> = {
   'cal.reason.stemHap': '내 일간과 천간합(天干合)이 이루어지는 날',
   'cal.reason.sameStem': '내 일간과 같은 기운이 힘을 실어 주는 날',
   'cal.reason.calm': '큰 탈 없이 무난하게 흐르는 날',
+  'cal.reason.personalSource': '내 일간 {stem} · 용신 {yongsin} — 오늘 일진의 {elem} 기운이 용신을 살려 주는 날',
+  'cal.reason.personalFlow': '내 일간 {stem} · 용신 {yongsin} — 오늘 일진의 {elem} 기운으로 용신이 뻗어 나가는 날',
+  'cal.reason.personalPress': '내 일간 {stem} · 용신 {yongsin} — 오늘 일진의 {elem} 기운이 용신을 누르는 날',
+  'cal.reason.personalGusin': '내 일간 {stem} · 희신 {heesin} — 오늘 일진의 {elem} 기운이 희신을 누르는 날',
+  'cal.reason.personalControl': '내 일간 {stem} · 용신 {yongsin} — 오늘 일진의 {elem} 기운을 용신이 다스리는 날',
+  'cal.reason.personalNeutral': '내 일간 {stem} · 용신 {yongsin} — 오늘 일진의 {elem} 기운과 부딪힘 없이 무난한 날',
 
   // ── 피할 점 ──
   'cal.avoid.officerWarn': '{officer} — 큰 일을 벌이기보다 쉬어 가면 좋은 날',

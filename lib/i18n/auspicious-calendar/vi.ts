@@ -105,6 +105,12 @@ export const vi: Record<string, string> = {
   'cal.reason.stemHap': 'Tạo thiên can hợp (天干合) với nhật chủ của bạn',
   'cal.reason.sameStem': 'Cùng khí với nhật chủ, thêm sức mạnh cho bạn',
   'cal.reason.calm': 'Ngày trôi qua bình ổn, không trở ngại lớn',
+  'cal.reason.personalSource': 'Nhật chủ {stem} · dụng thần {yongsin} — khí {elem} hôm nay nuôi dưỡng dụng thần của bạn',
+  'cal.reason.personalFlow': 'Nhật chủ {stem} · dụng thần {yongsin} — khí {elem} hôm nay giúp dụng thần của bạn lan tỏa',
+  'cal.reason.personalPress': 'Nhật chủ {stem} · dụng thần {yongsin} — khí {elem} hôm nay chèn ép dụng thần của bạn',
+  'cal.reason.personalGusin': 'Nhật chủ {stem} · hỷ thần {heesin} — khí {elem} hôm nay chèn ép hỷ thần của bạn',
+  'cal.reason.personalControl': 'Nhật chủ {stem} · dụng thần {yongsin} — dụng thần của bạn điều khiển khí {elem} hôm nay',
+  'cal.reason.personalNeutral': 'Nhật chủ {stem} · dụng thần {yongsin} — khí {elem} hôm nay trôi chảy không xung đột',
 
   'cal.avoid.officerWarn': '{officer} — nên nghỉ ngơi hơn là khởi việc lớn',
   'cal.avoid.heidao': 'Ngày hắc đạo — khí nặng nề đình trệ',

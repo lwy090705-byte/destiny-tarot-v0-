@@ -105,6 +105,12 @@ export const tr: Record<string, string> = {
   'cal.reason.stemHap': 'Gün efendinle gök gövdesi birleşmesi (天干合) oluşturur',
   'cal.reason.sameStem': 'Gün efendinin kendi enerjisi ekstra güç verir',
   'cal.reason.calm': 'Büyük aksilik olmadan akıp giden bir gün',
+  'cal.reason.personalSource': 'Gün efendisi {stem} · yongsin {yongsin} — bugünün {elem} enerjisi yongsinini besler',
+  'cal.reason.personalFlow': 'Gün efendisi {stem} · yongsin {yongsin} — bugünün {elem} enerjisiyle yongsinin dışa açılır',
+  'cal.reason.personalPress': 'Gün efendisi {stem} · yongsin {yongsin} — bugünün {elem} enerjisi yongsinine baskı yapar',
+  'cal.reason.personalGusin': 'Gün efendisi {stem} · heesin {heesin} — bugünün {elem} enerjisi heesinine baskı yapar',
+  'cal.reason.personalControl': 'Gün efendisi {stem} · yongsin {yongsin} — yongsinin bugünün {elem} enerjisini yönetir',
+  'cal.reason.personalNeutral': 'Gün efendisi {stem} · yongsin {yongsin} — bugünün {elem} enerjisi sürtünmesiz akar',
 
   'cal.avoid.officerWarn': '{officer} — büyük bir işe başlamaktansa dinlenmek daha iyi',
   'cal.avoid.heidao': 'Heidao günü — enerji ağır ve durağan',

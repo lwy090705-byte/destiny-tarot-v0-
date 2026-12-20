@@ -105,6 +105,12 @@ export const de: Record<string, string> = {
   'cal.reason.stemHap': 'Bildet mit deinem Tagesmeister eine Stamm-Kombination (天干合)',
   'cal.reason.sameStem': 'Die eigene Energie deines Tagesmeisters gibt dir Extra-Kraft',
   'cal.reason.calm': 'Ein Tag, der ohne größere Störungen ruhig verläuft',
+  'cal.reason.personalSource': 'Tagesmeister {stem} · Yongsin {yongsin} — die heutige {elem}-Energie nährt dein Yongsin',
+  'cal.reason.personalFlow': 'Tagesmeister {stem} · Yongsin {yongsin} — die heutige {elem}-Energie lässt dein Yongsin ausstrahlen',
+  'cal.reason.personalPress': 'Tagesmeister {stem} · Yongsin {yongsin} — die heutige {elem}-Energie drückt auf dein Yongsin',
+  'cal.reason.personalGusin': 'Tagesmeister {stem} · Heesin {heesin} — die heutige {elem}-Energie drückt auf dein Heesin',
+  'cal.reason.personalControl': 'Tagesmeister {stem} · Yongsin {yongsin} — dein Yongsin beherrscht die heutige {elem}-Energie',
+  'cal.reason.personalNeutral': 'Tagesmeister {stem} · Yongsin {yongsin} — die heutige {elem}-Energie fließt ohne Reibung',
 
   'cal.avoid.officerWarn': '{officer} — besser ausruhen als etwas Großes zu beginnen',
   'cal.avoid.heidao': 'Heidao-Tag — die Energie liegt schwer',

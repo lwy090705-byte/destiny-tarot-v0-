@@ -105,6 +105,12 @@ export const th: Record<string, string> = {
   'cal.reason.stemHap': 'สร้างการรวมก้านฟ้า (天干合) กับธาตุวันเกิดของคุณ',
   'cal.reason.sameStem': 'ธาตุวันเกิดของคุณเองส่งพลังเพิ่มให้',
   'cal.reason.calm': 'วันที่ดำเนินไปราบรื่นไม่มีอุปสรรคใหญ่',
+  'cal.reason.personalSource': 'ธาตุวันเกิด {stem} · ธาตุส่งเสริม {yongsin} — พลังธาตุ{elem}วันนี้หล่อเลี้ยงธาตุส่งเสริมของคุณ',
+  'cal.reason.personalFlow': 'ธาตุวันเกิด {stem} · ธาตุส่งเสริม {yongsin} — พลังธาตุ{elem}วันนี้ช่วยให้ธาตุส่งเสริมของคุณแผ่ขยาย',
+  'cal.reason.personalPress': 'ธาตุวันเกิด {stem} · ธาตุส่งเสริม {yongsin} — พลังธาตุ{elem}วันนี้กดทับธาตุส่งเสริมของคุณ',
+  'cal.reason.personalGusin': 'ธาตุวันเกิด {stem} · ธาตุสนับสนุน {heesin} — พลังธาตุ{elem}วันนี้กดทับธาตุสนับสนุนของคุณ',
+  'cal.reason.personalControl': 'ธาตุวันเกิด {stem} · ธาตุส่งเสริม {yongsin} — ธาตุส่งเสริมของคุณควบคุมพลังธาตุ{elem}วันนี้',
+  'cal.reason.personalNeutral': 'ธาตุวันเกิด {stem} · ธาตุส่งเสริม {yongsin} — พลังธาตุ{elem}วันนี้ไหลลื่นโดยไม่ปะทะ',
 
   'cal.avoid.officerWarn': '{officer} — ควรพักผ่อนมากกว่าเริ่มงานใหญ่',
   'cal.avoid.heidao': 'วันเฮย์เต้า — พลังหนักอึ้งหยุดนิ่ง',

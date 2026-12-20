@@ -139,6 +139,125 @@ check('잘못된 음력(2026-13-01) 거부', cal.computeCalendarPersonal({ year:
 const tops = cal.CALENDAR_PURPOSES.map((purpose) => cal.getTopDays(2026, 12, purpose, null, 3).map((d) => d.ymd).join(','))
 check('목적별 TOP 3 조합이 목적마다 다양함', new Set(tops).size >= 4, `${new Set(tops).size}/6 unique`)
 
+// ── 8) 점수 변별력 — 최고점 92~98 · 100점 도배 없음 · TOP 3 구분 ──
+const scoreBirths = [
+  ['1970-01-21 (음력)', { year: 1970, month: 1, day: 21, calendarType: 'lunar' }],
+  ['1985-10-21 (음력)', { year: 1985, month: 10, day: 21, calendarType: 'lunar' }],
+  ['1973-11-23 (양력)', { year: 1973, month: 11, day: 23, calendarType: 'solar' }],
+]
+const scoreMonths = [
+  [2026, 12],
+  [2027, 1],
+]
+let scoreLists = 0
+let strictLists = 0
+let allEqualLists = 0
+let ceilingBad = 0
+let topInRange = 0
+let maxSeen = 0
+let minTopSeen = 999
+const strictFailures = []
+for (const [label, input] of scoreBirths) {
+  const person = cal.computeCalendarPersonal(input)
+  if (!person) {
+    check(`${label} 사주 계산`, false)
+    continue
+  }
+  for (const [y, m] of scoreMonths) {
+    for (const purpose of cal.CALENDAR_PURPOSES) {
+      const top3 = cal.getTopDays(y, m, purpose, person, 3)
+      const scores = top3.map((d) => d.score)
+      scoreLists += 1
+      const distinct = new Set(scores).size
+      if (distinct === 3) strictLists += 1
+      if (distinct === 1) allEqualLists += 1
+      maxSeen = Math.max(maxSeen, scores[0])
+      minTopSeen = Math.min(minTopSeen, scores[0])
+      if (scores.some((s) => s > 98)) ceilingBad += 1
+      if (scores[0] >= 92 && scores[0] <= 98) topInRange += 1
+      // 기본 '전체' 보기의 TOP 3는 세 점수가 모두 달라야 한다(사용자가 가장 먼저 보는 화면)
+      if (purpose === 'all' && distinct < 3) {
+        strictFailures.push(`${label} ${y}-${String(m).padStart(2, '0')} all → ${scores.join('/')}`)
+      }
+    }
+  }
+}
+check(
+  '2026-12·2027-01 × 3생년월일 × 6목적 TOP 3에 100점·99점 없음(상한 98점)',
+  ceilingBad === 0 && maxSeen <= 98,
+  `lists=${scoreLists} max=${maxSeen} over98=${ceilingBad}`,
+)
+check(
+  'TOP 3 최고점이 92~98점 범위에 자연스럽게 분포(기준 30/36 이상)',
+  topInRange >= 30,
+  `inRange=${topInRange}/${scoreLists} minTop=${minTopSeen} maxTop=${maxSeen}`,
+)
+check(
+  'TOP 3가 세 점수 모두 같은(도배) 목록 0건',
+  allEqualLists === 0,
+  `allEqual=${allEqualLists}/${scoreLists}`,
+)
+check(
+  "기본 '전체' 보기 TOP 3가 3개 생년월일 × 2달 모두 서로 다른 점수로 구분",
+  strictFailures.length === 0,
+  strictFailures.length ? strictFailures.join(' | ') : '6/6 distinct',
+)
+check(
+  '전체 목록의 과반수 이상이 TOP 3를 서로 다른 점수로 구분(동점 크게 감소)',
+  strictLists * 2 >= scoreLists,
+  `strict=${strictLists}/${scoreLists}`,
+)
+
+// ── 9) 내 사주 기준 추천 이유 한 줄(맞춤 상태에서 항상 1번 줄) ──
+const positiveCodes = new Set(['yongsin', 'heesin', 'missing', 'hap', 'samhap', 'stem_hap', 'same_stem'])
+const fallbackCodes = new Set([
+  'personal_source',
+  'personal_flow',
+  'personal_press',
+  'personal_gusin',
+  'personal_control',
+  'personal_neutral',
+])
+const headlineBad = []
+let headlineFallbackDays = 0
+let headlinePositiveDays = 0
+for (const [label, input] of scoreBirths) {
+  const person = cal.computeCalendarPersonal(input)
+  for (const purpose of cal.CALENDAR_PURPOSES) {
+    for (let d = 1; d <= 31; d += 1) {
+      const info = cal.getDayInfo(2026, 12, d, purpose, person)
+      const head = cal.getPersonalReasonHeadline(info, person)
+      if (!head || !(positiveCodes.has(head.code) || fallbackCodes.has(head.code))) {
+        headlineBad.push(`${label} ${d}일 ${purpose} → ${head ? head.code : 'null'}`)
+        continue
+      }
+      if (fallbackCodes.has(head.code)) {
+        if (!head.elem) headlineBad.push(`${label} ${d}일 ${purpose} fallback elem 없음`)
+        headlineFallbackDays += 1
+      } else {
+        headlinePositiveDays += 1
+      }
+    }
+  }
+}
+check(
+  '내 사주 반영 시 추천 이유 1번 줄은 항상 내 사주 기준(긍정 요소 또는 일진 오행 관계)',
+  headlineBad.length === 0 && headlinePositiveDays > 0 && headlineFallbackDays > 0,
+  `positive=${headlinePositiveDays} fallback=${headlineFallbackDays} bad=${headlineBad.length}`,
+)
+// 긍정 요소가 없는 날: 1985-10-21 음력으로 2026-12-29 丁丑 → fallback 관계 줄, 생년월일을 바꾸면 달라진다
+const p1970b = cal.computeCalendarPersonal({ year: 1970, month: 1, day: 21, calendarType: 'lunar' })
+const p1985b = cal.computeCalendarPersonal({ year: 1985, month: 10, day: 21, calendarType: 'lunar' })
+const in29a = cal.getDayInfo(2026, 12, 29, 'all', p1970b)
+const in29b = cal.getDayInfo(2026, 12, 29, 'all', p1985b)
+const head29a = cal.getPersonalReasonHeadline(in29a, p1970b)
+const head29b = cal.getPersonalReasonHeadline(in29b, p1985b)
+check(
+  '2026-12-29 丁丑 — 생년월일마다 내 사주 기준 이유가 달라진다(1985=긍정 요소 없는 날 fallback)',
+  head29a.code !== head29b.code && fallbackCodes.has(head29b.code) && Boolean(head29b.elem),
+  `1970=${head29a.code} / 1985=${head29b.code}(${head29b.elem})`,
+)
+
 if (failed) {
   console.error('\nCALENDAR ENGINE CHECK FAILED')
   process.exit(1)

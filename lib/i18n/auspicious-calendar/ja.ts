@@ -105,6 +105,12 @@ export const ja: Record<string, string> = {
   'cal.reason.stemHap': '自分の日干と天干合が成立する日',
   'cal.reason.sameStem': '自分の日干と同じ気が力を与えてくれる日',
   'cal.reason.calm': '大きな問題なく無難に流れる日',
+  'cal.reason.personalSource': '日干 {stem}・用神 {yongsin} — 今日の{elem}の気が用神を養う日',
+  'cal.reason.personalFlow': '日干 {stem}・用神 {yongsin} — 今日の{elem}の気へ用神が伸びる日',
+  'cal.reason.personalPress': '日干 {stem}・用神 {yongsin} — 今日の{elem}の気が用神を抑える日',
+  'cal.reason.personalGusin': '日干 {stem}・喜神 {heesin} — 今日の{elem}の気が喜神を抑える日',
+  'cal.reason.personalControl': '日干 {stem}・用神 {yongsin} — 用神が今日の{elem}の気を制する日',
+  'cal.reason.personalNeutral': '日干 {stem}・用神 {yongsin} — 今日の{elem}の気と穏やかに流れる日',
 
   'cal.avoid.officerWarn': '{officer} — 大きなことを始めるより休むのが良い日',
   'cal.avoid.heidao': '黒道日 — 気が重く留まる日',

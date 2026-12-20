@@ -105,6 +105,12 @@ export const ru: Record<string, string> = {
   'cal.reason.stemHap': 'Образует сочетание стволов (天干合) с вашим дневным владыкой',
   'cal.reason.sameStem': 'Собственная энергия вашего дневного владыки придаёт сил',
   'cal.reason.calm': 'День, который проходит спокойно и без крупных помех',
+  'cal.reason.personalSource': 'Дневной владыка {stem} · юнсин {yongsin} — энергия {elem} сегодня питает ваш юнсин',
+  'cal.reason.personalFlow': 'Дневной владыка {stem} · юнсин {yongsin} — энергия {elem} сегодня даёт вашему юнсину раскрыться',
+  'cal.reason.personalPress': 'Дневной владыка {stem} · юнсин {yongsin} — энергия {elem} сегодня давит на ваш юнсин',
+  'cal.reason.personalGusin': 'Дневной владыка {stem} · хисин {heesin} — энергия {elem} сегодня давит на ваш хисин',
+  'cal.reason.personalControl': 'Дневной владыка {stem} · юнсин {yongsin} — ваш юнсин управляет энергией {elem} сегодня',
+  'cal.reason.personalNeutral': 'Дневной владыка {stem} · юнсин {yongsin} — энергия {elem} сегодня течёт ровно, без трений',
 
   'cal.avoid.officerWarn': '{officer} — лучше отдохнуть, чем начинать большое дело',
   'cal.avoid.heidao': 'День Хэйдао — энергия тяжёлая и неподвижная',

@@ -105,6 +105,12 @@ export const zh: Record<string, string> = {
   'cal.reason.stemHap': '与我日主天干相合之日',
   'cal.reason.sameStem': '与我日主同气，增添力量之日',
   'cal.reason.calm': '无大碍、平顺而过之日',
+  'cal.reason.personalSource': '日主 {stem} · 用神 {yongsin} — 今日的{elem}气滋养用神之日',
+  'cal.reason.personalFlow': '日主 {stem} · 用神 {yongsin} — 用神借今日的{elem}气向外舒展之日',
+  'cal.reason.personalPress': '日主 {stem} · 用神 {yongsin} — 今日的{elem}气压制用神之日',
+  'cal.reason.personalGusin': '日主 {stem} · 喜神 {heesin} — 今日的{elem}气压制喜神之日',
+  'cal.reason.personalControl': '日主 {stem} · 用神 {yongsin} — 用神制今日的{elem}气之日',
+  'cal.reason.personalNeutral': '日主 {stem} · 用神 {yongsin} — 与今日的{elem}气平和无冲之日',
 
   'cal.avoid.officerWarn': '{officer} — 与其大举行动，不如休息调整的日子',
   'cal.avoid.heidao': '黑道日 — 气场沉重滞留之日',
