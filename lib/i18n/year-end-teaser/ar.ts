@@ -29,9 +29,8 @@ export const ar: Record<string, string> = {
   'teaser.vote.hint': 'اضغط على أحد الخيارات للتصويت',
   'teaser.vote.saved': 'تم حفظ اختيارك',
   'teaser.vote.myPick': 'اختيارك',
-  'teaser.vote.changeHint': 'اضغط على خيار آخر لتغيير اختيارك',
-  'teaser.vote.localNote':
-    'يُعرض وفق التصويت المحفوظ على هذا الجهاز. يظهر المجموع الكلي بعد ربط تصويت الخادم.',
+  'teaser.vote.lockedNote': 'تم التصويت (لا يمكن التغيير)',
+  'teaser.vote.localNote': 'ستظهر النتائج الإجمالية لاحقًا',
   'teaser.vote.opt.palm': 'قراءة الكف بالاختيارات',
   'teaser.vote.opt.palmDesc': 'بدون صور · اختيارات فقط',
   'teaser.vote.opt.calendar': 'تقويم الأيام المباركة (اختيار اليوم)',

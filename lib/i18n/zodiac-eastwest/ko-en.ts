@@ -53,7 +53,7 @@ export const ko: Record<string, string> = {
   'ew.gloss.big3': 'BIG 3 = 서양 차트의 세 핵심 별자리 (태양·달·상승)',
   'ew.gloss.trine': '트라인 = 두 별자리가 120°로 이루는 조화 각도',
   'ew.gloss.balance': '열정·직관·재물·운명 — 두 차트를 합쳐 읽은 네 가지 지표',
-  'ew.gloss.pair': '불 사자자리 = 서양 태양궁(불 원소) · 금 용 (金·辰) = 동양 연주(금 기운, 용띠)',
+  'ew.gloss.pair': '{westSign} = 서양 태양궁({westElem} 원소) · {eastLabel} ({eastHanja}) = 동양 연주({eastElem} 기운, {animal}띠)',
   'ew.gloss.westRel': '트라인·육분 = 별자리 사이의 조화 각도 · 긴장 = 서로 자극하는 각도',
   'ew.synergyEyebrow': '교차 매칭 시너지',
   'ew.rare': '희귀도 {p}% 매치',
@@ -81,6 +81,7 @@ export const ko: Record<string, string> = {
   'ew.share.close': '닫기',
   'ew.share.generating': '카드를 만드는 중…',
   'ew.share.error': '카드 이미지를 만들지 못했습니다.',
+  'ew.share.copiedToast': '링크가 복사됐어요! 위 이미지를 길게 눌러 저장해 함께 보내세요',
 
   // ── 친구 궁합 ──
   'ew.compare.eyebrow': '우주 궁합',
@@ -248,7 +249,7 @@ export const en: Record<string, string> = {
   'ew.gloss.big3': 'Big 3 = the three core signs of your Western chart (Sun · Moon · Rising)',
   'ew.gloss.trine': 'Trine = a harmonious 120° angle between two signs',
   'ew.gloss.balance': 'Passion · Intuition · Wealth · Destiny — four readings blended from both charts',
-  'ew.gloss.pair': 'Fire Lion = Western Sun sign (Fire element) · Metal Dragon (金·辰) = Eastern year pillar (Metal element, Dragon year)',
+  'ew.gloss.pair': '{westSign} = Western Sun sign ({westElem} element) · {eastLabel} ({eastHanja}) = Eastern year pillar ({eastElem} element · {animal} year)',
   'ew.gloss.westRel': 'Trine & sextile = harmonious angles between signs · tension = signs that spark each other',
   'ew.synergyEyebrow': 'CROSS-MATCH SYNERGY',
   'ew.rare': 'Rare {p}% Match',
@@ -276,6 +277,7 @@ export const en: Record<string, string> = {
   'ew.share.close': 'Close',
   'ew.share.generating': 'Preparing your card…',
   'ew.share.error': 'Could not create the card image.',
+  'ew.share.copiedToast': 'Link copied! Long-press the image above to save it and send it along',
 
   // ── Compare with a friend ──
   'ew.compare.eyebrow': 'COSMIC COMPATIBILITY',

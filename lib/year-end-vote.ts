@@ -52,8 +52,13 @@ export function readYearEndVote(): YearEndVoteRecord | null {
   }
 }
 
-/** 내 선택을 저장한다. 후보를 바꿔 누르면 선택이 그대로 덮어써진다(기기당 1표). */
+/**
+ * 내 선택을 저장한다. 1인 1회 고정(변경 불가) — 이미 이 기기에 저장된 투표가 있으면
+ * 새 선택으로 덮어쓰지 않고 처음 저장된 선택을 그대로 돌려준다.
+ */
 export function saveYearEndVote(choice: TeaserVoteChoice): YearEndVoteRecord {
+  const existing = readYearEndVote()
+  if (existing) return existing
   const record: YearEndVoteRecord = { choice, votedAt: new Date().toISOString() }
   safeStorage.setItem(YEAR_END_VOTE_STORAGE_KEY, record)
   return record
@@ -64,7 +69,8 @@ export function clearYearEndVote(): void {
 }
 
 /**
- * 이 기기에 저장된 투표만으로 득표·%를 계산한다.
+ * 이 기기에 저장된 투표만으로 득표·%를 계산한다(내부 참고용).
+ * 화면에는 전체 집계가 서버 연동 전이므로 이 로컬 %를 표시하지 않는다.
  * 아직 투표하지 않았으면 total 0, 모든 pct 0 이다(가짜 기본값 없음).
  */
 export function computeYearEndVoteStats(record: YearEndVoteRecord | null): YearEndVoteStats {

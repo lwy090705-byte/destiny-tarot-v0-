@@ -30,9 +30,8 @@ export const ko: Record<string, string> = {
   'teaser.vote.hint': '후보를 눌러 투표해 주세요',
   'teaser.vote.saved': '내 선택 저장됨',
   'teaser.vote.myPick': '내 선택',
-  'teaser.vote.changeHint': '다른 후보를 누르면 선택이 바뀝니다',
-  'teaser.vote.localNote':
-    '이 기기에 저장된 투표 기준 표시입니다. 전체 집계는 서버 투표 연동 후 반영됩니다.',
+  'teaser.vote.lockedNote': '투표가 완료되었습니다 (변경 불가)',
+  'teaser.vote.localNote': '전체 집계는 추후 반영됩니다',
   'teaser.vote.opt.palm': '선택형 손금',
   'teaser.vote.opt.palmDesc': '사진 노출 0 · 손 사진 없이',
   'teaser.vote.opt.calendar': '길일(택일) 캘린더',
@@ -69,9 +68,8 @@ export const en: Record<string, string> = {
   'teaser.vote.hint': 'Tap a candidate to vote',
   'teaser.vote.saved': 'Your pick is saved',
   'teaser.vote.myPick': 'Your pick',
-  'teaser.vote.changeHint': 'Tap another candidate to change your pick',
-  'teaser.vote.localNote':
-    'Shown from the vote saved on this device. Overall totals appear once the server vote is connected.',
+  'teaser.vote.lockedNote': 'Your vote is complete (cannot be changed)',
+  'teaser.vote.localNote': 'Overall results will be reflected later',
   'teaser.vote.opt.palm': 'Pick-based Palm Reading',
   'teaser.vote.opt.palmDesc': 'No photo · choices only',
   'teaser.vote.opt.calendar': 'Auspicious Day Calendar',

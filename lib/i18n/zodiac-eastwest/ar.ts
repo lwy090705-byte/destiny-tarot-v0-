@@ -49,7 +49,7 @@ export const ar: Record<string, string> = {
   'ew.gloss.big3': 'Big 3 = الأبراج الثلاثة الأساسية في خريطتك الغربية (الشمس · القمر · الطالع)',
   'ew.gloss.trine': 'التثليث (Trine) = زاوية متناغمة 120° بين برجين',
   'ew.gloss.balance': 'الشغف · الحدس · الثروة · القدر — أربعة مؤشرات مدمجة من الخريطتين',
-  'ew.gloss.pair': 'نار الأسد = برجك الشمسي الغربي (عنصر النار) · معدن التنين (金·辰) = عمود سنتك الشرقي (عنصر المعدن، سنة التنين)',
+  'ew.gloss.pair': '{westSign} = برجك الشمسي الغربي (عنصر {westElem}) · {eastLabel} ({eastHanja}) = عمود سنتك الشرقي (عنصر {eastElem} · سنة {animal})',
   'ew.gloss.westRel': 'التثليث والتسديد = زوايا متناغمة بين الأبراج · التوتر = زوايا تحفّز بعضها بعضًا',
   'ew.synergyEyebrow': 'تناغم التقاطع',
   'ew.rare': 'توافق نادر {p}%',
@@ -76,6 +76,7 @@ export const ar: Record<string, string> = {
   'ew.share.close': 'إغلاق',
   'ew.share.generating': 'جارٍ تجهيز بطاقتك…',
   'ew.share.error': 'تعذّر إنشاء صورة البطاقة.',
+  'ew.share.copiedToast': 'تم نسخ الرابط! اضغط مطولًا على الصورة أعلاه لحفظها وإرسالها معًا',
 
   'ew.compare.eyebrow': 'التوافق الكوني',
   'ew.compare.title': 'رفيقك الكوني',
