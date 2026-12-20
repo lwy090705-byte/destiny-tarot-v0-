@@ -101,7 +101,7 @@ const INPUT_STYLE: CSSProperties = {
 
 const LABEL_STYLE: CSSProperties = {
   display: 'block',
-  fontSize: 10.5,
+  fontSize: 11.5,
   fontWeight: 700,
   letterSpacing: '0.04em',
   color: '#e8d9a8',
@@ -116,7 +116,7 @@ const MINI_CHIP: CSSProperties = {
   borderRadius: 999,
   background: 'rgba(8,12,38,0.62)',
   border: '1px solid rgba(212,175,55,0.32)',
-  fontSize: 10,
+  fontSize: 11.5,
   fontWeight: 800,
   color: '#e9d9a3',
   whiteSpace: 'nowrap',
@@ -196,7 +196,7 @@ function gradePillStyle(g: CalendarGrade): CSSProperties {
       background: 'linear-gradient(135deg,#fff3c4 0%,#f7d774 45%,#d4af37 100%)',
       border: '1px solid rgba(255,255,255,0.6)',
       color: '#33230a',
-      fontSize: 12,
+      fontSize: 13,
       fontWeight: 900,
       boxShadow: '0 4px 14px rgba(251,191,36,0.35)',
       whiteSpace: 'nowrap',
@@ -212,7 +212,7 @@ function gradePillStyle(g: CalendarGrade): CSSProperties {
       background: 'linear-gradient(135deg, rgba(103,86,226,0.95) 0%, rgba(52,38,142,0.95) 100%)',
       border: '1px solid rgba(169,155,255,0.9)',
       color: '#f1ecff',
-      fontSize: 12,
+      fontSize: 13,
       fontWeight: 900,
       whiteSpace: 'nowrap',
     }
@@ -227,7 +227,7 @@ function gradePillStyle(g: CalendarGrade): CSSProperties {
       background: 'rgba(20,26,62,0.85)',
       border: '1px solid rgba(185,176,216,0.5)',
       color: '#d6cff0',
-      fontSize: 12,
+      fontSize: 13,
       fontWeight: 900,
       whiteSpace: 'nowrap',
     }
@@ -241,7 +241,7 @@ function gradePillStyle(g: CalendarGrade): CSSProperties {
     background: 'rgba(46,20,30,0.85)',
     border: '1px solid rgba(192,138,147,0.6)',
     color: '#e8c3cc',
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: 900,
     whiteSpace: 'nowrap',
   }
@@ -1243,10 +1243,10 @@ export function AuspiciousCalendarSection({
 
       {/* 내 생년월일 (선택) */}
       <section style={{ ...GLASS_SOFT_STYLE, marginTop: 12, padding: '12px 12px' }} data-cal="personal">
-        <h3 style={{ margin: 0, fontSize: 13.5, fontWeight: 800, color: '#ffe9a8' }}>
+        <h3 style={{ margin: 0, fontSize: 14.5, fontWeight: 800, color: '#ffe9a8' }}>
           ✦ {t('cal.personal.heading')}
         </h3>
-        <p style={{ margin: '3px 0 0', fontSize: 10.5, lineHeight: 1.45, color: '#c4b5e8' }}>
+        <p style={{ margin: '3px 0 0', fontSize: 11.5, lineHeight: 1.5, color: '#c4b5e8' }}>
           {t('cal.personal.hint')}
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr 1fr', gap: 6, marginTop: 10 }}>
@@ -1384,12 +1384,12 @@ export function AuspiciousCalendarSection({
           )}
         </div>
         {birthState.error === 'need' && (
-          <p role="status" style={{ margin: '8px 0 0', fontSize: 11, fontWeight: 700, color: '#f7d774' }}>
+          <p role="status" style={{ margin: '8px 0 0', fontSize: 12, fontWeight: 700, color: '#f7d774' }}>
             {t('cal.personal.needDate')}
           </p>
         )}
         {birthState.error === 'invalid' && (
-          <p role="alert" style={{ margin: '8px 0 0', fontSize: 11, fontWeight: 700, color: '#fda4af' }}>
+          <p role="alert" style={{ margin: '8px 0 0', fontSize: 12, fontWeight: 700, color: '#fda4af' }}>
             {t('cal.personal.invalid')}
           </p>
         )}
@@ -1411,7 +1411,7 @@ export function AuspiciousCalendarSection({
                   borderRadius: 999,
                   background: 'linear-gradient(135deg,#fff3c4,#d4af37)',
                   color: '#33230a',
-                  fontSize: 10,
+                  fontSize: 11.5,
                   fontWeight: 900,
                   whiteSpace: 'nowrap',
                 }}
@@ -1441,7 +1441,7 @@ export function AuspiciousCalendarSection({
                 })}
               </span>
             </div>
-            <p style={{ margin: '6px 0 0', fontSize: 9.5, color: '#b9addd' }}>
+            <p style={{ margin: '6px 0 0', fontSize: 11, lineHeight: 1.5, color: '#b9addd' }}>
               {t('cal.personal.note')}
             </p>
           </div>
@@ -1461,15 +1461,15 @@ export function AuspiciousCalendarSection({
             flexWrap: 'wrap',
           }}
         >
-          <h3 style={{ margin: 0, fontSize: 13.5, fontWeight: 800, color: '#ffe9a8' }}>
+          <h3 style={{ margin: 0, fontSize: 14.5, fontWeight: 800, color: '#ffe9a8' }}>
             ★ {t('cal.top.title')}
           </h3>
-          <span style={{ fontSize: 10, color: '#c4b5e8' }}>
+          <span style={{ fontSize: 11.5, color: '#c4b5e8' }}>
             {tf('cal.top.hint', { purpose: purposeLabel(purpose), month: monthTitle })}
           </span>
         </div>
         {topDays.length === 0 ? (
-          <p style={{ margin: 0, fontSize: 11.5, color: '#c4b5e8' }}>{t('cal.top.empty')}</p>
+          <p style={{ margin: 0, fontSize: 12.5, color: '#c4b5e8' }}>{t('cal.top.empty')}</p>
         ) : (
           <div
             style={{
@@ -1505,7 +1505,7 @@ export function AuspiciousCalendarSection({
                     minWidth: 0,
                   }}
                 >
-                  <span style={{ fontSize: 9.5, fontWeight: 900, color: '#f7d774' }}>
+                  <span style={{ fontSize: 10.5, fontWeight: 900, color: '#f7d774' }}>
                     {tf('cal.top.rank', { n: i + 1 })}
                   </span>
                   <span
@@ -1519,11 +1519,11 @@ export function AuspiciousCalendarSection({
                   >
                     {d.month}/{d.day}
                   </span>
-                  <span style={{ fontSize: 10, color: '#d9c9a3' }}>{weekdays[d.dayOfWeek]}</span>
+                  <span style={{ fontSize: 11, color: '#d9c9a3' }}>{weekdays[d.dayOfWeek]}</span>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 2 }}>
                     <span
                       style={{
-                        fontSize: 8.5,
+                        fontSize: 9.5,
                         fontWeight: 900,
                         lineHeight: 1,
                         padding: '2px 4px',
@@ -1535,11 +1535,11 @@ export function AuspiciousCalendarSection({
                     >
                       {gradeShort[GRADE_INDEX[d.grade]]}
                     </span>
-                    <span style={{ fontSize: 10.5, fontWeight: 800, color: pal.num, whiteSpace: 'nowrap' }}>
+                    <span style={{ fontSize: 11.5, fontWeight: 800, color: pal.num, whiteSpace: 'nowrap' }}>
                       {tf('cal.top.score', { score: d.score })}
                     </span>
                   </span>
-                  <span style={{ fontSize: 11, color: '#cbbfe9', fontFamily: FONT_DISPLAY, letterSpacing: '0.04em' }}>
+                  <span style={{ fontSize: 12, color: '#cbbfe9', fontFamily: FONT_DISPLAY, letterSpacing: '0.04em' }}>
                     {d.ganjiHanja}
                   </span>
                 </button>
@@ -1880,7 +1880,7 @@ export function AuspiciousCalendarSection({
             }}
           >
             <div>
-              <div style={{ fontSize: 9.5, fontWeight: 800, letterSpacing: '0.08em', color: '#c9b47a' }}>
+              <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '0.08em', color: '#c9b47a' }}>
                 {t('cal.detail.ganjiLabel')}
               </div>
               <div
@@ -1911,7 +1911,7 @@ export function AuspiciousCalendarSection({
 
           {/* 추천 이유 */}
           <div style={{ marginTop: 12 }}>
-            <h4 style={{ margin: '0 0 5px', fontSize: 12, fontWeight: 900, color: '#f7d774' }}>
+            <h4 style={{ margin: '0 0 5px', fontSize: 13.5, fontWeight: 900, color: '#f7d774' }}>
               ★ {t('cal.detail.reasonTitle')}
             </h4>
             <ul
@@ -1927,8 +1927,8 @@ export function AuspiciousCalendarSection({
                   style={{
                     display: 'flex',
                     gap: 6,
-                    fontSize: 12.5,
-                    lineHeight: 1.55,
+                    fontSize: 14,
+                    lineHeight: 1.62,
                     color: '#f1ecff',
                     ...(personal && i === 0
                       ? {
@@ -1952,7 +1952,7 @@ export function AuspiciousCalendarSection({
 
           {/* 피할 점 */}
           <div style={{ marginTop: 10 }}>
-            <h4 style={{ margin: '0 0 5px', fontSize: 12, fontWeight: 900, color: '#e6b3c0' }}>
+            <h4 style={{ margin: '0 0 5px', fontSize: 13.5, fontWeight: 900, color: '#e6b3c0' }}>
               ✕ {t('cal.detail.avoidTitle')}
             </h4>
             <ul
@@ -1965,7 +1965,7 @@ export function AuspiciousCalendarSection({
               ).map((txt, i) => (
                 <li
                   key={i}
-                  style={{ display: 'flex', gap: 6, fontSize: 12, lineHeight: 1.55, color: '#d6cdf2' }}
+                  style={{ display: 'flex', gap: 6, fontSize: 13.5, lineHeight: 1.62, color: '#d6cdf2' }}
                 >
                   <span aria-hidden="true" style={{ color: '#e6b3c0', flexShrink: 0 }}>
                     ✕
@@ -1978,7 +1978,7 @@ export function AuspiciousCalendarSection({
 
           {/* 추천 시간대 */}
           <div style={{ marginTop: 12 }}>
-            <h4 style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 900, color: '#f7d774' }}>
+            <h4 style={{ margin: '0 0 6px', fontSize: 13.5, fontWeight: 900, color: '#f7d774' }}>
               ◷ {t('cal.detail.timeTitle')}
             </h4>
             <div data-cal="detail-hours" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7 }}>
@@ -1991,7 +1991,7 @@ export function AuspiciousCalendarSection({
                     background: 'rgba(15,23,52,0.7)',
                     border: '1px solid rgba(212,175,55,0.34)',
                     textAlign: 'center',
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: 800,
                     color: '#ffe9a8',
                     fontVariantNumeric: 'tabular-nums',
@@ -2046,7 +2046,7 @@ export function AuspiciousCalendarSection({
       {/* 전통 참고 안내 */}
       <p
         data-cal="disclaimer"
-        style={{ margin: '14px 4px 0', fontSize: 10, lineHeight: 1.6, color: '#9d94bd', textAlign: 'center' }}
+        style={{ margin: '14px 4px 0', fontSize: 11, lineHeight: 1.65, color: '#9d94bd', textAlign: 'center' }}
       >
         {t('cal.disclaimer')}
       </p>
