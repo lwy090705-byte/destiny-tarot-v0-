@@ -62,10 +62,10 @@ export default function HomePage() {
       <HomeClient>
         {/* Server-rendered content: readable without opening any modal or running JS.
             It renders in Korean on the server, is present in the initial HTML, and only
-            hides on the client after the user taps a category card (AdSense review safe).
-            Play 스토어 빌드(앱)에서는 애드센스·SEO용 읽을거리 상자를 그리지 않는다.
-            하단 법적 고지 링크와 '사전·가이드'는 SiteFooterLinks 로 그대로 남는다. */}
-        {!IS_PLAYSTORE && <HomeEditorialSection />}
+            hides on the client after the user taps a category card.
+            Play 스토어 빌드에서도 '이용 방법'(신규 기능 4종 포함)·자주 묻는 질문을 보여 준다.
+            Pi 언급이 있던 FAQ 두 항목은 withPlaystoreEditorial 이 Google Play 문구로 바꾼다. */}
+        <HomeEditorialSection />
       </HomeClient>
 
       {/* Play 스토어 빌드: 홈 하단 AdMob 배너 자리 (Pi 빌드는 렌더하지 않음) */}
