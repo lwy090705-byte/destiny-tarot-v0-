@@ -17,6 +17,7 @@ import { getDeepReadingMessages } from './i18n/deep-reading-i18n'
 import { getTarotPeriodMessages } from './i18n/tarot-period-i18n'
 import { getMainnetMigrationMessages } from './i18n/mainnet-migration-i18n'
 import { getZodiacEastWestMessages } from './i18n/zodiac-eastwest'
+import { getYearEndTeaserMessages } from './i18n/year-end-teaser'
 
 export { resolveTranslation } from './i18n/resolve-translation'
 
@@ -778,6 +779,7 @@ function buildLangPack(language: Language, pack: Record<string, string>): Record
     ...getMainnetMigrationMessages(language),
     // 별자리(Big 3) × 오행 — 17개국어 전체를 이 모듈이 직접 담는다.
     ...getZodiacEastWestMessages(language),
+    ...getYearEndTeaserMessages(language),
   }
 }
 
@@ -803,6 +805,7 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getTarotPeriodMessages('ko'),
     ...getMainnetMigrationMessages('ko'),
     ...getZodiacEastWestMessages('ko'),
+    ...getYearEndTeaserMessages('ko'),
   },
   en: {},
   ja: {},
