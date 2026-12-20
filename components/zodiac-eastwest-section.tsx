@@ -70,6 +70,8 @@ type ShareCardRemote = {
   downloadUrl: string
   /** 브라우저에서 이미지로 바로 보는 주소(inline) */
   viewUrl: string
+  /** 화면 맞춤 HTML 보기 페이지(?page=1) — 원본 1080×1920 PNG를 통째로 맞춰 보여 주고 `PNG 저장` 버튼을 둔다 */
+  pageUrl: string
 }
 
 const ANALYSIS_COST = 10
@@ -1069,14 +1071,20 @@ export function ZodiacEastWestSection({
           console.error('[zodiac-eastwest] share card upload status', res.status)
           return null
         }
-        const json = (await res.json()) as { id?: string; downloadUrl?: string; viewUrl?: string }
+        const json = (await res.json()) as { id?: string; downloadUrl?: string; viewUrl?: string; pageUrl?: string }
         if (!json?.id || !json.downloadUrl || !json.viewUrl) return null
+        const pageBase = typeof json.pageUrl === 'string' && json.pageUrl
+          ? json.pageUrl
+          : `${json.viewUrl}&page=1&name=${name}`
+        const pageAbs = pageBase.startsWith('http') ? pageBase : `${trimSlash(origin)}${pageBase}`
+        const pageUrl = `${pageAbs}${pageAbs.includes('?') ? '&' : '?'}lang=${encodeURIComponent(language)}`
         const remote: ShareCardRemote = {
           id: json.id,
           downloadUrl: json.downloadUrl.startsWith('http')
             ? json.downloadUrl
             : `${trimSlash(origin)}${json.downloadUrl}`,
           viewUrl: json.viewUrl.startsWith('http') ? json.viewUrl : `${trimSlash(origin)}${json.viewUrl}`,
+          pageUrl,
         }
         // 모달을 닫았다 다시 연 뒤 늦게 도착한 응답은 버린다.
         if (shareGenRef.current === gen) setShareRemote(remote)
@@ -1093,7 +1101,7 @@ export function ZodiacEastWestSection({
       if (shareGenRef.current === gen) setShareUploading(false)
     })
     return promise
-  }, [chart])
+  }, [chart, language])
 
   /** 숨겨진 <a download>를 눌러 저장을 시도한다(일부 WebView는 이 클릭을 막는다). */
   const clickDownloadAnchor = useCallback((href: string, filename: string): void => {
@@ -1193,7 +1201,8 @@ export function ZodiacEastWestSection({
     showShareNotice(copied ? t('ew.share.urlCopied') : remote.downloadUrl)
   }, [shareDataUrl, shareRemote, prepareShareUrl, showShareNotice, t])
 
-  /** 모달의 '브라우저로 열기' — 주소가 아직 준비 전일 때만 막고 기다렸다가 연다. */
+  /** 모달의 '브라우저로 열기' — 주소가 아직 준비 전일 때만 막고 기다렸다가 연다.
+   *  원본 PNG(viewUrl)가 아니라 화면 맞춤 HTML 보기 페이지(pageUrl)를 연다(확대·잘림 방지). */
   const handleOpenShareUrl = useCallback(async () => {
     if (!shareDataUrl) return
     let remote = shareRemote
@@ -1203,7 +1212,7 @@ export function ZodiacEastWestSection({
       return
     }
     try {
-      window.open(remote.viewUrl, '_blank', 'noopener,noreferrer')
+      window.open(remote.pageUrl, '_blank', 'noopener,noreferrer')
     } catch (error) {
       console.error('[zodiac-eastwest] open share url failed', error)
     }
@@ -2466,7 +2475,7 @@ export function ZodiacEastWestSection({
                     </button>
                     <a
                       data-ew="share-open-url"
-                      href={shareRemote ? shareRemote.viewUrl : undefined}
+                      href={shareRemote ? shareRemote.pageUrl : undefined}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => {
