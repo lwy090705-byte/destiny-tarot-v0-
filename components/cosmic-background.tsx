@@ -32,12 +32,53 @@ function makeStars(count: number, seed: number): Star[] {
     y: Number((next() * 100).toFixed(3)),
     r: Number((next() * 1.15 + 0.35).toFixed(2)),
     o: Number((next() * 0.55 + 0.35).toFixed(2)),
-    dur: Number((next() * 4 + 3).toFixed(2)),
-    delay: Number((next() * 6).toFixed(2)),
+    // 주기를 더 고르게 흩어(2.6~7.4초) 별들이 한꺼번에 반짝이지 않게
+    dur: Number((next() * 4.8 + 2.6).toFixed(2)),
+    delay: Number((next() * 8).toFixed(2)),
   }))
 }
 
 const STARS = makeStars(96, 20261204)
+
+/**
+ * 밝은 별 8개에만 아주 작은 십자 광채를 붙인다(고정 인덱스 → 하이드레이션 안전).
+ * 넓은 화면의 좌우 여백에도 고루 보이도록 왼쪽 7~17%·오른쪽 77~92% 위치를 포함했다.
+ */
+const SPARKLE_STAR_INDICES = [18, 39, 82, 46, 12, 58, 80, 86]
+const SPARKLE_STARS = SPARKLE_STAR_INDICES.map((idx, order) => {
+  const star = STARS[idx]
+  return {
+    ...star,
+    arm: Number((star.r * 13).toFixed(1)),
+    sparkleDur: Number((4.6 + order * 0.45).toFixed(2)),
+    sparkleDelay: Number((order * 0.9).toFixed(2)),
+  }
+})
+
+type ShootingStar = {
+  left: number
+  top: number
+  dx: string
+  dy: string
+  angle: string
+  cycle: string
+  delay: string
+  length: string
+  thickness: string
+  peak: number
+}
+
+/** 잔잔한 별똥별 4개 — 순수 CSS transform/opacity, 대부분 대기하고 짧게 스친다. */
+const SHOOTING_STARS: ShootingStar[] = [
+  // 왼쪽 위 → 오른쪽 아래 (완만한 각도)
+  { left: 4, top: 8, dx: '30vw', dy: '12vw', angle: '21.8deg', cycle: '10.2s', delay: '1.4s', length: 'clamp(84px, 13vw, 150px)', thickness: '1.5px', peak: 0.82 },
+  // 오른쪽 위 → 왼쪽 아래
+  { left: 88, top: 6, dx: '-30vw', dy: '12vw', angle: '158.2deg', cycle: '11.5s', delay: '4.4s', length: 'clamp(78px, 12vw, 138px)', thickness: '1.4px', peak: 0.78 },
+  // 가운데 위 → 오른쪽 아래 (조금 더 비스듬)
+  { left: 22, top: 15, dx: '26vw', dy: '14vw', angle: '28.3deg', cycle: '13s', delay: '7.9s', length: 'clamp(70px, 10vw, 118px)', thickness: '1.3px', peak: 0.72 },
+  // 오른쪽 중앙 위 → 왼쪽 아래
+  { left: 84, top: 20, dx: '-24vw', dy: '11vw', angle: '155.4deg', cycle: '12s', delay: '10.2s', length: 'clamp(66px, 9vw, 108px)', thickness: '1.2px', peak: 0.68 },
+]
 
 const ZODIAC_GLYPHS = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓']
 
@@ -230,10 +271,52 @@ export function CosmicBackground() {
                   ? 'radial-gradient(circle, #ffffff 0%, rgba(255,255,255,0.55) 55%, transparent 100%)'
                   : '#ffffff',
               boxShadow: s.r > 0.9 ? `0 0 ${s.r * 3}px rgba(255,255,255,${s.o * 0.6})` : 'none',
+              animationName: i % 3 === 1 ? 'luxTwinkleB' : undefined,
               animationDuration: `${s.dur}s`,
               animationDelay: `${s.delay}s`,
-              '--lux-star-min': String(Math.max(0.12, s.o * 0.35)),
-              '--lux-star-max': String(s.o),
+              '--lux-star-min': String(Math.max(0.08, s.o * 0.22)),
+              '--lux-star-max': String(Math.min(0.95, s.o * 1.08)),
+            } as CSSProperties
+          }
+        />
+      ))}
+
+      {/* 밝은 별 8개: 아주 작은 십자 광채 — 은은하게 깜빡임 */}
+      {SPARKLE_STARS.map((s) => (
+        <span
+          key={`sparkle-${s.x}-${s.y}`}
+          className="lux-sparkle"
+          style={
+            {
+              left: `calc(${s.x}% + ${s.r}px)`,
+              top: `calc(${s.y}% + ${s.r}px)`,
+              width: s.r * 2,
+              height: s.r * 2,
+              '--lux-sparkle-arm': `${s.arm}px`,
+              animationDuration: `${s.sparkleDur}s`,
+              animationDelay: `${s.sparkleDelay}s`,
+            } as CSSProperties
+          }
+        />
+      ))}
+
+      {/* 잔잔한 별똥별 4개 — 순수 CSS 애니메이션 */}
+      {SHOOTING_STARS.map((m, i) => (
+        <span
+          key={`shoot-${i}`}
+          className="lux-shoot"
+          style={
+            {
+              left: `${m.left}%`,
+              top: `${m.top}%`,
+              width: m.length,
+              height: m.thickness,
+              '--lux-shoot-dx': m.dx,
+              '--lux-shoot-dy': m.dy,
+              '--lux-shoot-angle': m.angle,
+              '--lux-shoot-peak': String(m.peak),
+              animationDuration: m.cycle,
+              animationDelay: m.delay,
             } as CSSProperties
           }
         />
