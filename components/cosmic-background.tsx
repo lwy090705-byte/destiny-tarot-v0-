@@ -20,38 +20,64 @@ type Star = {
   delay: number
 }
 
-/** 고정 시드 LCG — 렌더마다 같은 별자리를 만든다. */
-function makeStars(count: number, seed: number): Star[] {
+/**
+ * 고정 시드 LCG — 렌더마다 같은 별자리를 만든다(하이드레이션 안전).
+ * 180개를 가로 3구간(좌 여백 0~28% · 가운데 28~72% · 우 여백 72~100%) × 6열 × 10행
+ * 격자에 한 칸에 하나씩 지터(±)와 함께 배치해 뭉침 없이 고르게 퍼지고,
+ * 넓은 화면의 좌우 여백에도 별이 넉넉히 보인다.
+ */
+function makeStars(seed: number): Star[] {
   let s = seed
   const next = () => {
     s = (s * 1664525 + 1013904223) % 4294967296
     return s / 4294967296
   }
-  return Array.from({ length: count }, () => ({
-    x: Number((next() * 100).toFixed(3)),
-    y: Number((next() * 100).toFixed(3)),
-    r: Number((next() * 1.15 + 0.35).toFixed(2)),
-    o: Number((next() * 0.55 + 0.35).toFixed(2)),
-    // 주기를 더 고르게 흩어(2.6~7.4초) 별들이 한꺼번에 반짝이지 않게
-    dur: Number((next() * 4.8 + 2.6).toFixed(2)),
-    delay: Number((next() * 8).toFixed(2)),
-  }))
+  const BANDS: ReadonlyArray<readonly [number, number]> = [
+    [0, 28],
+    [28, 72],
+    [72, 100],
+  ]
+  const COLS = 6
+  const ROWS = 10
+  const stars: Star[] = []
+  for (const [x0, x1] of BANDS) {
+    const colW = (x1 - x0) / COLS
+    for (let row = 0; row < ROWS; row++) {
+      for (let col = 0; col < COLS; col++) {
+        const x = x0 + (col + 0.12 + next() * 0.76) * colW
+        const y = (row + 0.12 + next() * 0.76) * (100 / ROWS)
+        stars.push({
+          x: Number(x.toFixed(3)),
+          y: Number(y.toFixed(3)),
+          // 크기·투명도 대비를 살짝 올려 반짝임이 자연스럽게 눈에 들어오게
+          r: Number((next() * 1.35 + 0.4).toFixed(2)), // 0.40~1.75px
+          o: Number((next() * 0.55 + 0.42).toFixed(2)), // 0.42~0.97
+          // 주기를 고르게 흩어(2.6~7.4초) 별들이 한꺼번에 반짝이지 않게
+          dur: Number((next() * 4.8 + 2.6).toFixed(2)),
+          delay: Number((next() * 8).toFixed(2)),
+        })
+      }
+    }
+  }
+  return stars
 }
 
-const STARS = makeStars(96, 20261204)
+const STARS = makeStars(20261204) // 180개 (3구간 × 6열 × 10행)
 
 /**
- * 밝은 별 8개에만 아주 작은 십자 광채를 붙인다(고정 인덱스 → 하이드레이션 안전).
- * 넓은 화면의 좌우 여백에도 고루 보이도록 왼쪽 7~17%·오른쪽 77~92% 위치를 포함했다.
+ * 밝은 별 16개에만 십자 광채를 붙인다(고정 인덱스 → 하이드레이션 안전).
+ * 좌우 여백(0~28%·72~100%)에 12개(왼쪽 6·오른쪽 6), 가운데 4개.
+ * 팔 길이는 별 크기에 따라 13~22px, pulse 주기는 3.8~6.6초로 고르게 흩는다.
  */
-const SPARKLE_STAR_INDICES = [18, 39, 82, 46, 12, 58, 80, 86]
+const SPARKLE_STAR_INDICES = [2, 17, 19, 33, 43, 47, 77, 78, 103, 107, 132, 136, 145, 154, 156, 165]
+const SPARKLE_PULSE_DURS = [4.2, 5.6, 3.8, 6.4, 4.9, 5.9, 4.4, 6.6, 5.1, 3.9, 6.1, 4.6, 5.4, 4.0, 6.3, 4.8]
 const SPARKLE_STARS = SPARKLE_STAR_INDICES.map((idx, order) => {
   const star = STARS[idx]
   return {
     ...star,
-    arm: Number((star.r * 13).toFixed(1)),
-    sparkleDur: Number((4.6 + order * 0.45).toFixed(2)),
-    sparkleDelay: Number((order * 0.9).toFixed(2)),
+    arm: Number((13 + ((star.r - 0.4) / 1.35) * 9).toFixed(1)),
+    sparkleDur: SPARKLE_PULSE_DURS[order],
+    sparkleDelay: Number((order * 0.42).toFixed(2)),
   }
 })
 
@@ -68,16 +94,20 @@ type ShootingStar = {
   peak: number
 }
 
-/** 잔잔한 별똥별 4개 — 순수 CSS transform/opacity, 대부분 대기하고 짧게 스친다. */
+/** 잔잔한 별똥별 6개 — 순수 CSS transform/opacity, 대부분 대기하고 짧게 스친다. */
 const SHOOTING_STARS: ShootingStar[] = [
   // 왼쪽 위 → 오른쪽 아래 (완만한 각도)
-  { left: 4, top: 8, dx: '30vw', dy: '12vw', angle: '21.8deg', cycle: '10.2s', delay: '1.4s', length: 'clamp(84px, 13vw, 150px)', thickness: '1.5px', peak: 0.82 },
+  { left: 4, top: 7, dx: '30vw', dy: '12vw', angle: '21.8deg', cycle: '8.4s', delay: '2.2s', length: 'clamp(84px, 13vw, 150px)', thickness: '1.5px', peak: 0.82 },
   // 오른쪽 위 → 왼쪽 아래
-  { left: 88, top: 6, dx: '-30vw', dy: '12vw', angle: '158.2deg', cycle: '11.5s', delay: '4.4s', length: 'clamp(78px, 12vw, 138px)', thickness: '1.4px', peak: 0.78 },
-  // 가운데 위 → 오른쪽 아래 (조금 더 비스듬)
-  { left: 22, top: 15, dx: '26vw', dy: '14vw', angle: '28.3deg', cycle: '13s', delay: '7.9s', length: 'clamp(70px, 10vw, 118px)', thickness: '1.3px', peak: 0.72 },
-  // 오른쪽 중앙 위 → 왼쪽 아래
-  { left: 84, top: 20, dx: '-24vw', dy: '11vw', angle: '155.4deg', cycle: '12s', delay: '10.2s', length: 'clamp(66px, 9vw, 108px)', thickness: '1.2px', peak: 0.68 },
+  { left: 88, top: 5, dx: '-30vw', dy: '12vw', angle: '158.2deg', cycle: '9.6s', delay: '3.3s', length: 'clamp(78px, 12vw, 138px)', thickness: '1.4px', peak: 0.78 },
+  // 오른쪽 상단 안쪽 → 왼쪽 아래
+  { left: 79, top: 15, dx: '-26vw', dy: '12vw', angle: '155.2deg', cycle: '6.8s', delay: '4.8s', length: 'clamp(68px, 10vw, 116px)', thickness: '1.3px', peak: 0.72 },
+  // 왼쪽 상단 안쪽 → 오른쪽 아래
+  { left: 17, top: 12, dx: '24vw', dy: '13vw', angle: '28.4deg', cycle: '7.6s', delay: '1.3s', length: 'clamp(72px, 11vw, 122px)', thickness: '1.3px', peak: 0.74 },
+  // 오른쪽 중상단 → 왼쪽 아래
+  { left: 86, top: 22, dx: '-22vw', dy: '11vw', angle: '153.4deg', cycle: '10.4s', delay: '9.5s', length: 'clamp(64px, 9vw, 104px)', thickness: '1.2px', peak: 0.68 },
+  // 왼쪽 중상단 → 오른쪽 아래
+  { left: 8, top: 20, dx: '27vw', dy: '12vw', angle: '24deg', cycle: '9.2s', delay: '7.9s', length: 'clamp(70px, 10vw, 114px)', thickness: '1.2px', peak: 0.7 },
 ]
 
 const ZODIAC_GLYPHS = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓']
@@ -267,21 +297,21 @@ export function CosmicBackground() {
               width: s.r * 2,
               height: s.r * 2,
               background:
-                s.r > 1.1
-                  ? 'radial-gradient(circle, #ffffff 0%, rgba(255,255,255,0.55) 55%, transparent 100%)'
+                s.r > 1.25
+                  ? 'radial-gradient(circle, #ffffff 0%, rgba(255,250,236,0.6) 55%, transparent 100%)'
                   : '#ffffff',
-              boxShadow: s.r > 0.9 ? `0 0 ${s.r * 3}px rgba(255,255,255,${s.o * 0.6})` : 'none',
+              boxShadow: s.r > 1.0 ? `0 0 ${s.r * 3}px rgba(255,255,255,${Math.min(0.72, s.o * 0.68)})` : 'none',
               animationName: i % 3 === 1 ? 'luxTwinkleB' : undefined,
               animationDuration: `${s.dur}s`,
               animationDelay: `${s.delay}s`,
-              '--lux-star-min': String(Math.max(0.08, s.o * 0.22)),
-              '--lux-star-max': String(Math.min(0.95, s.o * 1.08)),
+              '--lux-star-min': String(Math.max(0.1, s.o * 0.26)),
+              '--lux-star-max': String(Math.min(1, s.o * 1.12)),
             } as CSSProperties
           }
         />
       ))}
 
-      {/* 밝은 별 8개: 아주 작은 십자 광채 — 은은하게 깜빡임 */}
+      {/* 밝은 별 16개: 십자 광채 — 은은하게 깜빡임 */}
       {SPARKLE_STARS.map((s) => (
         <span
           key={`sparkle-${s.x}-${s.y}`}
@@ -290,8 +320,8 @@ export function CosmicBackground() {
             {
               left: `calc(${s.x}% + ${s.r}px)`,
               top: `calc(${s.y}% + ${s.r}px)`,
-              width: s.r * 2,
-              height: s.r * 2,
+              width: s.arm,
+              height: s.arm,
               '--lux-sparkle-arm': `${s.arm}px`,
               animationDuration: `${s.sparkleDur}s`,
               animationDelay: `${s.sparkleDelay}s`,
@@ -300,7 +330,7 @@ export function CosmicBackground() {
         />
       ))}
 
-      {/* 잔잔한 별똥별 4개 — 순수 CSS 애니메이션 */}
+      {/* 잔잔한 별똥별 6개 — 순수 CSS 애니메이션 */}
       {SHOOTING_STARS.map((m, i) => (
         <span
           key={`shoot-${i}`}
