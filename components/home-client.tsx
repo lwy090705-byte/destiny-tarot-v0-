@@ -9,8 +9,9 @@ import dynamic from "next/dynamic"
 import { Header } from "@/components/header"
 import { ProfileManager } from "@/components/profile-manager"
 import { CategoryTabs } from "@/components/category-tabs"
-// 연말 3연타 업데이트 — 홈 자물쇠 티저·다음 업데이트 투표(독립 컴포넌트, 행운번호 버튼 바로 아래).
-import { YearEndTeaser } from "@/components/year-end-teaser"
+// Play v4.0 — 새 기능 체험 카드 5종(전생·부적·손금·길일·관상).
+import { HomeV4FeatureCards } from "@/components/home-v4-feature-cards"
+import type { PlayV4CardId } from "@/lib/i18n/play-v4-cards"
 import { FortuneViewToggle, type FortuneView } from "@/components/fortune-view-toggle"
 import { NewYear2027Banner } from "@/components/new-year-2027-banner"
 
@@ -64,6 +65,26 @@ const LuckyLottoSection = dynamic(
 // ✨ 별자리(Big 3) × 동양 오행 — East × West Chart (별도 섹션, 누를 때만 받는다)
 const ZodiacEastWestSection = dynamic(
   () => import("@/components/zodiac-eastwest-section").then((m) => m.ZodiacEastWestSection),
+  { ssr: false, loading: SectionLoading },
+)
+// 📜 전생 리포트 — 24종 아르카나 카드
+const PastLifeSection = dynamic(
+  () => import("@/components/past-life-section").then((m) => m.PastLifeSection),
+  { ssr: false, loading: SectionLoading },
+)
+// 🧿 2027 맞춤 행운 부적 12종
+const TalismanSection = dynamic(
+  () => import("@/components/talisman-section").then((m) => m.TalismanSection),
+  { ssr: false, loading: SectionLoading },
+)
+// ✋ 손금 분석 — 사진 분석 + 선택형 3단계
+const PalmReadingSection = dynamic(
+  () => import("@/components/palm-reading-section").then((m) => m.PalmReadingSection),
+  { ssr: false, loading: SectionLoading },
+)
+// 📅 길일(택일) 캘린더
+const AuspiciousCalendarSection = dynamic(
+  () => import("@/components/auspicious-calendar-section").then((m) => m.AuspiciousCalendarSection),
   { ssr: false, loading: SectionLoading },
 )
 import { BottomNav } from "@/components/bottom-nav"
@@ -137,11 +158,26 @@ export function HomeClient({ children }: HomeClientProps) {
     try {
       const params = new URLSearchParams(window.location.search)
       const code = params.get('ew')
-      if (!code) return
-      // 형식 검증: 숫자-숫자-(숫자|x)-숫자-숫자
-      if (!/^\d{1,2}-\d{1,2}-(\d{1,2}|x)-\d-\d{1,2}$/.test(code)) return
-      setActiveCategory('zodiac')
-      setHasClickedCategory(true)
+      if (code && /^\d{1,2}-\d{1,2}-(\d{1,2}|x)-\d-\d{1,2}$/.test(code)) {
+        setActiveCategory('zodiac')
+        setHasClickedCategory(true)
+        return
+      }
+      // 전생 리포트 초대 링크(?pl=PL13)는 해당 전생 유형 화면을 바로 연다.
+      const pl = params.get('pl')
+      if (pl && /^PL(0[1-9]|1[0-9]|2[0-4])$/i.test(pl.trim())) {
+        setActiveCategory('pastlife')
+        setHasClickedCategory(true)
+        return
+      }
+      // 테스트 바로가기(?palm=1 · ?cal=1)
+      if (params.get('palm') === '1') {
+        setActiveCategory('palm')
+        setHasClickedCategory(true)
+      } else if (params.get('cal') === '1') {
+        setActiveCategory('calendar')
+        setHasClickedCategory(true)
+      }
     } catch {
       /* ignore malformed URL */
     }
@@ -202,14 +238,29 @@ export function HomeClient({ children }: HomeClientProps) {
     // 카테고리를 직접 고르면 사주·운세 화면은 그 카테고리의 기본 보기로 돌린다.
     // ('2027 신년운세' 배너로 열어 둔 상태에서 '오늘의 운세' 카드를 눌러도 신년운세가 남던 문제)
     if (category === 'daily') setFortuneView('today')
-    // 초대 코드(?ew=)로 별자리 화면에 들어온 뒤 다른 카테고리를 고르면 주소의 코드를 지운다.
-    if (category !== 'zodiac' && typeof window !== 'undefined') {
+    // 초대 코드(?ew= · ?pl=)나 테스트 바로가기(?palm=1 · ?cal=1)로 들어온 뒤
+    // 다른 카테고리를 고르면 주소의 해당 파라미터를 지운다.
+    if (typeof window !== 'undefined') {
       try {
         const url = new URL(window.location.href)
-        if (url.searchParams.has('ew')) {
+        let changed = false
+        if (category !== 'zodiac' && url.searchParams.has('ew')) {
           url.searchParams.delete('ew')
-          window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`)
+          changed = true
         }
+        if (category !== 'pastlife' && url.searchParams.has('pl')) {
+          url.searchParams.delete('pl')
+          changed = true
+        }
+        if (category !== 'palm' && url.searchParams.has('palm')) {
+          url.searchParams.delete('palm')
+          changed = true
+        }
+        if (category !== 'calendar' && url.searchParams.has('cal')) {
+          url.searchParams.delete('cal')
+          changed = true
+        }
+        if (changed) window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`)
       } catch {
         /* ignore */
       }
@@ -257,6 +308,19 @@ export function HomeClient({ children }: HomeClientProps) {
     setHasClickedCategory(true)
   }, [])
 
+  // Play v4.0 새 기능 체험 카드 → 해당 섹션을 열고 그 영역으로 이동한다.
+  // AI 관상만 독립 라우트(`/face-reading`)로 이동한다.
+  const handleV4FeatureSelect = useCallback((id: PlayV4CardId) => {
+    if (id === 'face') {
+      window.location.href = '/face-reading'
+      return
+    }
+    setShowLucky(false)
+    setActiveCategory(id)
+    setCategoryScrollCount((count) => count + 1)
+    setHasClickedCategory(true)
+  }, [])
+
   // 카테고리 카드 위 배너 → 행운번호 화면을 열고 그 영역으로 이동한다.
   const handleOpenLucky = useCallback(() => {
     setShowLucky(true)
@@ -291,6 +355,21 @@ export function HomeClient({ children }: HomeClientProps) {
     gender: draftProfile?.gender ?? selectedProfile?.gender,
     calendar: draftProfile?.calendarType ?? calendarType,
   }
+
+  // 부적 화면에는 저장된 프로필 또는 입력 중인 생년월일 초안을 그대로 넘긴다.
+  const talismanProfile: UserProfile | null =
+    fortuneBirth.year && fortuneBirth.month && fortuneBirth.day
+      ? {
+          id: selectedProfile?.id ?? 'talisman-draft',
+          name: selectedProfile?.name ?? '',
+          birthYear: fortuneBirth.year,
+          birthMonth: fortuneBirth.month,
+          birthDay: fortuneBirth.day,
+          birthHour: fortuneBirth.hour,
+          calendarType: fortuneBirth.calendar,
+          gender: fortuneBirth.gender,
+        }
+      : selectedProfile
 
   return (
     <>
@@ -391,9 +470,9 @@ export function HomeClient({ children }: HomeClientProps) {
           </span>
         </button>
 
-        {/* 연말 3연타 업데이트 — 2탄·3탄 자물쇠 티저 + 다음 업데이트 투표.
+        {/* Play v4.0 — 새 기능 체험 카드 5종(전생 리포트·맞춤 부적·손금·길일·AI 관상).
             `이번 주 행운번호 3D` 바로 아래, `카테고리 선택` 그리드 위에 독립 섹션으로 둔다. */}
-        <YearEndTeaser />
+        <HomeV4FeatureCards onSelect={handleV4FeatureSelect} />
 
         {/* 카테고리 선택 — 바깥 흰 박스 대신 은은한 다크 유리 */}
         <div
@@ -469,7 +548,7 @@ export function HomeClient({ children }: HomeClientProps) {
           )}
 
           {/* 기본정보 + 결과 영역 - 타로/MBTI/별자리×오행은 자체 입력 폼을 쓴다 */}
-          {(activeCategory === 'myungli' || activeCategory === 'daily' || activeCategory === 'compatibility') && (
+          {(activeCategory === 'myungli' || activeCategory === 'daily' || activeCategory === 'compatibility' || activeCategory === 'talisman') && (
             <div className="mb-4">
               <ProfileManager
                 profiles={profiles}
@@ -570,6 +649,42 @@ export function HomeClient({ children }: HomeClientProps) {
                   initialHour={fortuneBirth.hour}
                   initialName={selectedProfile?.name}
                   initialGender={fortuneBirth.gender}
+                  calendarType={fortuneBirth.calendar}
+                  onCalendarTypeChange={handleCalendarTypeChange}
+                />
+              )}
+
+              {activeCategory === 'pastlife' && (
+                <PastLifeSection
+                  key={language}
+                  profileId={selectedProfile?.id}
+                  userCode={user?.referralCode}
+                  initialYear={fortuneBirth.year}
+                  initialMonth={fortuneBirth.month}
+                  initialDay={fortuneBirth.day}
+                  calendarType={fortuneBirth.calendar}
+                />
+              )}
+
+              {activeCategory === 'talisman' && (
+                <TalismanSection
+                  key={language}
+                  selectedProfile={talismanProfile}
+                  nickname={selectedProfile?.name || user?.nickname}
+                />
+              )}
+
+              {activeCategory === 'palm' && (
+                <PalmReadingSection key={language} />
+              )}
+
+              {activeCategory === 'calendar' && (
+                <AuspiciousCalendarSection
+                  key={language}
+                  profileId={selectedProfile?.id}
+                  initialYear={fortuneBirth.year}
+                  initialMonth={fortuneBirth.month}
+                  initialDay={fortuneBirth.day}
                   calendarType={fortuneBirth.calendar}
                   onCalendarTypeChange={handleCalendarTypeChange}
                 />

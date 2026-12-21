@@ -433,7 +433,7 @@ export function ProfileManager({
         <Label className="text-[#2d1b4e] text-sm font-bold mb-2 block">{t('date.hour')}</Label>
         <Select value={hourSelectValue} onValueChange={handleHourSelect}>
           <SelectTrigger 
-            className="h-12 bg-white rounded-xl text-[#2d1b4e] font-medium max-w-[200px]"
+            className="h-12 w-full bg-white rounded-xl text-[#2d1b4e] font-medium"
             style={{ border: '1.5px solid #c9b896' }}
           >
             <SelectValue placeholder={t('date.hour')} />

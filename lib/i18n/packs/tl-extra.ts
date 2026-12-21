@@ -135,7 +135,7 @@ export const tlExtraMessages: Record<string, string> = {
   'updatePopup.feature2':
     "② Mas malalim na tarot — 1, 3 at 5-card spreads, one-line na alalahanin, reversed cards, at ikaw mismo ang pumipili mula sa 78 cards.",
   'updatePopup.feature3':
-    "③ 17 wika at bagong feature — bukas na ang weekly lucky numbers 3D, next-update vote at zodiac guide (/zodiac-guide), at sinusuportahan na ng app ang 17 wika.",
+    "③ Mga bagong feature ng v4.0 — Hula sa palad (pagsusuri ng litrato), AI Face Reading, Kalendaryo ng Masuwerteng Araw, Ulat ng Nakaraang Buhay at Personal na Lucky Talisman 2027 ay bukas na, at sinusuportahan ng app ang 17 wika.",
   'updatePopup.feature4':
     "④ Precision saju, dream dictionary, golden roulette at in-app purchases — Eastern saju na may 24 solar terms, Ten Gods at major luck cycles, 156 libreng dream entries, 8-slot golden roulette at Google Play in-app purchases.",
   'updatePopup.feature5':
@@ -193,9 +193,9 @@ export const tlExtraMessages: Record<string, string> = {
 
   // ── v35-i18n ─────────────────────────────────────────────────────
   'category.desc.mbti': 'Pagsusuri ng uri ng personalidad',
-  'usageGuide.v35Title': "Paano gamitin ang mga bagong feature (hanggang Disyembre 20, 2026)",
+  'usageGuide.v35Title': "Paano gamitin ang mga bagong feature (v4.0)",
   'usageGuide.v35Body':
-    "• Zodiac (Big 3) × Limang Elemento: cross-reading ng Western Sun, Moon at Rising kasama ang Eastern five elements. Magsimula sa zodiac card sa home, i-save bilang card at ihambing ang compatibility sa kaibigan.\n• Mas malalim na tarot: ang 1, 3 at 5-card spreads ay may one-line na alalahanin at setting ng reversed cards. Ikaw mismo ang pumipili mula sa 78 cards.\n• Weekly lucky numbers: libreng bunot ng Lotto 6/45, Pension Lottery 720+, Powerball o Mega Millions sa 3D draw machine.\n• Dream dictionary (156 entries): libre ang keyword search, theme filter at swerteng pangarap ngayong araw.\n• Next-update vote: sa ‘Year-End Triple Update’ card sa home, iboto ang feature na bubuksan muna (piling palm reading, auspicious day calendar o AI face reading) — isang beses bawat tao.\n• Mula saju at swerte ngayong araw hanggang compatibility, tarot, MBTI at zodiac, sumusuporta ang app sa 17 wika.",
+    "• Zodiac (Big 3) × Limang Elemento: cross-reading ng Western Sun, Moon at Rising kasama ang Eastern five elements. Magsimula sa zodiac card sa home, i-save bilang card at ihambing ang compatibility sa kaibigan.\n• Mas malalim na tarot: ang 1, 3 at 5-card spreads ay may one-line na alalahanin at setting ng reversed cards. Ikaw mismo ang pumipili mula sa 78 cards.\n• Weekly lucky numbers: libreng bunot ng Lotto 6/45, Pension Lottery 720+, Powerball o Mega Millions sa 3D draw machine.\n• Dream dictionary (156 entries): libre ang keyword search, theme filter at swerteng pangarap ngayong araw.\n• Mga bagong feature ng v4.0: Ulat ng Nakaraang Buhay (24 arcana), 12 personal na Lucky Talisman 2027, hula sa palad mula sa litrato, Kalendaryo ng Masuwerteng Araw at AI Face Reading — buksan agad mula sa “Subukan ang mga bagong feature” card sa home.\n• Mula saju at swerte ngayong araw hanggang compatibility, tarot, MBTI at zodiac, sumusuporta ang app sa 17 wika.",
 
   // ── lucky-i18n ───────────────────────────────────────────────────
   'category.lotto': 'Mapalad na numero ngayong linggo',

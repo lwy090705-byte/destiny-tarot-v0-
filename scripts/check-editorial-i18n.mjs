@@ -4,7 +4,7 @@
 //   node --experimental-strip-types --no-warnings scripts/check-editorial-i18n.mjs
 //
 // Checks:
-//  1. all 12 languages are present for home / guide / tarot-guide
+//  1. all supported languages are present for home / guide / tarot-guide
 //  2. each language has the same object shape and array lengths as Korean
 //  3. no string value is empty
 //  4. no Korean (Hangul) text remains in a non-Korean pack
@@ -106,4 +106,4 @@ if (problems.length) {
   for (const p of problems) console.error(' - ' + p)
   process.exit(1)
 }
-console.log('\nOK: 12 languages x 3 sections are complete, non-empty and fully translated.')
+console.log('\nOK: all supported languages x 3 sections are complete, non-empty and fully translated.')

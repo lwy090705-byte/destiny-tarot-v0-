@@ -394,7 +394,7 @@ export default function ZodiacGuidePage() {
           <h2 className="text-base font-bold text-[#5b21b6] m-0 mb-3">함께 보면 좋은 안내</h2>
           <ul className="space-y-2.5 m-0 p-0 list-none">
             {[
-              ['/guide', '사주·운세 이용 가이드', '사주 네 기둥, 음양오행, 타로·행운번호·업데이트 투표 이용 방법'],
+              ['/guide', '사주·운세 이용 가이드', '사주 네 기둥, 음양오행, 타로·행운번호·v4.0 새 기능 이용 방법'],
               ['/tarot-guide', '타로 78장 카드 사전', '메이저 22장·마이너 56장의 정방향·역방향 키워드와 분야별 해석'],
               ['/announcements', '공지사항', '새 기능과 서비스 업데이트 소식을 확인하세요.'],
             ].map(([href, title, description]) => (
