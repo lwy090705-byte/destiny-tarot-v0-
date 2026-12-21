@@ -149,6 +149,44 @@ function IconCameraOff({ size = 27 }: { size?: number }) {
   )
 }
 
+/**
+ * <video> 에 첫 프레임이 실제로 그려질 때까지 기다린다.
+ * 상태만 live 로 바꿔 셔터를 빨리 누르면 아직 안 그려진 검은 프레임이 촬영돼
+ * “얼굴을 찾지 못했어요”로 이어지는 경우가 있어서, 첫 프레임 확인 뒤에 셔터를 연다.
+ */
+function waitForVideoFrame(video: HTMLVideoElement): Promise<void> {
+  return new Promise((resolve) => {
+    let done = false
+    const finish = () => {
+      if (!done) {
+        done = true
+        resolve()
+      }
+    }
+    const timer = window.setTimeout(finish, 1200)
+    const end = () => {
+      window.clearTimeout(timer)
+      finish()
+    }
+    try {
+      const v = video as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number }
+      if (typeof v.requestVideoFrameCallback === 'function') {
+        v.requestVideoFrameCallback(() => end())
+        return
+      }
+      if (video.readyState >= 2 && video.videoWidth > 0) {
+        window.clearTimeout(timer)
+        finish()
+        return
+      }
+      video.addEventListener('loadeddata', end, { once: true })
+      video.addEventListener('playing', end, { once: true })
+    } catch {
+      end()
+    }
+  })
+}
+
 export default function FaceCameraModal({
   copy,
   albumLabel,
@@ -245,6 +283,8 @@ export default function FaceCameraModal({
           } catch {
             /* 자동재생이 잠시 막히면 다음 프레임에서 재생된다 */
           }
+          // 첫 프레임이 그려질 때까지 기다린 뒤 촬영 버튼을 연다(검은 프레임 저장 방지).
+          await waitForVideoFrame(video)
         }
         const track = stream.getVideoTracks()[0]
         if (track) {
@@ -321,6 +361,8 @@ export default function FaceCameraModal({
   const handleShutter = useCallback(() => {
     const video = videoRef.current
     if (status !== 'live' || !video || video.videoWidth === 0 || video.videoHeight === 0) return
+    // 아직 첫 프레임이 준비되지 않았으면 촬영하지 않는다(검은 사진 방지).
+    if (video.readyState < 2) return
     const w = video.videoWidth
     const h = video.videoHeight
     // 미리보기는 object-fit: cover(중앙 크롭)로 보여 준다. 촬영도 보이는 영역과

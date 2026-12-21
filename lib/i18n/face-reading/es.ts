@@ -59,6 +59,10 @@ export const es: FaceReadingCopy = {
     toManual: 'Cambiar a elegir rasgos',
     retry: 'Reintentar',
     otherPhoto: 'Elegir otra foto',
+    retake: 'Volver a tomar la foto',
+    tipDark: 'La foto está demasiado oscura. Tómala de nuevo en un lugar más iluminado.',
+    tipBlur: 'La foto salió borrosa. Mantén el teléfono firme y tómala de nuevo.',
+    tipClose: 'Tu rostro se ve pequeño. Acércate un poco más al centro y tómala de nuevo.',
   },
   manual: {
     barTitle: 'Lectura de rostro · Elegir rasgos',

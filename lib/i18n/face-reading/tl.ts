@@ -59,6 +59,10 @@ export const tl: FaceReadingCopy = {
     toManual: 'Lumipat sa pagpili ng tampok',
     retry: 'Subukan muli',
     otherPhoto: 'Pumili ng ibang photo',
+    retake: 'Kunin muli ang larawan',
+    tipDark: 'Masyadong madilim ang larawan. Kunan itong muli sa mas maliwanag na lugar.',
+    tipBlur: 'Malabo ang larawan. Hawakan nang matatag ang telepon at kunan muli.',
+    tipClose: 'Maliit ang mukha. Lumapit nang kaunti sa gitna at kunan muli.',
   },
   manual: {
     barTitle: 'AI Face Reading · Pumili ng tampok',

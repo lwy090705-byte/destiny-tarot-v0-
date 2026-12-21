@@ -17,6 +17,7 @@
 
 import type { RawLandmark } from './palm-reading-mediapipe'
 import type { PalmOptionId } from './palm-reading'
+import { buildAutoLevelsCanvas } from './vision-photo-utils'
 
 export type PalmLineKey = 'heart' | 'head' | 'life'
 export const PALM_LINE_KEYS: PalmLineKey[] = ['heart', 'head', 'life']
@@ -164,6 +165,9 @@ export function loadOrt(): Promise<OrtModule> {
 }
 
 let sessionPromise: Promise<OrtSession> | null = null
+let wasmSessionPromise: Promise<OrtSession> | null = null
+/** WebGPU 세션이 실행 중 예외를 내면 true — 이후에는 WASM 전용 세션으로 바로 간다. */
+let autoSessionBroken = false
 
 /** ONNX 세션(모델 포함)을 한 번만 만든다. WebGPU 우선, 안 되면 WASM. */
 export function getPalmLineSession(): Promise<OrtSession> {
@@ -188,18 +192,45 @@ export function getPalmLineSession(): Promise<OrtSession> {
   return sessionPromise
 }
 
+/** WASM 전용 세션 — WebGPU 세션이 실행 중 실패하는 기기에서 대신 쓴다. */
+export function getPalmLineWasmSession(): Promise<OrtSession> {
+  if (!wasmSessionPromise) {
+    wasmSessionPromise = (async () => {
+      const ort = await loadOrt()
+      return await ort.InferenceSession.create(PALM_LINE_MODEL_URL, {
+        executionProviders: ['wasm'],
+        graphOptimizationLevel: 'all',
+      })
+    })().catch((error) => {
+      wasmSessionPromise = null
+      throw error
+    })
+  }
+  return wasmSessionPromise
+}
+
 /* ─────────────────────────────────────────────────────────────────────────────
  * 손 전체 정사각 크롭 + 손 좌우 판별(오른손은 좌우 반전해 모델에 넣는다)
  * ───────────────────────────────────────────────────────────────────────────── */
 
 export type PalmSquareCrop = {
-  /** 원본(분석 캔버스) 픽셀 좌표 */
-  x: number
-  y: number
+  /** 원본(분석 캔버스) 픽셀 좌표의 크롭 중심 */
+  cx: number
+  cy: number
+  /** 크롭 정사각형 한 변(원본 픽셀) */
   side: number
+  /**
+   * 손을 손목(0)→중지 MCP(9) 축이 위를 향하도록 돌리는 각도(rad, 캔버스 rotate 와 같은 방향).
+   * 모델은 '손가락을 위로 든 왼손바닥' 정면 크롭으로 학습됐기 때문에,
+   * 기울어진 손 사진도 이 각도로 돌려야 학습과 같은 구도가 된다.
+   */
+  angle: number
   /** 오른손 → true (추론 전 좌우 반전, 마스크를 되돌릴 때 다시 반전) */
   mirrored: boolean
 }
+
+/** 회전 후 손 여백 배율 — 학습 크롭(관절 bbox + 여백)과 비슷하게 12% 여백 */
+export const PALM_CROP_MARGIN = 1.12
 
 export function computePalmCrop(
   landmarks: RawLandmark[],
@@ -209,70 +240,84 @@ export function computePalmCrop(
   if (!Array.isArray(landmarks) || landmarks.length < 21) return null
   if (!(width > 0) || !(height > 0)) return null
 
+  const pts: { x: number; y: number }[] = []
+  for (let i = 0; i < 21; i += 1) {
+    const p = landmarks[i]
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return null
+    pts.push({ x: p.x * width, y: p.y * height })
+  }
+
+  // 손목(0) → 중지 MCP(9) 방향이 위(0,-1)를 향하도록 회전한다.
+  // (원본 palm-line-reader 의 crop_and_rotate_hand 와 같은 '손가락 위' 정면 구도)
+  let vx = pts[9].x - pts[0].x
+  let vy = pts[9].y - pts[0].y
+  if (Math.hypot(vx, vy) < 1e-3) {
+    vx = 0
+    vy = -1
+  }
+  const angle = -Math.PI / 2 - Math.atan2(vy, vx)
+  const cos = Math.cos(angle)
+  const sin = Math.sin(angle)
+
+  // 회전 좌표계에서 21개 관절 bbox 를 잡는다.
   let minX = Infinity
   let minY = Infinity
   let maxX = -Infinity
   let maxY = -Infinity
-  for (let i = 0; i < 21; i += 1) {
-    const p = landmarks[i]
-    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return null
-    minX = Math.min(minX, p.x * width)
-    maxX = Math.max(maxX, p.x * width)
-    minY = Math.min(minY, p.y * height)
-    maxY = Math.max(maxY, p.y * height)
+  for (const p of pts) {
+    const rx = p.x * cos - p.y * sin
+    const ry = p.x * sin + p.y * cos
+    if (rx < minX) minX = rx
+    if (rx > maxX) maxX = rx
+    if (ry < minY) minY = ry
+    if (ry > maxY) maxY = ry
   }
   const bw = maxX - minX
   const bh = maxY - minY
-  const cx = (minX + maxX) / 2
-  const cy = (minY + maxY) / 2
-  const maxSide = Math.min(width, height)
-  let side = Math.max(bw, bh) * 1.08
+  const cxr = (minX + maxX) / 2
+  const cyr = (minY + maxY) / 2
+  let side = Math.max(bw, bh) * PALM_CROP_MARGIN
   if (!Number.isFinite(side) || side < 8) return null
-  side = Math.min(side, maxSide)
-  const x = Math.max(0, Math.min(width - side, cx - side / 2))
-  const y = Math.max(0, Math.min(height - side, cy - side / 2))
+  side = Math.min(side, Math.max(width, height))
+
+  // 회전 좌표계의 크롭 중심을 원본 캔버스 좌표로 되돌린다.
+  const cx = cxr * cos + cyr * sin
+  const cy = -cxr * sin + cyr * cos
 
   // 손 좌우(손바닥이 카메라를 향한 사진 기준):
   //  A = 손목(0) → 중지 MCP(9), B = 소지 MCP(17) → 검지 MCP(5)
   //  A×B > 0 이면 왼손(엄지가 이미지 오른쪽), < 0 이면 오른손.
-  //  회전에 영향을 받지 않는 2D 외적이다.
-  const ax = (landmarks[9].x - landmarks[0].x) * width
-  const ay = (landmarks[9].y - landmarks[0].y) * height
-  const bx = (landmarks[5].x - landmarks[17].x) * width
-  const by = (landmarks[5].y - landmarks[17].y) * height
+  //  회전·거울 변환에 영향을 받지 않는 2D 외적이다.
+  const ax = pts[9].x - pts[0].x
+  const ay = pts[9].y - pts[0].y
+  const bx = pts[5].x - pts[17].x
+  const by = pts[5].y - pts[17].y
   const cross = ax * by - ay * bx
   const mirrored = cross < 0
 
-  return { x, y, side, mirrored }
+  return { cx, cy, side, angle, mirrored }
 }
 
-/** 손 전체 크롭을 512×512 모델 입력 캔버스로 만든다(오른손은 좌우 반전). */
+/** 손 전체 크롭을 512×512 모델 입력 캔버스로 만든다(손가락 위로 회전 · 오른손은 좌우 반전). */
 export function buildCropCanvas(
   source: HTMLCanvasElement,
   crop: PalmSquareCrop,
 ): HTMLCanvasElement {
+  const S = PALM_LINE_MODEL_SIZE
   const cropCanvas = document.createElement('canvas')
-  cropCanvas.width = PALM_LINE_MODEL_SIZE
-  cropCanvas.height = PALM_LINE_MODEL_SIZE
+  cropCanvas.width = S
+  cropCanvas.height = S
   const ctx = cropCanvas.getContext('2d', { willReadFrequently: true })
   if (!ctx) throw new Error('no_canvas')
   ctx.imageSmoothingEnabled = true
   ctx.imageSmoothingQuality = 'high'
-  if (crop.mirrored) {
-    ctx.translate(PALM_LINE_MODEL_SIZE, 0)
-    ctx.scale(-1, 1)
-  }
-  ctx.drawImage(
-    source,
-    crop.x,
-    crop.y,
-    crop.side,
-    crop.side,
-    0,
-    0,
-    PALM_LINE_MODEL_SIZE,
-    PALM_LINE_MODEL_SIZE,
-  )
+  ctx.translate(S / 2, S / 2)
+  if (crop.mirrored) ctx.scale(-1, 1)
+  const k = S / crop.side
+  ctx.scale(k, k)
+  ctx.rotate(crop.angle)
+  ctx.translate(-crop.cx, -crop.cy)
+  ctx.drawImage(source, 0, 0)
   return cropCanvas
 }
 
@@ -288,10 +333,9 @@ export type PalmMaskRun = {
 
 let workCanvas: HTMLCanvasElement | null = null
 
-export async function segmentCrop(cropCanvas: HTMLCanvasElement): Promise<PalmMaskRun> {
+async function runSessionOnCrop(session: OrtSession, cropCanvas: HTMLCanvasElement): Promise<PalmMaskRun> {
   const S = PALM_LINE_MODEL_SIZE
   const ort = await loadOrt()
-  const session = await getPalmLineSession()
 
   if (!workCanvas) {
     workCanvas = document.createElement('canvas')
@@ -356,6 +400,24 @@ export async function segmentCrop(cropCanvas: HTMLCanvasElement): Promise<PalmMa
     3: probCnt[3] ? probSum[3] / probCnt[3] : 0,
   }
   return { mask, meanProb }
+}
+
+/**
+ * 크롭 → 마스크 + 클래스별 평균 softmax 확신도.
+ * · WebGPU 세션이 실행 중 예외를 내는 기기(안드로이드 일부)에서는 WASM 전용 세션으로
+ *   한 번 더 시도한다 — “분석 엔진을 불러오지 못했어요”/무응답으로 끝나지 않게.
+ */
+export async function segmentCrop(cropCanvas: HTMLCanvasElement): Promise<PalmMaskRun> {
+  if (!autoSessionBroken) {
+    try {
+      const session = await getPalmLineSession()
+      return await runSessionOnCrop(session, cropCanvas)
+    } catch {
+      autoSessionBroken = true
+    }
+  }
+  const wasmSession = await getPalmLineWasmSession()
+  return await runSessionOnCrop(wasmSession, cropCanvas)
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -823,20 +885,16 @@ export function buildLineOverlayCanvas(
   if (!ctx) return out
   const sx = outW / srcW
   const sy = outH / srcH
-  const dx = crop.x * sx
-  const dy = crop.y * sy
-  const dw = crop.side * sx
-  const dh = crop.side * sy
+  const k = crop.side / S
   ctx.imageSmoothingEnabled = true
   ctx.imageSmoothingQuality = 'high'
   ctx.save()
-  if (crop.mirrored) {
-    ctx.translate(dx + dw, dy)
-    ctx.scale(-1, 1)
-    ctx.drawImage(maskCanvas, 0, 0, dw, dh)
-  } else {
-    ctx.drawImage(maskCanvas, dx, dy, dw, dh)
-  }
+  // buildCropCanvas 의 역변환: 마스크(512) → 원본 캔버스 좌표(회전·좌우 반전 되돌림)
+  ctx.translate(crop.cx * sx, crop.cy * sy)
+  ctx.rotate(-crop.angle)
+  ctx.scale(sx * k * (crop.mirrored ? -1 : 1), sy * k)
+  ctx.translate(-S / 2, -S / 2)
+  ctx.drawImage(maskCanvas, 0, 0)
   ctx.restore()
   maskCanvas.width = 1
   maskCanvas.height = 1
@@ -852,13 +910,37 @@ export async function analyzePalmLines(
   if (!crop) return null
   const cropCanvas = buildCropCanvas(sourceCanvas, crop)
   let run: PalmMaskRun
+  let lines: Record<PalmLineKey, PalmLineDetection>
   try {
     run = await segmentCrop(cropCanvas)
+    lines = analyzePalmMask(run.mask, run.meanProb)
+    // 3개 선이 모두 잡히지 않으면 명암을 보정한 크롭으로 한 번 더 추론해
+    // 더 많이 잡힌 쪽을 쓴다(어두운·저대비 사진에서 흐린 선을 살리기 위함).
+    const countLines = (l: Record<PalmLineKey, PalmLineDetection>) =>
+      PALM_LINE_KEYS.filter((k) => l[k].optionId !== null).length
+    if (countLines(lines) < PALM_LINE_KEYS.length) {
+      let enhanced: HTMLCanvasElement | null = null
+      try {
+        enhanced = buildAutoLevelsCanvas(cropCanvas)
+        const run2 = await segmentCrop(enhanced)
+        const lines2 = analyzePalmMask(run2.mask, run2.meanProb)
+        if (countLines(lines2) > countLines(lines)) {
+          run = run2
+          lines = lines2
+        }
+      } catch {
+        /* 명암 보정 재시도 실패 → 원래 결과 유지 */
+      } finally {
+        if (enhanced) {
+          enhanced.width = 1
+          enhanced.height = 1
+        }
+      }
+    }
   } finally {
     cropCanvas.width = 1
     cropCanvas.height = 1
   }
-  const lines = analyzePalmMask(run.mask, run.meanProb)
   const detectedCount = PALM_LINE_KEYS.filter((k) => lines[k].detected).length
   const allDetected = PALM_LINE_KEYS.every((k) => lines[k].optionId !== null)
   const overlayCanvas = buildLineOverlayCanvas(

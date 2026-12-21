@@ -59,6 +59,10 @@ export const ko: FaceReadingCopy = {
     toManual: '사진 없이 직접 고르기로 전환',
     retry: '다시 시도',
     otherPhoto: '다른 사진 선택',
+    retake: '다시 촬영',
+    tipDark: '사진이 너무 어두워요. 밝은 곳에서 다시 찍어 주세요.',
+    tipBlur: '사진이 흔들렸어요. 화면을 고정하고 다시 찍어 주세요.',
+    tipClose: '얼굴이 작게 나왔어요. 화면 가운데로 조금 더 가까이 맞춰 다시 찍어 주세요.',
   },
   manual: {
     barTitle: 'AI 관상 · 직접 고르기',

@@ -57,6 +57,10 @@ export const zh: FaceReadingCopy = {
     toManual: '切换到不拍照直接选择',
     retry: '重试',
     otherPhoto: '选择其他照片',
+    retake: '重新拍摄',
+    tipDark: '照片太暗了。请在明亮的地方重新拍摄。',
+    tipBlur: '照片有些模糊。请稳住手机重新拍摄。',
+    tipClose: '脸部拍得较小。请靠近画面中央一些再拍一次。',
   },
   manual: {
     barTitle: 'AI 面相 · 自己选择',

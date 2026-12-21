@@ -59,6 +59,10 @@ export const id: FaceReadingCopy = {
     toManual: 'Beralih pilih ciri tanpa foto',
     retry: 'Coba lagi',
     otherPhoto: 'Pilih foto lain',
+    retake: 'Ambil foto ulang',
+    tipDark: 'Foto terlalu gelap. Ambil ulang di tempat yang lebih terang.',
+    tipBlur: 'Foto buram. Pegang ponsel dengan mantap lalu ambil ulang.',
+    tipClose: 'Wajah tampak kecil. Dekatkan sedikit ke tengah layar lalu ambil ulang.',
   },
   manual: {
     barTitle: 'Baca Wajah AI · Pilih sendiri',

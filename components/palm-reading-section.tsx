@@ -51,11 +51,12 @@ import {
 import {
   HAND_CONNECTIONS,
   canvasToPreviewDataUrl,
-  detectSingleHand,
+  detectHandWithRetries,
   fileToScaledCanvas,
   getHandLandmarker,
   type RawLandmark,
 } from '@/lib/palm-reading-mediapipe'
+import { measurePhotoQuality } from '@/lib/vision-photo-utils'
 import {
   analyzePalmLines,
   getPalmLineSession,
@@ -78,6 +79,7 @@ type PalmSelectionState = Partial<Record<PalmLineId, PalmOptionId>>
 /** 화면 흐름: 진입 → (사진) 스캔 → 사진 요약 → 3단계 선택 → 결과 */
 type PalmView = 'entry' | 'scanning' | 'photo-summary' | 'select' | 'result'
 type PalmScanError = 'engine' | 'nohand' | 'image' | null
+type PalmScanHint = 'dark' | 'blur' | 'close' | null
 type PalmScanStage = 'load' | 'find' | 'lines' | 'measure'
 
 function releaseCanvas(canvas: HTMLCanvasElement | null) {
@@ -88,6 +90,44 @@ function releaseCanvas(canvas: HTMLCanvasElement | null) {
   } catch {
     /* ignore */
   }
+}
+
+/**
+ * <video> 에 첫 프레임이 실제로 그려질 때까지 기다린다.
+ * 상태만 live 로 바꾸고 바로 촬영하면 아직 안 그려진 검은 프레임이 저장돼
+ * “손바닥을 찾지 못했어요”로 이어지는 경우가 있어서, 첫 프레임 확인 뒤에 셔터를 연다.
+ */
+function waitForPalmVideoFrame(video: HTMLVideoElement): Promise<void> {
+  return new Promise((resolve) => {
+    let done = false
+    const finish = () => {
+      if (!done) {
+        done = true
+        resolve()
+      }
+    }
+    const timer = window.setTimeout(finish, 1200)
+    const end = () => {
+      window.clearTimeout(timer)
+      finish()
+    }
+    try {
+      const v = video as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number }
+      if (typeof v.requestVideoFrameCallback === 'function') {
+        v.requestVideoFrameCallback(() => end())
+        return
+      }
+      if (video.readyState >= 2 && video.videoWidth > 0) {
+        window.clearTimeout(timer)
+        finish()
+        return
+      }
+      video.addEventListener('loadeddata', end, { once: true })
+      video.addEventListener('playing', end, { once: true })
+    } catch {
+      end()
+    }
+  })
 }
 
 const FONT_DISPLAY =
@@ -468,6 +508,7 @@ export function PalmReadingSection() {
   const [lineAnalysis, setLineAnalysis] = useState<PalmLinesAnalysis | null>(null)
   const [lineError, setLineError] = useState(false)
   const [scanError, setScanError] = useState<PalmScanError>(null)
+  const [scanHint, setScanHint] = useState<PalmScanHint>(null)
   const [scanStage, setScanStage] = useState<PalmScanStage>('load')
   const [scanProgress, setScanProgress] = useState(0)
   const [scanPreview, setScanPreview] = useState<{ url: string; width: number; height: number } | null>(null)
@@ -584,6 +625,7 @@ export function PalmReadingSection() {
 
   const resetPhotoRuntime = useCallback(() => {
     setScanError(null)
+    setScanHint(null)
     setScanStage('load')
     setScanProgress(0)
     setScanPreview(null)
@@ -658,6 +700,7 @@ export function PalmReadingSection() {
     setSel({})
     setStage(0)
     setScanError(null)
+    setScanHint(null)
     setScanStage('load')
     setScanProgress(6)
     setScanPreview(null)
@@ -699,9 +742,8 @@ export function PalmReadingSection() {
         setScanProgress((p) => Math.max(p, 14))
 
         // 3) 손 관절 21개 추론(MediaPipe Hand Landmarker · 기기 안)
-        let landmarker
         try {
-          landmarker = await landmarkerPromise
+          await landmarkerPromise
         } catch (err) {
           console.error('[palm-reading] hand engine load failed', err)
           releaseCanvas(canvas)
@@ -723,9 +765,10 @@ export function PalmReadingSection() {
 
         const cw = canvas.width
         const ch = canvas.height
-        let landmarks: RawLandmark[] | null = null
+        // 손 관절 21개 — 원본(GPU→CPU) → 명암 보정 → 중앙 줌 → 회전 재시도 포함
+        let hit: Awaited<ReturnType<typeof detectHandWithRetries>> = null
         try {
-          landmarks = await detectSingleHand(landmarker, canvas)
+          hit = await detectHandWithRetries(canvas)
         } catch (err) {
           console.error('[palm-reading] hand detect failed', err)
           releaseCanvas(canvas)
@@ -741,10 +784,14 @@ export function PalmReadingSection() {
           canvas = null
           return
         }
+        const landmarks: RawLandmark[] | null = hit?.landmarks ?? null
         if (!landmarks) {
+          // 실패 원인을 진단해 한 번에 다시 찍을 수 있게 안내한다.
+          const quality = measurePhotoQuality(canvas)
           releaseCanvas(canvas)
           canvas = null
           setScanProgress(100)
+          setScanHint(quality.tooDark ? 'dark' : quality.tooBlurry ? 'blur' : 'close')
           setScanError('nohand')
           return
         }
@@ -755,6 +802,7 @@ export function PalmReadingSection() {
           releaseCanvas(canvas)
           canvas = null
           setScanProgress(100)
+          setScanHint('close')
           setScanError('nohand')
           return
         }
@@ -956,6 +1004,8 @@ export function PalmReadingSection() {
           } catch {
             /* 자동재생이 잠시 막히면 다음 프레임에서 재생된다 */
           }
+          // 첫 프레임이 그려질 때까지 기다린 뒤 촬영 버튼을 연다(검은 프레임 저장 방지).
+          await waitForPalmVideoFrame(video)
         }
         const track = stream.getVideoTracks()[0]
         if (track) {
@@ -1029,6 +1079,8 @@ export function PalmReadingSection() {
   const capturePalmPhoto = useCallback(() => {
     const video = camVideoRef.current
     if (camStatus !== 'live' || !video || video.videoWidth === 0 || video.videoHeight === 0) return
+    // 아직 첫 프레임이 준비되지 않았으면 촬영하지 않는다(검은 사진 방지).
+    if (video.readyState < 2) return
     const w = video.videoWidth
     const h = video.videoHeight
     if (w < 2 || h < 2) return
@@ -1921,6 +1973,14 @@ export function PalmReadingSection() {
         : scanError === 'image'
           ? t('palm.photo.errImageBody')
           : ''
+  const scanErrHint =
+    scanError === 'nohand'
+      ? scanHint === 'dark'
+        ? t('palm.photo.tipDark')
+        : scanHint === 'blur'
+          ? t('palm.photo.tipBlur')
+          : t('palm.photo.tipClose')
+      : ''
   const scanErrEmoji = scanError === 'engine' ? '📡' : scanError === 'nohand' ? '🖐️' : '🖼️'
 
   const fitBox = (dim: { width: number; height: number } | null, maxW: number, maxH: number) => {
@@ -1939,12 +1999,35 @@ export function PalmReadingSection() {
           <div style={{ fontSize: 36, lineHeight: 1 }} aria-hidden="true">{scanErrEmoji}</div>
           <div data-palm="scan-error-title" style={{ fontSize: 15, fontWeight: 800, color: '#f3d98d', lineHeight: 1.3 }}>{scanErrTitle}</div>
           <p dir="auto" style={{ margin: 0, fontSize: 11.5, lineHeight: 1.6, color: 'rgba(246,241,227,0.82)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere' }}>{scanErrBody}</p>
+          {scanErrHint && (
+            <div
+              data-palm="scan-error-hint"
+              dir="auto"
+              role="note"
+              style={{
+                alignSelf: 'center', padding: '5px 11px', borderRadius: 999,
+                background: 'rgba(251,191,36,0.14)', border: '1px solid rgba(251,191,36,0.45)',
+                fontSize: 10.8, fontWeight: 700, lineHeight: 1.45, color: '#ffe9a8',
+                wordBreak: keepAllWordBreak, overflowWrap: 'anywhere',
+              }}
+            >
+              {scanErrHint}
+            </div>
+          )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 7, marginTop: 4 }}>
-            {lastPhotoFileRef.current && (
+            {scanError === 'nohand' ? (
+              <button type="button" data-palm="scan-retake" onClick={openPalmCamera} style={goldBtnStyle}>📷 {t('palm.photo.retake')}</button>
+            ) : (
+              scanError === 'engine' &&
+              lastPhotoFileRef.current && (
+                <button type="button" data-palm="scan-retry" onClick={retryPhoto} style={goldBtnStyle}>↺ {t('palm.photo.retry')}</button>
+              )
+            )}
+            {scanError !== 'engine' && scanError !== 'nohand' && lastPhotoFileRef.current && (
               <button type="button" data-palm="scan-retry" onClick={retryPhoto} style={glassBtnStyle}>↺ {t('palm.photo.retry')}</button>
             )}
             <button type="button" data-palm="scan-other" onClick={() => galleryInputRef.current?.click()} style={glassBtnStyle}>🖼 {t('palm.photo.otherPhoto')}</button>
-            <button type="button" data-palm="scan-to-manual" onClick={goManualSelect} style={goldBtnStyle}>✋ {t('palm.photo.toManual')}</button>
+            <button type="button" data-palm="scan-to-manual" onClick={goManualSelect} style={scanError === 'nohand' || scanError === 'engine' ? glassBtnStyle : goldBtnStyle}>✋ {t('palm.photo.toManual')}</button>
           </div>
         </section>
       ) : (

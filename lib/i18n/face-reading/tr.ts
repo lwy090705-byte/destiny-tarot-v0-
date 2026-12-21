@@ -59,6 +59,10 @@ export const tr: FaceReadingCopy = {
     toManual: 'Özellik seçimine geç',
     retry: 'Tekrar dene',
     otherPhoto: 'Başka fotoğraf seç',
+    retake: 'Yeniden çek',
+    tipDark: 'Fotoğraf çok karanlık. Lütfen daha aydınlık bir yerde yeniden çek.',
+    tipBlur: 'Fotoğraf bulanık. Telefonu sabit tutup yeniden çek.',
+    tipClose: 'Yüz küçük görünüyor. Biraz daha ortaya yaklaşıp yeniden çek.',
   },
   manual: {
     barTitle: 'Yüz Okuma · Özellik seç',

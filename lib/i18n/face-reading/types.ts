@@ -74,6 +74,12 @@ export interface FaceReadingCopy {
     toManual: string
     retry: string
     otherPhoto: string
+    /** 얼굴 미인식 오류에서 카메라를 다시 여는 버튼 */
+    retake: string
+    /** 얼굴 미인식 원인 안내 — 너무 어두움 / 흔들림 / 얼굴이 작음 */
+    tipDark: string
+    tipBlur: string
+    tipClose: string
   }
   manual: {
     barTitle: string

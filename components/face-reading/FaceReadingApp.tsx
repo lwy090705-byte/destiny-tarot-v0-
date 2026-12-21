@@ -48,10 +48,11 @@ import {
   type JawKey,
 } from '@/lib/face-reading'
 import {
-  detectSingleFace,
+  detectFaceWithRetries,
   fileToScaledCanvas,
   getFaceLandmarker,
 } from '@/lib/face-reading-mediapipe'
+import { measurePhotoQuality } from '@/lib/vision-photo-utils'
 import { buildFaceReadingCardPng } from '@/lib/face-reading-share-card'
 import FaceCameraModal from './FaceCameraModal'
 import {
@@ -82,6 +83,7 @@ import './face-reading.css'
 
 type Step = 'entry' | 'scanning' | 'manual' | 'result'
 type ScanError = 'cdn' | 'noface' | 'image' | null
+type ScanHint = 'dark' | 'blur' | 'close' | null
 type Stage = 'load' | 'find' | 'measure'
 
 type ShareCardRemote = {
@@ -174,6 +176,8 @@ export default function FaceReadingApp() {
   const [progress, setProgress] = useState(0)
   const [stage, setStage] = useState<Stage>('load')
   const [scanError, setScanError] = useState<ScanError>(null)
+  // 얼굴을 못 찾았을 때의 원인 안내 — 너무 어두움 / 흔들림 / 얼굴이 작음
+  const [scanHint, setScanHint] = useState<ScanHint>(null)
   const runIdRef = useRef(0)
   const lastFileRef = useRef<File | null>(null)
   const cameraInputRef = useRef<HTMLInputElement | null>(null)
@@ -279,6 +283,7 @@ export default function FaceReadingApp() {
     runIdRef.current += 1
     lastFileRef.current = null
     setScanError(null)
+    setScanHint(null)
     setProgress(0)
     setStage('load')
     setStep('entry')
@@ -291,6 +296,7 @@ export default function FaceReadingApp() {
     lastFileRef.current = file
     setResult(null)
     setScanError(null)
+    setScanHint(null)
     setStage('load')
     setProgress(8)
     setStep('scanning')
@@ -299,9 +305,8 @@ export default function FaceReadingApp() {
       let canvas: HTMLCanvasElement | null = null
       try {
         // 1) 엔진(모델·WASM) 준비 — CDN 실패 시 'cdn' 안내
-        let landmarker
         try {
-          landmarker = await getFaceLandmarker()
+          await getFaceLandmarker()
         } catch (err) {
           console.error('[face-reading] engine load failed', err)
           if (runIdRef.current === runId) setScanError('cdn')
@@ -311,7 +316,7 @@ export default function FaceReadingApp() {
         setProgress(36)
         setStage('find')
 
-        // 2) 사진을 기기 안 캔버스로만 올린다(최대 720px) — 서버 전송 없음
+        // 2) 사진을 기기 안 캔버스로만 올린다(최대 720px · EXIF 회전 반영) — 서버 전송 없음
         try {
           canvas = await fileToScaledCanvas(file)
         } catch (err) {
@@ -325,10 +330,10 @@ export default function FaceReadingApp() {
         }
         setProgress(50)
 
-        // 3) 기기 안 추론
-        let landmarks
+        // 3) 기기 안 추론 — 원본 → 명암 보정 → 중앙 줌 → 회전 재시도 포함
+        let hit: Awaited<ReturnType<typeof detectFaceWithRetries>> = null
         try {
-          landmarks = await detectSingleFace(landmarker, canvas)
+          hit = await detectFaceWithRetries(canvas)
         } catch (err) {
           console.error('[face-reading] detect failed', err)
           releaseCanvas(canvas)
@@ -340,10 +345,14 @@ export default function FaceReadingApp() {
           releaseCanvas(canvas)
           return
         }
+        const landmarks = hit?.landmarks ?? null
         if (!landmarks) {
+          // 실패 원인을 진단해 한 번에 다시 찍을 수 있게 안내한다.
+          const quality = measurePhotoQuality(canvas)
           releaseCanvas(canvas)
           canvas = null
           setProgress(100)
+          setScanHint(quality.tooDark ? 'dark' : quality.tooBlurry ? 'blur' : 'close')
           setScanError('noface')
           return
         }
@@ -358,6 +367,7 @@ export default function FaceReadingApp() {
         releaseCanvas(canvas)
         canvas = null
         if (!computed) {
+          setScanHint('close')
           setScanError('noface')
           return
         }
@@ -389,6 +399,7 @@ export default function FaceReadingApp() {
         lastFileRef.current = null
         setResult(null)
         setProgress(0)
+        setScanHint(null)
         setScanError('image')
         setStep('scanning')
         return
@@ -440,6 +451,7 @@ export default function FaceReadingApp() {
     runIdRef.current += 1
     lastFileRef.current = null
     setScanError(null)
+    setScanHint(null)
     setShowNeed(false)
     setStep('manual')
   }, [])
@@ -467,6 +479,7 @@ export default function FaceReadingApp() {
     setResult(null)
     setProgress(0)
     setScanError(null)
+    setScanHint(null)
     setStage('load')
     setChoices({})
     setShowNeed(false)
@@ -839,6 +852,14 @@ export default function FaceReadingApp() {
     const err = scanError
     const errTitle = err === 'cdn' ? copy.scanning.errCdnTitle : err === 'noface' ? copy.scanning.errNoFaceTitle : err === 'image' ? copy.scanning.errImageTitle : ''
     const errBody = err === 'cdn' ? copy.scanning.errCdnBody : err === 'noface' ? copy.scanning.errNoFaceBody : err === 'image' ? copy.scanning.errImageBody : ''
+    const errHint =
+      err === 'noface'
+        ? scanHint === 'dark'
+          ? copy.scanning.tipDark
+          : scanHint === 'blur'
+            ? copy.scanning.tipBlur
+            : copy.scanning.tipClose
+        : ''
     const errEmoji = err === 'cdn' ? '📡' : err === 'noface' ? '🙈' : '🖼️'
 
     const headTitle = copy.scanning.headTitle
@@ -867,14 +888,23 @@ export default function FaceReadingApp() {
               <div className="fr-error-emoji" aria-hidden="true">{errEmoji}</div>
               <div className="fr-error-title">{errTitle}</div>
               <div className="fr-error-body">{errBody}</div>
+              {errHint && (
+                <div className="fr-error-hint" role="note">{errHint}</div>
+              )}
               <div className="fr-error-actions">
-                {(err === 'noface' || err === 'cdn') && (
-                  <button type="button" className="fr-btn-glass" onClick={retryLastPhoto}>
+                {err === 'noface' && (
+                  <button type="button" className="fr-btn-gold" onClick={openCamera}>
+                    <IconCamera />
+                    <span>{copy.scanning.retake}</span>
+                  </button>
+                )}
+                {err === 'cdn' && (
+                  <button type="button" className="fr-btn-gold" onClick={retryLastPhoto}>
                     <IconAgain />
                     <span>{copy.scanning.retry}</span>
                   </button>
                 )}
-                {(err === 'noface' || err === 'image') && (
+                {(err === 'noface' || err === 'cdn' || err === 'image') && (
                   <button
                     type="button"
                     className="fr-btn-glass"
@@ -884,7 +914,11 @@ export default function FaceReadingApp() {
                     <span>{copy.scanning.otherPhoto}</span>
                   </button>
                 )}
-                <button type="button" className="fr-btn-gold" onClick={goManual}>
+                <button
+                  type="button"
+                  className={err === 'noface' || err === 'cdn' ? 'fr-btn-glass' : 'fr-btn-gold'}
+                  onClick={goManual}
+                >
                   <IconSoftFace />
                   <span>{copy.scanning.toManual}</span>
                 </button>

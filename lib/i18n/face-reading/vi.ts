@@ -59,6 +59,10 @@ export const vi: FaceReadingCopy = {
     toManual: 'Chuyển sang chọn không cần ảnh',
     retry: 'Thử lại',
     otherPhoto: 'Chọn ảnh khác',
+    retake: 'Chụp lại',
+    tipDark: 'Ảnh quá tối. Hãy chụp lại ở nơi sáng hơn.',
+    tipBlur: 'Ảnh bị mờ. Hãy giữ máy thật chắc và chụp lại.',
+    tipClose: 'Khuôn mặt trông nhỏ. Hãy lại gần giữa khung hơn và chụp lại.',
   },
   manual: {
     barTitle: 'AI Tướng Số · Tự chọn',

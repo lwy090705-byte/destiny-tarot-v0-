@@ -59,6 +59,10 @@ export const en: FaceReadingCopy = {
     toManual: 'Switch to feature picking',
     retry: 'Try again',
     otherPhoto: 'Choose another photo',
+    retake: 'Retake photo',
+    tipDark: 'The photo is too dark. Please take it again in a brighter place.',
+    tipBlur: 'The photo is blurry. Hold the phone steady and take it again.',
+    tipClose: 'Your face looks small. Move a little closer to the center and take it again.',
   },
   manual: {
     barTitle: 'AI Face Reading · Pick features',

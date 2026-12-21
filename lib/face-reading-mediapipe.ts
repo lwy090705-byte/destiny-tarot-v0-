@@ -6,7 +6,19 @@
  * · 번들러가 외부 URL을 해석하지 않도록 동적 `import()` 는 `<script type="module">`
  *   안에서 실행하고 결과 모듈만 `window.__faceVision` 에 담는다.
  * · 모델·WASM은 한 번만 받아 캐시한다(재시도 빨라짐). 사진 데이터는 캐시하지 않는다.
+ * · 검출이 한 번에 안 되면 공용 재시도 파이프라인(`vision-photo-utils`)으로 명암 보정·
+ *   중앙 줌·회전을 차례로 시도하고, GPU 델리게이트가 빈 결과만 주는 기기는 CPU 로 확인한다.
  */
+
+import {
+  detectWithPreprocessRetries,
+  fileToScaledCanvas,
+  type PreprocessHit,
+  type PreprocessVariant,
+} from './vision-photo-utils'
+
+export { fileToScaledCanvas }
+export type { PreprocessVariant }
 
 export interface RawLandmark {
   x: number
@@ -37,6 +49,13 @@ declare global {
     __faceVisionError?: string
   }
 }
+
+/**
+ * 신뢰도 임계값 — 기본값 0.5 보다 살짝 낮은 0.45.
+ * (실측: 0.35 이하로 더 낮추면 일부 사진에서 오히려 검출이 안 되는 역전 사례가 있어 0.45 로 둔다.
+ *  검출을 넓히는 역할은 재시도 파이프라인의 명암 보정·중앙 줌·회전이 대신한다.)
+ */
+const FACE_CONFIDENCE = 0.45
 
 /** 검증된 버전으로 고정 (wasm·task 모델 경로가 같은 버전) */
 const VISION_VERSION = '0.10.14'
@@ -115,35 +134,58 @@ export function loadVisionModule(): Promise<VisionModule> {
   return visionPromise
 }
 
-async function createLandmarker(vision: VisionModule): Promise<FaceLandmarkerLike> {
-  const fileset = await vision.FilesetResolver.forVisionTasks(WASM_CDN)
-  const make = (delegate: 'GPU' | 'CPU') =>
-    vision.FaceLandmarker.createFromOptions(fileset, {
-      baseOptions: { modelAssetPath: MODEL_URL, delegate },
-      runningMode: 'IMAGE',
-      numFaces: 1,
-      outputFaceBlendshapes: false,
-      outputFacialTransformationMatrixes: false,
-    })
-  try {
-    return await make('GPU')
-  } catch {
-    // GPU delegate 를 못 쓰는 기기(구형·헤드리스)는 CPU 로 내려간다.
-    return await make('CPU')
-  }
+let cpuLandmarkerPromise: Promise<FaceLandmarkerLike> | null = null
+/** GPU 델리게이트가 빈 결과만 돌려주는 기기로 확인되면 true (이후 CPU 우선) */
+let faceCpuPreferred = false
+/** 기본 landmarker 가 실제로 어느 델리게이트로 만들어졌는지 */
+let primaryDelegate: 'GPU' | 'CPU' = 'GPU'
+
+export function isFaceCpuPreferred(): boolean {
+  return faceCpuPreferred
 }
 
-/** Face Landmarker 인스턴스(모델 포함)를 한 번만 만든다. */
+async function makeLandmarker(delegate: 'GPU' | 'CPU'): Promise<FaceLandmarkerLike> {
+  const vision = await loadVisionModule()
+  const fileset = await vision.FilesetResolver.forVisionTasks(WASM_CDN)
+  return vision.FaceLandmarker.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: MODEL_URL, delegate },
+    runningMode: 'IMAGE',
+    numFaces: 1,
+    minFaceDetectionConfidence: FACE_CONFIDENCE,
+    minFacePresenceConfidence: FACE_CONFIDENCE,
+    minTrackingConfidence: FACE_CONFIDENCE,
+    outputFaceBlendshapes: false,
+    outputFacialTransformationMatrixes: false,
+  })
+}
+
+/** Face Landmarker 인스턴스(모델 포함)를 한 번만 만든다. GPU 우선, 생성 실패 시 CPU. */
 export function getFaceLandmarker(): Promise<FaceLandmarkerLike> {
   if (!landmarkerPromise) {
-    landmarkerPromise = loadVisionModule()
-      .then((vision) => createLandmarker(vision))
+    landmarkerPromise = makeLandmarker('GPU')
+      .catch(() => {
+        // GPU delegate 를 못 쓰는 기기(구형·헤드리스)는 CPU 로 내려간다.
+        faceCpuPreferred = true
+        primaryDelegate = 'CPU'
+        return makeLandmarker('CPU')
+      })
       .catch((error) => {
         landmarkerPromise = null
         throw error
       })
   }
   return landmarkerPromise
+}
+
+/** CPU 델리게이트 인스턴스 — GPU 가 빈 결과만 돌려주는 기기에서 대신 쓴다. */
+export function getFaceLandmarkerCpu(): Promise<FaceLandmarkerLike> {
+  if (!cpuLandmarkerPromise) {
+    cpuLandmarkerPromise = makeLandmarker('CPU').catch((error) => {
+      cpuLandmarkerPromise = null
+      throw error
+    })
+  }
+  return cpuLandmarkerPromise
 }
 
 /** 이미지(캔버스)에서 얼굴 하나의 468+ 특징점을 뽑는다. 얼굴이 없으면 null. */
@@ -156,32 +198,67 @@ export async function detectSingleFace(
   return first && first.length >= 468 ? first : null
 }
 
-/** 사진 파일 → 최대 변 720px 캔버스(메모리 절약) */
-export async function fileToScaledCanvas(file: File, maxSide = 720): Promise<HTMLCanvasElement> {
-  const url = URL.createObjectURL(file)
-  const img = new Image()
-  img.decoding = 'async'
-  try {
-    img.src = url
-    await img.decode()
-  } catch {
-    URL.revokeObjectURL(url)
-    throw new Error('image_decode_failed')
+/**
+ * 사진 한 장에서 얼굴 특징점을 잡는다 — 재시도 파이프라인 포함.
+ * · 원본(GPU→CPU) → 자동 명암 보정 → 중앙 줌 → 90·270·180° 회전 → 줌+명암 보정
+ * · 돌려주는 좌표는 원본 캔버스 정규화 좌표(비율 계산은 computePhotoResult 그대로 사용).
+ */
+export async function detectFaceWithRetries(
+  canvas: HTMLCanvasElement,
+): Promise<PreprocessHit<RawLandmark> | null> {
+  // 엔진(모델·WASM)이 아직 안 떴으면 여기서 실패를 던져 App 이 'cdn' 오류로 안내한다.
+  const primary = await getFaceLandmarker()
+  const sync = (lm: FaceLandmarkerLike) => (img: HTMLCanvasElement): RawLandmark[] | null => {
+    const out = lm.detect(img)
+    const first = out?.faceLandmarks?.[0]
+    return first && first.length >= 468 ? first : null
   }
-  try {
-    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height))
-    const w = Math.max(1, Math.round((img.naturalWidth || img.width) * scale))
-    const h = Math.max(1, Math.round((img.naturalHeight || img.height) * scale))
-    const canvas = document.createElement('canvas')
-    canvas.width = w
-    canvas.height = h
-    const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error('no_canvas')
-    ctx.drawImage(img, 0, 0, w, h)
-    return canvas
-  } finally {
-    // 원본 이미지·object URL 참조를 바로 놓아준다(분석 후 메모리 해제).
-    img.src = ''
-    URL.revokeObjectURL(url)
+  const primaryRun = sync(primary)
+
+  if (primaryDelegate === 'GPU' && !faceCpuPreferred) {
+    // 1) GPU 로 원본 먼저. 성공하면 CPU 모델은 아예 만들지 않는다(메모리·시간 절약).
+    let first: RawLandmark[] | null = null
+    try {
+      first = primaryRun(canvas)
+    } catch {
+      first = null
+    }
+    if (first) return { landmarks: first, variant: 'orig' }
+
+    // 2) GPU 가 빈 결과 → 일부 기기의 '무음 GPU 실패'인지 CPU 로 원본을 한 번 더 확인한다.
+    let cpu: FaceLandmarkerLike | null = null
+    try {
+      cpu = await getFaceLandmarkerCpu()
+    } catch {
+      cpu = null
+    }
+    if (cpu) {
+      const cpuRun = sync(cpu)
+      let c: RawLandmark[] | null = null
+      try {
+        c = cpuRun(canvas)
+      } catch {
+        c = null
+      }
+      if (c) {
+        faceCpuPreferred = true
+        return { landmarks: c, variant: 'cpu' }
+      }
+      // 둘 다 원본에서 비면, 변형 재시도는 GPU 우선·비면 CPU 확인으로 돌린다.
+      return detectWithPreprocessRetries<RawLandmark>(canvas, {
+        detectGpu: primaryRun,
+        detectCpu: cpuRun,
+        markCpuPreferred: () => {
+          faceCpuPreferred = true
+        },
+      })
+    }
+    return detectWithPreprocessRetries<RawLandmark>(canvas, { detectGpu: primaryRun })
   }
+
+  // GPU 생성 자체가 실패했거나 CPU 우선 판정된 기기 → primary(CPU) 로 원본+변형 재시도
+  return detectWithPreprocessRetries<RawLandmark>(canvas, {
+    detectGpu: primaryRun,
+    cpuPreferred: () => true,
+  })
 }

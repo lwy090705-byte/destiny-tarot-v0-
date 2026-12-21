@@ -59,6 +59,10 @@ export const ja: FaceReadingCopy = {
     toManual: '写真なしで選ぶモードに切替',
     retry: 'もう一度試す',
     otherPhoto: '別の写真を選ぶ',
+    retake: 'もう一度撮影',
+    tipDark: '写真が暗すぎます。明るい場所でもう一度撮ってください。',
+    tipBlur: '写真がブレています。端末を固定してもう一度撮ってください。',
+    tipClose: '顔が小さく写っています。画面の中央にもう少し近づけてもう一度撮ってください。',
   },
   manual: {
     barTitle: 'AI 観相 · 自分で選ぶ',

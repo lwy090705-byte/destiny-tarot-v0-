@@ -59,6 +59,10 @@ export const de: FaceReadingCopy = {
     toManual: 'Zur Merkmalsauswahl wechseln',
     retry: 'Erneut versuchen',
     otherPhoto: 'Anderes Foto wählen',
+    retake: 'Neu aufnehmen',
+    tipDark: 'Das Foto ist zu dunkel. Bitte nimm es an einem helleren Ort neu auf.',
+    tipBlur: 'Das Foto ist verwaschen. Halte das Handy ruhig und nimm es neu auf.',
+    tipClose: 'Das Gesicht ist klein. Geh etwas näher zur Mitte und nimm es neu auf.',
   },
   manual: {
     barTitle: 'Gesichtslesen · Merkmale wählen',

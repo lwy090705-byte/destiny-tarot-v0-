@@ -59,6 +59,10 @@ export const fr: FaceReadingCopy = {
     toManual: 'Passer au choix des traits',
     retry: 'Réessayer',
     otherPhoto: 'Choisir une autre photo',
+    retake: 'Reprendre la photo',
+    tipDark: 'La photo est trop sombre. Prends-la à nouveau dans un endroit plus lumineux.',
+    tipBlur: 'La photo est floue. Tiens le téléphone stable et reprends-la.',
+    tipClose: 'Ton visage paraît petit. Rapproche-toi un peu plus du centre et reprends la photo.',
   },
   manual: {
     barTitle: 'Lecture du visage · Choix des traits',
