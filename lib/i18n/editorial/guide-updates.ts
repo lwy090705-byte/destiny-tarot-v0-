@@ -1,5 +1,5 @@
 /**
- * /guide 추가 장(9~12장) — 타로 리딩 · 이번 주 행운번호 · 별자리(Big3)×오행 · 다음 업데이트 투표.
+ * /guide 추가 장(9~12장) — 타로 리딩 · 이번 주 행운번호 · 별자리(Big3)×오행 · v4.0 새 기능.
  *
  * 기존 1~8장(사주·오늘의 운세·궁합)은 각 언어팩(`editorial/guide/*`)을 그대로 두고,
  * 새로 구현된 기능의 이용 방법만 이 모듈이 17개국어로 맡는다.
@@ -22,7 +22,7 @@ export interface GuideUpdatesContent {
 
 export const guideUpdates: Record<Language, GuideUpdatesContent> = {
   ko: {
-    heroNote: "이 페이지 아래에는 타로 리딩, 이번 주 행운번호, 별자리(Big3)×오행, 다음 업데이트 투표의 이용 방법도 이어서 정리했습니다.",
+    heroNote: "이 페이지 아래에는 타로 리딩, 이번 주 행운번호, 별자리(Big3)×오행, v4.0 새 기능(전생 리포트·부적·손금·길일·관상)의 이용 방법도 이어서 정리했습니다.",
     chapters: [
       {
         id: "tarot-reading",
@@ -54,18 +54,18 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "다음 업데이트 투표 참여 방법",
-        heading: "12. 다음 업데이트 투표 참여 방법",
+        id: "v4-features",
+        tocLabel: "v4.0 새 기능 이용 방법",
+        heading: "12. v4.0 새 기능 이용 방법",
         paragraphs: [
-          "홈의 ‘연말 3연타 업데이트’ 카드에서 다음에 먼저 열릴 기능을 직접 투표할 수 있습니다. 후보는 선택형 손금, 길일(택일) 캘린더, AI 관상 세 가지입니다.",
-          "투표는 1인 1회로, 한 번 선택하면 바꿀 수 없습니다. 투표 결과는 이 기기에만 저장되며 전체 누적 집계는 추후 별도로 반영됩니다. 같은 카드에 있는 전생 리포트·2027 맞춤 행운 부적은 공개 예정일이 표시된 자물쇠 카드로 미리 볼 수 있습니다.",
+          "홈의 ‘새 기능 체험’ 카드에서 전생 리포트·2027 맞춤 행운 부적·손금 분석·길일 캘린더·AI 관상 다섯 가지를 바로 열 수 있습니다. 전생 리포트는 생년월일로 24가지 전생 유형을 찾아 주고(10P), 2027 맞춤 행운 부적은 내 사주에 맞는 12종 중 하나를 골라 포인트(50P·100P)로 원본을 받습니다.",
+          "손금 분석은 사진 촬영·앨범으로 손금 세 선을 판독하거나 사진 없이 3번 터치해 풀이를 볼 수 있고, AI 관상은 카메라 가이드에 맞춰 얼굴을 촬영하거나 직접 선택해 얼굴형·오행상을 봅니다. 손금·관상 사진은 기기 안에서만 분석하며 서버로 보내지 않습니다. 길일 캘린더는 내 사주 기준으로 행사·계약·이사에 좋은 날의 점수를 보여 줍니다.",
         ],
       },
     ],
   },
   en: {
-    heroNote: "The sections below also cover how to use tarot readings, weekly lucky numbers, zodiac (Big 3) × five elements and the next-update vote.",
+    heroNote: "The sections below also cover how to use tarot readings, weekly lucky numbers, zodiac (Big 3) × five elements and the v4.0 features (past life report, lucky talisman, palm reading, auspicious days and face reading).",
     chapters: [
       {
         id: "tarot-reading",
@@ -97,18 +97,18 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "Next update vote",
-        heading: "12. How to join the next-update vote",
+        id: "v4-features",
+        tocLabel: "How to use the v4.0 features",
+        heading: "12. How to use the v4.0 features",
         paragraphs: [
-          "In the “Year-End Triple Update” card on the home screen you can vote for the feature you want opened first. The candidates are Pick-based Palm Reading, Auspicious Day Calendar and AI Face Reading.",
-          "Each person votes once and the pick cannot be changed. Your vote is stored only on this device, and overall results will be reflected separately later. The Past Life Report and 2027 Personal Lucky Talisman on the same card are locked cards showing their opening date.",
+          "From the “Try New Features” card on the home screen, open all five: Past Life Report, 2027 Personalized Lucky Talisman, Palm Reading, Auspicious Day Calendar and AI Face Reading. The Past Life Report finds your past-life type among 24 from your birth date (10P), and the 2027 Talisman lets you pick one of 12 matched to your saju and download the original with points (50P / 100P).",
+          "Palm Reading detects the three main lines from a camera or album photo, or reads your palm after three taps without a photo. AI Face Reading guides your face on the camera screen or lets you pick traits manually. Palm and face photos are analysed on your device only and never sent to a server. The Auspicious Day Calendar scores good days for events, contracts and moving based on your saju.",
         ],
       },
     ],
   },
   ja: {
-    heroNote: "このページの下には、タロットリーディング、今週のラッキーナンバー、星座（ビッグスリー）×五行、次のアップデート投票の使い方もまとめています。",
+    heroNote: "このページの下には、タロットリーディング、今週のラッキーナンバー、星座（ビッグスリー）×五行、v4.0の新機能（前世レポート・お守り・手相・吉日・観相）の使い方もまとめています。",
     chapters: [
       {
         id: "tarot-reading",
@@ -140,18 +140,18 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "次のアップデート投票の参加方法",
-        heading: "12. 次のアップデート投票の参加方法",
+        id: "v4-features",
+        tocLabel: "v4.0の新機能の使い方",
+        heading: "12. v4.0の新機能の使い方",
         paragraphs: [
-          "ホームの「年末3連打アップデート」カードで、次に先に公開してほしい機能に投票できます。候補は選択式手相、吉日（択日）カレンダー、AI人相の3つです。",
-          "投票は1人1回で、一度選ぶと変更できません。投票結果はこの端末にのみ保存され、全体の累計は後日あらためて反映されます。同じカードの前世レポート・2027年専用開運お守りは、公開予定日が表示されたロックカードで予告されています。",
+          "ホームの「新機能を試す」カードから、前世レポート・2027年専用開運お守り・手相占い・吉日カレンダー・AI観相の5つをすぐに開けます。前世レポートは生年月日から24種の前世タイプを導き（10P）、2027年のお守りは自分の命式に合う12種から選んでポイント（50P・100P）で原本を受け取ります。",
+          "手相占いはカメラやアルバムの写真から3本の線を読み取るか、写真なしで3回タップして占います。AI観相はカメラのガイドに顔を合わせて撮影するか、手動で選んで顔型と五行相を読みます。手相・観相の写真は端末内だけで分析し、サーバーには送りません。吉日カレンダーは自分の命式を基準に、行事・契約・引っ越しに良い日の点数を表示します。",
         ],
       },
     ],
   },
   zh: {
-    heroNote: "本页下方还整理了塔罗解读、本周幸运号码、星座（Big3）×五行、下次更新投票的使用方法。",
+    heroNote: "本页下方还整理了塔罗解读、本周幸运号码、星座（Big3）×五行以及 v4.0 新功能（前世报告·开运符·手相·吉日·面相）的使用方法。",
     chapters: [
       {
         id: "tarot-reading",
@@ -183,18 +183,18 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "下次更新投票参与方法",
-        heading: "12. 下次更新投票参与方法",
+        id: "v4-features",
+        tocLabel: "v4.0 新功能使用方法",
+        heading: "12. v4.0 新功能使用方法",
         paragraphs: [
-          "在首页的“年末三连击更新”卡片中，可以直接投票选择下一个优先开放的功能。候选为选择式手相、吉日（择日）日历、AI 面相三种。",
-          "每人限投一次，选定后不可更改。投票结果仅保存在本机，整体累计结果将在之后另行公布。同一张卡片上的前世报告·2027专属幸运符以带公开日期的锁定卡片预告。",
+          "在首页的“体验新功能”卡片中可直接打开前世报告、2027专属开运符、手相解读、吉日日历和AI面相五项。前世报告按出生日期找出24种前世类型（10P）；2027专属开运符可从适合自己八字的12款中挑选，并用积分（50P / 100P）领取原图。",
+          "手相解读可通过相机或相册照片识别三条主线，也可不拍照、点击3次直接解读；AI面相可按相机引导拍摄脸部，或手动选择脸型与五行。手相与面相照片只在本机分析，不会发送到服务器。吉日日历以你的八字为基准，为活动、合同、搬家等显示吉日分数。",
         ],
       },
     ],
   },
   es: {
-    heroNote: "Más abajo también se explica cómo usar las lecturas de tarot, los números de la suerte semanales, el zodíaco (Big 3) × cinco elementos y la votación de la próxima actualización.",
+    heroNote: "Más abajo también se explica cómo usar las lecturas de tarot, los números de la suerte semanales, el zodíaco (Big 3) × cinco elementos y las novedades de la v4.0 (vidas pasadas, talismán, mano, días fastos y rostro).",
     chapters: [
       {
         id: "tarot-reading",
@@ -226,18 +226,18 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "Cómo participar en la votación de la próxima actualización",
-        heading: "12. Cómo participar en la votación de la próxima actualización",
+        id: "v4-features",
+        tocLabel: "Cómo usar las novedades de la v4.0",
+        heading: "12. Cómo usar las novedades de la v4.0",
         paragraphs: [
-          "En la tarjeta «Actualización triple de fin de año» de la pantalla de inicio puedes votar qué función quieres que se abra primero. Los candidatos son Quiromancia por selección, Calendario de días auspiciosos y Lectura de rostro con IA.",
-          "Cada persona vota una vez y la elección no se puede cambiar. El voto se guarda solo en este dispositivo y los resultados totales se reflejarán más adelante. El Informe de vidas pasadas y el Amuleto de la suerte 2027 de la misma tarjeta son tarjetas bloqueadas con su fecha de apertura.",
+          "Desde la tarjeta «Prueba las nuevas funciones» del inicio puedes abrir las cinco: Informe de vidas pasadas, Talismán de suerte 2027, Lectura de la mano, Calendario de días auspiciosos y Lectura de rostro con IA. El informe halla tu tipo de vida pasada entre 24 según tu fecha de nacimiento (10P), y el talismán te deja elegir uno de 12 según tu saju y obtener el original con puntos (50P / 100P).",
+          "La lectura de la mano detecta las tres líneas principales con una foto de la cámara o del álbum, o se lee con tres toques sin foto. La lectura de rostro con IA guía tu cara en la cámara o permite elegir a mano la forma del rostro y el elemento. Las fotos de mano y rostro se analizan solo en tu dispositivo y no se envían a ningún servidor. El calendario puntúa los buenos días para eventos, contratos y mudanzas según tu saju.",
         ],
       },
     ],
   },
   fr: {
-    heroNote: "Plus bas, cette page présente aussi l’utilisation des lectures de tarot, des numéros porte-bonheur de la semaine, du zodiaque (Big 3) × cinq éléments et du vote pour la prochaine mise à jour.",
+    heroNote: "Plus bas, cette page présente aussi l’utilisation des lectures de tarot, des numéros porte-bonheur de la semaine, du zodiaque (Big 3) × cinq éléments et des nouveautés de la v4.0 (vie antérieure, talisman, main, jours fastes, visage).",
     chapters: [
       {
         id: "tarot-reading",
@@ -269,18 +269,18 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "Participer au vote de la prochaine mise à jour",
-        heading: "12. Comment participer au vote de la prochaine mise à jour",
+        id: "v4-features",
+        tocLabel: "Comment utiliser les nouveautés de la v4.0",
+        heading: "12. Comment utiliser les nouveautés de la v4.0",
         paragraphs: [
-          "Dans la carte « Triple mise à jour de fin d’année » de l’accueil, votez pour la fonction que vous voulez voir ouverte en premier. Les candidats sont la Chiromancie par choix, le Calendrier des jours fastes et la Lecture du visage par IA.",
-          "Chaque personne vote une fois et le choix est définitif. Le vote est enregistré uniquement sur cet appareil et les résultats globaux seront reflétés séparément plus tard. Le Rapport de vies antérieures et le Talisman porte-bonheur 2027 de la même carte sont des cartes verrouillées affichant leur date d’ouverture.",
+          "Depuis la carte « Essayez les nouveautés » de l’accueil, ouvrez les cinq : rapport de vie antérieure, talisman de chance 2027, lecture de la main, calendrier des jours fastes et lecture du visage par IA. Le rapport trouve votre type de vie antérieure parmi 24 selon votre date de naissance (10P), et le talisman vous laisse choisir l’un des 12 adaptés à votre saju et recevoir l’original avec des points (50P / 100P).",
+          "La lecture de la main détecte les trois lignes principales sur une photo prise ou choisie dans l’album, ou se fait en trois touches sans photo. La lecture du visage par IA guide votre visage à l’écran ou laisse choisir la forme et l’élément à la main. Les photos de main et de visage sont analysées uniquement sur l’appareil et ne sont jamais envoyées à un serveur. Le calendrier note les jours propices aux événements, contrats et déménagements selon votre saju.",
         ],
       },
     ],
   },
   de: {
-    heroNote: "Weiter unten erklärt diese Seite auch Tarotdeutungen, wöchentliche Glückszahlen, Sternzeichen (Big 3) × fünf Elemente und die Abstimmung zum nächsten Update.",
+    heroNote: "Weiter unten erklärt diese Seite auch Tarotdeutungen, wöchentliche Glückszahlen, Sternzeichen (Big 3) × fünf Elemente und die v4.0-Funktionen (früheres Leben, Talisman, Hand, günstige Tage, Gesicht).",
     chapters: [
       {
         id: "tarot-reading",
@@ -312,18 +312,18 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "Abstimmung zum nächsten Update",
-        heading: "12. So nimmst du an der Abstimmung zum nächsten Update teil",
+        id: "v4-features",
+        tocLabel: "So nutzt du die v4.0-Funktionen",
+        heading: "12. So nutzt du die v4.0-Funktionen",
         paragraphs: [
-          "In der Karte „Jahresend-Dreifach-Update“ auf dem Startbildschirm kannst du abstimmen, welche Funktion zuerst freigeschaltet werden soll. Die Kandidaten sind Wahl-Handlesekunst, Kalender der günstigen Tage und KI-Gesichtsdeutung.",
-          "Jede Person stimmt einmal ab, die Wahl kann nicht geändert werden. Deine Stimme wird nur auf diesem Gerät gespeichert, Gesamtergebnisse werden später separat ausgewiesen. Der Lebensbericht aus früheren Leben und das persönliche Glücksamulett 2027 auf derselben Karte sind gesperrte Karten mit Öffnungsdatum.",
+          "Über die Karte „Neue Funktionen testen“ auf dem Startbildschirm öffnest du alle fünf: Bericht aus dem früheren Leben, Persönlicher Glücks-Talisman 2027, Handlesen, Kalender der günstigen Tage und KI-Gesichtslesen. Der Bericht findet aus deinem Geburtsdatum deinen Typ unter 24 früheren Leben (10P), und beim Talisman wählst du eines von 12 passend zu deinem Saju und erhältst das Original für Punkte (50P / 100P).",
+          "Handlesen erkennt die drei Hauptlinien auf einem Kamera- oder Galeriefoto oder liest ohne Foto nach dreimaligem Tippen. KI-Gesichtslesen führt dein Gesicht an der Kamera-Maske oder lässt dich Form und Element selbst wählen. Hand- und Gesichtsfotos werden nur auf dem Gerät ausgewertet und nie an einen Server gesendet. Der Kalender bewertet gute Tage für Events, Verträge und Umzüge nach deinem Saju.",
         ],
       },
     ],
   },
   pt: {
-    heroNote: "Mais abaixo, esta página também explica como usar as leituras de tarô, os números da sorte semanais, o signo (Big 3) × cinco elementos e a votação da próxima atualização.",
+    heroNote: "Mais abaixo, esta página também explica como usar as leituras de tarô, os números da sorte semanais, o signo (Big 3) × cinco elementos e as novidades da v4.0 (vida passada, talismã, mão, dias auspiciosos e rosto).",
     chapters: [
       {
         id: "tarot-reading",
@@ -355,18 +355,18 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "Como participar da votação da próxima atualização",
-        heading: "12. Como participar da votação da próxima atualização",
+        id: "v4-features",
+        tocLabel: "Como usar as novidades da v4.0",
+        heading: "12. Como usar as novidades da v4.0",
         paragraphs: [
-          "No cartão “Atualização tripla de fim de ano” da tela inicial, vote no recurso que você quer que abra primeiro. Os candidatos são Quiromancia por escolhas, Calendário de dias auspiciosos e Leitura de rosto com IA.",
-          "Cada pessoa vota uma vez e a escolha não pode ser alterada. O voto fica salvo apenas neste aparelho, e os resultados totais serão refletidos separadamente mais tarde. O Relatório de vidas passadas e o Amuleto da sorte 2027 no mesmo cartão são cartões bloqueados com a data de abertura.",
+          "No card «Experimente os novos recursos» do início abra os cinco: Relatório de vida passada, Talismã da sorte 2027, Leitura da mão, Calendário de dias auspiciosos e Leitura facial com IA. O relatório encontra seu tipo de vida passada entre 24 pela data de nascimento (10P), e o talismã permite escolher um dos 12 conforme seu saju e receber o original com pontos (50P / 100P).",
+          "A leitura da mão detecta as três linhas principais numa foto da câmera ou do álbum, ou é feita com três toques sem foto. A leitura facial com IA guia o rosto na tela da câmera ou deixa você escolher o formato e o elemento manualmente. Fotos de mão e rosto são analisadas apenas no aparelho e nunca enviadas a um servidor. O calendário pontua bons dias para eventos, contratos e mudanças com base no seu saju.",
         ],
       },
     ],
   },
   hi: {
-    heroNote: "नीचे इस पृष्ठ पर टैरो रीडिंग, साप्ताहिक भाग्यशाली नंबर, राशि (बिग 3) × पंच तत्व और अगले अपडेट के वोट का उपयोग भी समझाया गया है।",
+    heroNote: "नीचे इस पृष्ठ पर टैरो रीडिंग, साप्ताहिक भाग्यशाली नंबर, राशि (बिग 3) × पंच तत्व और v4.0 की नई सुविधाओं (पिछला जन्म, ताबीज़, हस्तरेखा, शुभ दिन, फेस) का उपयोग भी समझाया गया है।",
     chapters: [
       {
         id: "tarot-reading",
@@ -398,18 +398,18 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "अगले अपडेट के वोट में भाग लेना",
-        heading: "12. अगले अपडेट के वोट में कैसे भाग लें",
+        id: "v4-features",
+        tocLabel: "v4.0 की नई सुविधाओं का उपयोग",
+        heading: "12. v4.0 की नई सुविधाओं का उपयोग",
         paragraphs: [
-          "होम स्क्रीन के “साल के अंत का त्रिगुण अपडेट” कार्ड में आप वोट कर सकते हैं कि कौन-सी सुविधा पहले खुले। उम्मीदवार हैं विकल्प-आधारित हस्तरेखा, शुभ दिन (तिथि चयन) कैलेंडर और AI मुख-दर्शन।",
-          "हर व्यक्ति एक बार वोट करता है और चुनाव बदला नहीं जा सकता। वोट केवल इसी डिवाइस में सहेजा जाता है और कुल परिणाम बाद में अलग से दिखाए जाएँगे। उसी कार्ड पर पूर्वजन्म रिपोर्ट और 2027 व्यक्तिगत भाग्य ताबीज़ खुलने की तारीख वाले ताला-कार्ड हैं।",
+          "होम के “नई सुविधाएँ आज़माएँ” कार्ड से पाँचों सीधे खोलें: पिछले जन्म की रिपोर्ट, 2027 व्यक्तिगत भाग्य ताबीज़, हस्तरेखा पाठ, शुभ दिन कैलेंडर और AI फेस रीडिंग। रिपोर्ट जन्मतिथि से 24 प्रकारों में आपका पिछला जन्म बताती है (10P), और ताबीज़ में अपने साजू के अनुसार 12 में से एक चुनकर पॉइंट (50P / 100P) से मूल कॉपी पाएँ।",
+          "हस्तरेखा पाठ कैमरा या एल्बम की फोटो से तीन मुख्य रेखाएँ पहचानता है, या बिना फोटो 3 टैप में हस्तरेखा पढ़ता है। AI फेस रीडिंग कैमरा गाइड पर चेहरा मिलाकर खींचती है या चेहरे की बनावट और तत्व हाथ से चुनने देती है। हस्तरेखा और चेहरे की फोटो केवल डिवाइस में विश्लेषित होती हैं, सर्वर पर नहीं भेजी जातीं। शुभ दिन कैलेंडर आपके साजू के आधार पर कार्यक्रम, अनुबंध और घर बदलने के अच्छे दिनों का स्कोर दिखाता है।",
         ],
       },
     ],
   },
   vi: {
-    heroNote: "Phía dưới trang này còn hướng dẫn cách dùng xem tarot, số may mắn hằng tuần, cung hoàng đạo (Big 3) × ngũ hành và bình chọn cập nhật tiếp theo.",
+    heroNote: "Phía dưới trang này còn hướng dẫn cách dùng xem tarot, số may mắn hằng tuần, cung hoàng đạo (Big 3) × ngũ hành và tính năng mới v4.0 (tiền kiếp, bùa may mắn, chỉ tay, ngày tốt, tướng số).",
     chapters: [
       {
         id: "tarot-reading",
@@ -441,18 +441,18 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "Cách tham gia bình chọn cập nhật tiếp theo",
-        heading: "12. Cách tham gia bình chọn cập nhật tiếp theo",
+        id: "v4-features",
+        tocLabel: "Cách dùng tính năng mới v4.0",
+        heading: "12. Cách dùng tính năng mới v4.0",
         paragraphs: [
-          "Trong thẻ “Cập nhật ba đòn cuối năm” trên màn hình chính, bạn có thể bình chọn tính năng muốn mở trước. Ba ứng viên là Xem chỉ tay theo lựa chọn, Lịch ngày lành (chọn ngày) và Đọc tướng mặt bằng AI.",
-          "Mỗi người bình chọn một lần và không thể thay đổi. Phiếu chỉ lưu trên thiết bị này, kết quả tổng hợp sẽ được phản ánh riêng sau. Báo cáo tiền kiếp và Bùa may mắn 2027 cá nhân trong cùng thẻ là thẻ khóa có ghi ngày mở.",
+          "Từ thẻ “Trải nghiệm tính năng mới” ở trang chủ, mở cả năm: Báo cáo tiền kiếp, Bùa may mắn 2027, Xem chỉ tay, Lịch ngày tốt và AI Tướng Số. Báo cáo tiền kiếp tìm kiểu tiền kiếp trong 24 loại theo ngày sinh (10P), còn bùa cho bạn chọn 1 trong 12 lá hợp với saju và nhận bản gốc bằng điểm (50P / 100P).",
+          "Xem chỉ tay nhận diện ba đường chính từ ảnh chụp hoặc ảnh trong thư viện, hoặc xem chỉ tay bằng 3 lần chạm không cần ảnh. AI Tướng Số hướng dẫn đặt mặt theo khung camera hoặc cho chọn dáng mặt và ngũ hành thủ công. Ảnh bàn tay và khuôn mặt chỉ được phân tích trên thiết bị, không gửi lên máy chủ. Lịch ngày tốt chấm điểm ngày đẹp cho sự kiện, hợp đồng, chuyển nhà theo saju của bạn.",
         ],
       },
     ],
   },
   th: {
-    heroNote: "ด้านล่างของหน้านี้ยังอธิบายวิธีใช้ไพ่ทาโรต์ เลขนำโชกประจำสัปดาห์ ราศี (Big 3) × ห้าธาตุ และการโหวตอัปเดตถัดไปด้วย",
+    heroNote: "ด้านล่างของหน้านี้ยังอธิบายวิธีใช้ไพ่ทาโรต์ เลขนำโชกประจำสัปดาห์ ราศี (Big 3) × ห้าธาตุ และฟีเจอร์ใหม่ v4.0 (ชาติก่อน เครื่องราง ลายมือ วันมงคล โหงวเฮ้ง) ด้วย",
     chapters: [
       {
         id: "tarot-reading",
@@ -484,18 +484,18 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "วิธีร่วมโหวตอัปเดตถัดไป",
-        heading: "12. วิธีร่วมโหวตอัปเดตถัดไป",
+        id: "v4-features",
+        tocLabel: "วิธีใช้ฟีเจอร์ใหม่ v4.0",
+        heading: "12. วิธีใช้ฟีเจอร์ใหม่ v4.0",
         paragraphs: [
-          "ในการ์ด “อัปเดตสามจังหวะสิ้นปี” บนหน้าแรก คุณโหวตฟีเจอร์ที่อยากให้เปิดก่อนได้ ผู้สมัครคือ ดูมือแบบเลือกตอบ ปฏิทินวันมงคล (擇日) และดูหน้าด้วย AI",
-          "แต่ละคนโหวตได้หนึ่งครั้งและเปลี่ยนไม่ได้ ผลโหวตเก็บในอุปกรณ์นี้เท่านั้น ยอดรวมจะแสดงแยกในภายหลัง รายงานชาติก่อนและเครื่องรางนำโชก 2027 ในการ์ดเดียวกันเป็นการ์ดล็อกที่บอกวันเปิด",
+          "จากบัตร “ลองใช้ฟีเจอร์ใหม่” ที่หน้าแรก เปิดได้ทั้งห้า: รายงานชาติก่อน, เครื่องรางนำโชค 2027 แบบเฉพาะตัว, ดูลายมือ, ปฏิทินวันมงคล และ AI ดูโหงวเฮ้ง รายงานชาติก่อนค้นหาชาติก่อน 24 แบบจากวันเกิด (10P) และเครื่องรางให้เลือก 1 จาก 12 แบบที่เหมาะกับซาจูของคุณ แล้วรับตัวเต็มด้วยพอยต์ (50P / 100P)",
+          "ดูลายมือตรวจจับเส้นหลักสามเส้นจากรูปถ่ายหรืออัลบั้ม หรือแตะ 3 ครั้งเพื่อดูโดยไม่ใช้รูป AI ดูโหงวเฮ้งมีกรอบนำการจัดหน้าให้ถ่าย หรือเลือกโครงหน้าและธาตุเองก็ได้ รูปมือและใบหน้าจะวิเคราะห์ในเครื่องเท่านั้น ไม่ส่งไปเซิร์ฟเวอร์ ปฏิทินวันมงคลให้คะแนนวันดีสำหรับงานสำคัญ สัญญา และย้ายบ้านตามซาจูของคุณ",
         ],
       },
     ],
   },
   id: {
-    heroNote: "Di bagian bawah halaman ini juga dijelaskan cara memakai bacaan tarot, angka keberuntungan mingguan, zodiak (Big 3) × lima elemen, dan voting pembaruan berikutnya.",
+    heroNote: "Di bagian bawah halaman ini juga dijelaskan cara memakai bacaan tarot, angka keberuntungan mingguan, zodiak (Big 3) × lima elemen, dan fitur baru v4.0 (kehidupan lampau, jimat, garis tangan, hari baik, wajah).",
     chapters: [
       {
         id: "tarot-reading",
@@ -527,18 +527,18 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "Cara ikut voting pembaruan berikutnya",
-        heading: "12. Cara ikut voting pembaruan berikutnya",
+        id: "v4-features",
+        tocLabel: "Cara memakai fitur baru v4.0",
+        heading: "12. Cara memakai fitur baru v4.0",
         paragraphs: [
-          "Di kartu “Pembaruan Tiga Serangkai Akhir Tahun” di layar utama, Anda bisa memilih fitur yang ingin dibuka lebih dulu. Kandidatnya adalah Ramalan Telapak Tangan pilihan, Kalender Hari Baik, dan Baca Wajah AI.",
-          "Setiap orang memilih satu kali dan pilihan tidak dapat diubah. Pilihan hanya disimpan di perangkat ini, dan hasil keseluruhan akan ditampilkan terpisah nanti. Laporan Kehidupan Lampau dan Jimat Keberuntungan 2027 di kartu yang sama adalah kartu terkunci dengan tanggal pembukaan.",
+          "Dari kartu “Coba fitur baru” di beranda, buka kelimanya: Laporan Kehidupan Lampau, Jimat Keberuntungan 2027 Personal, Baca Garis Tangan, Kalender Hari Baik, dan Baca Wajah AI. Laporan menemukan tipe kehidupan lampau di antara 24 dari tanggal lahir (10P), dan jimat memungkinkan memilih 1 dari 12 sesuai saju lalu mendapatkan versi aslinya dengan poin (50P / 100P).",
+          "Baca garis tangan mendeteksi tiga garis utama dari foto kamera atau album, atau cukup 3 ketukan tanpa foto. Baca Wajah AI memandu wajah di layar kamera atau memilih bentuk wajah dan elemen secara manual. Foto tangan dan wajah dianalisis hanya di perangkat dan tidak dikirim ke server. Kalender Hari Baik memberi skor hari baik untuk acara, kontrak, dan pindah rumah sesuai saju Anda.",
         ],
       },
     ],
   },
   tl: {
-    heroNote: "Sa ibaba ng page na ito, nakasaad din ang paggamit ng tarot readings, linggong lucky numbers, zodiac (Big 3) × limang elemento, at botohan para sa susunod na update.",
+    heroNote: "Sa ibaba ng page na ito, nakasaad din ang paggamit ng tarot readings, linggong lucky numbers, zodiac (Big 3) × limang elemento at mga bagong feature ng v4.0 (nakaraang buhay, talisman, palad, masuwerteng araw, mukha).",
     chapters: [
       {
         id: "tarot-reading",
@@ -570,18 +570,18 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "Pagsali sa botohan ng susunod na update",
-        heading: "12. Paano sumali sa botohan ng susunod na update",
+        id: "v4-features",
+        tocLabel: "Paano gamitin ang mga bagong feature ng v4.0",
+        heading: "12. Paano gamitin ang mga bagong feature ng v4.0",
         paragraphs: [
-          "Sa card na “Year-End Triple Update” sa home screen, maaari kang bomoto kung anong feature ang gustong buksan muna. Ang mga kandidato ay Pick-based Palm Reading, Auspicious Day Calendar, at AI Face Reading.",
-          "Isang beses lang bumoboto ang bawat tao at hindi na mababago ang napili. Ang boto ay nakaimbak lamang sa device na ito, at ang kabuuang resulta ay ipapakita nang hiwalay sa ibang pagkakataon. Ang Past Life Report at 2027 Personal Lucky Talisman sa parehong card ay locked cards na may petsa ng pagbubukas.",
+          "Mula sa “Subukan ang mga bagong feature” card sa home, buksan ang lima: Ulat ng Nakaraang Buhay, Personal na Lucky Talisman 2027, Hula sa Palad, Kalendaryo ng Masuwerteng Araw at AI Face Reading. Hinahanap ng ulat ang uri ng nakaraang buhay sa 24 batay sa petsa ng kapanganakan (10P), at sa talisman ay pipili ka ng 1 sa 12 ayon sa iyong saju at makukuha ang orihinal sa puntos (50P / 100P).",
+          "Natutukoy ng hula sa palad ang tatlong pangunahing linya mula sa litrato ng camera o album, o 3 tap lang kahit walang litrato. Ginagabayan ng AI Face Reading ang mukha sa camera screen o pumipili ng hugis ng mukha at elemento nang manwal. Ang litrato ng palad at mukha ay sinusuri lamang sa device at hindi ipinapadala sa server. Binibigyan ng puntos ang Kalendaryo ng Masuwerteng Araw ang magagandang araw para sa okasyon, kontrata at paglipat ayon sa iyong saju.",
         ],
       },
     ],
   },
   tr: {
-    heroNote: "Bu sayfanın altında tarot okumaları, haftalık şanslı sayılar, burç (Big 3) × beş element ve sonraki güncelleme oylamasının kullanımı da anlatılır.",
+    heroNote: "Bu sayfanın altında tarot okumaları, haftalık şanslı sayılar, burç (Big 3) × beş element ve v4.0 yeni özelliklerinin (geçmiş yaşam, tılsım, el falı, uğurlu gün, yüz) kullanımı da anlatılır.",
     chapters: [
       {
         id: "tarot-reading",
@@ -613,18 +613,18 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "Sonraki güncelleme oylamasına katılma",
-        heading: "12. Sonraki güncelleme oylamasına nasıl katılınır",
+        id: "v4-features",
+        tocLabel: "v4.0 yeni özellikleri nasıl kullanılır",
+        heading: "12. v4.0 yeni özellikleri nasıl kullanılır",
         paragraphs: [
-          "Ana ekrandaki “Yıl Sonu Üçlü Güncelleme” kartında önce açılmasını istediğiniz özelliğe oy verebilirsiniz. Adaylar Seçmeli el falı, Uğurlu gün (tarih seçimi) takvimi ve Yapay zekâ yüz okuma.",
-          "Her kişi bir kez oy verir ve seçim değiştirilemez. Oyunuz yalnızca bu cihazda saklanır, toplam sonuçlar daha sonra ayrıca yansıtılır. Aynı karttaki Geçmiş Yaşam Raporu ve 2027 Kişisel Şans Tılsımı açılış tarihi yazan kilitli kartlardır.",
+          "Ana sayfadaki “Yeni özellikleri deneyin” kartından beşini birden açın: Geçmiş Yaşam Raporu, 2027 Kişisel Şans Tılsımı, El Falı, Uğurlu Gün Takvimi ve Yapay Zekâ Yüz Okuma. Rapor doğum tarihinden 24 tip arasında geçmiş yaşamınızı bulur (10P); tılsımda sajuna göre 12'den birini seçip orijinalini puanla (50P / 100P) alırsınız.",
+          "El falı kamera veya galeri fotoğrafından üç ana çizgiyi algılar ya da fotoğrafsız 3 dokunuşla okur. Yapay Zekâ Yüz Okuma kamera çerçevesinde yüzünüzü yönlendirir veya yüz şekli ile elementi elle seçmenize izin verir. El ve yüz fotoğrafları yalnızca cihazda analiz edilir, sunucuya gönderilmez. Uğurlu Gün Takvimi sajuna göre etkinlik, sözleşme ve taşınma için iyi günlere puan verir.",
         ],
       },
     ],
   },
   ar: {
-    heroNote: "يشرح أسفل هذه الصفحة أيضًا استخدام قراءات التاروت وأرقام الحظ الأسبوعية والأبراج (Big 3) × العناصر الخمسة والتصويت على التحديث التالي.",
+    heroNote: "يشرح أسفل هذه الصفحة أيضًا استخدام قراءات التاروت وأرقام الحظ الأسبوعية والأبراج (Big 3) × العناصر الخمسة وميزات v4.0 الجديدة (الحياة السابقة، التميمة، الكف، الأيام المباركة، الوجه).",
     chapters: [
       {
         id: "tarot-reading",
@@ -656,18 +656,18 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "المشاركة في التصويت على التحديث التالي",
-        heading: "12. كيف تشارك في التصويت على التحديث التالي",
+        id: "v4-features",
+        tocLabel: "كيفية استخدام ميزات v4.0 الجديدة",
+        heading: "12. كيفية استخدام ميزات v4.0 الجديدة",
         paragraphs: [
-          "في بطاقة «التحديث الثلاثي لنهاية السنة» على الصفحة الرئيسية يمكنك التصويت على الميزة التي تريد فتحها أولًا. المرشحون: قراءة الكف الاختيارية، وتقويم الأيام الميمونة (اختيار التاريخ)، وقراءة الوجه بالذكاء الاصطناعي.",
-          "يصوّت كل شخص مرة واحدة ولا يمكن تغيير الاختيار. يُحفظ تصويتك على هذا الجهاز فقط، وستُعرض النتائج الإجمالية لاحقًا بشكل منفصل. تقرير الحياة السابقة والتميمة الشخصية لعام 2027 في البطاقة نفسها بطاقتان مقفلتان يظهر تاريخ افتتاحهما.",
+          "من بطاقة «جرّب الميزات الجديدة» في الصفحة الرئيسية افتح الخمس: تقرير الحياة السابقة، تميمة الحظ الشخصية 2027، قراءة الكف، تقويم الأيام المباركة، وقراءة الوجه بالذكاء الاصطناعي. يجد التقرير نوع حياتك السابقة من بين 24 حسب تاريخ الميلاد (10P)، وتتيح التميمة اختيار واحدة من 12 تناسب ساجوك واستلام النسخة الأصلية بالنقاط (50P / 100P).",
+          "تكتشف قراءة الكف الخطوط الرئيسية الثلاثة من صورة الكاميرا أو الألبوم، أو تُقرأ بثلاث لمسات دون صورة. ترشد قراءة الوجه بالذكاء الاصطناعي وجهك داخل الإطار أو تتيح اختيار شكل الوجه والعنصر يدويًا. تُحلَّل صور الكف والوجه على الجهاز فقط ولا تُرسَل إلى أي خادم. يمنح تقويم الأيام المباركة درجات للأيام الطيبة للمناسبات والعقود والانتقال حسب ساجوك.",
         ],
       },
     ],
   },
   bn: {
-    heroNote: "নিচে এই পাতায় ট্যারো রিডিং, সাপ্তাহিক ভাগ্যবান সংখ্যা, রাশি (বিগ ৩) × পঞ্চ উপাদান এবং পরবর্তী আপডেট ভোটের ব্যবহারও দেওয়া আছে।",
+    heroNote: "নিচে এই পাতায় ট্যারো রিডিং, সাপ্তাহিক ভাগ্যবান সংখ্যা, রাশি (বিগ ৩) × পঞ্চ উপাদান এবং v4.0-এর নতুন ফিচারের (পূর্বজন্ম, তাবিজ, হস্তরেখা, শুভ দিন, মুখ) ব্যবহারও দেওয়া আছে।",
     chapters: [
       {
         id: "tarot-reading",
@@ -699,18 +699,18 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "পরবর্তী আপডেট ভোটে অংশ নেওয়ার উপায়",
-        heading: "12. পরবর্তী আপডেট ভোটে কীভাবে অংশ নেবেন",
+        id: "v4-features",
+        tocLabel: "v4.0-এর নতুন ফিচার কীভাবে ব্যবহার করবেন",
+        heading: "12. v4.0-এর নতুন ফিচার কীভাবে ব্যবহার করবেন",
         paragraphs: [
-          "হোম স্ক্রিনের “বছরশেষের তিন ধাপ আপডেট” কার্ডে কোন বৈশিষ্ট্য আগে খুলবে তা ভোট দিতে পারেন। প্রার্থী: বাছাইভিত্তিক হস্তরেখা, শুভ দিনের（তারিখ বাছাই）পঞ্জিকা এবং AI মুখদর্শন।",
-          "প্রতিটি ব্যক্তি একবার ভোট দেন এবং পছন্দ বদলানো যায় না। ভোট কেবল এই ডিভাইসে থাকে, মোট ফলাফল পরে আলাদাভাবে দেখানো হবে। একই কার্ডের পূর্বজন্ম রিপোর্ট ও ২০২৭ ব্যক্তিগত ভাগ্য তাবিজ খোলার তারিখ লেখা তালা-কার্ড।",
+          "হোমের “নতুন ফিচার ব্যবহার করুন” কার্ড থেকে পাঁচটিই সরাসরি খুলুন: পূর্বজন্ম রিপোর্ট, ২০২৭ ব্যক্তিগত ভাগ্য-তাবিজ, হস্তরেখা পাঠ, শুভ দিনের ক্যালেন্ডার ও AI মুখাকৃতি পাঠ। রিপোর্ট জন্মতারিখ থেকে ২৪ ধরনের মধ্যে আপনার পূর্বজন্ম জানায় (10P), আর তাবিজে সাজু অনুযায়ী ১২টির একটি বেছে পয়েন্টে (50P / 100P) আসল কপি নিন।",
+          "হস্তরেখা পাঠ ক্যামেরা বা অ্যালবামের ছবি থেকে তিনটি প্রধান রেখা শনাক্ত করে, বা ছবি ছাড়াই ৩ ছোঁয়ায় হস্তরেখা পড়ে। AI মুখাকৃতি পাঠ ক্যামেরা গাইডে মুখ মিলিয়ে ছবি নেয় বা মুখের গঠন ও উপাদান হাতে বেছে নিতে দেয়। হাত ও মুখের ছবি কেবল ডিভাইসেই বিশ্লেষণ হয়, সার্ভারে পাঠানো হয় না। শুভ দিনের ক্যালেন্ডার আপনার সাজু অনুযায়ী অনুষ্ঠান, চুক্তি ও বাসা বদলের ভালো দিনের স্কোর দেখায়।",
         ],
       },
     ],
   },
   ru: {
-    heroNote: "Ниже на этой странице также описано, как пользоваться чтениями таро, еженедельными счастливыми числами, картой знаков (Big 3) × пяти элементов и голосованием за следующее обновление.",
+    heroNote: "Ниже на этой странице также описано, как пользоваться чтениями таро, еженедельными счастливыми числами, картой знаков (Big 3) × пяти элементов и новыми функциями v4.0 (прошлая жизнь, талисман, рука, удачные дни, лицо).",
     chapters: [
       {
         id: "tarot-reading",
@@ -742,12 +742,12 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "Как участвовать в голосовании за следующее обновление",
-        heading: "12. Как участвовать в голосовании за следующее обновление",
+        id: "v4-features",
+        tocLabel: "Как пользоваться новыми функциями v4.0",
+        heading: "12. Как пользоваться новыми функциями v4.0",
         paragraphs: [
-          "В карточке «Тройное обновление конца года» на главном экране можно проголосовать за функцию, которую открыть первой. Кандидаты — Хиромантия по выбору, Календарь благоприятных дней (выбор даты) и ИИ-чтение лица.",
-          "Каждый голосует один раз, выбор изменить нельзя. Голос хранится только на этом устройстве, а общие результаты будут отражены отдельно позже. Отчёт о прошлых жизнях и Личный талисман удачи 2027 на той же карточке — закрытые карточки с датой открытия.",
+          "С карточки «Попробуйте новые функции» на главной откройте все пять: Отчёт о прошлой жизни, Персональный талисман удачи 2027, чтение по руке, Календарь благоприятных дней и ИИ-чтение лица. Отчёт определяет тип прошлой жизни из 24 по дате рождения (10P), а талисман позволяет выбрать один из 12 под ваш саджу и получить оригинал за баллы (50P / 100P).",
+          "Чтение по руке распознаёт три главные линии на снимке с камеры или из галереи либо читает руку по трём касаниям без фото. ИИ-чтение лица направляет лицо по рамке на экране камеры или даёт выбрать форму лица и стихию вручную. Фото руки и лица обрабатываются только на устройстве и не отправляются на сервер. Календарь благоприятных дней оценивает хорошие дни для событий, договоров и переезда по вашему саджу.",
         ],
       },
     ],

@@ -132,7 +132,7 @@ export const trExtraMessages: Record<string, string> = {
   'updatePopup.feature2':
     "② Derin tarot okumaları — 1, 3 ve 5 kartlık dizilimler, tek satırlık dert, ters kart ayarı ve 78 kart arasından kendi seçiminiz.",
   'updatePopup.feature3':
-    "③ 17 dil ve yeni özellikler — haftalık şanslı sayılar 3D, sonraki güncelleme oylaması ve burç rehberi (/zodiac-guide) açıldı; uygulama artık 17 dili destekliyor.",
+    "③ v4.0 yeni özellikleri — El falı (fotoğraf analizi), Yapay Zekâ Yüz Okuma, Uğurlu Gün Takvimi, Geçmiş Yaşam Raporu ve 2027 Kişisel Şans Tılsımı açıldı; uygulama 17 dili destekliyor.",
   'updatePopup.feature4':
     "④ Hassas saju, rüya sözlüğü, altın çark ve uygulama içi satın alımlar — 24 güneş terimi, On Tanrı ve büyük şans döngüleriyle Doğu saju, 156 ücretsiz rüya girişi, 8 dilimli altın çark ve Google Play uygulama içi satın alımları aynen duruyor.",
   'updatePopup.feature5':
@@ -188,9 +188,9 @@ export const trExtraMessages: Record<string, string> = {
   'dream.topTitle': 'En çok aranan rüyalar',
 
   'category.desc.mbti': 'Kişilik tipi analizi',
-  'usageGuide.v35Title': "Yeni özellikler nasıl kullanılır (20 Aralık 2026 itibarıyla)",
+  'usageGuide.v35Title': "Yeni özellikler nasıl kullanılır (v4.0)",
   'usageGuide.v35Body':
-    "• Burç (Big 3) × Beş Element: Batı’nın Güneş, Ay ve Yükselen burçlarının Doğu’nun beş elementiyle çapraz okuması. Ana sayfadaki burç kartından başlayın, kart olarak kaydedin ve arkadaşla uyumu karşılaştırın.\n• Derin tarot: 1, 3 ve 5 kartlık dizilimlere tek satırlık dert ve ters kart ayarı eklendi. 78 kart arasından kendiniz seçin.\n• Haftalık şanslı sayılar: 3D çekiliş makinesinde Lotto 6/45, Emeklilik Piyangosu 720+, Powerball veya Mega Millions’u ücretsiz çekin.\n• Rüya sözlüğü (156 giriş): anahtar kelime arama, tema filtresi ve günün rüya falı ücretsiz.\n• Sonraki güncelleme oylaması: ana sayfadaki ‘Yıl Sonu Üçlü Güncelleme’ kartında ilk açılacak özelliğe oy verin (seçmeli el falı, uğurlu gün takvimi veya yapay zekâ yüz okuma) — kişi başına bir kez.\n• Saju ve günün falından uyum, tarot, MBTI ve burca kadar uygulama 17 dili destekler.",
+    "• Burç (Big 3) × Beş Element: Batı’nın Güneş, Ay ve Yükselen burçlarının Doğu’nun beş elementiyle çapraz okuması. Ana sayfadaki burç kartından başlayın, kart olarak kaydedin ve arkadaşla uyumu karşılaştırın.\n• Derin tarot: 1, 3 ve 5 kartlık dizilimlere tek satırlık dert ve ters kart ayarı eklendi. 78 kart arasından kendiniz seçin.\n• Haftalık şanslı sayılar: 3D çekiliş makinesinde Lotto 6/45, Emeklilik Piyangosu 720+, Powerball veya Mega Millions’u ücretsiz çekin.\n• Rüya sözlüğü (156 giriş): anahtar kelime arama, tema filtresi ve günün rüya falı ücretsiz.\n• v4.0 yeni özellikleri: Geçmiş Yaşam Raporu (24 arkana), 12 kişisel 2027 Şans Tılsımı, fotoğraftan el falı, Uğurlu Gün Takvimi ve Yapay Zekâ Yüz Okuma — ana sayfadaki “Yeni özellikleri deneyin” kartından hemen açın.\n• Saju ve günün falından uyum, tarot, MBTI ve burca kadar uygulama 17 dili destekler.",
 
   'category.lotto': 'Haftanın şanslı numaraları',
   'category.desc.lotto': 'Bugünün enerjisinden şanslı numaralar',

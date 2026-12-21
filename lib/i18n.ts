@@ -18,7 +18,6 @@ import { getTarotPeriodMessages } from './i18n/tarot-period-i18n'
 import { getPlaystoreMessages, applyPlaystoreTextFixes } from './i18n/playstore-i18n'
 import { getCommunityUgcMessages } from './i18n/community-ugc-i18n'
 import { getZodiacEastWestMessages } from './i18n/zodiac-eastwest'
-import { getYearEndTeaserMessages } from './i18n/year-end-teaser'
 import { getTarotUpgradeMessages } from './i18n/tarot-deep-upgrade-i18n'
 import { getPastLifeMessages, loadPastLifeMessages } from './i18n/past-life'
 import { getTalismanMessages } from './i18n/talisman'
@@ -787,7 +786,6 @@ function buildLangPack(language: Language, pack: Record<string, string>): Record
     ...getAuspiciousCalendarMessages(language),
     // 별자리(Big 3) × 오행 — 17개국어 전체를 이 모듈이 직접 담는다.
     ...getZodiacEastWestMessages(language),
-    ...getYearEndTeaserMessages(language),
     // Play 스토어 빌드에서만 Pi 결제 문구를 Google Play 결제 문구로 바꾼다.
     ...getPlaystoreMessages(language),
     ...getCommunityUgcMessages(language),
@@ -820,7 +818,6 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getPalmReadingMessages('ko'),
     ...getAuspiciousCalendarMessages('ko'),
     ...getZodiacEastWestMessages('ko'),
-    ...getYearEndTeaserMessages('ko'),
     ...getPlaystoreMessages('ko'),
     ...getCommunityUgcMessages('ko'),
   }),

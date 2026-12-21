@@ -51,7 +51,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.featuresTitle': "이번 업데이트에서 새로워진 점",
     'updatePopup.feature1': "① 별자리(Big3)×오행 — 서양의 태양·달·상승 별자리와 동양의 오행을 함께 보는 교차 분석. 카드 저장과 친구 궁합 비교까지 지원합니다.",
     'updatePopup.feature2': "② 타로 심화 리딩 — 원카드·쓰리카드·5카드, 고민 한 줄 입력, 역방향 설정까지. 78장 카드에서 직접 골라 봅니다.",
-    'updatePopup.feature3': "③ 17개국어와 새 기능 — 이번 주 행운번호 3D, 다음 업데이트 투표, 별자리 가이드(/zodiac-guide)가 열렸고 앱이 17개국어를 지원합니다.",
+    'updatePopup.feature3': "③ v4.0 새 기능 — 손금 분석(사진 판독), AI 관상, 길일 캘린더, 전생 리포트, 2027 맞춤 행운 부적이 열렸고 앱이 17개국어를 지원합니다.",
     'updatePopup.feature4': "④ 정밀 만세력·꿈해몽·황금 룰렛·인앱 결제 — 24절기·십성·대운을 반영한 동양사주, 무료 꿈해몽 156편, 8칸 황금 룰렛, Google Play 인앱 결제를 그대로 이용할 수 있습니다.",
     'updatePopup.feature5': "⑤ 약관·개인정보처리방침 개정 — 포인트·유료 상품과 청약철회·환불 기준을 정비하고, 별자리 입력값·광고 고지를 반영했습니다(시행 2026. 12. 20.).",
     'updatePopup.pointsNotice':
@@ -81,7 +81,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.featuresTitle': "What’s new in this update",
     'updatePopup.feature1': "① Zodiac (Big 3) × Five Elements — a cross-reading of your Western Sun, Moon and Rising signs with the Eastern five elements, with card saving and a friend compatibility comparison.",
     'updatePopup.feature2': "② Deeper tarot readings — One, Three and Five-card spreads, a one-line concern, reversed cards, and your own pick from the 78-card deck.",
-    'updatePopup.feature3': "③ 17 languages and new features — weekly lucky numbers in 3D, the next-update vote and the zodiac guide (/zodiac-guide) are open, and the app now supports 17 languages.",
+    'updatePopup.feature3': "③ v4.0 new features — Palm Reading (photo analysis), AI Face Reading, Auspicious Day Calendar, Past Life Report and the 2027 Personalized Lucky Talisman are now open, and the app supports 17 languages.",
     'updatePopup.feature4': "④ Precision saju, dreams, golden roulette and in-app purchases — Eastern saju with the 24 solar terms, Ten Gods and major luck cycles, 156 free dream entries, the 8-slot golden roulette and Google Play in-app purchases are all still here.",
     'updatePopup.feature5': "⑤ Terms and Privacy Policy revised — points and paid products, withdrawal and refund rules, zodiac inputs and advertising notices are updated (effective 20 December 2026).",
     'updatePopup.pointsNotice':
@@ -111,7 +111,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.featuresTitle': "今回のアップデートの新ポイント",
     'updatePopup.feature1': "① 星座（ビッグスリー）×五行 — 西洋の太陽・月・上昇星座と東洋の五行を掛け合わせて読むクロス鑑定。カード保存や友だちとの相性比較にも対応しています。",
     'updatePopup.feature2': "② タロット深化リーディング — ワンカード・スリーカード・5枚カード、悩みの一行入力、逆位置設定まで。78枚のカードから自分で選んで引けます。",
-    'updatePopup.feature3': "③ 17言語と新機能 — 今週のラッキーナンバー3D、次のアップデート投票、星座ガイド（/zodiac-guide）が開き、アプリが17言語に対応しました。",
+    'updatePopup.feature3': "③ v4.0 新機能 — 手相占い（写真分析）、AI 観相、吉日カレンダー、前世レポート、2027 オーダーメイド開運お守りが登場し、アプリは17言語に対応しています。",
     'updatePopup.feature4': "④ 精密四柱推命・夢占い・ゴールデンルーレット・アプリ内課金 — 二十四節気・十神・大運を反映した東洋四柱推命、無料の夢占い156編、8マスのゴールデンルーレット、Google Playのアプリ内課金を引き続き利用できます。",
     'updatePopup.feature5': "⑤ 利用規約・プライバシーポリシー改定 — ポイント・有料商品、契約撤回・返金の基準を整理し、星座の入力値と広告の告知を反映しました（施行 2026年12月20日）。",
     'updatePopup.pointsNotice':
@@ -140,7 +140,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.featuresTitle': "本次更新的新变化",
     'updatePopup.feature1': "① 星座（Big3）×五行 — 将西方的太阳、月亮、上升星座与东方的五行交叉解读，支持保存卡片和与好友比较相性。",
     'updatePopup.feature2': "② 塔罗进阶解读 — 单张、三张、五张牌阵，一行烦恼输入和逆位设置；可从78张牌中亲自挑选。",
-    'updatePopup.feature3': "③ 17种语言与新功能 — 本周幸运号码3D、下次更新投票和星座指南（/zodiac-guide）已开放，应用现支持17种语言。",
+    'updatePopup.feature3': "③ v4.0 新功能 — 手相解读（照片分析）、AI 面相、吉日日历、前世报告、2027 专属开运符已上线，应用支持17种语言。",
     'updatePopup.feature4': "④ 精确八字·解梦·黄金轮盘·应用内购买 — 完整纳入二十四节气、十神与大运的东方八字，免费解梦156篇，8格黄金轮盘与 Google Play 应用内购买均可继续使用。",
     'updatePopup.feature5': "⑤ 使用条款·隐私政策修订 — 整理了积分与付费商品、撤销合约与退款标准，并补充了星座输入项与广告说明（施行 2026年12月20日）。",
     'updatePopup.pointsNotice':
@@ -169,7 +169,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.featuresTitle': "Novedades de esta actualización",
     'updatePopup.feature1': "① Zodiaco (Big 3) × Cinco Elementos — lectura cruzada del Sol, la Luna y el Ascendente occidentales con los cinco elementos orientales, con guardado en tarjeta y comparación de compatibilidad con amigos.",
     'updatePopup.feature2': "② Lecturas de tarot avanzadas — tiradas de una, tres y cinco cartas, pregunta en una línea, cartas invertidas y elección propia entre las 78 cartas.",
-    'updatePopup.feature3': "③ 17 idiomas y nuevas funciones — números de la suerte semanales en 3D, votación de la próxima actualización y guía del zodíaco (/zodiac-guide) ya están abiertos, y la app admite 17 idiomas.",
+    'updatePopup.feature3': "③ Novedades de la v4.0 — Lectura de la mano (análisis con foto), Lectura de rostro con IA, Calendario de días auspiciosos, Informe de vidas pasadas y Talismán de suerte 2027 ya están disponibles, y la app admite 17 idiomas.",
     'updatePopup.feature4': "④ Saju de precisión, sueños, ruleta dorada y compras integradas — saju oriental con 24 términos solares, Diez Dioses y grandes ciclos, 156 entradas de sueños gratis, ruleta dorada de 8 casillas y compras integradas de Google Play siguen disponibles.",
     'updatePopup.feature5': "⑤ Condiciones y Política de Privacidad revisadas — puntos y productos de pago, desistimiento y reembolsos, datos del zodíaco y avisos de publicidad actualizados (vigente desde el 20 de diciembre de 2026).",
     'updatePopup.pointsNotice':
@@ -198,7 +198,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.featuresTitle': "Les nouveautés de cette mise à jour",
     'updatePopup.feature1': "① Zodiaque (Big 3) × cinq éléments — lecture croisée du Soleil, de la Lune et de l’Ascendant occidentaux avec les cinq éléments orientaux, avec sauvegarde en carte et comparaison de compatibilité entre amis.",
     'updatePopup.feature2': "② Lectures de tarot approfondies — tirages d’une, trois et cinq cartes, question en une ligne, cartes renversées et choix parmi les 78 cartes.",
-    'updatePopup.feature3': "③ 17 langues et nouvelles fonctions — numéros porte-bonheur de la semaine en 3D, vote pour la prochaine mise à jour et guide du zodiaque (/zodiac-guide) sont ouverts, et l’application prend en charge 17 langues.",
+    'updatePopup.feature3': "③ Nouveautés de la v4.0 — Lecture de la main (analyse photo), Lecture du visage par IA, Calendrier des jours fastes, Rapport de vie antérieure et Talisman de chance 2027 sont ouverts, et l’application prend en charge 17 langues.",
     'updatePopup.feature4': "④ Saju de précision, rêves, roue dorée et achats intégrés — saju oriental avec les 24 périodes solaires, les Dix Dieux et les grands cycles, 156 entrées de rêves gratuites, roue dorée à 8 cases et achats intégrés Google Play toujours disponibles.",
     'updatePopup.feature5': "⑤ Conditions et Politique de confidentialité révisées — points et produits payants, rétractation et remboursements, données du zodiaque et mentions publicitaires mis à jour (en vigueur le 20 décembre 2026).",
     'updatePopup.pointsNotice':
@@ -227,7 +227,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.featuresTitle': "Das ist neu in diesem Update",
     'updatePopup.feature1': "① Sternzeichen (Big 3) × fünf Elemente — Kreuzdeutung von Sonne, Mond und Aszendent im Westen mit den fünf Elementen des Ostens, inklusive Karte speichern und Partnerschaftsvergleich mit Freunden.",
     'updatePopup.feature2': "② Vertiefte Tarot-Legungen — Ein-, Drei- und Fünf-Karten-Legung, Anliegen in einer Zeile, aufrechte und umgekehrte Karten sowie eigene Kartenwahl aus 78 Karten.",
-    'updatePopup.feature3': "③ 17 Sprachen und neue Funktionen — wöchentliche Glückszahlen in 3D, die Abstimmung zum nächsten Update und der Sternzeichen-Leitfaden (/zodiac-guide) sind geöffnet, und die App unterstützt 17 Sprachen.",
+    'updatePopup.feature3': "③ Neu in v4.0 — Handlesen (Foto-Analyse), KI-Gesichtslesen, Kalender der günstigen Tage, Bericht aus dem früheren Leben und Persönlicher Glücks-Talisman 2027 sind da, und die App unterstützt 17 Sprachen.",
     'updatePopup.feature4': "④ Präzises Saju, Traumdeutung, goldenes Rad und In-App-Käufe — östliches Saju mit 24 Sonnenperioden, Zehn Göttern und Glückszyklen, 156 kostenlose Traumdeutungen, das goldene 8-Feld-Rad und Google-Play-In-App-Käufe bleiben erhalten.",
     'updatePopup.feature5': "⑤ Nutzungsbedingungen und Datenschutzerklärung überarbeitet — Punkte und kostenpflichtige Produkte, Widerruf und Erstattung, Sternzeichen-Eingaben und Werbehinweise aktualisiert (gültig ab 20. Dezember 2026).",
     'updatePopup.pointsNotice':
@@ -256,7 +256,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.featuresTitle': "Novidades desta atualização",
     'updatePopup.feature1': "① Signo (Big 3) × cinco elementos — leitura cruzada do Sol, da Lua e do Ascendente ocidentais com os cinco elementos orientais, com salvamento em card e comparação de compatibilidade com amigos.",
     'updatePopup.feature2': "② Leituras de tarô avançadas — tiragens de uma, três e cinco cartas, dúvida em uma linha, cartas invertidas e escolha própria entre as 78 cartas.",
-    'updatePopup.feature3': "③ 17 idiomas e novas funções — números da sorte semanais em 3D, votação da próxima atualização e guia do signo (/zodiac-guide) estão abertos, e o app suporta 17 idiomas.",
+    'updatePopup.feature3': "③ Novidades da v4.0 — Leitura da mão (análise com foto), Leitura facial com IA, Calendário de dias auspiciosos, Relatório de vida passada e Talismã da sorte 2027 já estão abertos, e o app suporta 17 idiomas.",
     'updatePopup.feature4': "④ Saju preciso, sonhos, roleta dourada e compras no app — saju oriental com 24 termos solares, Dez Deuses e grandes ciclos, 156 verbetes de sonhos grátis, roleta dourada de 8 casas e compras no app do Google Play continuam disponíveis.",
     'updatePopup.feature5': "⑤ Termos e Política de Privacidade revisados — pontos e produtos pagos, desistência e reembolsos, dados do signo e avisos de publicidade atualizados (vigente em 20 de dezembro de 2026).",
     'updatePopup.pointsNotice':
@@ -285,7 +285,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.featuresTitle': "इस अपडेट में क्या नया है",
     'updatePopup.feature1': "① राशि (बिग 3) × पंच तत्व — पश्चिमी सूर्य, चंद्र और उदय राशि का पूर्वी पंच तत्वों के साथ क्रॉस विश्लेषण, कार्ड सेव और दोस्तों से अनुकूलता तुलना सहित।",
     'updatePopup.feature2': "② टैरो गहन रीडिंग — एक, तीन और पाँच कार्ड स्प्रेड, एक पंक्ति में चिंता, उल्टे कार्ड की सेटिंग और 78 कार्डों में से स्वयं चुनाव।",
-    'updatePopup.feature3': "③ 17 भाषाएँ और नई सुविधाएँ — इस हफ़्ते के भाग्यशाली नंबर 3D, अगले अपडेट का वोट और राशि गाइड (/zodiac-guide) खुल गए हैं, और ऐप 17 भाषाओं का समर्थन करता है।",
+    'updatePopup.feature3': "③ v4.0 की नई सुविधाएँ — हस्तरेखा पाठ (फोटो विश्लेषण), AI फेस रीडिंग, शुभ दिन कैलेंडर, पिछले जन्म की रिपोर्ट और 2027 व्यक्तिगत भाग्य ताबीज़ शुरू हो गए हैं, और ऐप 17 भाषाओं का समर्थन करता है।",
     'updatePopup.feature4': "④ सटीक मानेषी, स्वप्न, गोल्डन रूलेट और इन-ऐप खरीद — 24 सौर अवधियों, दस देव और दीर्घ चक्रों वाला पूर्वी साजू, 156 मुफ़्त स्वप्न प्रविष्टियाँ, 8 खानों वाला गोल्डन रूलेट और Google Play इन-ऐप खरीद पहले की तरह उपलब्ध हैं।",
     'updatePopup.feature5': "⑤ नियम और गोपनीयता नीति संशोधित — पॉइंट व सशुल्क उत्पाद, वापसी व रिफ़ंड नियम, राशि इनपुट और विज्ञापन सूचनाएँ अपडेट (प्रभावी 20 दिसंबर 2026)।",
     'updatePopup.pointsNotice':
@@ -314,7 +314,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.featuresTitle': "Điểm mới trong bản cập nhật này",
     'updatePopup.feature1': "① Cung hoàng đạo (Big 3) × Ngũ hành — luận giải giao thoa Mặt Trời, Mặt Trăng, Cung mọc phương Tây với Ngũ hành phương Đông, lưu thẻ và so sánh độ hợp với bạn bè.",
     'updatePopup.feature2': "② Tarot nâng cao — trải 1, 3 và 5 lá, nhập trăn trở một dòng, bật/tắt lá ngược và tự chọn từ 78 lá.",
-    'updatePopup.feature3': "③ 17 ngôn ngữ và tính năng mới — Số may mắn hằng tuần 3D, bình chọn cập nhật tiếp theo và cẩm nang cung hoàng đạo (/zodiac-guide) đã mở; ứng dụng hỗ trợ 17 ngôn ngữ.",
+    'updatePopup.feature3': "③ Tính năng mới v4.0 — Xem chỉ tay (phân tích ảnh), AI Tướng Số, Lịch ngày tốt, Báo cáo tiền kiếp và Bùa may mắn 2027 cá nhân hóa đã mở, và ứng dụng hỗ trợ 17 ngôn ngữ.",
     'updatePopup.feature4': "④ Saju chính xác, Giải mộng, vòng quay vàng và mua trong ứng dụng — Saju phương Đông với 24 tiết khí, Thập thần và Đại vận, 156 mục giải mộng miễn phí, vòng quay vàng 8 ô và mua trong ứng dụng Google Play vẫn được giữ nguyên.",
     'updatePopup.feature5': "⑤ Điều khoản và Chính sách quyền riêng tư sửa đổi — điểm và sản phẩm trả phí, rút lại hợp đồng và hoàn tiền, dữ liệu cung hoàng đạo và thông báo quảng cáo đã cập nhật (hiệu lực 20/12/2026).",
     'updatePopup.pointsNotice':
@@ -343,7 +343,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.featuresTitle': "มีอะไรใหม่ในการอัปเดตนี้",
     'updatePopup.feature1': "① ราศี (Big 3) × ห้าธาตุ — วิเคราะห์ข้ามอาทิตย์ จันทร์ ราศีขึ้นแบบตะวันตกกับห้าธาตุแบบตะวันออก บันทึกการ์ดและเทียบความเข้ากันกับเพื่อนได้",
     'updatePopup.feature2': "② ทาโรต์เชิงลึก — ไพ่ 1, 3 และ 5 ใบ ใส่ความกังวลหนึ่งบรรทัด ตั้งค่าไพ่กลับด้าน และเลือกเองจาก 78 ใบ",
-    'updatePopup.feature3': "③ 17 ภาษาและฟีเจอร์ใหม่ — เลขนำโชกประจำสัปดาห์ 3D การโหวตอัปเดตถัดไป และคู่มือราศี (/zodiac-guide) เปิดแล้ว และแอปรองรับ 17 ภาษา",
+    'updatePopup.feature3': "③ ฟีเจอร์ใหม่ v4.0 — ดูลายมือ (วิเคราะห์รูป), AI ดูโหงวเฮ้ง, ปฏิทินวันมงคล, รายงานชาติก่อน และเครื่องรางนำโชค 2027 แบบเฉพาะตัว เปิดแล้ว และแอปรองรับ 17 ภาษา",
     'updatePopup.feature4': "④ ซาจูแม่นยำ · พจนานุกรมความฝัน · วงล้อทอง · ซื้อในแอป — ซาจูตะวันออกสะท้อน 24 ปักษ์ สิบเทพ และดวงใหญ่, ความฝัน 156 รายการฟรี, วงล้อทอง 8 ช่อง และการซื้อในแอป Google Play ยังใช้ได้เหมือนเดิม",
     'updatePopup.feature5': "⑤ แก้ไขข้อกำหนดและนโยบายความเป็นส่วนตัว — ปรับพอยต์และสินค้าชำระเงิน การบอกเลิกสัญญาและคืนเงิน ข้อมูลราศี และประกาศโฆษณา (มีผล 20 ธันวาคม 2026)",
     'updatePopup.pointsNotice':
@@ -372,7 +372,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.featuresTitle': "Yang baru di pembaruan ini",
     'updatePopup.feature1': "① Zodiak (Big 3) × Lima Elemen — bacaan silang Matahari, Bulan, dan Ascendant Barat dengan lima elemen Timur, lengkap dengan simpan kartu dan perbandingan kecocokan dengan teman.",
     'updatePopup.feature2': "② Bacaan tarot lanjutan — spread 1, 3, dan 5 kartu, keluhan satu baris, pengaturan kartu terbalik, dan memilih sendiri dari 78 kartu.",
-    'updatePopup.feature3': "③ 17 bahasa dan fitur baru — angka keberuntungan mingguan 3D, voting pembaruan berikutnya, dan panduan zodiak (/zodiac-guide) sudah dibuka, dan aplikasi mendukung 17 bahasa.",
+    'updatePopup.feature3': "③ Fitur baru v4.0 — Baca garis tangan (analisis foto), Baca Wajah AI, Kalender Hari Baik, Laporan Kehidupan Lampau, dan Jimat Keberuntungan 2027 Personal sudah dibuka, dan aplikasi mendukung 17 bahasa.",
     'updatePopup.feature4': "④ Saju presisi, kamus mimpi, roda emas, dan pembelian dalam aplikasi — saju Timur dengan 24 periode matahari, Sepuluh Dewa, dan siklus besar, 156 entri mimpi gratis, roda emas 8 slot, dan pembelian dalam aplikasi Google Play tetap tersedia.",
     'updatePopup.feature5': "⑤ Ketentuan dan Kebijakan Privasi direvisi — poin dan produk berbayar, pembatalan dan pengembalian dana, input zodiak, dan pemberitahuan iklan diperbarui (berlaku 20 Desember 2026).",
     'updatePopup.pointsNotice':

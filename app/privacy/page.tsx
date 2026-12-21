@@ -112,7 +112,7 @@ const RETENTION: { item: string; period: string; basis: string }[] = [
   { item: '계정 정보·프로필', period: '회원 연결 해제 또는 삭제 요청 시까지', basis: '정보주체 동의' },
   { item: '운세 결과 기록', period: '서비스 제공 기간 (삭제 요청 시 즉시)', basis: '서비스 제공' },
   { item: '공유 카드 이미지', period: '업로드 후 24시간 (이후 자동 정리)', basis: '카드 저장·공유' },
-  { item: '행운번호 기록·업데이트 투표', period: '기기에만 보관 (브라우저 데이터 삭제 시 소멸)', basis: '기기 저장 기능' },
+  { item: '행운번호 기록', period: '기기에만 보관 (브라우저 데이터 삭제 시 소멸)', basis: '기기 저장 기능' },
   { item: '커뮤니티 게시글·댓글', period: '작성자가 삭제하거나 운영 정책에 따라 삭제할 때까지', basis: '서비스 제공' },
   { item: '접속 기록(로그)', period: '3개월', basis: '통신비밀보호법' },
   { item: '결제·환불 기록', period: '5년', basis: '전자상거래법' },
@@ -259,8 +259,9 @@ export default function PrivacyPage() {
           </p>
           <p className="m-0">
             별자리(Big3)×오행 해석에는 별도의 출생지 입력을 받지 않으며, 위 운세 입력값(생년월일·
-            출생시간·양력/음력 구분·성별)만 이용합니다. 이번 주 행운번호 기록과 다음 업데이트 투표는
-            서버로 보내지 않고 기기의 브라우저 저장소에만 저장됩니다.
+            출생시간·양력/음력 구분·성별)만 이용합니다. 이번 주 행운번호 기록은 서버로 보내지 않고
+            기기의 브라우저 저장소에만 저장됩니다. 손금·관상 사진은 기기 안에서만 분석하며 서버로
+            전송하지 않습니다.
           </p>
         </Section>
 
@@ -627,7 +628,7 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <strong>Retention:</strong> account data until deletion or unlinking; share-card
-                images for 24 hours; lucky-number history and update votes stay only on your device;
+                images for 24 hours; lucky-number history stays only on your device, and palm and face photos are analysed on-device only;
                 access logs for 3 months; payment records for 5 years as required by Korean law.
               </li>
               <li>
