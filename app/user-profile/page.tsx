@@ -32,6 +32,7 @@ import { BonusRouletteWheel } from "@/components/bonus-roulette-wheel"
 import { resolveProfileEmblemVariant } from "@/lib/profile-level-emblem"
 import { OPERATOR_LEVEL, getLevelTitleKo, translateLevelTitle } from "@/lib/level-system"
 import { fetchProfileMasterFields } from "@/lib/supabase-profile-master"
+import { fetchYearEndVoteStats, type YearEndVoteStats } from "@/lib/year-end-vote"
 import { APP_ROUTES } from "@/lib/app-routes"
 import {
   canWatchAdReward,
@@ -211,6 +212,46 @@ export default function UserProfilePage() {
   useEffect(() => {
     void loadVisitStats(false)
   }, [loadVisitStats])
+
+  // 운영자: 다음 업데이트 투표 실시간 서버 집계(손금 / 길일 / 관상 / 합계).
+  const [voteStats, setVoteStats] = useState<YearEndVoteStats | null>(null)
+  const [voteStatsLoading, setVoteStatsLoading] = useState(false)
+  const [voteStatsFailed, setVoteStatsFailed] = useState(false)
+
+  const loadVoteStats = useCallback(async () => {
+    if (!showMasterUi) return
+    setVoteStatsLoading(true)
+    try {
+      const next = await fetchYearEndVoteStats()
+      if (next) {
+        setVoteStats(next)
+        setVoteStatsFailed(false)
+      } else {
+        setVoteStatsFailed(true)
+      }
+    } finally {
+      setVoteStatsLoading(false)
+    }
+  }, [showMasterUi])
+
+  useEffect(() => {
+    void loadVoteStats()
+  }, [loadVoteStats])
+
+  const voteStatsUpdatedLabel = useMemo(() => {
+    if (!voteStats) return null
+    if (voteStats.total <= 0) return '아직 투표 없음'
+    const at = voteStats.updatedAt ? new Date(voteStats.updatedAt) : null
+    if (!at || Number.isNaN(at.getTime())) return '최근 투표 있음'
+    return `최근 투표 ${at.toLocaleString('ko-KR', {
+      timeZone: 'Asia/Seoul',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    })}`
+  }, [voteStats])
 
   const [showRoulette, setShowRoulette] = useState(false)
   const [showPickDraw, setShowPickDraw] = useState(false)
@@ -663,6 +704,75 @@ export default function UserProfilePage() {
                 오늘 {formatConversionRate(sourceStats['2286'].daily, sourceStats['7161'].daily)} · 누적 {formatConversionRate(sourceStats['2286'].total, sourceStats['7161'].total)}
               </span>
             </div>
+          </div>
+        )}
+
+        {/* 운영자: 다음 업데이트 투표 현황 (실시간 서버 집계) */}
+        {showMasterUi && (
+          <div
+            className="bg-white rounded-xl p-3 shadow-lg space-y-2"
+            data-testid="year-end-vote-stats"
+          >
+            <div className="flex items-center justify-between px-1">
+              <h3 className="text-xs font-bold text-gray-700">다음 업데이트 투표 현황</h3>
+              <button
+                type="button"
+                className="inline-flex items-center gap-1 text-[11px] text-indigo-600 disabled:opacity-50"
+                disabled={voteStatsLoading}
+                onClick={() => void loadVoteStats()}
+                aria-label="다음 업데이트 투표 현황 새로고침"
+              >
+                <RefreshCw className={`h-3 w-3 ${voteStatsLoading ? 'animate-spin' : ''}`} />
+                새로고침
+              </button>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  { key: 'palm', label: '손금', badgeClass: 'bg-amber-100 text-amber-800' },
+                  { key: 'calendar', label: '길일', badgeClass: 'bg-emerald-100 text-emerald-700' },
+                  { key: 'gwan', label: '관상', badgeClass: 'bg-purple-100 text-purple-700' },
+                ] as const
+              ).map((row) => {
+                const count = voteStats?.counts[row.key] ?? 0
+                const total = voteStats?.total ?? 0
+                const pct = total > 0 ? Math.round((count / total) * 1000) / 10 : 0
+                return (
+                  <div
+                    key={row.key}
+                    data-testid={`year-end-vote-${row.key}`}
+                    className="rounded-lg border border-gray-100 bg-gray-50 p-2 text-center"
+                  >
+                    <span className={`inline-block whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-tight ${row.badgeClass}`}>
+                      {row.label}
+                    </span>
+                    <div className="mt-1.5 text-sm font-bold text-gray-800" suppressHydrationWarning>
+                      {voteStats ? count.toLocaleString() : '—'}
+                      <span className="ml-0.5 text-[10px] font-semibold text-gray-500">표</span>
+                    </div>
+                    <div className="text-[10px] text-gray-500" suppressHydrationWarning>
+                      {voteStats ? `${pct}%` : '—'}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+            <div className="flex items-center justify-between rounded-lg bg-amber-50 px-3 py-1.5 text-[11px] text-amber-800">
+              <span className="font-semibold">합계</span>
+              <span className="font-bold" data-testid="year-end-vote-total" suppressHydrationWarning>
+                {voteStats ? voteStats.total.toLocaleString() : '—'}표
+              </span>
+            </div>
+            <p
+              data-testid="year-end-vote-updated"
+              className="px-1 text-[10px] leading-snug text-gray-400 break-words"
+              suppressHydrationWarning
+            >
+              {voteStatsFailed && !voteStats
+                ? '집계를 불러오지 못했습니다 — 새로고침을 눌러 주세요'
+                : voteStatsUpdatedLabel ?? '불러오는 중…'}
+              {' · '}실시간 서버 집계 · 1인 1표(기기 기준)
+            </p>
           </div>
         )}
 

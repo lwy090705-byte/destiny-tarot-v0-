@@ -31,6 +31,7 @@ export const ar: Record<string, string> = {
   'teaser.vote.myPick': 'اختيارك',
   'teaser.vote.lockedNote': 'تم التصويت (لا يمكن التغيير)',
   'teaser.vote.localNote': 'ستظهر النتائج الإجمالية لاحقًا',
+  'teaser.vote.participants': 'صوّت {n} شخصًا حتى الآن',
   'teaser.vote.opt.palm': 'قراءة الكف بالاختيارات',
   'teaser.vote.opt.palmDesc': 'بدون صور · اختيارات فقط',
   'teaser.vote.opt.calendar': 'تقويم الأيام المباركة (اختيار اليوم)',
