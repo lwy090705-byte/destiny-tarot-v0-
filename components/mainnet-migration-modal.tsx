@@ -405,6 +405,10 @@ export function MainnetMigrationModal() {
             </span>
           </button>
 
+          <p className="mm8-keep" data-testid="mainnet-migration-keep-safe">
+            {t('mm.keepSafe')}
+          </p>
+
           <button
             type="button"
             onClick={dismiss}
