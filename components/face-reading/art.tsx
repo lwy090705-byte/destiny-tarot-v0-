@@ -602,11 +602,11 @@ export function RadarChart({
 
 /* ── 작은 선 아이콘 ─────────────────────────────────────────── */
 
-export function IconCamera({ size = 18 }: { size?: number }) {
+export function IconCamera({ size = 18, color = '#33230a' }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M4 8.2C4 7.1 4.9 6.2 6 6.2H8.1L9.3 4.4H14.7L15.9 6.2H18C19.1 6.2 20 7.1 20 8.2V17.4C20 18.5 19.1 19.4 18 19.4H6C4.9 19.4 4 18.5 4 17.4V8.2Z" stroke="#33230a" strokeWidth="1.9" strokeLinejoin="round" />
-      <circle cx="12" cy="12.6" r="3.3" stroke="#33230a" strokeWidth="1.9" />
+      <path d="M4 8.2C4 7.1 4.9 6.2 6 6.2H8.1L9.3 4.4H14.7L15.9 6.2H18C19.1 6.2 20 7.1 20 8.2V17.4C20 18.5 19.1 19.4 18 19.4H6C4.9 19.4 4 18.5 4 17.4V8.2Z" stroke={color} strokeWidth="1.9" strokeLinejoin="round" />
+      <circle cx="12" cy="12.6" r="3.3" stroke={color} strokeWidth="1.9" />
     </svg>
   )
 }

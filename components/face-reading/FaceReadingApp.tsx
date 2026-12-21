@@ -1302,6 +1302,10 @@ export default function FaceReadingApp() {
               <IconDownload />
               <span>{copy.result.shareBtn}</span>
             </button>
+            <button type="button" className="fr-btn-glass" data-face="result-retake" onClick={openCamera}>
+              <IconCamera size={16} color="#f7e7a8" />
+              <span>{copy.scanning.retake}</span>
+            </button>
             <button type="button" className="fr-btn-glass" onClick={resetToEntry}>
               <IconAgain />
               <span>{copy.result.againBtn}</span>

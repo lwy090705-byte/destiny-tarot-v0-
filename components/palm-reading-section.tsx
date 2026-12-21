@@ -2221,6 +2221,9 @@ export function PalmReadingSection() {
             <span style={{ fontSize: 11.5, fontWeight: 800, opacity: 0.72 }}>· {PALM_READING_COST}P</span>
           )}
         </button>
+        <button type="button" data-palm="photo-retake" onClick={openPalmCamera} style={glassBtnStyle}>
+          📷 {t('palm.photo.retake')}
+        </button>
         <button type="button" data-palm="photo-adjust" onClick={handlePhotoAdjust} style={glassBtnStyle}>
           ✏ {t('palm.photo.continue')}
         </button>
