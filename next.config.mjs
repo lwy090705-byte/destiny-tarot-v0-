@@ -21,13 +21,6 @@ const nextConfig = {
       { key: 'Access-Control-Allow-Headers', value: 'Content-Type' },
     ]
     return [
-      {
-        source: '/appstudio-data/:path*',
-        headers: [
-          ...allowOriginGet,
-          { key: 'Cache-Control', value: 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800' },
-        ],
-      },
       { source: '/tarot/:path*', headers: allowOriginOnly },
       { source: '/icons/:path*', headers: allowOriginOnly },
       { source: '/images/:path*', headers: allowOriginOnly },

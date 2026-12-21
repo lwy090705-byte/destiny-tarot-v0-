@@ -15,8 +15,8 @@
  *  같은 화풍으로 보충했다.)
  *
  * 카드 이미지를 바꾸거나 추가할 때는 이 파일만 고치면 된다.
- * (기존 변형 이미지 27-cups-six.jpg, 25-swords-four.jpg, 26-wands-five.jpg, 30-wands-nine.jpg,
- *  31-cups-ten.jpg, 37-cups-2.jpg 는 같은 카드의 대체 그림으로 public/tarot 에 남아 있다.)
+ * (2026-12-21: 미사용 대체 그림 6장 27-cups-six.jpg, 25-swords-four.jpg, 26-wands-five.jpg,
+ *  30-wands-nine.jpg, 31-cups-ten.jpg, 37-cups-2.jpg 는 저작권 정리로 삭제했다.)
  */
 export const TAROT_CARD_IMAGE_MAP: Readonly<Record<number, string>> = {
   // ── Major Arcana (0-21) ──────────────────────────────────────────────
