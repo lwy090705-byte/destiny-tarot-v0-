@@ -135,6 +135,74 @@ function fillVars(template: string, vars: Record<string, string | number>): stri
   )
 }
 
+/** 심화 리포트 문단 — 빈 줄(\n\n)로 나뉜 문단을 각각 <p>로 그린다. */
+function renderRichParagraphs(text: string): React.ReactNode {
+  return text
+    .split(/\n{2,}/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((p, i) => (
+      <p
+        key={i}
+        data-rich-para=""
+        dir="auto"
+        style={{
+          marginTop: i === 0 ? 0 : 7,
+          fontSize: 12.4,
+          lineHeight: 1.62,
+          color: '#e9e1ff',
+          fontFamily: FONT_DISPLAY,
+          textShadow: '0 1px 2px rgba(0,0,0,0.35)',
+        }}
+      >
+        {p}
+      </p>
+    ))
+}
+
+/** 심화 리포트 줄 목록 — \n 으로 나뉜 줄을 기호와 함께 그린다. */
+function renderRichLines(text: string, marker: string, color: string): React.ReactNode {
+  return text
+    .split('\n')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((ln, i) => (
+      <div key={i} data-rich-line="" dir="auto" style={{ display: 'flex', gap: 6, alignItems: 'flex-start', marginTop: i === 0 ? 0 : 4 }}>
+        <span aria-hidden="true" style={{ color, fontSize: 9, lineHeight: '1.55', flexShrink: 0 }}>{marker}</span>
+        <span style={{ minWidth: 0, flex: 1, fontSize: 11.6, lineHeight: 1.5, color: '#e6defc' }}>{ln}</span>
+      </div>
+    ))
+}
+
+/** 심화 리포트 소제목 — 금빛 라벨 + 아이콘. */
+function richSectionTitle(label: string, icon: string): React.ReactNode {
+  return (
+    <div dir="auto" style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 6 }}>
+      <span aria-hidden="true" style={{ color: '#fbbf24', fontSize: 8.5 }}>{icon}</span>
+      <span style={{ fontSize: 10.6, fontWeight: 800, letterSpacing: '0.04em', color: '#f7e7a8' }}>{label}</span>
+    </div>
+  )
+}
+
+/** 실천 팁 3개 — 금빛 번호 배지와 함께. */
+function renderRichTips(tips: string[]): React.ReactNode {
+  return tips.map((tip, i) => (
+    <div key={i} dir="auto" style={{ display: 'flex', gap: 7, alignItems: 'flex-start' }}>
+      <span
+        style={{
+          width: 17, height: 17, borderRadius: '50%', flexShrink: 0,
+          display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+          background: 'linear-gradient(135deg, #fff3c4 0%, #f7d774 45%, #d4af37 100%)',
+          color: '#33230a', fontSize: 9.5, fontWeight: 900,
+        }}
+      >
+        {i + 1}
+      </span>
+      <span style={{ flex: 1, minWidth: 0, fontSize: 11.6, lineHeight: 1.5, color: '#e6defc' }}>{tip}</span>
+    </div>
+  ))
+}
+
 function parseHourSelect(value: string): number | undefined {
   if (value === 'unknown' || value === '') return undefined
   const n = Number(value)
@@ -1025,8 +1093,8 @@ export function ZodiacEastWestSection({
       ctx.fill()
     })
 
-    // 리딩
-    const reading = `${t(`ew.combo.${chart.combo.id}.read`)} ${t(`ew.windowLine.${chart.combo.window}`)}`
+    // 리딩 — 공유 카드는 기존 한 줄 요약(.short)을 그대로 써서 카드 레이아웃을 유지한다.
+    const reading = `${t(`ew.combo.${chart.combo.id}.short`)} ${t(`ew.windowLine.${chart.combo.window}`)}`
     ctx.font = `500 34px ${FONT}`
     ctx.fillStyle = '#e9e1ff'
     ctx.textAlign = 'center'
@@ -1810,17 +1878,64 @@ export function ZodiacEastWestSection({
         </p>
       </div>
 
-      {/* 리딩 + Power Window */}
-      <p
-        dir="auto"
-        style={{
-          padding: '0 4px', textAlign: 'center', fontSize: 11.8, lineHeight: 1.5, color: '#e9e1ff',
-          fontFamily: FONT_DISPLAY,
-          textShadow: '0 1px 2px rgba(0,0,0,0.45)',
-        }}
-      >
-        {t(`ew.combo.${chart.combo.id}.read`)} {t(`ew.windowLine.${chart.combo.window}`)}
-      </p>
+      {/* ── 심화 리포트 ① 교차 시너지 핵심 이야기 + 2027 파워 윈도우 한 줄 ── */}
+      <div data-ew="rich-story" style={{ ...GLASS_CARD_STYLE, padding: '11px 13px 12px' }}>
+        {richSectionTitle(t('ew.rich.storyLabel'), '✦')}
+        {renderRichParagraphs(t(`ew.combo.${chart.combo.id}.read`))}
+        <p
+          dir="auto"
+          style={{
+            marginTop: 8, paddingTop: 7, borderTop: '1px solid rgba(212,175,55,0.22)',
+            fontSize: 11.4, lineHeight: 1.5, color: '#f0e2b6', textAlign: 'center', fontFamily: FONT_DISPLAY,
+          }}
+        >
+          {t(`ew.windowLine.${chart.combo.window}`)}
+        </p>
+      </div>
+
+      {/* ── 심화 리포트 ② 타고난 강점 · 기질 ── */}
+      <div data-ew="rich-strengths" style={{ ...GLASS_SOFT_STYLE, padding: '10px 12px 11px' }}>
+        {richSectionTitle(t('ew.rich.strengthLabel'), '◆')}
+        {renderRichLines(t(`ew.combo.${chart.combo.id}.strengths`), '◆', '#fbbf24')}
+      </div>
+
+      {/* ── 심화 리포트 ③ 재물 · 일 · 인연(사랑) 3박스 ── */}
+      <div data-ew="rich-three" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        {([
+          ['wealth', '💰', '#fbbf24', 'ew.rich.wealthLabel'],
+          ['career', '💼', '#7cc4ff', 'ew.rich.careerLabel'],
+          ['love', '♥', '#fb7185', 'ew.rich.loveLabel'],
+        ] as const).map(([key, icon, color, labelKey]) => (
+          <div key={key} data-ew={`rich-${key}`} style={{ ...GLASS_SOFT_STYLE, padding: '9px 12px 10px' }}>
+            {richSectionTitle(t(labelKey), icon)}
+            {renderRichLines(t(`ew.combo.${chart.combo.id}.${key}`), '·', color)}
+          </div>
+        ))}
+      </div>
+
+      {/* ── 심화 리포트 ④ 조심할 습관 · 균형 팁 ── */}
+      <div data-ew="rich-caution" style={{ ...GLASS_SOFT_STYLE, padding: '10px 12px 11px' }}>
+        {richSectionTitle(t('ew.rich.cautionLabel'), '⚠')}
+        {renderRichLines(t(`ew.combo.${chart.combo.id}.caution`), '!', '#fca5a5')}
+      </div>
+
+      {/* ── 심화 리포트 ⑤ 2027 핵심 조언 + 실천 팁 3개 ── */}
+      <div data-ew="rich-year" style={{ ...GLASS_CARD_STYLE, padding: '11px 13px 12px' }}>
+        {richSectionTitle(t('ew.rich.yearLabel'), '✦')}
+        <p dir="auto" style={{ fontSize: 12.2, lineHeight: 1.6, color: '#f3ecff', fontFamily: FONT_DISPLAY }}>
+          {t(`ew.combo.${chart.combo.id}.advice2027`)}
+        </p>
+        <div dir="auto" style={{ marginTop: 9, fontSize: 9.6, fontWeight: 800, letterSpacing: '0.06em', color: '#f7e7a8' }}>
+          {t('ew.rich.tipsLabel')}
+        </div>
+        <div style={{ marginTop: 5, display: 'flex', flexDirection: 'column', gap: 5 }}>
+          {renderRichTips([
+            t(`ew.combo.${chart.combo.id}.tip1`),
+            t(`ew.combo.${chart.combo.id}.tip2`),
+            t(`ew.combo.${chart.combo.id}.tip3`),
+          ])}
+        </div>
+      </div>
 
       <div style={{ display: 'flex', justifyContent: 'center' }}>
         <div
@@ -1931,6 +2046,8 @@ export function ZodiacEastWestSection({
       a: t(`ew.westElem.${c.westElements[0]}`),
       b: t(`ew.westElem.${c.westElements[1]}`),
     })
+    /** 궁합 심화 키 — 동양 관계(상생·비화·상극) × 서양 각도(조화·흐름·긴장) 9종 */
+    const compatRichId = `${east.kind}.${c.westKind}`
 
     const personCard = (
       roleLabel: string,
@@ -2154,6 +2271,50 @@ export function ZodiacEastWestSection({
           <p dir="auto" style={{ fontSize: 9, lineHeight: 1.35, color: '#9f92c9', textAlign: 'center' }}>
             {t('ew.gloss.westRel')}
           </p>
+        </div>
+
+        {/* ── 궁합 심화 ① 두 사람 교차 시너지 핵심 이야기 ── */}
+        <div data-ew="compat-rich-story" style={{ ...GLASS_CARD_STYLE, padding: '11px 13px 12px' }}>
+          {richSectionTitle(t('ew.rich.cStoryLabel'), '✦')}
+          {renderRichParagraphs(t(`ew.compat.rich.${compatRichId}.story`))}
+        </div>
+
+        {/* ── 궁합 심화 ② 연애 · 직업(협업) · 재물 궁합 3박스 ── */}
+        <div data-ew="compat-rich-three" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {([
+            ['love', '♥', '#fb7185', 'ew.rich.cLoveLabel'],
+            ['career', '💼', '#7cc4ff', 'ew.rich.cCareerLabel'],
+            ['wealth', '💰', '#fbbf24', 'ew.rich.cWealthLabel'],
+          ] as const).map(([key, icon, color, labelKey]) => (
+            <div key={key} data-ew={`compat-rich-${key}`} style={{ ...GLASS_SOFT_STYLE, padding: '9px 12px 10px' }}>
+              {richSectionTitle(t(labelKey), icon)}
+              {renderRichLines(t(`ew.compat.rich.${compatRichId}.${key}`), '·', color)}
+            </div>
+          ))}
+        </div>
+
+        {/* ── 궁합 심화 ③ 갈등 주의 · 오래 가는 팁 ── */}
+        <div data-ew="compat-rich-caution" style={{ ...GLASS_SOFT_STYLE, padding: '10px 12px 11px' }}>
+          {richSectionTitle(t('ew.rich.cCautionLabel'), '⚠')}
+          {renderRichLines(t(`ew.compat.rich.${compatRichId}.caution`), '!', '#fca5a5')}
+        </div>
+
+        {/* ── 궁합 심화 ④ 2027년 두 사람의 흐름 & 추천 행동 ── */}
+        <div data-ew="compat-rich-year" style={{ ...GLASS_CARD_STYLE, padding: '11px 13px 12px' }}>
+          {richSectionTitle(t('ew.rich.cYearLabel'), '✦')}
+          <p dir="auto" style={{ fontSize: 12.2, lineHeight: 1.6, color: '#f3ecff', fontFamily: FONT_DISPLAY }}>
+            {t(`ew.compat.rich.${compatRichId}.advice2027`)}
+          </p>
+          <div dir="auto" style={{ marginTop: 9, fontSize: 9.6, fontWeight: 800, letterSpacing: '0.06em', color: '#f7e7a8' }}>
+            {t('ew.rich.cTipsLabel')}
+          </div>
+          <div style={{ marginTop: 5, display: 'flex', flexDirection: 'column', gap: 5 }}>
+            {renderRichTips([
+              t(`ew.compat.rich.${compatRichId}.tip1`),
+              t(`ew.compat.rich.${compatRichId}.tip2`),
+              t(`ew.compat.rich.${compatRichId}.tip3`),
+            ])}
+          </div>
         </div>
 
         {/* 티저 */}

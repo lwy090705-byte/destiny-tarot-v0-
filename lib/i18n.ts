@@ -18,6 +18,7 @@ import { getTarotPeriodMessages } from './i18n/tarot-period-i18n'
 import { getTarotUpgradeMessages } from './i18n/tarot-deep-upgrade-i18n'
 import { getMainnetMigrationMessages } from './i18n/mainnet-migration-i18n'
 import { getZodiacEastWestMessages } from './i18n/zodiac-eastwest'
+import { getZodiacEastWestRichKo, loadZodiacEastWestRichMessages } from './i18n/zodiac-eastwest/rich-load'
 import { getYearEndTeaserMessages } from './i18n/year-end-teaser'
 
 export { resolveTranslation } from './i18n/resolve-translation'
@@ -808,6 +809,7 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getTarotUpgradeMessages('ko'),
     ...getMainnetMigrationMessages('ko'),
     ...getZodiacEastWestMessages('ko'),
+    ...getZodiacEastWestRichKo(),
     ...getYearEndTeaserMessages('ko'),
   },
   en: {},
@@ -862,7 +864,15 @@ export function loadLanguagePack(language: Language): Promise<void> {
           console.error('[i18n] fortune pool load failed', language, err)
         }
       }
-      translations[language] = buildLangPack(language, pack)
+      // 별자리×오행 · 우주 궁합 심화 리포트 — en·15개 언어는 언어팩과 같은 시점에 동적 import
+      // (첫 화면 번들을 키우지 않는다. 실패해도 언어팩은 그대로 쓴다 → 한국어로 폴백).
+      let zodiacRich: Record<string, string> = {}
+      try {
+        zodiacRich = await loadZodiacEastWestRichMessages(language)
+      } catch (err) {
+        console.error('[i18n] zodiac rich load failed', language, err)
+      }
+      translations[language] = { ...buildLangPack(language, pack), ...zodiacRich }
       loadedLanguages.add(language)
     })
     .catch((err) => {
