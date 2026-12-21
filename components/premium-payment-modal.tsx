@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect } from "react"
 import { X, Zap, Check, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useLanguage } from "@/lib/language-context"
+import { useBackLayer } from "@/lib/back-nav"
 import { usePiAuth } from "@/lib/pi-auth-context"
 import { PiSignInButton } from "@/components/pi-sign-in-button"
 import type { PlanId, PremiumPaymentPayload } from "@/lib/premium-plans"
@@ -136,6 +137,9 @@ export function PremiumPaymentModal({
     setPaidNickname(null)
     onClose()
   }, [isProcessing, onClose])
+
+  // 폰 뒤로가기 → 프리미엄 결제 확인 모달을 닫는다(결제 진행 중에는 닫지 않는다).
+  useBackLayer(isOpen, handleClose)
 
   if (!isOpen) return null
 

@@ -45,6 +45,7 @@ import {
   type EastElement,
 } from '@/lib/zodiac-eastwest'
 import { isPiBrowserEnvironment } from '@/lib/pi-browser'
+import { replaceUrlPreservingState, useBackLayer } from '@/lib/back-nav'
 
 interface ZodiacEastWestSectionProps {
   profileId?: string
@@ -185,6 +186,8 @@ function GoldSelect({
   dir?: 'ltr' | 'rtl'
 }) {
   const [open, setOpen] = useState(false)
+  // 폰 뒤로가기 → 열린 선택기 목록만 닫는다.
+  useBackLayer(open, () => setOpen(false))
   const current = options.find((o) => o.value === value) ?? options[0]
 
   useEffect(() => {
@@ -516,7 +519,7 @@ export function ZodiacEastWestSection({
       try {
         const url = new URL(window.location.href)
         url.searchParams.delete('ew')
-        window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`)
+        replaceUrlPreservingState(`${url.pathname}${url.search}${url.hash}`)
       } catch {
         /* ignore */
       }
@@ -1154,6 +1157,18 @@ export function ZodiacEastWestSection({
     setShareUploading(false)
     setShareOpen(false)
   }, [clearShareNotice])
+
+  // ── 폰 뒤로가기: 결과·비교 화면 → 입력 화면, 공유 카드 모달 → 닫기 ──
+  const handleEwBack = useCallback(() => {
+    if (step === 'compare') {
+      setFriendFromLink(false)
+      setStep(chart ? 'result' : 'form')
+      return
+    }
+    setStep('form')
+  }, [step, chart])
+  useBackLayer(step !== 'form', handleEwBack)
+  useBackLayer(shareOpen, () => closeShareModal())
 
   const handleDownloadCard = useCallback(async () => {
     if (!shareDataUrl) return

@@ -81,6 +81,7 @@ import { UsageGuideModal } from "@/components/usage-guide-modal"
 import { AnnouncementsViewModal } from "@/components/announcements-view-modal"
 import { useIntroFinished } from "@/components/intro-gate"
 import { useResultScroll } from "@/hooks/use-result-scroll"
+import { replaceUrlPreservingState, useBackLayer } from "@/lib/back-nav"
 
 interface HomeClientProps {
   /**
@@ -125,6 +126,23 @@ export function HomeClient({ children }: HomeClientProps) {
   const { language, t, isLanguageReady, hasCompletedLanguageOnboarding } = useLanguage()
   const { shouldShowAnnouncement } = useAnnouncement()
   const { user, isHydrated: userHydrated, needsNickname } = useUser()
+
+  // ── 폰 뒤로가기: 홈(기본 화면) ↔ 카테고리·프리미엄·행운번호·2027 신년운세 ──
+  // 기본 화면(오늘의 운세 · 카테고리 기본 · 행운번호 닫힘)일 때는 겹을 쌓지 않아
+  // 홈에서 뒤로가기를 누르면 앱이 정상 종료된다. 카테고리끼리 옮겨 다닐 때는
+  // 같은 겹을 유지하므로 뒤로가기 한 번이면 홈으로 돌아온다.
+  const homeSubViewActive = showLucky || activeCategory !== 'daily' || fortuneView === 'year2027'
+  const resetHomeView = useCallback(() => {
+    setShowLucky(false)
+    setActiveCategory('daily')
+    setFortuneView('today')
+    try {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } catch {
+      /* ignore */
+    }
+  }, [])
+  useBackLayer(homeSubViewActive, resetHomeView)
 
   useEffect(() => {
     setIsHydrated(true)
@@ -208,7 +226,7 @@ export function HomeClient({ children }: HomeClientProps) {
         const url = new URL(window.location.href)
         if (url.searchParams.has('ew')) {
           url.searchParams.delete('ew')
-          window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`)
+          replaceUrlPreservingState(`${url.pathname}${url.search}${url.hash}`)
         }
       } catch {
         /* ignore */

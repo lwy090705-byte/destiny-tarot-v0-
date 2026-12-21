@@ -34,6 +34,7 @@ import { OPERATOR_LEVEL, getLevelTitleKo, translateLevelTitle } from "@/lib/leve
 import { fetchProfileMasterFields } from "@/lib/supabase-profile-master"
 import { fetchYearEndVoteStats, type YearEndVoteStats } from "@/lib/year-end-vote"
 import { APP_ROUTES } from "@/lib/app-routes"
+import { useBackLayer } from "@/lib/back-nav"
 import {
   canWatchAdReward,
   DAILY_AD_REWARD_LIMIT,
@@ -282,6 +283,11 @@ export default function UserProfilePage() {
     }
     return () => { document.body.style.overflow = '' }
   }, [showRoulette, showAttendance, showPickDraw])
+
+  // 폰 뒤로가기 → 열린 모달(뽑기·룰렛·출석부)을 닫는다.
+  useBackLayer(showPickDraw, () => { setShowPickDraw(false); setDrawResult(null) })
+  useBackLayer(showRoulette, () => { setShowRoulette(false); setRouletteResult(null); setSpinDeg(0) })
+  useBackLayer(showAttendance, () => setShowAttendance(false))
 
   useEffect(() => {
     setIsHydrated(true)

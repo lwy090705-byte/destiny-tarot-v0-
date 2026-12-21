@@ -2,6 +2,11 @@
 
 import { useEffect } from 'react'
 import { appStudioReturnUrl, isShellEntry, readAppStudioNick } from '@/lib/appstudio-bridge'
+import {
+  backNavPopWillCloseLayer,
+  getBackNavInternalMoveStamp,
+  markCurrentHistoryAsBase,
+} from '@/lib/back-nav'
 
 /**
  * 8위 앱에서 넘어온 결제 화면의 **시스템 뒤로가기**를 앱 복귀로 바꾼다.
@@ -34,10 +39,28 @@ export function AppStudioBackGuard() {
     } catch {
       return
     }
+    // 이 항목을 앱의 기본(0번) 항목으로 표시해 둔다 — `lib/back-nav` 가 쌓는
+    // 모달·단계 겹이 이 위에 올라가고, 뒤로가기는 그것부터 닫는다.
+    markCurrentHistoryAsBase()
 
     let redirecting = false
-    const onPopState = () => {
+    let seenStamp = getBackNavInternalMoveStamp()
+    const onPopState = (event: PopStateEvent) => {
       if (redirecting) return
+      // 앱이 스스로 일으킨 히스토리 이동(모달 닫기 버튼 등)이면 앱 복귀로 넘기지 않는다.
+      const stamp = getBackNavInternalMoveStamp()
+      if (stamp !== seenStamp) {
+        seenStamp = stamp
+        return
+      }
+      // 폰 뒤로가기가 앱 안의 겹(모달·단계, `lib/back-nav`)을 닫는 중이면 이번 이동도
+      // 앱 복귀가 아니다 — 맨 아래(홈)에서 누른 진짜 뒤로가기만 복귀로 넘긴다.
+      if (backNavPopWillCloseLayer(event.state)) {
+        queueMicrotask(() => {
+          seenStamp = getBackNavInternalMoveStamp()
+        })
+        return
+      }
       redirecting = true
       window.location.replace(appStudioReturnUrl({ nick }))
     }

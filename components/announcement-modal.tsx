@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react'
 import { X } from 'lucide-react'
 import { useAnnouncement } from '@/lib/announcement-context'
 import { useLanguage } from '@/lib/language-context'
+import { useBackLayer } from '@/lib/back-nav'
 import {
   buildUpdateAnnouncementContent,
   WELCOME_ANNOUNCEMENT_ID,
@@ -40,7 +41,7 @@ export function AnnouncementModal({ isOpen, onClose }: AnnouncementModalProps) {
     return { title: announcement.title, content: announcement.content }
   }, [announcement, t])
 
-  if (!isOpen || !announcement) return null
+  const visible = isOpen && !!announcement
 
   const handleClose = () => {
     setIsClosing(true)
@@ -52,6 +53,11 @@ export function AnnouncementModal({ isOpen, onClose }: AnnouncementModalProps) {
       setIsClosing(false)
     }, 300)
   }
+
+  // 폰 뒤로가기 → 공지 팝업을 닫는다.
+  useBackLayer(visible, handleClose)
+
+  if (!isOpen || !announcement) return null
 
   return (
     <div

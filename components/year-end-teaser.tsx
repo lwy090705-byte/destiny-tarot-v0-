@@ -18,6 +18,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { useBackLayer } from '@/lib/back-nav'
 import { createPortal } from "react-dom"
 import { useLanguage } from "@/lib/language-context"
 import {
@@ -255,6 +256,9 @@ export function YearEndTeaser() {
   }, [])
 
   const activeTier = openTier != null ? TIER_CONFIG.find((c) => c.tier === openTier) ?? null : null
+
+  // 폰 뒤로가기 → 티저 미리보기 모달을 닫는다.
+  useBackLayer(!!activeTier, () => setOpenTier(null))
 
   return (
     <section

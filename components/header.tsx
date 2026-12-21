@@ -7,6 +7,7 @@ import { languages, type Language } from "@/lib/i18n"
 import { useLanguage } from "@/lib/language-context"
 import { usePoints } from "@/lib/points-context"
 import { PiSignInButton } from "@/components/pi-sign-in-button"
+import { useBackLayer } from "@/lib/back-nav"
 
 /** 왕관 장식 — 타이틀 위의 황금 왕관 */
 function Crown({ size = 22 }: { size?: number }) {
@@ -80,6 +81,8 @@ export function Header() {
   const { displayPoints, isHydrated } = usePoints()
   const [open, setOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
+  // 폰 뒤로가기 → 열린 언어 목록만 닫는다.
+  useBackLayer(open, () => setOpen(false))
 
   // Close dropdown when clicking outside
   useEffect(() => {

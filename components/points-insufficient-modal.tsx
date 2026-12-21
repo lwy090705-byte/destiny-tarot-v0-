@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { X } from 'lucide-react'
 import { useLanguage } from '@/lib/language-context'
 import { usePoints } from '@/lib/points-context'
+import { useBackLayer } from '@/lib/back-nav'
 import { PiPaymentModal } from './pi-payment-modal'
 
 interface PointsInsufficientModalProps {
@@ -39,6 +40,9 @@ export function PointsInsufficientModal({
       onClose()
     }, 300)
   }
+
+  // 폰 뒤로가기 → 포인트 부족 모달을 닫는다.
+  useBackLayer(isOpen, handleClose)
 
   if (!isOpen) return null
 
