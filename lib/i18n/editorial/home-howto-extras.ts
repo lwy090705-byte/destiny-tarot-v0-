@@ -1,9 +1,9 @@
 /**
- * 홈 '이용 방법'(how-to-use) 섹션 9~12단계 — 실제 구현된 신규 기능 4종(v4.0 새 기능 체험 포함), 17개국어.
+ * 홈 '이용 방법'(how-to-use) 섹션 9~12단계 — 실제 구현된 신규 기능 4종(v4.0 프리미엄 포함), 17개국어.
  *  · 타로 심화 리딩(스프레드·고민 한 줄)  → /guide#tarot-reading
  *  · 이번 주 행운번호 3D                    → /guide#lucky-numbers
  *  · 별자리(Big3)×오행                      → /zodiac-guide
- *  · v4.0 새 기능 체험(전생·부적·손금·길일·관상) → /guide#v4-features
+ *  · v4.0 프리미엄(전생·부적·손금·길일·관상) → /guide#v4-features
  *
  * 기존 home/ko·en·… 의 howTo.steps(5단계)는 그대로 두고 이 모듈이 뒤에 이어 붙인다.
  */
@@ -38,8 +38,8 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "별자리 가이드 보기",
     },
     {
-      title: "v4.0 새 기능 체험 (전생·부적·손금·길일·관상)",
-      body: "홈의 ‘새 기능 체험’ 카드에서 전생 리포트, 2027 맞춤 행운 부적 12종, 손금 분석(사진 판독 또는 3번 터치), 길일 캘린더, AI 관상을 바로 열 수 있습니다. 부적 원본은 포인트(50P·100P)로 받습니다.",
+      title: "v4.0 프리미엄 (전생·부적·손금·길일·관상)",
+      body: "홈의 ‘프리미엄’ 카드에서 전생 리포트, 2027 맞춤 행운 부적 12종, 손금 분석(사진 판독 또는 3번 터치), 길일 캘린더, AI 관상을 바로 열 수 있습니다. 부적 원본은 포인트(50P·100P)로 받습니다.",
       href: "/guide#v4-features",
       linkLabel: "v4.0 새 기능 안내 보기",
     },
@@ -65,7 +65,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "Try the v4.0 features (Past Life · Talisman · Palm · Calendar · Face)",
-      body: "Open the Past Life Report, 12 personalized 2027 Lucky Talismans, Palm Reading (photo analysis or 3 taps), the Auspicious Day Calendar and AI Face Reading right from the “Try New Features” card on the home screen. Talisman originals are downloaded with points (50P / 100P).",
+      body: "Open the Past Life Report, 12 personalized 2027 Lucky Talismans, Palm Reading (photo analysis or 3 taps), the Auspicious Day Calendar and AI Face Reading right from the “Premium” card on the home screen. Talisman originals are downloaded with points (50P / 100P).",
       href: "/guide#v4-features",
       linkLabel: "See how the v4.0 features work",
     },
@@ -90,8 +90,8 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "星座ガイドを見る",
     },
     {
-      title: "v4.0の新機能を試す（前世・お守り・手相・吉日・人相）",
-      body: "ホームの「新機能を試す」カードから、前世レポート、2027年専用開運お守り12種、手相占い（写真分析または3回タップ）、吉日カレンダー、AI観相をすぐに開けます。お守りの原本はポイント（50P・100P）で受け取れます。",
+      title: "v4.0のプレミアム（前世・お守り・手相・吉日・人相）",
+      body: "ホームの「プレミアム」カードから、前世レポート、2027年専用開運お守り12種、手相占い（写真分析または3回タップ）、吉日カレンダー、AI観相をすぐに開けます。お守りの原本はポイント（50P・100P）で受け取れます。",
       href: "/guide#v4-features",
       linkLabel: "v4.0の新機能ガイドを見る",
     },
@@ -117,7 +117,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "体验 v4.0 新功能（前世·开运符·手相·吉日·面相）",
-      body: "在首页的“体验新功能”卡片中可直接打开前世报告、12款2027专属开运符、手相解读（照片分析或点击3次）、吉日日历和AI面相。开运符原图使用积分（50P / 100P）领取。",
+      body: "在首页的“尊享版”卡片中可直接打开前世报告、12款2027专属开运符、手相解读（照片分析或点击3次）、吉日日历和AI面相。开运符原图使用积分（50P / 100P）领取。",
       href: "/guide#v4-features",
       linkLabel: "查看 v4.0 新功能说明",
     },
@@ -143,7 +143,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "Prueba las novedades de la v4.0 (vidas pasadas · talismán · mano · días fastos · rostro)",
-      body: "Desde la tarjeta «Prueba las nuevas funciones» del inicio abre el Informe de vidas pasadas, 12 talismanes de suerte 2027, la lectura de la mano (análisis con foto o 3 toques), el calendario de días auspiciosos y la lectura de rostro con IA. El original del talismán se obtiene con puntos (50P / 100P).",
+      body: "Desde la tarjeta «Premium» del inicio abre el Informe de vidas pasadas, 12 talismanes de suerte 2027, la lectura de la mano (análisis con foto o 3 toques), el calendario de días auspiciosos y la lectura de rostro con IA. El original del talismán se obtiene con puntos (50P / 100P).",
       href: "/guide#v4-features",
       linkLabel: "Ver cómo funcionan las novedades de la v4.0",
     },
@@ -168,8 +168,8 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "Ouvrir le guide du zodiaque",
     },
     {
-      title: "Essayez les nouveautés de la v4.0 (vie antérieure · talisman · main · jours fastes · visage)",
-      body: "Depuis la carte « Essayez les nouveautés » de l’accueil, ouvrez le rapport de vie antérieure, les 12 talismans de chance 2027, la lecture de la main (photo ou 3 touches), le calendrier des jours fastes et la lecture du visage par IA. L’original du talisman s’obtient avec des points (50P / 100P).",
+      title: "Premium de la v4.0 (vie antérieure · talisman · main · jours fastes · visage)",
+      body: "Depuis la carte « Premium » de l’accueil, ouvrez le rapport de vie antérieure, les 12 talismans de chance 2027, la lecture de la main (photo ou 3 touches), le calendrier des jours fastes et la lecture du visage par IA. L’original du talisman s’obtient avec des points (50P / 100P).",
       href: "/guide#v4-features",
       linkLabel: "Voir le guide des nouveautés v4.0",
     },
@@ -195,7 +195,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "Die v4.0-Funktionen testen (früheres Leben · Talisman · Hand · günstige Tage · Gesicht)",
-      body: "Öffne über die Karte „Neue Funktionen testen“ auf dem Startbildschirm den Bericht aus dem früheren Leben, 12 persönliche Glücks-Talismane 2027, Handlesen (Foto-Analyse oder 3 Tipps), den Kalender der günstigen Tage und KI-Gesichtslesen. Das Original des Talismans erhältst du für Punkte (50P / 100P).",
+      body: "Öffne über die Karte „Premium“ auf dem Startbildschirm den Bericht aus dem früheren Leben, 12 persönliche Glücks-Talismane 2027, Handlesen (Foto-Analyse oder 3 Tipps), den Kalender der günstigen Tage und KI-Gesichtslesen. Das Original des Talismans erhältst du für Punkte (50P / 100P).",
       href: "/guide#v4-features",
       linkLabel: "So funktionieren die v4.0-Funktionen",
     },
@@ -221,7 +221,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "Experimente as novidades da v4.0 (vida passada · talismã · mão · dias auspiciosos · rosto)",
-      body: "No card «Experimente os novos recursos» do início, abra o Relatório de vida passada, 12 talismãs da sorte 2027, a leitura da mão (análise com foto ou 3 toques), o calendário de dias auspiciosos e a leitura facial com IA. O original do talismã é obtido com pontos (50P / 100P).",
+      body: "No card «Premium» do início, abra o Relatório de vida passada, 12 talismãs da sorte 2027, a leitura da mão (análise com foto ou 3 toques), o calendário de dias auspiciosos e a leitura facial com IA. O original do talismã é obtido com pontos (50P / 100P).",
       href: "/guide#v4-features",
       linkLabel: "Ver como funcionam as novidades da v4.0",
     },
@@ -246,8 +246,8 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "राशि गाइड खोलें",
     },
     {
-      title: "v4.0 की नई सुविधाएँ आज़माएँ (पिछला जन्म · ताबीज़ · हस्तरेखा · शुभ दिन · फेस)",
-      body: "होम के “नई सुविधाएँ आज़माएँ” कार्ड से पिछले जन्म की रिपोर्ट, 2027 के 12 व्यक्तिगत भाग्य ताबीज़, हस्तरेखा पाठ (फोटो विश्लेषण या 3 टैप), शुभ दिन कैलेंडर और AI फेस रीडिंग सीधे खोलें। ताबीज़ का मूल पॉइंट (50P / 100P) से मिलता है।",
+      title: "v4.0 की प्रीमियम (पिछला जन्म · ताबीज़ · हस्तरेखा · शुभ दिन · फेस)",
+      body: "होम के “प्रीमियम” कार्ड से पिछले जन्म की रिपोर्ट, 2027 के 12 व्यक्तिगत भाग्य ताबीज़, हस्तरेखा पाठ (फोटो विश्लेषण या 3 टैप), शुभ दिन कैलेंडर और AI फेस रीडिंग सीधे खोलें। ताबीज़ का मूल पॉइंट (50P / 100P) से मिलता है।",
       href: "/guide#v4-features",
       linkLabel: "v4.0 नई सुविधाओं की गाइड देखें",
     },
@@ -272,8 +272,8 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "Mở hướng dẫn cung hoàng đạo",
     },
     {
-      title: "Trải nghiệm tính năng mới v4.0 (tiền kiếp · bùa · chỉ tay · ngày tốt · tướng số)",
-      body: "Từ thẻ “Trải nghiệm tính năng mới” trên trang chủ, mở ngay Báo cáo tiền kiếp, 12 bùa may mắn 2027 cá nhân hóa, xem chỉ tay (phân tích ảnh hoặc 3 lần chạm), lịch ngày tốt và AI Tướng Số. Bản gốc của bùa nhận bằng điểm (50P / 100P).",
+      title: "Cao cấp v4.0 (tiền kiếp · bùa · chỉ tay · ngày tốt · tướng số)",
+      body: "Từ thẻ “Cao cấp” trên trang chủ, mở ngay Báo cáo tiền kiếp, 12 bùa may mắn 2027 cá nhân hóa, xem chỉ tay (phân tích ảnh hoặc 3 lần chạm), lịch ngày tốt và AI Tướng Số. Bản gốc của bùa nhận bằng điểm (50P / 100P).",
       href: "/guide#v4-features",
       linkLabel: "Xem hướng dẫn tính năng mới v4.0",
     },
@@ -298,8 +298,8 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "เปิดคู่มือราศี",
     },
     {
-      title: "ลองใช้ฟีเจอร์ใหม่ v4.0 (ชาติก่อน · เครื่องราง · ลายมือ · วันมงคล · โหงวเฮ้ง)",
-      body: "จากบัตร “ลองใช้ฟีเจอร์ใหม่” ที่หน้าแรก เปิดรายงานชาติก่อน, เครื่องรางนำโชค 2027 แบบเฉพาะตัว 12 แบบ, ดูลายมือ (วิเคราะห์รูปหรือแตะ 3 ครั้ง), ปฏิทินวันมงคล และ AI ดูโหงวเฮ้งได้ทันที ตัวเต็มของเครื่องรางรับได้ด้วยพอยต์ (50P / 100P)",
+      title: "พรีเมียม v4.0 (ชาติก่อน · เครื่องราง · ลายมือ · วันมงคล · โหงวเฮ้ง)",
+      body: "จากบัตร “พรีเมียม” ที่หน้าแรก เปิดรายงานชาติก่อน, เครื่องรางนำโชค 2027 แบบเฉพาะตัว 12 แบบ, ดูลายมือ (วิเคราะห์รูปหรือแตะ 3 ครั้ง), ปฏิทินวันมงคล และ AI ดูโหงวเฮ้งได้ทันที ตัวเต็มของเครื่องรางรับได้ด้วยพอยต์ (50P / 100P)",
       href: "/guide#v4-features",
       linkLabel: "ดูวิธีใช้ฟีเจอร์ใหม่ v4.0",
     },
@@ -324,8 +324,8 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "Buka panduan zodiak",
     },
     {
-      title: "Coba fitur baru v4.0 (kehidupan lampau · jimat · garis tangan · hari baik · wajah)",
-      body: "Dari kartu “Coba fitur baru” di beranda, buka Laporan Kehidupan Lampau, 12 Jimat Keberuntungan 2027 personal, baca garis tangan (analisis foto atau 3 ketukan), Kalender Hari Baik, dan Baca Wajah AI. Versi asli jimat didapat dengan poin (50P / 100P).",
+      title: "Premium v4.0 (kehidupan lampau · jimat · garis tangan · hari baik · wajah)",
+      body: "Dari kartu “Premium” di beranda, buka Laporan Kehidupan Lampau, 12 Jimat Keberuntungan 2027 personal, baca garis tangan (analisis foto atau 3 ketukan), Kalender Hari Baik, dan Baca Wajah AI. Versi asli jimat didapat dengan poin (50P / 100P).",
       href: "/guide#v4-features",
       linkLabel: "Lihat panduan fitur baru v4.0",
     },
@@ -350,8 +350,8 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "Buksan ang gabay sa zodiac",
     },
     {
-      title: "Subukan ang mga bagong feature ng v4.0 (nakaraang buhay · talisman · palad · masuwerteng araw · mukha)",
-      body: "Mula sa “Subukan ang mga bagong feature” card sa home, buksan agad ang Ulat ng Nakaraang Buhay, 12 personal na Lucky Talisman 2027, hula sa palad (pagsusuri ng litrato o 3 tap), Kalendaryo ng Masuwerteng Araw at AI Face Reading. Ang orihinal ng talisman ay makukuha sa puntos (50P / 100P).",
+      title: "Premium ng v4.0 (nakaraang buhay · talisman · palad · masuwerteng araw · mukha)",
+      body: "Mula sa “Premium” card sa home, buksan agad ang Ulat ng Nakaraang Buhay, 12 personal na Lucky Talisman 2027, hula sa palad (pagsusuri ng litrato o 3 tap), Kalendaryo ng Masuwerteng Araw at AI Face Reading. Ang orihinal ng talisman ay makukuha sa puntos (50P / 100P).",
       href: "/guide#v4-features",
       linkLabel: "Tingnan ang gabay sa mga bagong feature ng v4.0",
     },
@@ -377,7 +377,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "v4.0 yeni özelliklerini deneyin (geçmiş yaşam · tılsım · el falı · uğurlu gün · yüz)",
-      body: "Ana sayfadaki “Yeni özellikleri deneyin” kartından Geçmiş Yaşam Raporu, 12 kişisel 2027 Şans Tılsımı, el falı (fotoğraf analizi veya 3 dokunuş), Uğurlu Gün Takvimi ve Yapay Zekâ Yüz Okuma'yı hemen açın. Tılsımın orijinali puanla (50P / 100P) alınır.",
+      body: "Ana sayfadaki “Premium” kartından Geçmiş Yaşam Raporu, 12 kişisel 2027 Şans Tılsımı, el falı (fotoğraf analizi veya 3 dokunuş), Uğurlu Gün Takvimi ve Yapay Zekâ Yüz Okuma'yı hemen açın. Tılsımın orijinali puanla (50P / 100P) alınır.",
       href: "/guide#v4-features",
       linkLabel: "v4.0 yeni özellikleri rehberini görün",
     },
@@ -403,7 +403,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "جرّب ميزات v4.0 الجديدة (الحياة السابقة · التميمة · الكف · الأيام المباركة · الوجه)",
-      body: "من بطاقة «جرّب الميزات الجديدة» في الصفحة الرئيسية افتح تقرير الحياة السابقة، و12 تميمة حظ شخصية لعام 2027، وقراءة الكف (تحليل صورة أو 3 لمسات)، وتقويم الأيام المباركة، وقراءة الوجه بالذكاء الاصطناعي. تُستلم نسخة التميمة الأصلية بالنقاط (50P / 100P).",
+      body: "من بطاقة «بريميوم» في الصفحة الرئيسية افتح تقرير الحياة السابقة، و12 تميمة حظ شخصية لعام 2027، وقراءة الكف (تحليل صورة أو 3 لمسات)، وتقويم الأيام المباركة، وقراءة الوجه بالذكاء الاصطناعي. تُستلم نسخة التميمة الأصلية بالنقاط (50P / 100P).",
       href: "/guide#v4-features",
       linkLabel: "دليل ميزات v4.0 الجديدة",
     },
@@ -428,8 +428,8 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "রাশি নির্দেশিকা খুলুন",
     },
     {
-      title: "v4.0-এর নতুন ফিচার ব্যবহার করুন (পূর্বজন্ম · তাবিজ · হস্তরেখা · শুভ দিন · মুখ)",
-      body: "হোমের “নতুন ফিচার ব্যবহার করুন” কার্ড থেকে পূর্বজন্ম রিপোর্ট, ২০২৭-এর ১২টি ব্যক্তিগত ভাগ্য-তাবিজ, হস্তরেখা পাঠ (ছবি বিশ্লেষণ বা ৩ ছোঁয়া), শুভ দিনের ক্যালেন্ডার ও AI মুখাকৃতি পাঠ সরাসরি খুলুন। তাবিজের আসল কপি পয়েন্টে (50P / 100P) পাওয়া যায়।",
+      title: "v4.0-এর প্রিমিয়াম (পূর্বজন্ম · তাবিজ · হস্তরেখা · শুভ দিন · মুখ)",
+      body: "হোমের “প্রিমিয়াম” কার্ড থেকে পূর্বজন্ম রিপোর্ট, ২০২৭-এর ১২টি ব্যক্তিগত ভাগ্য-তাবিজ, হস্তরেখা পাঠ (ছবি বিশ্লেষণ বা ৩ ছোঁয়া), শুভ দিনের ক্যালেন্ডার ও AI মুখাকৃতি পাঠ সরাসরি খুলুন। তাবিজের আসল কপি পয়েন্টে (50P / 100P) পাওয়া যায়।",
       href: "/guide#v4-features",
       linkLabel: "v4.0-এর নতুন ফিচারের গাইড দেখুন",
     },
@@ -454,8 +454,8 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "Открыть гид по знакам",
     },
     {
-      title: "Попробуйте новые функции v4.0 (прошлая жизнь · талисман · рука · удачные дни · лицо)",
-      body: "С карточки «Попробуйте новые функции» на главной откройте Отчёт о прошлой жизни, 12 персональных талисманов удачи 2027, чтение по руке (анализ фото или 3 касания), Календарь благоприятных дней и ИИ-чтение лица. Оригинал талисмана получают за баллы (50P / 100P).",
+      title: "Премиум v4.0 (прошлая жизнь · талисман · рука · удачные дни · лицо)",
+      body: "С карточки «Премиум» на главной откройте Отчёт о прошлой жизни, 12 персональных талисманов удачи 2027, чтение по руке (анализ фото или 3 касания), Календарь благоприятных дней и ИИ-чтение лица. Оригинал талисмана получают за баллы (50P / 100P).",
       href: "/guide#v4-features",
       linkLabel: "Руководство по новым функциям v4.0",
     },

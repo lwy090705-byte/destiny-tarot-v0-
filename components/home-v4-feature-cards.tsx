@@ -7,42 +7,54 @@ interface HomeV4FeatureCardsProps {
   onSelect: (id: PlayV4CardId) => void
 }
 
-const TOP_CARDS: {
-  id: 'pastlife' | 'talisman'
-  image: string
-  tone: 'violet' | 'amber'
-}[] = [
-  { id: 'pastlife', image: '/icons/pastlife.jpg', tone: 'violet' },
-  { id: 'talisman', image: '/talisman/thumbs/cn-daofu-2027.webp', tone: 'amber' },
-]
-
-const BOTTOM_CARDS: {
-  id: 'palm' | 'calendar' | 'face'
-  emblem: string
-  accent: 'teal' | 'gold' | 'rose'
-}[] = [
-  { id: 'palm', emblem: '/images/vote/emblem-palm.webp', accent: 'teal' },
-  { id: 'calendar', emblem: '/images/vote/emblem-calendar.webp', accent: 'gold' },
-  { id: 'face', emblem: '/images/vote/emblem-face.webp', accent: 'rose' },
-]
+type SquareCardId = 'pastlife' | 'calendar' | 'palm' | 'face'
 
 /**
- * Play v4.0 홈 — 새 기능 체험 카드.
+ * 정사각 카드 4장(2×2) — `운세·타로` 카테고리 카드와 같은 163×163급 1:1 카드.
+ * 1행: 전생 리포트 | 길일 캘린더 / 2행: 손금 분석 | AI 관상
+ * 버튼 안 이미지는 카드 안에서 최대(약 92~100px)로 키우고,
+ * 긴 설명·`열기 ›` 는 빼고 제목 16px·1줄 부제 10.5px만 둔다.
+ */
+const SQUARE_CARDS: {
+  id: SquareCardId
+  image: string
+  glow: string
+  bg: string
+  pos: string
+}[] = [
+  { id: 'pastlife', image: '/icons/pastlife.jpg', glow: 'rgba(124,92,255,0.34)', bg: '#241a5e', pos: '50% 45%' },
+  { id: 'calendar', image: '/images/vote/emblem-calendar.webp', glow: 'rgba(251,191,36,0.30)', bg: '#2a2410', pos: '50% 50%' },
+  { id: 'palm', image: '/images/vote/emblem-palm.webp', glow: 'rgba(45,212,191,0.28)', bg: '#0c2e3a', pos: '50% 50%' },
+  { id: 'face', image: '/images/vote/emblem-face.webp', glow: 'rgba(244,114,182,0.26)', bg: '#33203a', pos: '50% 50%' },
+]
+
+/** 하단 가로 배너 — 2027 맞춤 행운 부적 (붉은 도복 福 이미지 68px) */
+const TALISMAN_BANNER = {
+  id: 'talisman' as const,
+  image: '/talisman/thumbs/cn-daofu-2027.webp',
+  pos: '50% 30%',
+  glow: 'rgba(251,146,60,0.30)',
+  bg: '#3a1610',
+}
+
+/**
+ * Play v4.0 홈 — ‘프리미엄’ 섹션(전생·길일·손금·관상 + 2027 맞춤 행운 부적).
  *
- * 기존 연말 티저 2칸과 투표 3칸을 대신할 **활성 입구 5종**이다.
- * - 위 2칸: 전생 리포트 · 2027 맞춤 행운 부적 (터치 영역 >= 84px)
- * - 아래 3칸: 손금 분석 · 길일 캘린더 · AI 관상 (다크네이비 + 골드/청록 톤)
+ * - 박스 좌우 패딩(13px)을 아래 `카테고리 선택` 박스와 똑같이 맞춰 카드 세로줄을 정렬한다.
+ * - 정사각 카드 4장: 1:1 비율·radius 20px·금테 1.5px — `운세·타로` 카드와 동일한 크기·타이포.
+ * - 하단 배너: 336px 풀와이드·높이 86px·도복 福 이미지 68px.
  * 모든 텍스트는 17개국어 `lib/i18n/play-v4-cards.ts` 에서 온다.
  */
 export function HomeV4FeatureCards({ onSelect }: HomeV4FeatureCardsProps) {
   const { language } = useLanguage()
   const copy = getPlayV4Cards(language)
+  const banner = copy.items[TALISMAN_BANNER.id]
 
   return (
     <section
       data-testid="play-v4-feature-cards"
       aria-label={copy.section}
-      className="relative mb-2.5 overflow-hidden rounded-2xl px-3 pb-2.5 pt-2.5"
+      className="relative mb-2 overflow-hidden rounded-3xl p-4"
       style={{
         background: 'linear-gradient(180deg, rgba(18,27,72,0.78) 0%, rgba(8,12,38,0.88) 100%)',
         border: '1.5px solid rgba(212,175,55,0.46)',
@@ -71,161 +83,198 @@ export function HomeV4FeatureCards({ onSelect }: HomeV4FeatureCardsProps) {
         </span>
       </div>
 
-      {/* 위 2칸 — 전생 리포트 · 2027 맞춤 행운 부적 */}
-      <div className="grid grid-cols-2 gap-2" data-testid="v4-cards-top">
-        {TOP_CARDS.map((card) => {
+      {/* 정사각 카드 4장 — 1행: 전생 리포트 · 길일 캘린더 / 2행: 손금 분석 · AI 관상 */}
+      <div className="grid grid-cols-2 gap-3" data-testid="v4-cards-grid">
+        {SQUARE_CARDS.map((card) => {
           const item = copy.items[card.id]
-          const violet = card.tone === 'violet'
           return (
             <button
               key={card.id}
               type="button"
               data-testid={`v4-feature-${card.id}`}
               onClick={() => onSelect(card.id)}
-              className="group relative flex min-h-[96px] w-full min-w-0 flex-col justify-between gap-1.5 overflow-hidden rounded-[15px] p-2 text-left transition-all active:scale-[0.97]"
+              className="group relative flex aspect-square w-full min-w-0 flex-col items-center justify-between overflow-hidden rounded-[20px] px-[6px] pb-[6px] pt-[8px] text-center transition-all duration-300 active:scale-[0.97]"
               style={{
-                background: violet
-                  ? 'linear-gradient(160deg, rgba(42,36,108,0.86) 0%, rgba(10,12,44,0.94) 100%)'
-                  : 'linear-gradient(160deg, rgba(72,38,20,0.82) 0%, rgba(16,10,30,0.94) 100%)',
-                border: '1.4px solid rgba(212,175,55,0.52)',
-                boxShadow: '0 6px 18px rgba(2,6,24,0.45), inset 0 1px 0 rgba(255,255,255,0.1)',
+                background: 'linear-gradient(160deg, rgba(15,23,52,0.80) 0%, rgba(8,12,38,0.92) 100%)',
+                border: '1.5px solid rgba(212,175,55,0.55)',
+                boxShadow: '0 8px 24px rgba(2,6,24,0.5), inset 0 1px 0 rgba(255,255,255,0.12)',
+                backdropFilter: 'blur(10px) saturate(120%)',
               }}
             >
-              <div className="flex w-full min-w-0 items-center gap-2">
+              {/* 카드별 은은한 색 기운 */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-0"
+                style={{ background: `radial-gradient(ellipse at 50% 34%, ${card.glow} 0%, transparent 62%)` }}
+              />
+              {/* 상단 유리 반사 */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 top-0 h-1/3"
+                style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.10) 0%, transparent 100%)' }}
+              />
+              {/* 내부 금테 라인 */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-[3px] rounded-[17px]"
+                style={{ border: '1px solid rgba(247,231,168,0.16)' }}
+              />
+
+              {/* 이미지 — 카드 안 최대 크기(390px에서 100px, 360px에서 92px) */}
+              <span
+                aria-hidden
+                className="relative z-10 block aspect-square shrink-0 overflow-hidden"
+                style={{
+                  width: 'clamp(90px, 25.6vw, 100px)',
+                  borderRadius: 18,
+                  border: '1.5px solid rgba(240,201,74,0.92)',
+                  background: card.bg,
+                  boxShadow: `0 6px 16px rgba(0,0,0,0.5), 0 0 14px ${card.glow}, inset 0 1px 0 rgba(255,255,255,0.18)`,
+                }}
+              >
+                <img
+                  src={card.image}
+                  alt=""
+                  draggable={false}
+                  className="block h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  style={{ objectPosition: card.pos, filter: 'brightness(1.08) saturate(1.05)' }}
+                />
                 <span
                   aria-hidden
-                  className="relative block h-[52px] w-[42px] shrink-0 overflow-hidden rounded-[9px]"
+                  className="pointer-events-none absolute inset-[2px] block rounded-[15px]"
+                  style={{ border: '1px solid rgba(247,231,168,0.24)' }}
+                />
+              </span>
+
+              {/* 제목 16px bold + 1줄 부제 10.5px (운세·타로 카드와 동일 타이포) */}
+              <span className="relative z-10 flex w-full min-w-0 flex-col items-center">
+                <span
+                  dir="auto"
+                  className="block w-full truncate"
                   style={{
-                    border: '1.2px solid rgba(240,201,74,0.9)',
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.18)',
-                    background: violet ? '#2a1f6a' : '#3a1610',
+                    fontSize: 16,
+                    fontWeight: 800,
+                    lineHeight: '22.4px',
+                    letterSpacing: '-0.01em',
+                    color: '#ffffff',
+                    textShadow: '0 2px 8px rgba(2,6,24,0.95), 0 0 14px rgba(2,6,24,0.7)',
                   }}
                 >
-                  <img
-                    src={card.image}
-                    alt=""
-                    width={42}
-                    height={52}
-                    draggable={false}
-                    className="block h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute inset-[2px] block rounded-[7px]"
-                    style={{ border: '1px solid rgba(247,231,168,0.24)' }}
-                  />
+                  {item.title}
                 </span>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span
-                    dir="auto"
-                    className="break-words text-[13px] font-extrabold leading-tight"
-                    style={{
-                      color: '#fff7e0',
-                      textShadow: '0 1px 6px rgba(2,6,24,0.9)',
-                      overflowWrap: 'anywhere',
-                    }}
-                  >
-                    {item.title}
-                  </span>
-                  <span
-                    dir="auto"
-                    className="mt-1 break-words text-[10.5px] leading-snug"
-                    style={{ color: '#c9bfe6', overflowWrap: 'anywhere' }}
-                  >
-                    {item.desc}
-                  </span>
-                </span>
-              </div>
-              <div className="flex w-full items-center justify-between gap-1">
                 <span
-                  className="text-[10px] font-extrabold leading-none"
-                  style={{ color: '#f6d365', letterSpacing: language === 'ar' ? 0 : '0.05em' }}
+                  dir="auto"
+                  className="block w-full truncate"
+                  style={{
+                    marginTop: 2,
+                    fontSize: 10.5,
+                    fontWeight: 400,
+                    lineHeight: '13.125px',
+                    color: '#e9d9a3',
+                    textShadow: '0 1px 6px rgba(2,6,24,0.9)',
+                  }}
                 >
-                  {copy.open}
+                  {item.desc}
                 </span>
-                <span aria-hidden className="shrink-0 text-[14px] font-extrabold leading-none" style={{ color: '#f6d365' }}>
-                  ›
-                </span>
-              </div>
+              </span>
             </button>
           )
         })}
       </div>
 
-      {/* 아래 3칸 — 손금 분석 · 길일 캘린더 · AI 관상 */}
-      <div className="mt-2 grid grid-cols-3 gap-1.5" data-testid="v4-cards-bottom">
-        {BOTTOM_CARDS.map((card) => {
-          const item = copy.items[card.id]
-          const accent =
-            card.accent === 'teal'
-              ? { border: 'rgba(94,234,212,0.55)', glow: 'rgba(45,212,191,0.28)', bg: 'rgba(10,48,58,0.72)' }
-              : card.accent === 'gold'
-                ? { border: 'rgba(251,191,36,0.58)', glow: 'rgba(251,191,36,0.24)', bg: 'rgba(48,34,12,0.72)' }
-                : { border: 'rgba(244,114,182,0.52)', glow: 'rgba(244,114,182,0.22)', bg: 'rgba(52,22,52,0.72)' }
-          return (
-            <button
-              key={card.id}
-              type="button"
-              data-testid={`v4-feature-${card.id}`}
-              onClick={() => onSelect(card.id)}
-              className="group relative flex min-h-[122px] w-full min-w-0 flex-col items-stretch justify-start overflow-hidden rounded-[13px] px-1.5 py-1.5 text-left transition-all active:scale-[0.97]"
-              style={{
-                background: 'linear-gradient(180deg, rgba(24,34,82,0.82) 0%, rgba(9,13,42,0.92) 100%)',
-                border: `1.2px solid ${accent.border}`,
-                boxShadow: `0 5px 16px rgba(2,6,24,0.4), inset 0 1px 0 rgba(255,255,255,0.07), 0 0 14px ${accent.glow}`,
-              }}
-            >
-              <span className="relative mb-[6px] flex justify-center">
-                <span
-                  aria-hidden
-                  className="relative block h-[44px] w-[44px] shrink-0 overflow-hidden rounded-[11px]"
-                  style={{
-                    border: '1.2px solid rgba(240,201,74,0.92)',
-                    background: accent.bg,
-                    boxShadow: `0 4px 12px rgba(0,0,0,0.5), 0 0 10px ${accent.glow}, inset 0 1px 0 rgba(255,255,255,0.18)`,
-                  }}
-                >
-                  <img
-                    src={card.emblem}
-                    alt=""
-                    width={44}
-                    height={44}
-                    draggable={false}
-                    className="block h-full w-full object-cover"
-                    style={{ filter: 'brightness(1.1) contrast(1.05) saturate(1.05)' }}
-                  />
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute inset-[2px] block rounded-[8px]"
-                    style={{ border: '1px solid rgba(247,231,168,0.24)' }}
-                  />
-                </span>
-              </span>
-              <span
-                dir="auto"
-                className="block w-full break-words text-[12px] font-extrabold leading-tight"
-                style={{ color: '#efe6cf', overflowWrap: 'anywhere' }}
-              >
-                {item.title}
-              </span>
-              <span
-                dir="auto"
-                className="mt-1 block w-full flex-1 break-words text-[10px] leading-[1.28]"
-                style={{ color: '#a99fd0', overflowWrap: 'anywhere' }}
-              >
-                {item.desc}
-              </span>
-              <span
-                className="mt-1.5 flex w-full items-center justify-between text-[9px] font-extrabold leading-none"
-                style={{ color: '#f6d365' }}
-              >
-                <span>{copy.open}</span>
-                <span aria-hidden>›</span>
-              </span>
-            </button>
-          )
-        })}
-      </div>
+      {/* 하단 가로 배너 — 2027 맞춤 행운 부적 */}
+      <button
+        type="button"
+        data-testid={`v4-feature-${TALISMAN_BANNER.id}`}
+        onClick={() => onSelect(TALISMAN_BANNER.id)}
+        className="group relative mt-3 flex h-[86px] w-full min-w-0 items-center gap-3 overflow-hidden rounded-[20px] px-3 text-left transition-all duration-300 active:scale-[0.98]"
+        style={{
+          background: 'linear-gradient(160deg, rgba(72,38,20,0.84) 0%, rgba(16,10,30,0.94) 100%)',
+          border: '1.5px solid rgba(212,175,55,0.55)',
+          boxShadow: '0 8px 24px rgba(2,6,24,0.5), inset 0 1px 0 rgba(255,255,255,0.12)',
+          backdropFilter: 'blur(10px) saturate(120%)',
+        }}
+      >
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{ background: `radial-gradient(ellipse at 16% 50%, ${TALISMAN_BANNER.glow} 0%, transparent 60%)` }}
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-1/2"
+          style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 100%)' }}
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-[3px] rounded-[17px]"
+          style={{ border: '1px solid rgba(247,231,168,0.16)' }}
+        />
+
+        {/* 도복 福 이미지 — 68px */}
+        <span
+          aria-hidden
+          className="relative z-10 block h-[68px] w-[68px] shrink-0 overflow-hidden"
+          style={{
+            borderRadius: 14,
+            border: '1.5px solid rgba(240,201,74,0.92)',
+            background: TALISMAN_BANNER.bg,
+            boxShadow: `0 5px 14px rgba(0,0,0,0.5), 0 0 14px ${TALISMAN_BANNER.glow}, inset 0 1px 0 rgba(255,255,255,0.18)`,
+          }}
+        >
+          <img
+            src={TALISMAN_BANNER.image}
+            alt=""
+            draggable={false}
+            className="block h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            style={{ objectPosition: TALISMAN_BANNER.pos, filter: 'brightness(1.08) saturate(1.05)' }}
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-[2px] block rounded-[11px]"
+            style={{ border: '1px solid rgba(247,231,168,0.24)' }}
+          />
+        </span>
+
+        <span className="relative z-10 flex min-w-0 flex-1 flex-col">
+          <span
+            dir="auto"
+            className="block w-full truncate"
+            style={{
+              fontSize: 16,
+              fontWeight: 800,
+              lineHeight: '22.4px',
+              letterSpacing: '-0.01em',
+              color: '#ffffff',
+              textShadow: '0 2px 8px rgba(2,6,24,0.95), 0 0 14px rgba(2,6,24,0.7)',
+            }}
+          >
+            {banner.title}
+          </span>
+          <span
+            dir="auto"
+            className="block w-full truncate"
+            style={{
+              marginTop: 2,
+              fontSize: 10.5,
+              fontWeight: 400,
+              lineHeight: '13.125px',
+              color: '#e9d9a3',
+              textShadow: '0 1px 6px rgba(2,6,24,0.9)',
+            }}
+          >
+            {banner.desc}
+          </span>
+        </span>
+
+        <span
+          aria-hidden
+          className="relative z-10 shrink-0 text-[18px] font-extrabold leading-none"
+          style={{ color: '#f6d365' }}
+        >
+          ›
+        </span>
+      </button>
     </section>
   )
 }

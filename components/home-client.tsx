@@ -9,7 +9,7 @@ import dynamic from "next/dynamic"
 import { Header } from "@/components/header"
 import { ProfileManager } from "@/components/profile-manager"
 import { CategoryTabs } from "@/components/category-tabs"
-// Play v4.0 — 새 기능 체험 카드 5종(전생·부적·손금·길일·관상).
+// Play v4.0 — ‘프리미엄’ 카드 5종(전생·길일·손금·관상 + 2027 맞춤 행운 부적).
 import { HomeV4FeatureCards } from "@/components/home-v4-feature-cards"
 import type { PlayV4CardId } from "@/lib/i18n/play-v4-cards"
 import { FortuneViewToggle, type FortuneView } from "@/components/fortune-view-toggle"
@@ -308,7 +308,7 @@ export function HomeClient({ children }: HomeClientProps) {
     setHasClickedCategory(true)
   }, [])
 
-  // Play v4.0 새 기능 체험 카드 → 해당 섹션을 열고 그 영역으로 이동한다.
+  // Play v4.0 ‘프리미엄’ 카드 → 해당 섹션을 열고 그 영역으로 이동한다.
   // AI 관상만 독립 라우트(`/face-reading`)로 이동한다.
   const handleV4FeatureSelect = useCallback((id: PlayV4CardId) => {
     if (id === 'face') {
@@ -470,7 +470,7 @@ export function HomeClient({ children }: HomeClientProps) {
           </span>
         </button>
 
-        {/* Play v4.0 — 새 기능 체험 카드 5종(전생 리포트·맞춤 부적·손금·길일·AI 관상).
+        {/* Play v4.0 — ‘프리미엄’ 섹션(전생 리포트·길일 캘린더·손금 분석·AI 관상 + 2027 맞춤 행운 부적 배너).
             `이번 주 행운번호 3D` 바로 아래, `카테고리 선택` 그리드 위에 독립 섹션으로 둔다. */}
         <HomeV4FeatureCards onSelect={handleV4FeatureSelect} />
 
