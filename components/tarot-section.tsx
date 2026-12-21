@@ -1706,8 +1706,13 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
                       </div>
                       {isSelected && (
                         <div
-                          className="pointer-events-none absolute -right-1 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-yellow-500 text-xs font-bold text-white"
-                          style={{ boxShadow: '0 2px 8px rgba(212,175,55,0.5)' }}
+                          className="pointer-events-none absolute -right-1 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full text-xs font-extrabold"
+                          style={{
+                            background: 'linear-gradient(180deg, #f3d98b, #c99733)',
+                            color: '#231906',
+                            border: '1px solid rgba(255,246,214,0.9)',
+                            boxShadow: '0 2px 8px rgba(212,175,55,0.5)',
+                          }}
                         >
                           {selIdx + 1}
                         </div>

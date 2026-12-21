@@ -18,6 +18,7 @@ import { useResultScroll } from "@/hooks/use-result-scroll"
 import { IS_PLAYSTORE } from "@/lib/platform"
 import { showAdMobInterstitialOnce } from "@/lib/admob"
 import { useBackLayer } from "@/lib/back-nav"
+import { PLAY_CARD, PLAY_CHIP, PLAY_CHIP_ON, PLAY_CTA, PLAY_INSET, PLAY_SOFT, PLAY_TINTS } from "./play-dark-theme"
 
 interface MyungliSectionProps {
   profileId?: string
@@ -229,61 +230,58 @@ export function MyungliSection({
         
         {/* 평생운 결과 (초년/중년/말년) - 메인 운세 결과 먼저 표시 */}
         {lifetimeFortune && (
-      <div className="bg-white rounded-2xl p-6 shadow-sm border-l-4 border-amber-500">
-          <h3 className="text-xl font-bold text-amber-800 mb-4">
-            {t('fortune.lifetime')} - {getCategoryName(lifetimeFortune.category)}
-          </h3>
-            
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="rounded-2xl p-5" style={{ ...PLAY_CARD, borderLeft: '3px solid #e8c773' }}>
+            <h3 className="text-xl font-bold mb-4" style={{ color: '#f3d98b' }}>
+              {t('fortune.lifetime')} - {getCategoryName(lifetimeFortune.category)}
+            </h3>
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {/* 초년운 */}
-              <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-3">
-                <h4 className="font-bold text-green-700 text-xs mb-2">{t('lifetime.earlyTitle')}</h4>
+              <div className="rounded-xl p-3" style={{ background: PLAY_TINTS.green.bg, border: PLAY_TINTS.green.border }}>
+                <h4 className="font-bold text-xs mb-2" style={{ color: PLAY_TINTS.green.title }}>{t('lifetime.earlyTitle')}</h4>
                 <div className="flex items-center gap-1 mb-2">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <div
                       key={i}
-                      className={`w-1 h-1 rounded-full ${
-                        i < Math.ceil(lifetimeFortune.early.score / 2) ? 'bg-green-500' : 'bg-gray-200'
-                      }`}
+                      className="w-1 h-1 rounded-full"
+                      style={{ background: i < Math.ceil(lifetimeFortune.early.score / 2) ? PLAY_TINTS.green.dot : 'rgba(255,255,255,0.16)' }}
                     />
                   ))}
-                  <span className="ml-1 text-xs text-gray-600">{lifetimeFortune.early.score}/10</span>
+                  <span className="ml-1 text-xs" style={{ color: '#b8c0d9' }}>{lifetimeFortune.early.score}/10</span>
                 </div>
-                <p className="text-gray-700 leading-relaxed text-sm">{lifetimeFortune.early.description}</p>
+                <p className="leading-relaxed text-sm" style={{ color: PLAY_TINTS.green.text }}>{lifetimeFortune.early.description}</p>
               </div>
 
               {/* 중년운 */}
-              <div className="bg-gradient-to-r from-amber-50 to-yellow-50 rounded-lg p-3">
-                <h4 className="font-bold text-amber-700 text-xs mb-2">{t('lifetime.midTitle')}</h4>
+              <div className="rounded-xl p-3" style={{ background: PLAY_TINTS.gold.bg, border: PLAY_TINTS.gold.border }}>
+                <h4 className="font-bold text-xs mb-2" style={{ color: PLAY_TINTS.gold.title }}>{t('lifetime.midTitle')}</h4>
                 <div className="flex items-center gap-1 mb-2">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <div
                       key={i}
-                      className={`w-1 h-1 rounded-full ${
-                        i < Math.ceil(lifetimeFortune.mid.score / 2) ? 'bg-amber-500' : 'bg-gray-200'
-                      }`}
+                      className="w-1 h-1 rounded-full"
+                      style={{ background: i < Math.ceil(lifetimeFortune.mid.score / 2) ? PLAY_TINTS.gold.dot : 'rgba(255,255,255,0.16)' }}
                     />
                   ))}
-                  <span className="ml-1 text-xs text-gray-600">{lifetimeFortune.mid.score}/10</span>
+                  <span className="ml-1 text-xs" style={{ color: '#b8c0d9' }}>{lifetimeFortune.mid.score}/10</span>
                 </div>
-                <p className="text-gray-700 leading-relaxed text-sm">{lifetimeFortune.mid.description}</p>
+                <p className="leading-relaxed text-sm" style={{ color: PLAY_TINTS.gold.text }}>{lifetimeFortune.mid.description}</p>
               </div>
 
               {/* 말년운 */}
-              <div className="bg-gradient-to-r from-purple-50 to-fuchsia-50 rounded-lg p-3">
-                <h4 className="font-bold text-purple-700 text-xs mb-2">{t('lifetime.lateTitle')}</h4>
+              <div className="rounded-xl p-3" style={{ background: PLAY_TINTS.violet.bg, border: PLAY_TINTS.violet.border }}>
+                <h4 className="font-bold text-xs mb-2" style={{ color: PLAY_TINTS.violet.title }}>{t('lifetime.lateTitle')}</h4>
                 <div className="flex items-center gap-1 mb-2">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <div
                       key={i}
-                      className={`w-1 h-1 rounded-full ${
-                        i < Math.ceil(lifetimeFortune.late.score / 2) ? 'bg-purple-500' : 'bg-gray-200'
-                      }`}
+                      className="w-1 h-1 rounded-full"
+                      style={{ background: i < Math.ceil(lifetimeFortune.late.score / 2) ? PLAY_TINTS.violet.dot : 'rgba(255,255,255,0.16)' }}
                     />
                   ))}
-                  <span className="ml-1 text-xs text-gray-600">{lifetimeFortune.late.score}/10</span>
+                  <span className="ml-1 text-xs" style={{ color: '#b8c0d9' }}>{lifetimeFortune.late.score}/10</span>
                 </div>
-                <p className="text-gray-700 leading-relaxed text-sm">{lifetimeFortune.late.description}</p>
+                <p className="leading-relaxed text-sm" style={{ color: PLAY_TINTS.violet.text }}>{lifetimeFortune.late.description}</p>
               </div>
             </div>
           </div>
@@ -291,34 +289,33 @@ export function MyungliSection({
 
         {/* 한해운 결과 */}
         {fortuneType === 'yearly' && fortuneResults.length > 0 && (
-          <div className="bg-white rounded-2xl p-4 shadow-sm border-l-4 border-purple-400">
-            <h3 className="text-base font-bold text-gray-800 mb-3">
+          <div className="rounded-2xl p-4" style={{ ...PLAY_CARD, borderLeft: '3px solid #e8c773' }}>
+            <h3 className="text-base font-bold mb-3" style={{ color: '#f3d98b' }}>
               {t('fortune.yearly')} - {getCategoryName(fortuneCategory)}
             </h3>
             
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {(Array.isArray(fortuneResults) ? fortuneResults : []).map((result, index) => (
-                <div key={index} className="bg-gradient-to-r from-purple-50 to-fuchsia-50 rounded-lg p-3">
+                <div key={index} className="rounded-xl p-3" style={PLAY_SOFT}>
                   <div className="flex items-center justify-between mb-2">
-                    <h4 className="font-bold text-purple-700 text-xs">
+                    <h4 className="font-bold text-xs" style={{ color: '#f3d98b' }}>
                       {currentYear}{t('date.year')} {getCategoryName(result.category)}
                     </h4>
                     <div className="flex items-center gap-1">
                       {Array.from({ length: 5 }).map((_, i) => (
                         <div
                           key={i}
-                          className={`w-1 h-1 rounded-full ${
-                            i < Math.ceil(result.score / 2) ? 'bg-yellow-400' : 'bg-gray-200'
-                          }`}
+                          className="w-1 h-1 rounded-full"
+                          style={{ background: i < Math.ceil(result.score / 2) ? '#e8c773' : 'rgba(255,255,255,0.16)' }}
                         />
                       ))}
-                      <span className="ml-1 text-xs text-gray-600">{result.score}/10</span>
+                      <span className="ml-1 text-xs" style={{ color: '#b8c0d9' }}>{result.score}/10</span>
                     </div>
                   </div>
-                  <p className="text-gray-700 leading-relaxed text-sm">{result.description}</p>
-                  <div className="mt-2 pt-2 border-t border-purple-100 flex gap-3 text-xs">
-                    <span className="text-purple-600">{t('elements.luckyColor')}: <strong>{result.luckyColor}</strong></span>
-                    <span className="text-purple-600">{t('elements.luckyNumber')}: <strong>{result.luckyNumber}</strong></span>
+                  <p className="leading-relaxed text-sm" style={{ color: '#e9ecf5' }}>{result.description}</p>
+                  <div className="mt-2 pt-2 flex gap-3 text-xs" style={{ borderTop: '1px solid rgba(232,199,115,0.18)' }}>
+                    <span style={{ color: '#e6c46a' }}>{t('elements.luckyColor')}: <strong style={{ color: '#f3d98b' }}>{result.luckyColor}</strong></span>
+                    <span style={{ color: '#e6c46a' }}>{t('elements.luckyNumber')}: <strong style={{ color: '#f3d98b' }}>{result.luckyNumber}</strong></span>
                   </div>
                 </div>
               ))}
@@ -328,34 +325,33 @@ export function MyungliSection({
 
         {/* 월별운세 결과 */}
         {fortuneType === 'monthly' && fortuneResults.length > 0 && (
-          <div className="bg-white rounded-2xl p-4 shadow-sm border-l-4 border-purple-400">
-            <h3 className="text-base font-bold text-gray-800 mb-4">
+          <div className="rounded-2xl p-4" style={{ ...PLAY_CARD, borderLeft: '3px solid #e8c773' }}>
+            <h3 className="text-base font-bold mb-4" style={{ color: '#f3d98b' }}>
               {t('fortune.monthly')} - {getCategoryName(fortuneCategory)}
             </h3>
 
-            <div className="space-y-4">
+            <div className="space-y-3">
               {(Array.isArray(fortuneResults) ? fortuneResults : []).map((result, index) => (
-                <div key={index} className="bg-gradient-to-r from-purple-50 to-fuchsia-50 rounded-xl p-4">
+                <div key={index} className="rounded-xl p-4" style={PLAY_SOFT}>
                   <div className="flex items-center justify-between mb-2">
-                    <h4 className="font-bold text-purple-700 text-xs">
+                    <h4 className="font-bold text-xs" style={{ color: '#f3d98b' }}>
                       {result.month}{t('date.month')} {getCategoryName(result.category)}
                     </h4>
                     <div className="flex items-center gap-1">
                       {Array.from({ length: 5 }).map((_, i) => (
                         <div
                           key={i}
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            i < Math.ceil(result.score / 2) ? 'bg-purple-500' : 'bg-gray-200'
-                          }`}
+                          className="w-1.5 h-1.5 rounded-full"
+                          style={{ background: i < Math.ceil(result.score / 2) ? '#e8c773' : 'rgba(255,255,255,0.16)' }}
                         />
                       ))}
-                      <span className="ml-1 text-xs text-gray-600">{result.score}/10</span>
+                      <span className="ml-1 text-xs" style={{ color: '#b8c0d9' }}>{result.score}/10</span>
                     </div>
                   </div>
-                  <p className="text-gray-700 leading-relaxed text-sm">{result.description}</p>
+                  <p className="leading-relaxed text-sm" style={{ color: '#e9ecf5' }}>{result.description}</p>
                   <div className="mt-3 flex gap-3 text-xs">
-                    <span className="text-purple-600">{t('elements.luckyColor')}: <strong>{result.luckyColor}</strong></span>
-                    <span className="text-purple-600">{t('elements.luckyNumber')}: <strong>{result.luckyNumber}</strong></span>
+                    <span style={{ color: '#e6c46a' }}>{t('elements.luckyColor')}: <strong style={{ color: '#f3d98b' }}>{result.luckyColor}</strong></span>
+                    <span style={{ color: '#e6c46a' }}>{t('elements.luckyNumber')}: <strong style={{ color: '#f3d98b' }}>{result.luckyNumber}</strong></span>
                   </div>
                 </div>
               ))}
@@ -367,8 +363,8 @@ export function MyungliSection({
         <SajuResult result={sajuResult} language={language} />
         
         {/* 오행 분석 - 맨 아래 표시 */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm border-l-4 border-amber-500">
-          <h3 className="text-xl font-bold text-amber-800 mb-4">{t('elements.title')}</h3>
+        <div className="rounded-2xl p-5" style={{ ...PLAY_CARD, borderLeft: '3px solid #e8c773' }}>
+          <h3 className="text-xl font-bold mb-4" style={{ color: '#f3d98b' }}>{t('elements.title')}</h3>
           
           <div className="space-y-4">
             {(sajuResult?.fiveElements ? Object.entries(sajuResult.fiveElements) : []).map(([element, value]) => {
@@ -384,22 +380,22 @@ export function MyungliSection({
               return (
                 <div key={element} className="flex items-center gap-2">
                   <div className={`w-2 h-2 rounded-full ${elementColors[element]}`} />
-                  <span className="w-14 text-xs font-medium text-gray-700">{elementLabel} <span className="text-gray-400">{hanjaMap[element]}</span></span>
-                  <div className="flex-1 h-2 bg-amber-100 rounded-full overflow-hidden">
+                  <span className="w-14 text-xs font-medium" style={{ color: '#e9ecf5' }}>{elementLabel} <span style={{ color: '#b8c0d9' }}>{hanjaMap[element]}</span></span>
+                  <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.10)' }}>
                     <div 
                       className={`h-full ${elementColors[element]}`}
                       style={{ width: `${percentage}%` }}
                     />
                   </div>
-                  <span className="w-6 text-right text-xs font-medium text-gray-700">{value as number}</span>
-                  <span className="w-10 text-right text-xs text-gray-500">{percentage}%</span>
+                  <span className="w-6 text-right text-xs font-medium" style={{ color: '#f4f1e6' }}>{value as number}</span>
+                  <span className="w-10 text-right text-xs" style={{ color: '#b8c0d9' }}>{percentage}%</span>
                 </div>
               )
             })}
           </div>
 
           {/* 주요 오행 */}
-          <div className="mt-4 bg-amber-50 rounded-xl p-2">
+          <div className="mt-4 rounded-xl p-3" style={{ background: 'rgba(232,199,115,0.10)', border: '1px solid rgba(232,199,115,0.28)' }}>
             <div className="flex items-center gap-2 mb-2">
               <div className={`w-8 h-8 rounded-full ${elementColors[sajuResult?.fiveElements?.dominant || 'wood']} flex items-center justify-center flex-shrink-0`}>
                 <span className="text-white font-bold text-xs">
@@ -407,26 +403,26 @@ export function MyungliSection({
                 </span>
               </div>
               <div>
-                <h4 className="font-semibold text-gray-700 text-xs">
+                <h4 className="font-semibold text-xs" style={{ color: '#e9ecf5' }}>
                   {t('elements.main')}:{' '}
-                  <span className="text-amber-700">{t(`elements.${(sajuResult?.fiveElements?.dominant || 'wood') as 'wood'}`)}</span>
+                  <span style={{ color: '#f3d98b' }}>{t(`elements.${(sajuResult?.fiveElements?.dominant || 'wood') as 'wood'}`)}</span>
                 </h4>
-                <p className="text-xs text-gray-500 leading-tight">{getElementInfo(sajuResult?.fiveElements?.dominant || 'wood', language).description}</p>
+                <p className="text-xs leading-tight" style={{ color: '#b8c0d9' }}>{getElementInfo(sajuResult?.fiveElements?.dominant || 'wood', language).description}</p>
               </div>
             </div>
             {/* 행운 정보 가로 3열 */}
             <div className="grid grid-cols-3 gap-1.5 text-xs">
-              <div className="bg-white rounded-lg p-1.5 text-center">
-                <p className="text-gray-400 mb-0.5 text-xs">{t('elements.luckyColor')}</p>
-                <p className="font-semibold text-gray-700 text-xs">{getElementInfo(sajuResult.fiveElements.dominant, language).color}</p>
+              <div className="rounded-lg p-1.5 text-center" style={PLAY_INSET}>
+                <p className="mb-0.5 text-xs" style={{ color: '#b8c0d9' }}>{t('elements.luckyColor')}</p>
+                <p className="font-semibold text-xs" style={{ color: '#f4f1e6' }}>{getElementInfo(sajuResult.fiveElements.dominant, language).color}</p>
               </div>
-              <div className="bg-white rounded-lg p-1.5 text-center">
-                <p className="text-gray-400 mb-0.5 text-xs">{t('elements.luckyNumber')}</p>
-                <p className="font-semibold text-gray-700 text-xs">{getElementInfo(sajuResult.fiveElements.dominant, language).numbers}</p>
+              <div className="rounded-lg p-1.5 text-center" style={PLAY_INSET}>
+                <p className="mb-0.5 text-xs" style={{ color: '#b8c0d9' }}>{t('elements.luckyNumber')}</p>
+                <p className="font-semibold text-xs" style={{ color: '#f4f1e6' }}>{getElementInfo(sajuResult.fiveElements.dominant, language).numbers}</p>
               </div>
-              <div className="bg-white rounded-lg p-1.5 text-center">
-                <p className="text-gray-400 mb-0.5 text-xs">{t('elements.luckyDirection')}</p>
-                <p className="font-semibold text-gray-700 text-xs">{getElementInfo(sajuResult?.fiveElements?.dominant || 'wood', language).direction}</p>
+              <div className="rounded-lg p-1.5 text-center" style={PLAY_INSET}>
+                <p className="mb-0.5 text-xs" style={{ color: '#b8c0d9' }}>{t('elements.luckyDirection')}</p>
+                <p className="font-semibold text-xs" style={{ color: '#f4f1e6' }}>{getElementInfo(sajuResult?.fiveElements?.dominant || 'wood', language).direction}</p>
               </div>
             </div>
           </div>
@@ -458,12 +454,12 @@ export function MyungliSection({
 
       {/* 운세 종류 */}
       <div
-        className="bg-white rounded-2xl shadow-sm"
-        style={{ border: '1.5px solid #d4af37', padding: '10px 8px 12px' }}
+        className="rounded-2xl"
+        style={{ ...PLAY_CARD, padding: '10px 8px 12px' }}
       >
         <div className="flex items-center gap-1.5 mb-2">
-          <span style={{ color: '#7c3aed', fontSize: 13, lineHeight: 1 }}>✦</span>
-          <h3 className="font-bold text-gray-800 text-sm">{t('fortune.type')}</h3>
+          <span style={{ color: '#e8c773', fontSize: 13, lineHeight: 1 }}>✦</span>
+          <h3 className="font-bold text-sm" style={{ color: '#f3d98b' }}>{t('fortune.type')}</h3>
         </div>
 
         {/* gap 8로 카드 간격 줄여 각 카드 너비 최대화 */}
@@ -476,13 +472,9 @@ export function MyungliSection({
                 onClick={() => setFortuneType(type.id as FortuneType)}
                 style={{
                   borderRadius: 14,
-                  border: isSelected ? '2px solid #7c3aed' : '1.5px solid #e5e7eb',
-                  background: isSelected
-                    ? 'linear-gradient(135deg, rgba(124,58,237,0.09) 0%, rgba(168,85,247,0.13) 100%)'
-                    : '#ffffff',
-                  boxShadow: isSelected
-                    ? '0 0 0 3px rgba(124,58,237,0.15), 0 4px 16px rgba(124,58,237,0.20)'
-                    : '0 1px 4px rgba(0,0,0,0.07)',
+                  border: isSelected ? PLAY_CHIP_ON.border : PLAY_CHIP.border,
+                  background: isSelected ? PLAY_CHIP_ON.background : PLAY_CHIP.background,
+                  boxShadow: isSelected ? PLAY_CHIP_ON.boxShadow : PLAY_CHIP.boxShadow,
                   /* padding: 라디오(16px) + icon(28px) + gap(6px) + 좌우(6+6) = 62px 소비
                      나머지 공간 전부 title에 할당 */
                   padding: '6px 6px 6px 6px',
@@ -506,8 +498,8 @@ export function MyungliSection({
                     width: 16,
                     height: 16,
                     borderRadius: '50%',
-                    border: isSelected ? '2px solid #7c3aed' : '2px solid #d1d5db',
-                    background: '#fff',
+                    border: isSelected ? '2px solid #6b4a12' : '2px solid rgba(214,222,240,0.62)',
+                    background: isSelected ? 'transparent' : 'rgba(255,255,255,0.04)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -515,7 +507,7 @@ export function MyungliSection({
                   }}
                 >
                   {isSelected && (
-                    <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#7c3aed' }} />
+                    <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#5a3c0c' }} />
                   )}
                 </div>
 
@@ -528,10 +520,10 @@ export function MyungliSection({
                     overflow: 'hidden',
                     flexShrink: 0,
                     boxShadow: isSelected
-                      ? '0 0 10px rgba(124,58,237,0.60), 0 0 4px rgba(168,85,247,0.45)'
-                      : '0 1px 4px rgba(0,0,0,0.15)',
+                      ? '0 0 10px rgba(232,199,115,0.65), 0 0 4px rgba(246,211,101,0.45)'
+                      : '0 1px 4px rgba(0,0,0,0.35)',
                     filter: isSelected
-                      ? 'brightness(1.12) saturate(1.25) drop-shadow(0 0 4px rgba(124,58,237,0.55))'
+                      ? 'brightness(1.08) saturate(1.2) drop-shadow(0 0 4px rgba(232,199,115,0.5))'
                       : 'none',
                     transition: 'box-shadow 0.15s, filter 0.15s',
                   }}
@@ -549,8 +541,8 @@ export function MyungliSection({
                     flex: 1,
                     minWidth: 0,
                     fontSize: 13,
-                    fontWeight: 700,
-                    color: isSelected ? '#5b21b6' : '#1f2937',
+                    fontWeight: isSelected ? 800 : 700,
+                    color: isSelected ? '#231906' : '#f4f1e6',
                     lineHeight: 1.3,
                     wordBreak: 'keep-all',
                     overflowWrap: 'break-word',
@@ -570,12 +562,12 @@ export function MyungliSection({
 
       {/* 운세 카테고리 */}
       <div
-        className="bg-white rounded-2xl shadow-sm"
-        style={{ border: '1.5px solid #d4af37', padding: '10px 8px 12px' }}
+        className="rounded-2xl"
+        style={{ ...PLAY_CARD, padding: '10px 8px 12px' }}
       >
         <div className="flex items-center gap-1.5 mb-2">
-          <span style={{ color: '#7c3aed', fontSize: 13, lineHeight: 1 }}>✦</span>
-          <h3 className="font-bold text-gray-800 text-sm">{t('fortune.category')}</h3>
+          <span style={{ color: '#e8c773', fontSize: 13, lineHeight: 1 }}>✦</span>
+          <h3 className="font-bold text-sm" style={{ color: '#f3d98b' }}>{t('fortune.category')}</h3>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
@@ -587,13 +579,9 @@ export function MyungliSection({
                 onClick={() => setFortuneCategory(cat.id as FortuneCategory)}
                 style={{
                   borderRadius: 14,
-                  border: isSelected ? '2px solid #7c3aed' : '1.5px solid #e5e7eb',
-                  background: isSelected
-                    ? 'linear-gradient(135deg, rgba(124,58,237,0.09) 0%, rgba(168,85,247,0.13) 100%)'
-                    : '#ffffff',
-                  boxShadow: isSelected
-                    ? '0 0 0 3px rgba(124,58,237,0.15), 0 4px 16px rgba(124,58,237,0.20)'
-                    : '0 1px 4px rgba(0,0,0,0.07)',
+                  border: isSelected ? PLAY_CHIP_ON.border : PLAY_CHIP.border,
+                  background: isSelected ? PLAY_CHIP_ON.background : PLAY_CHIP.background,
+                  boxShadow: isSelected ? PLAY_CHIP_ON.boxShadow : PLAY_CHIP.boxShadow,
                   padding: '6px 6px 6px 6px',
                   cursor: 'pointer',
                   display: 'flex',
@@ -615,8 +603,8 @@ export function MyungliSection({
                     width: 16,
                     height: 16,
                     borderRadius: '50%',
-                    border: isSelected ? '2px solid #7c3aed' : '2px solid #d1d5db',
-                    background: '#fff',
+                    border: isSelected ? '2px solid #6b4a12' : '2px solid rgba(214,222,240,0.62)',
+                    background: isSelected ? 'transparent' : 'rgba(255,255,255,0.04)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -624,7 +612,7 @@ export function MyungliSection({
                   }}
                 >
                   {isSelected && (
-                    <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#7c3aed' }} />
+                    <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#5a3c0c' }} />
                   )}
                 </div>
 
@@ -637,10 +625,10 @@ export function MyungliSection({
                     overflow: 'hidden',
                     flexShrink: 0,
                     boxShadow: isSelected
-                      ? '0 0 10px rgba(124,58,237,0.60), 0 0 4px rgba(168,85,247,0.45)'
-                      : '0 1px 4px rgba(0,0,0,0.15)',
+                      ? '0 0 10px rgba(232,199,115,0.65), 0 0 4px rgba(246,211,101,0.45)'
+                      : '0 1px 4px rgba(0,0,0,0.35)',
                     filter: isSelected
-                      ? 'brightness(1.12) saturate(1.25) drop-shadow(0 0 4px rgba(124,58,237,0.55))'
+                      ? 'brightness(1.08) saturate(1.2) drop-shadow(0 0 4px rgba(232,199,115,0.5))'
                       : 'none',
                     transition: 'box-shadow 0.15s, filter 0.15s',
                   }}
@@ -658,8 +646,8 @@ export function MyungliSection({
                     flex: 1,
                     minWidth: 0,
                     fontSize: 13,
-                    fontWeight: 700,
-                    color: isSelected ? '#5b21b6' : '#1f2937',
+                    fontWeight: isSelected ? 800 : 700,
+                    color: isSelected ? '#231906' : '#f4f1e6',
                     lineHeight: 1.3,
                     wordBreak: 'keep-all',
                     overflowWrap: 'break-word',
@@ -684,11 +672,8 @@ export function MyungliSection({
           width: '100%',
           borderRadius: 16,
           padding: '12px 24px',
-          background: 'linear-gradient(135deg, #5b21b6 0%, #7c3aed 40%, #a855f7 70%, #c026d3 100%)',
-          boxShadow: '0 6px 24px rgba(124,58,237,0.40), 0 0 0 2px rgba(212,175,55,0.50), inset 0 1px 0 rgba(255,255,255,0.18)',
-          border: '2px solid #d4af37',
-          color: '#ffffff',
-          fontWeight: 700,
+          ...PLAY_CTA,
+          fontWeight: 800,
           fontSize: 18,
           cursor: 'pointer',
           position: 'relative',
@@ -700,9 +685,9 @@ export function MyungliSection({
           letterSpacing: '-0.01em',
         }}
       >
-        <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.55)' }}>✦</span>
+        <span style={{ fontSize: 12, color: 'rgba(88,56,10,0.62)' }}>✦</span>
         <span>{t('button.viewFortune')}</span>
-        <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.55)' }}>✦</span>
+        <span style={{ fontSize: 12, color: 'rgba(88,56,10,0.62)' }}>✦</span>
       </button>
 
       {/* Points Insufficient Modal */}

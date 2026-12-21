@@ -17,6 +17,13 @@ import {
 import type { ProfileDraft, UserProfile } from "@/lib/types"
 import { useLanguage } from "@/lib/language-context"
 import { formatBirthHourDisplay, getBirthHourOptions } from "@/lib/i18n/birth-hour-labels"
+import {
+  PLAY_CARD,
+  PLAY_CHIP,
+  PLAY_CHIP_ON,
+  PLAY_FIELD,
+  PLAY_SELECT_CONTENT,
+} from "./play-dark-theme"
 
 interface ProfileManagerProps {
   profiles: UserProfile[]
@@ -173,15 +180,21 @@ export function ProfileManager({
     setIsDraftDirty(false)
   }, [selectedProfile])
 
-  // Premium card styling matching reference image exactly
+  // A안 · 딥 미드나잇 네이비 × 골드 — 기본정보 카드
+  const labelStyle = { color: '#f0d793' } as const
+  const subLabelStyle = { color: '#e6c46a' } as const
+  const selectItemClass = 'text-[#f4f1e6] focus:bg-[#263a6b] focus:text-[#f7e3a6]'
+
+  const radioCard = (on: boolean) => ({
+    ...(on ? PLAY_CHIP_ON : PLAY_CHIP),
+    borderRadius: 18,
+    border: on ? '1.5px solid rgba(255,246,212,0.96)' : '1.5px solid rgba(232,199,115,0.22)',
+  })
+
   return (
     <div 
       className="rounded-3xl p-6 relative overflow-hidden shadow-xl"
-      style={{ 
-        background: 'linear-gradient(180deg, #fefcf8 0%, #faf5ff 50%, #fefcf8 100%)',
-        boxShadow: '0 12px 50px rgba(108, 43, 217, 0.15), 0 0 30px rgba(108, 43, 217, 0.08)',
-        border: '1.5px solid #d4af37'
-      }}
+      style={PLAY_CARD}
     >
       {/* Moon decoration in top right corner */}
       <div className="absolute top-5 right-5 pointer-events-none">
@@ -189,48 +202,49 @@ export function ProfileManager({
           {/* Moon glow */}
           <div 
             className="absolute -inset-2 rounded-full"
-            style={{ background: 'radial-gradient(circle, rgba(251, 191, 36, 0.2) 0%, transparent 70%)' }}
+            style={{ background: 'radial-gradient(circle, rgba(232, 199, 115, 0.22) 0%, transparent 70%)' }}
           />
           {/* Moon body */}
           <div 
             className="w-10 h-10 rounded-full"
             style={{
-              background: 'linear-gradient(135deg, #fef3c7 0%, #fcd34d 50%, #f59e0b 100%)',
-              boxShadow: '0 0 20px rgba(251, 191, 36, 0.4)',
+              background: 'linear-gradient(135deg, #fff3c4 0%, #f3d98b 45%, #c99733 100%)',
+              boxShadow: '0 0 20px rgba(232, 199, 115, 0.45)',
             }}
           />
           {/* Crescent shadow */}
           <div 
             className="absolute top-0.5 right-0 w-8 h-8 rounded-full"
-            style={{ background: 'linear-gradient(135deg, #fefcf8 0%, #faf5ff 100%)' }}
+            style={{ background: '#0f1830' }}
           />
         </div>
       </div>
 
       {/* Card title with sparkle */}
       <div className="flex items-center gap-2 mb-6">
-        <span className="text-purple-400">✧</span>
-        <h2 className="text-lg font-bold text-[#5b21b6]">{t('profile.basicInfoTitle')}</h2>
+        <span style={{ color: '#e8c773' }}>✧</span>
+        <h2 className="text-lg font-bold" style={{ color: '#f3d98b' }}>{t('profile.basicInfoTitle')}</h2>
       </div>
       
       {/* 이름 입력 */}
       <div className="mb-6">
-        <Label className="text-[#2d1b4e] text-sm font-bold mb-2 block">{t('profile.name')}</Label>
+        <Label className="text-sm font-bold mb-2 block" style={labelStyle}>{t('profile.name')}</Label>
         <div className="flex gap-3">
           <Input
             placeholder={t('profile.namePlaceholder')}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="flex-1 h-12 bg-white rounded-full text-[#2d1b4e] placeholder:text-gray-400 px-5"
-            style={{ border: '1.5px solid #e5d4b8' }}
+            className="flex-1 h-12 rounded-full text-[#f4f1e6] placeholder:text-[#8b97b6] px-5"
+            style={PLAY_FIELD}
           />
           <Button 
             onClick={handleAddProfile}
-            className="h-12 px-6 rounded-full text-white font-bold shadow-lg transition-all active:scale-95 hover:shadow-xl"
+            className="h-12 px-6 rounded-full font-bold transition-all active:scale-95"
             style={{
-              background: 'linear-gradient(135deg, hsl(248,87%,56%) 0%, hsl(271,91%,65%) 50%, hsl(258,80%,50%) 100%)',
-              boxShadow: '0 6px 25px rgba(124, 58, 237, 0.55), inset 0 1px 0 rgba(255,255,255,0.25)',
-              border: '1px solid rgba(255,255,255,0.35)',
+              background: 'linear-gradient(135deg, #fbeab6 0%, #f3d98b 34%, #e4be60 64%, #c99733 100%)',
+              color: '#231906',
+              border: '1px solid rgba(255,246,214,0.95)',
+              boxShadow: '0 6px 20px rgba(232,199,115,0.34), inset 0 1px 0 rgba(255,255,255,0.6)',
             }}
           >
             <Plus className="h-4 w-4 mr-1" />
@@ -241,7 +255,7 @@ export function ProfileManager({
 
       {/* 달력 선택 */}
       <div className="mb-6">
-        <Label className="text-[#2d1b4e] text-sm font-bold mb-2 block">{t('date.calendar')}</Label>
+        <Label className="text-sm font-bold mb-2 block" style={labelStyle}>{t('date.calendar')}</Label>
         <RadioGroup
           value={calendarType}
           onValueChange={(value) => {
@@ -252,58 +266,44 @@ export function ProfileManager({
         >
           <label 
             htmlFor="profile-solar" 
-            className="flex items-center gap-3 cursor-pointer flex-1 rounded-full px-4 py-3 transition-all active:scale-95"
-            style={calendarType === 'solar' ? {
-              background: 'linear-gradient(135deg, hsl(248,87%,56%) 0%, hsl(271,91%,65%) 50%, hsl(258,80%,50%) 100%)',
-              border: '2px solid #d4af37',
-              boxShadow: '0 4px 20px rgba(124, 58, 237, 0.5)',
-            } : {
-              background: '#ffffff',
-              border: '1.5px solid #c9b896'
-            }}
+            className="flex items-center gap-3 cursor-pointer flex-1 rounded-2xl px-4 py-3 transition-all active:scale-95"
+            style={radioCard(calendarType === 'solar')}
           >
             <div 
               className="w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all"
-              style={{ borderColor: calendarType === 'solar' ? '#ffffff' : '#7c3aed' }}
+              style={{ borderColor: calendarType === 'solar' ? '#6b4a12' : 'rgba(214,222,240,0.62)' }}
             >
-              {calendarType === 'solar' && <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />}
+              {calendarType === 'solar' && <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#5a3c0c' }} />}
             </div>
             <RadioGroupItem value="solar" id="profile-solar" className="sr-only" />
-            <span className={`text-sm font-semibold ${calendarType === 'solar' ? 'text-white' : 'text-[#2d1b4e]'}`}>
+            <span className="text-sm font-semibold" style={{ color: calendarType === 'solar' ? '#231906' : '#f4f1e6' }}>
               {t('profile.solar')}
             </span>
-            {calendarType === 'solar' && <span className="ml-auto text-amber-300 text-xs">✦</span>}
+            {calendarType === 'solar' && <span className="ml-auto text-xs" style={{ color: '#6b4a12' }}>✦</span>}
           </label>
           <label 
             htmlFor="profile-lunar" 
-            className="flex items-center gap-3 cursor-pointer flex-1 rounded-full px-4 py-3 transition-all active:scale-95"
-            style={calendarType === 'lunar' ? {
-              background: 'linear-gradient(135deg, hsl(248,87%,56%) 0%, hsl(271,91%,65%) 50%, hsl(258,80%,50%) 100%)',
-              border: '2px solid #d4af37',
-              boxShadow: '0 4px 20px rgba(124, 58, 237, 0.5)',
-            } : {
-              background: '#ffffff',
-              border: '1.5px solid #c9b896'
-            }}
+            className="flex items-center gap-3 cursor-pointer flex-1 rounded-2xl px-4 py-3 transition-all active:scale-95"
+            style={radioCard(calendarType === 'lunar')}
           >
             <div 
               className="w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all"
-              style={{ borderColor: calendarType === 'lunar' ? '#ffffff' : '#a8a29e' }}
+              style={{ borderColor: calendarType === 'lunar' ? '#6b4a12' : 'rgba(214,222,240,0.62)' }}
             >
-              {calendarType === 'lunar' && <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />}
+              {calendarType === 'lunar' && <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#5a3c0c' }} />}
             </div>
             <RadioGroupItem value="lunar" id="profile-lunar" className="sr-only" />
-            <span className={`text-sm font-semibold ${calendarType === 'lunar' ? 'text-white' : 'text-[#2d1b4e]'}`}>
+            <span className="text-sm font-semibold" style={{ color: calendarType === 'lunar' ? '#231906' : '#f4f1e6' }}>
               {t('profile.lunar')}
             </span>
-            {calendarType === 'lunar' && <span className="ml-auto text-amber-300 text-xs">✦</span>}
+            {calendarType === 'lunar' && <span className="ml-auto text-xs" style={{ color: '#6b4a12' }}>✦</span>}
           </label>
         </RadioGroup>
       </div>
 
       {/* 성별 선택 */}
       <div className="mb-6">
-        <Label className="text-[#2d1b4e] text-sm font-bold mb-2 block">{t('profile.gender')}</Label>
+        <Label className="text-sm font-bold mb-2 block" style={labelStyle}>{t('profile.gender')}</Label>
         <RadioGroup
           value={gender}
           onValueChange={(value) => {
@@ -314,47 +314,33 @@ export function ProfileManager({
         >
           <label 
             htmlFor="profile-male" 
-            className="flex items-center gap-3 cursor-pointer flex-1 rounded-full px-4 py-3 transition-all active:scale-95"
-            style={gender === 'male' ? {
-              background: 'linear-gradient(135deg, hsl(248,87%,56%) 0%, hsl(271,91%,65%) 50%, hsl(258,80%,50%) 100%)',
-              border: '2px solid #d4af37',
-              boxShadow: '0 4px 20px rgba(124, 58, 237, 0.5)',
-            } : {
-              background: '#ffffff',
-              border: '1.5px solid #c9b896'
-            }}
+            className="flex items-center gap-3 cursor-pointer flex-1 rounded-2xl px-4 py-3 transition-all active:scale-95"
+            style={radioCard(gender === 'male')}
           >
             <div 
               className="w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all"
-              style={{ borderColor: gender === 'male' ? '#ffffff' : '#7c3aed' }}
+              style={{ borderColor: gender === 'male' ? '#6b4a12' : 'rgba(214,222,240,0.62)' }}
             >
-              {gender === 'male' && <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />}
+              {gender === 'male' && <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#5a3c0c' }} />}
             </div>
             <RadioGroupItem value="male" id="profile-male" className="sr-only" />
-            <span className={`text-sm font-semibold ${gender === 'male' ? 'text-white' : 'text-[#2d1b4e]'}`}>
+            <span className="text-sm font-semibold" style={{ color: gender === 'male' ? '#231906' : '#f4f1e6' }}>
               {t('profile.male')}
             </span>
           </label>
           <label 
             htmlFor="profile-female" 
-            className="flex items-center gap-3 cursor-pointer flex-1 rounded-full px-4 py-3 transition-all active:scale-95"
-            style={gender === 'female' ? {
-              background: 'linear-gradient(135deg, hsl(248,87%,56%) 0%, hsl(271,91%,65%) 50%, hsl(258,80%,50%) 100%)',
-              border: '2px solid #d4af37',
-              boxShadow: '0 4px 20px rgba(124, 58, 237, 0.5)',
-            } : {
-              background: '#ffffff',
-              border: '1.5px solid #c9b896'
-            }}
+            className="flex items-center gap-3 cursor-pointer flex-1 rounded-2xl px-4 py-3 transition-all active:scale-95"
+            style={radioCard(gender === 'female')}
           >
             <div 
               className="w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all"
-              style={{ borderColor: gender === 'female' ? '#ffffff' : '#a8a29e' }}
+              style={{ borderColor: gender === 'female' ? '#6b4a12' : 'rgba(214,222,240,0.62)' }}
             >
-              {gender === 'female' && <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />}
+              {gender === 'female' && <div className="w-2.5 h-2.5 rounded-full" style={{ background: '#5a3c0c' }} />}
             </div>
             <RadioGroupItem value="female" id="profile-female" className="sr-only" />
-            <span className={`text-sm font-semibold ${gender === 'female' ? 'text-white' : 'text-[#2d1b4e]'}`}>
+            <span className="text-sm font-semibold" style={{ color: gender === 'female' ? '#231906' : '#f4f1e6' }}>
               {t('profile.female')}
             </span>
           </label>
@@ -363,61 +349,61 @@ export function ProfileManager({
 
       {/* 날짜 선택 */}
       <div className="mb-6">
-        <Label className="text-[#2d1b4e] text-sm font-bold mb-2 block">{t('date.select')}</Label>
+        <Label className="text-sm font-bold mb-2 block" style={labelStyle}>{t('date.select')}</Label>
         <div className="grid grid-cols-3 gap-3 mb-3">
           <div>
-            <Label className="text-[#7c5cbf] text-xs font-medium mb-1 block">{t('date.year')}</Label>
+            <Label className="text-xs font-medium mb-1 block" style={subLabelStyle}>{t('date.year')}</Label>
             <Select value={birthYear.toString()} onValueChange={(v) => {
               setBirthYear(parseInt(v))
               setIsDraftDirty(true)
             }}>
               <SelectTrigger 
-                className="h-12 bg-white rounded-xl text-[#2d1b4e] font-medium"
-                style={{ border: '1.5px solid #c9b896' }}
+                className="h-12 rounded-xl font-medium"
+                style={PLAY_FIELD}
               >
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="bg-white rounded-xl shadow-xl border-gray-100">
+              <SelectContent className="rounded-xl" style={PLAY_SELECT_CONTENT}>
                 {years.map((y) => (
-                  <SelectItem key={y} value={y.toString()} className="text-[#2d1b4e]">{y}</SelectItem>
+                  <SelectItem key={y} value={y.toString()} className={selectItemClass}>{y}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <div>
-            <Label className="text-[#7c5cbf] text-xs font-medium mb-1 block">{t('date.month')}</Label>
+            <Label className="text-xs font-medium mb-1 block" style={subLabelStyle}>{t('date.month')}</Label>
             <Select value={birthMonth.toString()} onValueChange={(v) => {
               setBirthMonth(parseInt(v))
               setIsDraftDirty(true)
             }}>
               <SelectTrigger 
-                className="h-12 bg-white rounded-xl text-[#2d1b4e] font-medium"
-                style={{ border: '1.5px solid #c9b896' }}
+                className="h-12 rounded-xl font-medium"
+                style={PLAY_FIELD}
               >
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="bg-white rounded-xl shadow-xl border-gray-100">
+              <SelectContent className="rounded-xl" style={PLAY_SELECT_CONTENT}>
                 {months.map((m) => (
-                  <SelectItem key={m} value={m.toString()} className="text-[#2d1b4e]">{String(m).padStart(2, '0')}</SelectItem>
+                  <SelectItem key={m} value={m.toString()} className={selectItemClass}>{String(m).padStart(2, '0')}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
           <div>
-            <Label className="text-[#7c5cbf] text-xs font-medium mb-1 block">{t('date.day')}</Label>
+            <Label className="text-xs font-medium mb-1 block" style={subLabelStyle}>{t('date.day')}</Label>
             <Select value={birthDay.toString()} onValueChange={(v) => {
               setBirthDay(parseInt(v))
               setIsDraftDirty(true)
             }}>
               <SelectTrigger 
-                className="h-12 bg-white rounded-xl text-[#2d1b4e] font-medium"
-                style={{ border: '1.5px solid #c9b896' }}
+                className="h-12 rounded-xl font-medium"
+                style={PLAY_FIELD}
               >
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="bg-white rounded-xl shadow-xl border-gray-100">
+              <SelectContent className="rounded-xl" style={PLAY_SELECT_CONTENT}>
                 {days.map((d) => (
-                  <SelectItem key={d} value={d.toString()} className="text-[#2d1b4e]">{String(d).padStart(2, '0')}</SelectItem>
+                  <SelectItem key={d} value={d.toString()} className={selectItemClass}>{String(d).padStart(2, '0')}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -426,22 +412,22 @@ export function ProfileManager({
       </div>
 
       {/* Divider */}
-      <div className="border-t border-[#e8dcc8] mb-6" />
+      <div className="border-t mb-6" style={{ borderColor: 'rgba(232,199,115,0.18)' }} />
 
       {/* 시간 선택 */}
       <div className="mb-6">
-        <Label className="text-[#2d1b4e] text-sm font-bold mb-2 block">{t('date.hour')}</Label>
+        <Label className="text-sm font-bold mb-2 block" style={labelStyle}>{t('date.hour')}</Label>
         <Select value={hourSelectValue} onValueChange={handleHourSelect}>
           <SelectTrigger 
-            className="h-12 w-full bg-white rounded-xl text-[#2d1b4e] font-medium"
-            style={{ border: '1.5px solid #c9b896' }}
+            className="h-12 w-full rounded-xl font-medium"
+            style={PLAY_FIELD}
           >
             <SelectValue placeholder={t('date.hour')} />
           </SelectTrigger>
-          <SelectContent className="bg-white rounded-xl shadow-xl border-gray-100">
-            <SelectItem value="unknown" className="text-[#2d1b4e]">{t('profile.hourUnknown')}</SelectItem>
+          <SelectContent className="rounded-xl" style={PLAY_SELECT_CONTENT}>
+            <SelectItem value="unknown" className={selectItemClass}>{t('profile.hourUnknown')}</SelectItem>
             {hourOptions.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value.toString()} className="text-[#2d1b4e]">
+              <SelectItem key={opt.value} value={opt.value.toString()} className={selectItemClass}>
                 {opt.label} ({opt.time})
               </SelectItem>
             ))}
@@ -451,50 +437,60 @@ export function ProfileManager({
 
       {/* 저장된 프로필 목록 */}
       <div className="flex items-center gap-2 mb-4 mt-2">
-        <span className="text-purple-400">✧</span>
-        <h3 className="text-base font-bold text-[#5b21b6]">{t('profile.title')}</h3>
+        <span style={{ color: '#e8c773' }}>✧</span>
+        <h3 className="text-base font-bold" style={{ color: '#f3d98b' }}>{t('profile.title')}</h3>
       </div>
       <div className="space-y-2" suppressHydrationWarning>
         {!isHydrated ? (
-          <p className="text-center text-gray-400 py-4 text-sm" suppressHydrationWarning>
+          <p className="text-center py-4 text-sm" style={{ color: '#9aa6c4' }} suppressHydrationWarning>
             {t('profile.loading')}
           </p>
         ) : profiles.length > 0 ? (
-          profiles.map((profile) => (
-            <div
-              key={profile.id}
-              onClick={() => handleSelectProfileWithSync(profile)}
-              className={`flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all ${
-                selectedProfile?.id === profile.id
-                  ? "bg-gradient-to-r from-[#f3e8ff] to-[#e9d5ff] border-2 border-[#6c2bd9] shadow-md"
-                  : "bg-gray-50 hover:bg-gray-100 border border-gray-100"
-              }`}
-            >
-              <div>
-                <p className="font-semibold text-[#2d1b4e]">{profile.name}</p>
-                <p className="text-xs text-[#6c2bd9] mt-0.5">
-                  {profile.birthYear}-{String(profile.birthMonth).padStart(2, '0')}-{String(profile.birthDay).padStart(2, '0')}
-                  {profile.birthHour !== undefined
-                    ? ` · ${formatBirthHourDisplay(language, profile.birthHour)}`
-                    : ` · ${t('profile.hourNotEntered')}`}
-                  {' '}({profile.calendarType === 'lunar' ? t('profile.lunar') : t('profile.solar')})
-                </p>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onDeleteProfile(profile.id)
-                }}
-                className="text-gray-400 hover:text-red-500 hover:bg-red-50"
+          profiles.map((profile) => {
+            const on = selectedProfile?.id === profile.id
+            return (
+              <div
+                key={profile.id}
+                onClick={() => handleSelectProfileWithSync(profile)}
+                className="flex items-center justify-between p-3 rounded-xl cursor-pointer transition-all"
+                style={
+                  on
+                    ? {
+                        background:
+                          'linear-gradient(135deg, rgba(232,199,115,0.20) 0%, rgba(232,199,115,0.06) 100%)',
+                        border: '1px solid rgba(232,199,115,0.70)',
+                        boxShadow:
+                          '0 5px 16px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 14px rgba(232,199,115,0.12)',
+                      }
+                    : PLAY_CHIP
+                }
               >
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </div>
-          ))
+                <div>
+                  <p className="font-semibold" style={{ color: '#f4f1e6' }}>{profile.name}</p>
+                  <p className="text-xs mt-0.5" style={{ color: '#e6c46a' }}>
+                    {profile.birthYear}-{String(profile.birthMonth).padStart(2, '0')}-{String(profile.birthDay).padStart(2, '0')}
+                    {profile.birthHour !== undefined
+                      ? ` · ${formatBirthHourDisplay(language, profile.birthHour)}`
+                      : ` · ${t('profile.hourNotEntered')}`}
+                    {' '}({profile.calendarType === 'lunar' ? t('profile.lunar') : t('profile.solar')})
+                  </p>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onDeleteProfile(profile.id)
+                  }}
+                  className="text-[#9aa6c4] hover:text-[#fda4af] hover:bg-[rgba(244,63,94,0.14)]"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            )
+          })
         ) : (
-          <p className="text-center text-gray-400 py-4 text-sm" suppressHydrationWarning>
+          <p className="text-center py-4 text-sm" style={{ color: '#9aa6c4' }} suppressHydrationWarning>
             {t('profile.emptyList')}
           </p>
         )}

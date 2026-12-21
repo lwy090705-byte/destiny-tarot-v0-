@@ -16,6 +16,14 @@ import {
 import { getDailyDreamFortune } from "@/lib/dreams/daily"
 import { useBackLayer } from "@/lib/back-nav"
 import type { DreamColor, DreamPolarity, DreamTheme, LocalizedDream } from "@/lib/dreams/dream-types"
+import { PLAY_CARD, PLAY_CHIP, PLAY_CHIP_ON, PLAY_INSET, PLAY_SOFT } from "./play-dark-theme"
+import type { CSSProperties } from "react"
+
+const DREAM_HEADER: CSSProperties = {
+  background:
+    'linear-gradient(135deg, rgba(36,52,107,0.96) 0%, rgba(14,23,52,0.97) 55%, rgba(66,48,14,0.94) 100%)',
+  borderBottom: '1px solid rgba(232,199,115,0.42)',
+}
 
 const THEME_ORDER: DreamTheme[] = [
   'animal',
@@ -38,10 +46,10 @@ const POLARITY_STYLE: Record<
   DreamPolarity,
   { bg: string; text: string; dot: string; border: string }
 > = {
-  lucky: { bg: '#fef3c7', text: '#92400e', dot: '#f59e0b', border: '#fcd34d' },
-  ominous: { bg: '#f1f5f9', text: '#334155', dot: '#64748b', border: '#cbd5e1' },
-  warning: { bg: '#fee2e2', text: '#991b1b', dot: '#ef4444', border: '#fca5a5' },
-  psych: { bg: '#ede9fe', text: '#5b21b6', dot: '#8b5cf6', border: '#c4b5fd' },
+  lucky: { bg: 'rgba(232,199,115,0.16)', text: '#f3d98b', dot: '#e8c773', border: 'rgba(232,199,115,0.45)' },
+  ominous: { bg: 'rgba(148,163,184,0.15)', text: '#cbd5e1', dot: '#94a3b8', border: 'rgba(203,213,225,0.34)' },
+  warning: { bg: 'rgba(244,63,94,0.15)', text: '#fda4af', dot: '#fb7185', border: 'rgba(253,164,175,0.40)' },
+  psych: { bg: 'rgba(139,92,246,0.16)', text: '#d8c7ff', dot: '#a78bfa', border: 'rgba(196,181,253,0.40)' },
 }
 
 const COLOR_HEX: Record<DreamColor, string> = {
@@ -139,20 +147,20 @@ export function DreamSection() {
       {/* 제목 */}
       <div className="text-center px-1">
         <div className="flex items-center justify-center gap-2">
-          <h3 className="text-xl font-bold" style={{ color: '#4338ca' }}>
+          <h3 className="text-xl font-bold" style={{ color: '#f3d98b' }}>
             {t('dream.title')}
           </h3>
           <span
             className="text-[11px] font-bold px-2 py-0.5 rounded-full"
-            style={{ background: '#eef2ff', color: '#4338ca', border: '1px solid #c7d2fe' }}
+            style={{ background: 'rgba(232,199,115,0.14)', color: '#f3d98b', border: '1px solid rgba(232,199,115,0.40)' }}
           >
             {t('dream.count').replace('{n}', String(DREAM_TOTAL))}
           </span>
         </div>
-        <p className="text-xs mt-1" style={{ color: '#6b7280' }}>
+        <p className="text-xs mt-1" style={{ color: '#b8c0d9' }}>
           {t('dream.subtitle')}
         </p>
-        <p className="text-[11px] mt-1" style={{ color: '#7c3aed' }}>
+        <p className="text-[11px] mt-1" style={{ color: '#e6c46a' }}>
           {DREAM_DETAIL_COST === 0
             ? `${t('dream.free')} · ${t('dream.freeNotice')}`
             : `${DREAM_DETAIL_COST}P`}
@@ -173,11 +181,12 @@ export function DreamSection() {
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t('dream.searchPlaceholder')}
           aria-label={t('dream.searchAria')}
-          className="w-full rounded-2xl border-2 pl-10 pr-10 py-3 text-sm outline-none transition-colors"
+          className="w-full rounded-2xl border pl-10 pr-10 py-3 text-sm outline-none transition-colors placeholder:text-[#8b97b6]"
           style={{
-            borderColor: query ? '#818cf8' : '#c7d2fe',
-            background: '#ffffff',
-            color: '#1f2937',
+            borderColor: query ? 'rgba(232,199,115,0.70)' : 'rgba(232,199,115,0.30)',
+            background: 'rgba(6,11,28,0.64)',
+            color: '#f4f1e6',
+            boxShadow: 'inset 0 2px 6px rgba(0,0,0,0.38)',
           }}
         />
         {query ? (
@@ -186,7 +195,7 @@ export function DreamSection() {
             onClick={() => setQuery('')}
             aria-label={t('dream.clearSearch')}
             className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full text-sm font-bold"
-            style={{ background: '#eef2ff', color: '#4338ca' }}
+            style={{ background: 'rgba(232,199,115,0.16)', color: '#f3d98b' }}
           >
             ×
           </button>
@@ -195,7 +204,7 @@ export function DreamSection() {
 
       {/* 인기 꿈 추천 칩 */}
       <div>
-        <p className="text-[11px] font-bold mb-1.5 px-1" style={{ color: '#6366f1' }}>
+        <p className="text-[11px] font-bold mb-1.5 px-1" style={{ color: '#e6c46a' }}>
           {t('dream.popular')}
         </p>
         <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
@@ -232,12 +241,7 @@ export function DreamSection() {
               onClick={() => setTheme(key)}
               aria-pressed={active}
               className="rounded-full px-3 py-1.5 text-xs font-semibold transition-all"
-              style={{
-                background: active ? '#4f46e5' : '#ffffff',
-                color: active ? '#ffffff' : '#4338ca',
-                border: `1px solid ${active ? '#4338ca' : '#c7d2fe'}`,
-                boxShadow: active ? '0 4px 12px rgba(79,70,229,0.28)' : 'none',
-              }}
+              style={active ? PLAY_CHIP_ON : PLAY_CHIP}
             >
               {label}
               <span className="ml-1 text-[10px] opacity-70">{counts[key]}</span>
@@ -248,11 +252,11 @@ export function DreamSection() {
 
       {/* 결과 수 */}
       <div className="flex items-center justify-between px-1">
-        <p className="text-xs font-semibold" style={{ color: '#4b5563' }}>
+        <p className="text-xs font-semibold" style={{ color: '#e9ecf5' }}>
           {t('dream.resultsCount').replace('{n}', String(results.length))}
         </p>
         {visibleResults.length > 0 && results.length > visibleResults.length ? (
-          <p className="text-[11px]" style={{ color: '#9ca3af' }}>
+          <p className="text-[11px]" style={{ color: '#9aa6c4' }}>
             {t('dream.showing')
               .replace('{shown}', String(visibleResults.length))
               .replace('{total}', String(results.length))}
@@ -289,19 +293,19 @@ export function DreamSection() {
       ) : (
         <div
           className="rounded-2xl p-6 text-center"
-          style={{ background: '#f8fafc', border: '1px dashed #c7d2fe' }}
+          style={{ ...PLAY_INSET, border: '1px dashed rgba(232,199,115,0.34)' }}
         >
-          <p className="text-sm font-bold" style={{ color: '#4338ca' }}>
+          <p className="text-sm font-bold" style={{ color: '#f3d98b' }}>
             {t('dream.emptyTitle')}
           </p>
-          <p className="text-xs mt-1" style={{ color: '#6b7280' }}>
+          <p className="text-xs mt-1" style={{ color: '#b8c0d9' }}>
             {t('dream.emptyHint')}
           </p>
           <button
             type="button"
             onClick={resetFilters}
             className="mt-3 rounded-full px-4 py-1.5 text-xs font-bold"
-            style={{ background: '#4f46e5', color: '#ffffff' }}
+            style={{ background: 'linear-gradient(135deg, #fbeab6 0%, #f3d98b 34%, #e4be60 64%, #c99733 100%)', color: '#231906' }}
           >
             {t('dream.emptyReset')}
           </button>
@@ -314,7 +318,7 @@ export function DreamSection() {
           type="button"
           onClick={() => setVisible((count) => count + PAGE_SIZE)}
           className="w-full rounded-2xl py-2.5 text-sm font-bold"
-          style={{ background: '#eef2ff', color: '#4338ca', border: '1px solid #c7d2fe' }}
+          style={{ ...PLAY_CHIP, color: '#f3d98b' }}
         >
           {t('dream.loadMore')}
         </button>
@@ -323,17 +327,14 @@ export function DreamSection() {
       {/* 오늘의 꿈 운세 */}
       <div
         className="rounded-2xl p-4"
-        style={{
-          background: 'linear-gradient(135deg, #eef2ff 0%, #f5f3ff 55%, #ecfeff 100%)',
-          border: '1px solid #c7d2fe',
-        }}
+        style={PLAY_CARD}
       >
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h4 className="text-sm font-bold" style={{ color: '#3730a3' }}>
+            <h4 className="text-sm font-bold" style={{ color: '#f3d98b' }}>
               {t('dream.dailyTitle')}
             </h4>
-            <p className="text-[11px] mt-0.5" style={{ color: '#6b7280' }}>
+            <p className="text-[11px] mt-0.5" style={{ color: '#b8c0d9' }}>
               {t('dream.dailySubtitle')}
             </p>
           </div>
@@ -341,35 +342,35 @@ export function DreamSection() {
             type="button"
             onClick={() => setShowDaily((open) => !open)}
             className="shrink-0 rounded-full px-3 py-1.5 text-xs font-bold"
-            style={{ background: '#4f46e5', color: '#ffffff' }}
+            style={{ background: 'linear-gradient(135deg, #fbeab6 0%, #f3d98b 34%, #e4be60 64%, #c99733 100%)', color: '#231906' }}
           >
             {showDaily ? t('dream.dailyHide') : t('dream.dailyButton')}
           </button>
         </div>
 
         {showDaily ? (
-          <div className="mt-3 rounded-xl bg-white/80 p-3">
-            <p className="text-sm font-bold" style={{ color: '#4338ca' }}>
+          <div className="mt-3 rounded-xl p-3" style={PLAY_INSET}>
+            <p className="text-sm font-bold" style={{ color: '#f3d98b' }}>
               {daily.headline}
             </p>
-            <p className="text-xs mt-1 leading-relaxed" style={{ color: '#374151' }}>
+            <p className="text-xs mt-1 leading-relaxed" style={{ color: '#e9ecf5' }}>
               {daily.line}
             </p>
             <button
               type="button"
               onClick={() => openDream(daily.dream.id)}
               className="mt-2 text-left text-xs font-semibold underline"
-              style={{ color: '#4f46e5' }}
+              style={{ color: '#e6c46a' }}
             >
               {t('dream.dailyTodayDream')}: {daily.dream.title}
             </button>
-            <div className="mt-2 flex items-center gap-3 text-[11px]" style={{ color: '#4b5563' }}>
+            <div className="mt-2 flex items-center gap-3 text-[11px]" style={{ color: '#b8c0d9' }}>
               <span className="inline-flex items-center gap-1">
                 <span
                   className="inline-block w-3 h-3 rounded-full"
                   style={{
                     background: COLOR_HEX[daily.color],
-                    border: '1px solid rgba(0,0,0,0.15)',
+                    border: '1px solid rgba(255,255,255,0.30)',
                   }}
                 />
                 {daily.colorName}
@@ -378,7 +379,7 @@ export function DreamSection() {
                 {t('dream.dailyLucky')} {daily.number}
               </span>
             </div>
-            <p className="mt-2 text-[10px]" style={{ color: '#9ca3af' }}>
+            <p className="mt-2 text-[10px]" style={{ color: '#9aa6c4' }}>
               {t('dream.dailyNote')}
             </p>
           </div>
@@ -411,11 +412,15 @@ function DreamCard({
       type="button"
       onClick={onOpen}
       className="text-left rounded-2xl p-3 transition-all active:scale-[0.99]"
-      style={{
-        background: active ? '#eef2ff' : '#ffffff',
-        border: `1px solid ${active ? '#818cf8' : '#e5e7eb'}`,
-        boxShadow: active ? '0 6px 20px rgba(79,70,229,0.18)' : '0 1px 6px rgba(15,23,42,0.05)',
-      }}
+      style={
+        active
+          ? {
+              background: 'linear-gradient(180deg, rgba(232,199,115,0.18) 0%, rgba(232,199,115,0.06) 100%)',
+              border: '1px solid rgba(232,199,115,0.70)',
+              boxShadow: '0 6px 20px rgba(0,0,0,0.30), 0 0 16px rgba(232,199,115,0.14), inset 0 1px 0 rgba(255,255,255,0.10)',
+            }
+          : { ...PLAY_CARD, boxShadow: '0 6px 18px rgba(2,6,20,0.35), inset 0 1px 0 rgba(255,255,255,0.06)' }
+      }
     >
       <span
         className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold"
@@ -424,13 +429,13 @@ function DreamCard({
         <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: style.dot }} />
         {polarityLabel}
       </span>
-      <p className="mt-1.5 text-sm font-bold leading-snug" style={{ color: '#1f2937' }}>
+      <p className="mt-1.5 text-sm font-bold leading-snug" style={{ color: '#f4f1e6' }}>
         {dream.title}
       </p>
-      <p className="mt-1 text-[11px] leading-relaxed line-clamp-2" style={{ color: '#6b7280' }}>
+      <p className="mt-1 text-[11px] leading-relaxed line-clamp-2" style={{ color: '#b8c0d9' }}>
         {dream.summary}
       </p>
-      <p className="mt-1.5 text-[10px]" style={{ color: '#a5b4fc' }}>
+      <p className="mt-1.5 text-[10px]" style={{ color: '#e6c46a' }}>
         #{themeLabel}
       </p>
     </button>
@@ -455,17 +460,17 @@ function DreamDetailCard({
   return (
     <div
       className="rounded-3xl overflow-hidden"
-      style={{ border: '1px solid #c7d2fe', background: '#ffffff' }}
+      style={{ ...PLAY_CARD, borderRadius: 24 }}
     >
       <div
         className="px-4 py-3"
-        style={{ background: 'linear-gradient(135deg, #4338ca 0%, #6366f1 60%, #0ea5e9 100%)' }}
+        style={DREAM_HEADER}
       >
         <div className="flex items-start justify-between gap-2">
           <div>
             <span
               className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold"
-              style={{ background: 'rgba(255,255,255,0.92)', color: style.text }}
+              style={{ background: style.bg, color: style.text, border: `1px solid ${style.border}` }}
             >
               <span
                 className="inline-block w-1.5 h-1.5 rounded-full"
@@ -473,58 +478,58 @@ function DreamDetailCard({
               />
               {getDreamPolarityLabel(language, dream.polarity)}
             </span>
-            <h4 className="mt-1.5 text-base font-bold text-white leading-snug">{dream.title}</h4>
+            <h4 className="mt-1.5 text-base font-bold leading-snug" style={{ color: '#f4f1e6' }}>{dream.title}</h4>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label={t('dream.detailClose')}
             className="shrink-0 w-8 h-8 rounded-full text-sm font-bold"
-            style={{ background: 'rgba(255,255,255,0.2)', color: '#ffffff' }}
+            style={{ background: 'rgba(255,255,255,0.14)', color: '#f4f1e6' }}
           >
             ×
           </button>
         </div>
-        <p className="mt-1 text-[11px]" style={{ color: 'rgba(255,255,255,0.85)' }}>
+        <p className="mt-1 text-[11px]" style={{ color: 'rgba(233,236,245,0.85)' }}>
           {dream.summary}
         </p>
       </div>
 
       <div className="px-4 py-3 flex flex-col gap-3">
-        <Section title={t('dream.detailWhy')} body={dream.why} accent="#4f46e5" />
-        <Section title={t('dream.detailAdvice')} body={dream.advice} accent="#0ea5e9" />
-        <Section title={t('dream.detailTip')} body={dream.tip} accent="#d97706" />
+        <Section title={t('dream.detailWhy')} body={dream.why} accent="#f3d98b" />
+        <Section title={t('dream.detailAdvice')} body={dream.advice} accent="#e6c46a" />
+        <Section title={t('dream.detailTip')} body={dream.tip} accent="#e8c773" />
 
         <div
           className="rounded-xl px-3 py-2.5 flex items-center justify-between"
-          style={{ background: '#f8fafc', border: '1px solid #e5e7eb' }}
+          style={PLAY_SOFT}
         >
           <div>
-            <p className="text-[10px] font-bold" style={{ color: '#6b7280' }}>
+            <p className="text-[10px] font-bold" style={{ color: '#b8c0d9' }}>
               {t('dream.luckyColor')}
             </p>
             <div className="mt-1 flex items-center gap-2">
               <span
                 className="inline-block w-4 h-4 rounded-full"
-                style={{ background: COLOR_HEX[dream.color], border: '1px solid rgba(0,0,0,0.15)' }}
+                style={{ background: COLOR_HEX[dream.color], border: '1px solid rgba(255,255,255,0.30)' }}
               />
-              <span className="text-xs font-semibold" style={{ color: '#374151' }}>
+              <span className="text-xs font-semibold" style={{ color: '#f4f1e6' }}>
                 {colorName}
               </span>
             </div>
           </div>
           <div className="text-right">
-            <p className="text-[10px]" style={{ color: '#6b7280' }}>
+            <p className="text-[10px]" style={{ color: '#b8c0d9' }}>
               {t('dream.luckyNumber')}
             </p>
-            <p className="text-xl font-extrabold" style={{ color: '#4338ca' }}>
+            <p className="text-xl font-extrabold" style={{ color: '#f3d98b' }}>
               {dream.number}
             </p>
           </div>
         </div>
 
         <div>
-          <p className="text-[10px] font-bold mb-1" style={{ color: '#6b7280' }}>
+          <p className="text-[10px] font-bold mb-1" style={{ color: '#b8c0d9' }}>
             {t('dream.detailTags')}
           </p>
           <div className="flex flex-wrap gap-1">
@@ -532,7 +537,7 @@ function DreamDetailCard({
               <span
                 key={tag}
                 className="rounded-full px-2 py-0.5 text-[10px]"
-                style={{ background: '#eef2ff', color: '#4338ca' }}
+                style={{ background: 'rgba(232,199,115,0.12)', color: '#f3d98b' }}
               >
                 #{tag}
               </span>
@@ -542,7 +547,7 @@ function DreamDetailCard({
 
         {related.length > 0 ? (
           <div>
-            <p className="text-[10px] font-bold mb-1" style={{ color: '#6b7280' }}>
+            <p className="text-[10px] font-bold mb-1" style={{ color: '#b8c0d9' }}>
               {t('dream.relatedTitle')}
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -552,7 +557,7 @@ function DreamDetailCard({
                   type="button"
                   onClick={() => onOpenRelated(item.id)}
                   className="rounded-full px-2.5 py-1 text-[10px] font-semibold"
-                  style={{ background: '#f5f3ff', color: '#5b21b6', border: '1px solid #ddd6fe' }}
+                  style={{ background: 'rgba(139,92,246,0.16)', color: '#d8c7ff', border: '1px solid rgba(196,181,253,0.36)' }}
                 >
                   {truncate(item.title, 18)}
                 </button>
@@ -576,7 +581,7 @@ function Section({ title, body, accent }: { title: string; body: string; accent:
         />
         {title}
       </p>
-      <p className="text-xs leading-relaxed" style={{ color: '#374151' }}>
+      <p className="text-xs leading-relaxed" style={{ color: '#e9ecf5' }}>
         {body}
       </p>
     </div>
