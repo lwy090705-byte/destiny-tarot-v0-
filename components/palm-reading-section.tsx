@@ -3522,7 +3522,16 @@ export function PalmReadingSection() {
                   )}
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 7, marginTop: 2 }}>
-                  <button type="button" data-palm="camera-native" onClick={handleCameraNativeFallback} style={goldBtnStyle}>
+                  <button
+                    type="button"
+                    data-palm="camera-manual"
+                    onClick={() => { closePalmCamera(); goManualSelect() }}
+                    style={goldBtnStyle}
+                  >
+                    <span aria-hidden="true">✋</span>
+                    <span>{t('palm.camera.manual')}</span>
+                  </button>
+                  <button type="button" data-palm="camera-native" onClick={handleCameraNativeFallback} style={glassBtnStyle}>
                     <span aria-hidden="true">📷</span>
                     <span>{t('palm.camera.nativeCam')}</span>
                   </button>

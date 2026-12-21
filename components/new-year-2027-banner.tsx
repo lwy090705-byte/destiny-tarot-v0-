@@ -85,8 +85,8 @@ export function NewYear2027Banner({ onOpen }: NewYear2027BannerProps) {
 
       <span className="relative min-w-0 flex-1">
         <span
-          className="lux-gold-text block truncate text-[15px] font-extrabold leading-tight"
-          style={{ letterSpacing: '0.01em' }}
+          className="lux-gold-text block break-words text-[15px] font-extrabold leading-tight"
+          style={{ letterSpacing: '0.01em', overflowWrap: 'anywhere' }}
         >
           {t('ny2027.banner.title')}
         </span>

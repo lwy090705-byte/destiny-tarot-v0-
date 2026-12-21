@@ -397,6 +397,11 @@ export default function FaceReadingApp() {
     setStep('manual')
   }, [])
 
+  const handleCameraManual = useCallback(() => {
+    setCameraOpen(false)
+    goManual()
+  }, [goManual])
+
   const submitManual = useCallback(() => {
     const { face, eyes, nose, jaw } = choices
     if (!face || !eyes || !nose || !jaw) {
@@ -1335,11 +1340,13 @@ export default function FaceReadingApp() {
           albumLabel={copy.entry.pickBtn}
           retryLabel={copy.scanning.retry}
           closeLabel={copy.share.close}
+          manualLabel={copy.scanning.toManual}
           textDir={textDir}
           onClose={closeCamera}
           onCapture={handleCameraCapture}
           onPickAlbum={handleCameraAlbum}
           onUseNativeCamera={handleCameraNative}
+          onUseManual={handleCameraManual}
         />
       )}
 

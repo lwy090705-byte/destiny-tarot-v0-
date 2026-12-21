@@ -595,10 +595,16 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
                 )}
               </div>
               <div className="space-y-0.5 px-2 pb-2 pt-1.5">
-                <p className="line-clamp-2 text-[12px] font-extrabold leading-snug" style={{ color: '#ffe9a8' }}>
+                <p
+                  className="break-words text-[12px] font-extrabold leading-snug"
+                  style={{ color: '#ffe9a8', overflowWrap: 'anywhere' }}
+                >
                   {t(item.nameKey)}
                 </p>
-                <p className="line-clamp-2 text-[9.5px] leading-snug text-[#bfb3dd]">
+                <p
+                  className="break-words text-[9.5px] leading-snug text-[#bfb3dd]"
+                  style={{ overflowWrap: 'anywhere' }}
+                >
                   {t(item.meaningKey)}
                 </p>
                 <p className="text-[10px] font-bold text-[#f6d98a]">

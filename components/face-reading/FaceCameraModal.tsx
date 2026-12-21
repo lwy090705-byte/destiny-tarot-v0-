@@ -15,7 +15,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FaceReadingCopy } from '@/lib/i18n/face-reading'
-import { IconAgain, IconCamera, IconClose, IconImage, IconLock } from './art'
+import { IconAgain, IconCamera, IconClose, IconImage, IconLock, IconSoftFace } from './art'
 
 export type FaceCameraCopy = FaceReadingCopy['camera']
 
@@ -24,11 +24,13 @@ interface FaceCameraModalProps {
   albumLabel: string
   retryLabel: string
   closeLabel: string
+  manualLabel: string
   textDir: 'ltr' | 'rtl'
   onClose: () => void
   onCapture: (file: File) => void
   onPickAlbum: () => void
   onUseNativeCamera: () => void
+  onUseManual: () => void
 }
 
 type CamError = 'denied' | 'nodevice' | 'busy' | 'unsupported'
@@ -152,11 +154,13 @@ export default function FaceCameraModal({
   albumLabel,
   retryLabel,
   closeLabel,
+  manualLabel,
   textDir,
   onClose,
   onCapture,
   onPickAlbum,
   onUseNativeCamera,
+  onUseManual,
 }: FaceCameraModalProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -461,7 +465,11 @@ export default function FaceCameraModal({
               <div className="fr-cam-error-title">{errCopy.title}</div>
               <div className="fr-cam-error-body">{errCopy.body}</div>
               <div className="fr-cam-error-actions">
-                <button type="button" className="fr-btn-gold" onClick={onUseNativeCamera}>
+                <button type="button" className="fr-btn-gold" data-face-cam-manual="1" onClick={onUseManual}>
+                  <IconSoftFace size={17} />
+                  <span>{manualLabel}</span>
+                </button>
+                <button type="button" className="fr-btn-glass" onClick={onUseNativeCamera}>
                   <IconCamera size={17} />
                   <span>{copy.nativeCam}</span>
                 </button>

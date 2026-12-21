@@ -118,7 +118,7 @@ export function HomeV4FeatureCards({ onSelect }: HomeV4FeatureCardsProps) {
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span
                     dir="auto"
-                    className="line-clamp-3 break-words text-[13px] font-extrabold leading-tight"
+                    className="break-words text-[13px] font-extrabold leading-tight"
                     style={{
                       color: '#fff7e0',
                       textShadow: '0 1px 6px rgba(2,6,24,0.9)',
