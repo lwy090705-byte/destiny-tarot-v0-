@@ -18,6 +18,7 @@ import { getTarotPeriodMessages } from './i18n/tarot-period-i18n'
 import { getPlaystoreMessages, applyPlaystoreTextFixes } from './i18n/playstore-i18n'
 import { getCommunityUgcMessages } from './i18n/community-ugc-i18n'
 import { getZodiacEastWestMessages } from './i18n/zodiac-eastwest'
+import { getZodiacEastWestRichKo, loadZodiacEastWestRichMessages } from './i18n/zodiac-eastwest/rich-load'
 import { getTarotUpgradeMessages } from './i18n/tarot-deep-upgrade-i18n'
 import { getPastLifeMessages, loadPastLifeMessages } from './i18n/past-life'
 import { getTalismanMessages } from './i18n/talisman'
@@ -818,6 +819,7 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getPalmReadingMessages('ko'),
     ...getAuspiciousCalendarMessages('ko'),
     ...getZodiacEastWestMessages('ko'),
+    ...getZodiacEastWestRichKo(),
     ...getPlaystoreMessages('ko'),
     ...getCommunityUgcMessages('ko'),
   }),
@@ -881,7 +883,15 @@ export function loadLanguagePack(language: Language): Promise<void> {
       } catch (err) {
         console.error('[i18n] v4 feature language pack load failed', language, err)
       }
-      translations[language] = buildLangPack(language, pack)
+      // 별자리×오행 · 우주 궁합 심화 리포트 — en·15개 언어는 언어팩과 같은 시점에 동적 import
+      // (첫 화면 번들을 키우지 않는다. 실패해도 언어팩은 그대로 쓴다 → 한국어로 폴백).
+      let zodiacRich: Record<string, string> = {}
+      try {
+        zodiacRich = await loadZodiacEastWestRichMessages(language)
+      } catch (err) {
+        console.error('[i18n] zodiac rich load failed', language, err)
+      }
+      translations[language] = { ...buildLangPack(language, pack), ...zodiacRich }
       loadedLanguages.add(language)
     })
     .catch((err) => {
