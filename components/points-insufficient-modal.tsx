@@ -6,6 +6,7 @@ import { useLanguage } from '@/lib/language-context'
 import { usePoints } from '@/lib/points-context'
 import { PiPaymentModal } from './pi-payment-modal'
 import { IS_PLAYSTORE } from '@/lib/platform'
+import { navigateApp, useBackLayer } from '@/lib/back-nav'
 import { AdPreviewOverlay } from '@/components/ad-preview-overlay'
 import { useAdMobRewarded } from '@/hooks/use-admob-rewarded'
 import {
@@ -115,6 +116,9 @@ export function PointsInsufficientModal({
     // 부족 팝업을 닫아 바로 기능을 이어서 쓸 수 있게 한다.
     handleClose()
   }
+
+  // 폰 뒤로가기 → 포인트 부족 모달을 닫는다.
+  useBackLayer(isOpen, handleClose)
 
   if (!isOpen) return null
 
@@ -263,8 +267,7 @@ export function PointsInsufficientModal({
               {IS_PLAYSTORE && (
                 <button
                   onClick={() => {
-                    handleClose()
-                    window.location.href = '/points-shop'
+                    navigateApp('/points-shop')
                   }}
                   data-testid="points-topup-btn"
                   className="w-full py-3 px-4 bg-gradient-to-r from-violet-500 via-purple-500 to-pink-500 hover:from-violet-600 hover:via-purple-600 hover:to-pink-600 text-white font-semibold rounded-xl transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl"

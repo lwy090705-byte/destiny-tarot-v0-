@@ -10,6 +10,7 @@ import { usePoints } from "@/lib/points-context"
 import { useUser } from "@/lib/user-context"
 import { PiSignInButton } from "@/components/pi-sign-in-button"
 import { IS_PLAYSTORE } from "@/lib/platform"
+import { useBackLayer } from "@/lib/back-nav"
 
 /** 왕관 장식 — 타이틀 위의 황금 왕관 */
 function Crown({ size = 22 }: { size?: number }) {
@@ -84,6 +85,8 @@ export function Header() {
   const { user } = useUser()
   const [open, setOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
+  // 폰 뒤로가기 → 열린 언어 목록만 닫는다.
+  useBackLayer(open, () => setOpen(false))
 
   // Close dropdown when clicking outside
   useEffect(() => {

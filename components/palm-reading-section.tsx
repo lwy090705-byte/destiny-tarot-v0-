@@ -57,6 +57,7 @@ import {
   type RawLandmark,
 } from '@/lib/palm-reading-mediapipe'
 import { measurePhotoQuality } from '@/lib/vision-photo-utils'
+import { useBackLayer } from '@/lib/back-nav'
 import {
   analyzePalmLines,
   getPalmLineSession,
@@ -1717,6 +1718,46 @@ export function PalmReadingSection() {
     setShareUploading(false)
     setShareOpen(false)
   }, [clearShareNotice])
+
+  // ── 폰 뒤로가기: 손금 흐름(촬영 카메라 → 분석 → 요약 → 고르기 → 결과)을
+  //    한 겹으로 묶어 한 단계씩만 되돌린다. 카메라가 열려 있으면 카메라만 닫힌다. ──
+  const handlePalmFlowBack = useCallback(() => {
+    if (camOpen) {
+      closePalmCamera()
+      return
+    }
+    if (view === 'result') {
+      handleBackToSelect()
+      return
+    }
+    if (view === 'select') {
+      if (stage > 0) {
+        handlePrev()
+        return
+      }
+      if (photo) {
+        setView('photo-summary')
+      } else {
+        setView('entry')
+      }
+      scrollToSectionTop()
+      return
+    }
+    if (view === 'photo-summary') {
+      handleChangePhoto()
+      return
+    }
+    if (view === 'scanning') {
+      cancelScan()
+      return
+    }
+    setView('entry')
+  }, [
+    camOpen, view, stage, photo,
+    closePalmCamera, handleBackToSelect, handlePrev, handleChangePhoto, cancelScan, scrollToSectionTop,
+  ])
+  useBackLayer(camOpen || view !== 'entry', handlePalmFlowBack)
+  useBackLayer(shareOpen, () => closeShareModal())
 
   const handleDownloadCard = useCallback(async () => {
     if (!shareDataUrl) return

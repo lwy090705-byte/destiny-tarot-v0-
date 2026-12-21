@@ -44,6 +44,7 @@ import {
   type CommunityPostRow,
 } from "@/lib/supabase-community-posts"
 import { IS_PLAYSTORE } from "@/lib/platform"
+import { useBackLayer } from "@/lib/back-nav"
 import { isBlockedCommunityText } from "@/lib/community-content-filter"
 import {
   getCommunitySeedPosts,
@@ -183,6 +184,8 @@ function ContentActionsMenu({
   align?: 'left' | 'right'
 }) {
   const [open, setOpen] = useState(false)
+  // 폰 뒤로가기 → 열린 더보기 메뉴를 닫는다.
+  useBackLayer(open, () => setOpen(false))
   return (
     <div className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
       <button
@@ -376,6 +379,20 @@ export default function CommunityPage() {
   const recommendedLoadedRef = useRef(false)
   const authorMetaKeysRef = useRef<Set<string>>(new Set())
   const POSTS_REFETCH_COOLDOWN_MS = 60_000
+
+  // 폰 뒤로가기 → 열린 시트·모달(상세·이미지, 글쓰기, 신고, 차단 목록)을 위에서부터 닫는다.
+  useBackLayer(!!selectedPost, () => {
+    setSelectedPost(null)
+    setComments([])
+    setCommentText('')
+    setMutateNotice(null)
+  })
+  useBackLayer(showWriteModal, () => setShowWriteModal(false))
+  useBackLayer(!!reportTarget, () => {
+    setReportTarget(null)
+    setReportReason(null)
+  })
+  useBackLayer(showBlockedModal, () => setShowBlockedModal(false))
 
   const defaultLevelTitle = getLevelTitleKo(6)
 

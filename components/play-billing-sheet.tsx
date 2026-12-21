@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { X, CreditCard, CheckCircle2, AlertTriangle, Loader2, Play } from 'lucide-react'
 import { useLanguage } from '@/lib/language-context'
+import { useBackLayer } from '@/lib/back-nav'
 import { useUser } from '@/lib/user-context'
 import {
   finishPlayTransaction,
@@ -52,6 +53,9 @@ export function PlayBillingSheet({
       setMessage(null)
     }
   }, [isOpen])
+
+  // 폰 뒤로가기 → 결제 확인 시트를 닫는다.
+  useBackLayer(isOpen, onClose)
 
   if (!isOpen) return null
 

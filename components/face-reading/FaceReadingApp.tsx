@@ -55,6 +55,7 @@ import {
 import { measurePhotoQuality } from '@/lib/vision-photo-utils'
 import { buildFaceReadingCardPng } from '@/lib/face-reading-share-card'
 import FaceCameraModal from './FaceCameraModal'
+import { useBackLayer } from '@/lib/back-nav'
 import {
   FaceArt,
   Stars,
@@ -594,6 +595,22 @@ export default function FaceReadingApp() {
     setShareUploadFailed(false)
     setShareOpen(false)
   }, [])
+
+  // ── 폰 뒤로가기: 관상 흐름(실시간 카메라 → 분석 → 수동 선택 → 결과)을
+  //    한 겹으로 묶어 한 단계씩만 되돌린다. 카메라가 열려 있으면 카메라만 닫힌다. ──
+  const handleFaceFlowBack = useCallback(() => {
+    if (cameraOpen) {
+      closeCamera()
+      return
+    }
+    if (step === 'scanning') {
+      cancelScan()
+      return
+    }
+    resetToEntry()
+  }, [cameraOpen, step, closeCamera, cancelScan, resetToEntry])
+  useBackLayer(cameraOpen || step !== 'entry', handleFaceFlowBack)
+  useBackLayer(shareOpen, () => closeShareModal())
 
   const clickDownloadAnchor = useCallback((href: string, filename: string) => {
     try {

@@ -22,6 +22,7 @@ import type { Language } from "@/lib/i18n"
 import { useResultScroll } from "@/hooks/use-result-scroll"
 import { IS_PLAYSTORE } from "@/lib/platform"
 import { showAdMobInterstitialOnce } from "@/lib/admob"
+import { useBackLayer } from "@/lib/back-nav"
 import {
   CONCERN_MAX_LENGTH,
   CONCERN_PRESETS,
@@ -627,6 +628,9 @@ export function TarotSection({ selectedProfile, userCode, nickname }: TarotSecti
     setAllOpen(false)
     setReveal(null)
   }
+
+  // 폰 뒤로가기 → 타로 결과 화면에서 뽑기 화면으로 돌아간다.
+  useBackLayer(showResult && !!tarotPayload, handleReset)
 
   /** 뽑은 카드를 지우고 덱으로 돌아간다(연출 도중에는 무시). */
   const handleRepick = () => {

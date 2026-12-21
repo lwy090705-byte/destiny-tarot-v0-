@@ -25,6 +25,7 @@ import { usePoints } from "@/lib/points-context"
 import { usePremium } from "@/lib/use-premium"
 import { shouldSkipFortunePointCharge } from "@/lib/premium-access"
 import { PointsInsufficientModal } from "./points-insufficient-modal"
+import { useBackLayer } from "@/lib/back-nav"
 import { useResultScroll } from "@/hooks/use-result-scroll"
 
 interface CompatibilitySectionProps {
@@ -379,6 +380,9 @@ export function CompatibilitySection({ profiles, selectedProfile, userCode }: Co
   }
 
   const handleReset = () => setResult(null)
+
+  // 폰 뒤로가기 → 궁합 결과 화면에서 입력 화면으로 돌아간다.
+  useBackLayer(!!result, handleReset)
 
   if (result) {
     const scoreColor =

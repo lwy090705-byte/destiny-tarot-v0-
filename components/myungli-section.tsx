@@ -17,6 +17,7 @@ import { PointsInsufficientModal } from "./points-insufficient-modal"
 import { useResultScroll } from "@/hooks/use-result-scroll"
 import { IS_PLAYSTORE } from "@/lib/platform"
 import { showAdMobInterstitialOnce } from "@/lib/admob"
+import { useBackLayer } from "@/lib/back-nav"
 
 interface MyungliSectionProps {
   profileId?: string
@@ -110,6 +111,8 @@ export function MyungliSection({
   const [fortuneResults, setFortuneResults] = useState<FortuneResult[]>([])
   const [lifetimeFortune, setLifetimeFortune] = useState<LifetimeFortune | null>(null)
   const [showPointsModal, setShowPointsModal] = useState(false)
+  // 폰 뒤로가기 → 사주 결과 화면에서 입력 화면으로 돌아간다.
+  useBackLayer(showResult && !!sajuResult, () => setShowResult(false))
   // Reset result-related state when language changes (Very Important)
   // 생년월일·시간·성별·달력이 바뀌어도 같은 이유로 결과를 거둔다.
   // 입력칸을 고치고 저장하지 않은 채 '운세 보기'를 눌러도 그 값으로 새로 계산되도록,

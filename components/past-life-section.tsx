@@ -27,6 +27,7 @@ import { useResultScroll } from '@/hooks/use-result-scroll'
 import { normalizeShareReferralCode, PENDING_REFERRAL_CODE_KEY } from '@/lib/referral-invite'
 import { isInAppBrowserEnvironment } from '@/lib/in-app-browser'
 import { PastLifeEmblem } from './past-life-emblem'
+import { replaceUrlPreservingState, useBackLayer } from '@/lib/back-nav'
 import {
   PAST_LIFE_COST,
   PAST_LIFE_STAT_KEYS,
@@ -268,7 +269,7 @@ export function PastLifeSection({
           const url = new URL(window.location.href)
           url.searchParams.delete('pl')
           url.searchParams.delete('ref')
-          window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`)
+          replaceUrlPreservingState(`${url.pathname}${url.search}${url.hash}`)
         } catch {
           /* ignore */
         }
@@ -767,6 +768,13 @@ export function PastLifeSection({
     setShareUploading(false)
     setShareOpen(false)
   }, [clearShareNotice])
+
+  // ── 폰 뒤로가기: 결과 화면 → 입력 화면, 카드 저장 모달 → 닫기 ──
+  useBackLayer(step === 'result' && !!result, () => {
+    setStep('form')
+    setResult(null)
+  })
+  useBackLayer(shareOpen, () => closeShareModal())
 
   const handleDownloadCard = useCallback(async () => {
     if (!shareDataUrl || !result) return

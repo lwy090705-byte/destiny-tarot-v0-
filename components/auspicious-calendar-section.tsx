@@ -23,6 +23,7 @@ import { shouldSkipFortunePointCharge } from '@/lib/premium-access'
 import { PointsInsufficientModal } from './points-insufficient-modal'
 import { toKstCalendarDate } from '@/lib/kst-date'
 import { isInAppBrowserEnvironment } from '@/lib/in-app-browser'
+import { useBackLayer } from '@/lib/back-nav'
 import {
   AUSPICIOUS_CALENDAR_COST,
   CALENDAR_PURPOSES,
@@ -1139,6 +1140,9 @@ export function AuspiciousCalendarSection({
     setShareUploading(false)
     setShareOpen(false)
   }, [clearShareNotice])
+
+  // 폰 뒤로가기 → 카드 저장 모달을 닫는다.
+  useBackLayer(shareOpen, () => closeShareModal())
 
   const handleDownloadCard = useCallback(async () => {
     if (!shareDataUrl || !selectedInfo) return

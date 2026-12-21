@@ -32,6 +32,7 @@ import {
   talismanFileName,
 } from '@/lib/talisman-canvas'
 import { PointsInsufficientModal } from './points-insufficient-modal'
+import { useBackLayer } from '@/lib/back-nav'
 
 interface TalismanSectionProps {
   selectedProfile?: UserProfile | null
@@ -393,6 +394,9 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
     setCleanUploading(false)
     setCleanImage(null)
   }, [clearCleanNotice])
+
+  // 폰 뒤로가기 → 결제 후 깨끗한 원본(결과 저장) 모달을 닫는다.
+  useBackLayer(!!cleanImage, () => closeCleanModal())
 
   const openCleanImage = useCallback(
     async (item: TalismanItem, operator: boolean) => {

@@ -9,6 +9,7 @@ import { AnnouncementProvider } from '@/lib/announcement-context'
 import { UserProvider } from '@/lib/user-context'
 import { PremiumProvider } from '@/lib/premium-context'
 import { VisitLogTracker } from '@/components/visit-log-tracker'
+import { BackNavProvider } from '@/components/back-nav-provider'
 import { PiAuthProvider } from '@/lib/pi-auth-context'
 import { IS_PLAYSTORE, PLAYSTORE_WEB_ORIGIN } from '@/lib/platform'
 import {
@@ -95,6 +96,7 @@ export default function RootLayout({
           <UserProvider>
             <PremiumProvider>
             <VisitLogTracker />
+            <BackNavProvider />
             <PointsProvider>
               <AnnouncementProvider>
                 <IntroGate>

@@ -41,6 +41,7 @@ import {
 import { IS_PLAYSTORE } from "@/lib/platform"
 import { useAdMobRewarded } from "@/hooks/use-admob-rewarded"
 import { AdPreviewOverlay } from "@/components/ad-preview-overlay"
+import { useBackLayer } from "@/lib/back-nav"
 import {
   computeAchievements,
   computeLevelFromPoints,
@@ -238,6 +239,11 @@ export default function UserProfilePage() {
     }
     return () => { document.body.style.overflow = '' }
   }, [showRoulette, showAttendance, showPickDraw])
+
+  // 폰 뒤로가기 → 열린 모달(뽑기·룰렛·출석부)을 닫는다.
+  useBackLayer(showPickDraw, () => { setShowPickDraw(false); setDrawResult(null) })
+  useBackLayer(showRoulette, () => { setShowRoulette(false); setRouletteResult(null); setSpinDeg(0) })
+  useBackLayer(showAttendance, () => setShowAttendance(false))
 
   useEffect(() => {
     setIsHydrated(true)
