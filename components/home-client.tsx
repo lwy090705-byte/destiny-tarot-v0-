@@ -66,6 +66,11 @@ const ZodiacEastWestSection = dynamic(
   () => import("@/components/zodiac-eastwest-section").then((m) => m.ZodiacEastWestSection),
   { ssr: false, loading: SectionLoading },
 )
+// 📅 길일(택일) 캘린더 — 테스트 버전 (누를 때만 받는다)
+const AuspiciousCalendarSection = dynamic(
+  () => import("@/components/auspicious-calendar-section").then((m) => m.AuspiciousCalendarSection),
+  { ssr: false, loading: SectionLoading },
+)
 import { BottomNav } from "@/components/bottom-nav"
 import { CosmicBackground } from "@/components/cosmic-background"
 import { ErrorBoundary } from "@/components/error-boundary"
@@ -128,6 +133,21 @@ export function HomeClient({ children }: HomeClientProps) {
 
   useEffect(() => {
     setIsHydrated(true)
+  }, [])
+
+  // 테스트 바로가기(?cal=1) — 길일 캘린더 화면을 바로 연다 (PR Preview 체험용).
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    try {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('cal') === '1') {
+        setShowLucky(false)
+        setActiveCategory('calendar')
+        setHasClickedCategory(true)
+      }
+    } catch {
+      /* ignore malformed URL */
+    }
   }, [])
 
   // 초대 링크(?ew=sun-moon-rising-elem-branch)로 들어오면 별자리×오행 비교 화면을 연다.
@@ -570,6 +590,18 @@ export function HomeClient({ children }: HomeClientProps) {
                   initialHour={fortuneBirth.hour}
                   initialName={selectedProfile?.name}
                   initialGender={fortuneBirth.gender}
+                  calendarType={fortuneBirth.calendar}
+                  onCalendarTypeChange={handleCalendarTypeChange}
+                />
+              )}
+
+              {activeCategory === 'calendar' && (
+                <AuspiciousCalendarSection
+                  key={language}
+                  profileId={selectedProfile?.id}
+                  initialYear={fortuneBirth.year}
+                  initialMonth={fortuneBirth.month}
+                  initialDay={fortuneBirth.day}
                   calendarType={fortuneBirth.calendar}
                   onCalendarTypeChange={handleCalendarTypeChange}
                 />
