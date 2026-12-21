@@ -4,7 +4,9 @@
  *  - 빈 값 0
  *  - 비한국어에 한국어(한글)가 섞여 있지 않은지
  *  - {placeholder} 집합이 언어별로 같은지
- *  - 컴포넌트·엔진이 쓰는 pl.* 키가 모두 존재하는지 (24종 × 9필드 포함)
+ *  - 컴포넌트·엔진이 쓰는 pl.* 키가 모두 존재하는지
+ *  - 24종 × 16필드(기존 9 + 풍부한 풀이 7) 전수 존재
+ *  - 풍부한 풀이 템플릿·생성 템플릿 키 전수 존재
  *
  * 실행: node scripts/check-past-life-i18n.mjs
  */
@@ -37,11 +39,8 @@ const fail = (msg) => {
   failed = true
 }
 
-const packs = {}
-for (const lang of LANGS) {
-  const mod = require(path.join(OUT, `${lang}.js`))
-  packs[lang] = mod[lang]
-}
+const indexMod = require(path.join(OUT, 'index.js'))
+const packs = await indexMod.loadAllPastLifeMessages()
 
 const ko = packs.ko
 const koKeys = Object.keys(ko).sort()
@@ -115,8 +114,11 @@ for (const k of ['category.pastlife', 'category.desc.pastlife']) {
   if (!(k in ko)) fail(`missing category key: ${k}`)
 }
 
-// 24종 × 9필드 전수 존재 확인
-const FIELDS = ['title', 'pastJob', 'tagline', 'story.0', 'story.1', 'story.2', 'advice.0', 'advice.1', 'easy']
+// 24종 × 16필드 전수 존재 확인
+const FIELDS = [
+  'title', 'pastJob', 'tagline', 'story.0', 'story.1', 'story.2', 'advice.0', 'advice.1', 'easy',
+  'scene', 'strength', 'work', 'money', 'bond', 'shadow', 'tip',
+]
 for (let i = 1; i <= 24; i += 1) {
   const id = `PL${String(i).padStart(2, '0')}`
   for (const f of FIELDS) {
@@ -127,6 +129,41 @@ for (let i = 1; i <= 24; i += 1) {
 for (const lang of LANGS) {
   const titles = new Set(Array.from({ length: 24 }, (_, i) => packs[lang][`pl.type.PL${String(i + 1).padStart(2, '0')}.title`]))
   if (titles.size !== 24) fail(`${lang} titles not unique: ${titles.size}/24`)
+}
+
+// 풍부한 풀이 템플릿 키 전수
+const STATS = ['intuition', 'wealth', 'charisma', 'bond']
+const TEMPLATE_KEYS = [
+  'pl.section.traits', 'pl.section.flow', 'pl.section.shadow', 'pl.section.tips',
+  'pl.flow.work', 'pl.flow.money', 'pl.flow.bond',
+  'pl.trait.summary',
+  ...[0, 1, 2, 3].map((i) => `pl.story.bridge.${i}`),
+  ...[0, 1, 2, 3].map((i) => `pl.story.legacy.${i}`),
+  ...STATS.flatMap((s) => [0, 1].map((v) => `pl.trait.dominant.${s}.${v}`)),
+  ...STATS.map((s) => `pl.trait.second.${s}`),
+  ...['work', 'money', 'bond'].flatMap((d) => ['high', 'mid', 'low'].map((l) => `pl.flow.${d}.level.${l}`)),
+  ...STATS.map((s) => `pl.shadow.low.${s}`),
+  ...[0, 1, 2].map((i) => `pl.shadow.fix.${i}`),
+  ...STATS.flatMap((s) => [0, 1].map((v) => `pl.tip.stat.${s}.${v}`)),
+  ...[0, 1, 2].map((i) => `pl.gen.scene.${i}`),
+  ...[0, 1].map((i) => `pl.gen.strength.${i}`),
+  ...[0, 1].map((i) => `pl.gen.work.${i}`),
+  ...[0, 1].map((i) => `pl.gen.money.${i}`),
+  ...[0, 1].map((i) => `pl.gen.bond.${i}`),
+  ...[0, 1].map((i) => `pl.gen.shadow.${i}`),
+  ...[0, 1].map((i) => `pl.gen.tip.${i}`),
+]
+for (const k of TEMPLATE_KEYS) {
+  if (!(k in ko)) fail(`missing template key: ${k}`)
+}
+
+// 유형별 풍부한 문장이 24종 모두 고유한지(언어별 7필드)
+for (const lang of LANGS) {
+  for (const f of ['scene', 'strength', 'work', 'money', 'bond', 'shadow', 'tip']) {
+    const vals = Array.from({ length: 24 }, (_, i) => packs[lang][`pl.type.PL${String(i + 1).padStart(2, '0')}.${f}`])
+    const uniq = new Set(vals).size
+    if (uniq !== 24) fail(`${lang} ${f} not unique across types: ${uniq}/24`)
+  }
 }
 
 if (failed) {

@@ -126,6 +126,33 @@ for (let i = 0; i < 12; i += 1) if (!(`cal.officer.${i}` in ko)) fail(`missing o
 for (const e of ['wood', 'fire', 'earth', 'metal', 'water']) if (!(`cal.elem.${e}` in ko)) fail(`missing elem key ${e}`)
 for (const c of ['solar', 'lunar']) if (!(`cal.personal.${c}` in ko)) fail(`missing calendar key ${c}`)
 
+// ── 날짜 상세 풍부한 풀이 키 (기운 풀이·근거·활용 팁·주의·시간대 가이드) ──
+const PURPOSES = ['all', 'contract', 'move', 'business', 'wedding', 'travel']
+const GRADES = ['great', 'good', 'normal', 'caution']
+const FLOW_KINDS = ['stem_to_branch', 'branch_to_stem', 'same', 'stem_controls_branch', 'branch_controls_stem']
+const WHY_CODES = [
+  'officer_good', 'officer_bad', 'huangdao', 'heidao', 'cheoneul', 'son_none', 'yeokma',
+  'flow_stem_to_branch', 'flow_branch_to_stem', 'flow_same', 'clash',
+  'purpose_fit', 'purpose_weak', 'yongsin', 'heesin', 'missing', 'hap', 'samhap', 'stem_hap', 'same_stem',
+  'gisin', 'gusin', 'chung', 'personal_good', 'personal_soft', 'personal_warn', 'calm',
+]
+const AVOID_FAMILIES = ['officer_bad', 'heidao', 'clash', 'purpose_weak', 'gisin', 'gusin', 'chung', 'default']
+const RICH_KEYS = [
+  'cal.detail.energyTitle', 'cal.detail.tipsTitle',
+  ...GRADES.flatMap((g) => [`cal.energy.lead.${g}`, `cal.energy.verdict.${g}`]),
+  ...FLOW_KINDS.map((k) => `cal.energy.flow.${k}`),
+  'cal.energy.personal.on', 'cal.energy.personal.off',
+  ...WHY_CODES.map((c) => `cal.why.${c}`),
+  ...PURPOSES.flatMap((p) => [0, 1, 2].map((i) => `cal.tip.${p}.${i}`)),
+  ...AVOID_FAMILIES.map((f) => `cal.avoidTip.${f}`),
+  ...PURPOSES.map((p) => `cal.caution.${p}`),
+  ...Array.from({ length: 12 }, (_, i) => `cal.hourGuide.${i}`),
+]
+for (const k of RICH_KEYS) {
+  if (!(k in ko)) fail(`missing rich key: ${k}`)
+}
+console.log('rich keys checked:', RICH_KEYS.length)
+
 // ── 컴포넌트 정적 규칙 ──
 const comp = fs.readFileSync(path.join(ROOT, 'components/auspicious-calendar-section.tsx'), 'utf8')
 if (/<select[\s>]/i.test(comp)) fail('native <select> found in calendar section')

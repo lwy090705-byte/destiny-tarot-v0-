@@ -812,6 +812,31 @@ function personalFallbackFactor(info: DayInfo, personal: CalendarPersonal): DayF
 }
 
 /**
+ * 그날 천간 오행과 지지 오행의 관계 — 날짜 상세 `이 날의 기운 풀이` 문장을 고르는 데 쓴다.
+ *  · stem_to_branch        천간이 지지를 생함 (예: 木 → 火)
+ *  · branch_to_stem        지지가 천간을 생함
+ *  · same                  같은 오행으로 힘을 모음
+ *  · stem_controls_branch  천간이 지지를 극함
+ *  · branch_controls_stem  지지가 천간을 극함
+ */
+export type DayFlowKind =
+  | 'stem_to_branch'
+  | 'branch_to_stem'
+  | 'same'
+  | 'stem_controls_branch'
+  | 'branch_controls_stem'
+
+export function dayFlowKindOf(info: Pick<DayInfo, 'stemElement' | 'branchElement'>): DayFlowKind {
+  const stem = info.stemElement
+  const branch = info.branchElement
+  if (stem === branch) return 'same'
+  if (ELEMENT_GENERATES[stem] === branch) return 'stem_to_branch'
+  if (ELEMENT_GENERATES[branch] === stem) return 'branch_to_stem'
+  if (ELEMENT_CONTROLS[stem] === branch) return 'stem_controls_branch'
+  return 'branch_controls_stem'
+}
+
+/**
  * 날짜 상세 카드의 `추천 이유` 맨 위(1번 줄)에 둘 "내 사주 기준" 이유.
  *  · 긍정 요소(용신·희신·부족 오행·합충·천간합·일간 같은 천간)가 있으면 그중 가장 큰 점수의 요소
  *  · 긍정 요소가 없는 날에도 내 일간·용신과 그날 일진 오행의 관계 한 줄(personal_* 코드)을 돌려준다

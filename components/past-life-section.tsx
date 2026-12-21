@@ -9,7 +9,8 @@
  *      - `usePointsExemption()`(운영자 면제) · 프리미엄 `shouldSkipFortunePointCharge`
  *      - 부족하면 `PointsInsufficientModal`
  *  · 결과: 아르카나 엠블럼 · 한자 4글자 + 현지어 제목 · 쉬운 뜻풀이 · 희귀도 배지 ·
- *      능력치 4종 바(직관·재물·카리스마·인연) · 전생 이야기 3줄 · 2027 현생 조언 2줄
+ *      능력치 4종 바(직관·재물·카리스마·인연) · 전생 이야기 6줄(3문단) · 현생에 남은 기질·강점 ·
+ *      재물·일·인연 흐름 · 주의할 습관·그림자 · 2027 현생 조언(핵심 문장 + 실천 팁 3가지)
  *  · 카드 저장·공유: HTML5 Canvas 1080×1920 PNG → 서버 https 다운로드(POST /api/share-card) / Web Share / 모바일 WebView 대응 모달
  *  · 친구 초대: `?ref=추천인6자리&pl=PLxx` — 유형 코드만 담고 생년월일은 담지 않는다.
  */
@@ -164,6 +165,31 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
   } catch {
     return false
   }
+}
+
+/** 능력치 값 → 구간(85점 이상 high · 70~84 mid · 69 이하 low) */
+function statLevel(v: number): 'high' | 'mid' | 'low' {
+  if (v >= 85) return 'high'
+  if (v >= 70) return 'mid'
+  return 'low'
+}
+
+/** PL01 → 0 … PL24 → 23 (템플릿 변형을 유형마다 다르게 고르는 인덱스) */
+function typeOrdinal(id: string): number {
+  const n = Number.parseInt(id.replace(/[^0-9]/g, ''), 10)
+  return Number.isFinite(n) && n >= 1 ? n - 1 : 0
+}
+
+/** 네 능력치를 가장 강한(top) · 두 번째(second) · 가장 약한(low) 순으로 정한다 */
+function rankStats(stats: PastLifeType['stats']): {
+  top: PastLifeStatKey
+  second: PastLifeStatKey
+  low: PastLifeStatKey
+} {
+  const entries = PAST_LIFE_STAT_KEYS.map((k, i) => ({ k, v: stats[k], i }))
+  const desc = [...entries].sort((a, b) => b.v - a.v || a.i - b.i)
+  const asc = [...entries].sort((a, b) => a.v - b.v || a.i - b.i)
+  return { top: desc[0].k, second: desc[1].k, low: asc[0].k }
 }
 
 export function PastLifeSection({
@@ -871,6 +897,63 @@ export function PastLifeSection({
     return pastLifeHarmony(friendType, result.type)
   }, [result, friendType])
 
+  // ── 풍부한 풀이(유형별 문장 + 17개국어 템플릿 조합) ──
+  const richView = useMemo(() => {
+    if (!result) return null
+    const id = result.type.id
+    const stats = result.type.stats
+    const n = typeOrdinal(id)
+    const rank = rankStats(stats)
+    const title = t(`pl.type.${id}.title`)
+    const pastJob = t(`pl.type.${id}.pastJob`)
+    const tagline = t(`pl.type.${id}.tagline`)
+    const storyLines = [
+      { text: t(`pl.type.${id}.story.0`), para: 0 },
+      { text: t(`pl.type.${id}.story.1`), para: 0 },
+      { text: t(`pl.type.${id}.story.2`), para: 0 },
+      { text: t(`pl.type.${id}.scene`), para: 1 },
+      { text: fillVars(t(`pl.story.bridge.${n % 4}`), { pastJob, title, tagline }), para: 1 },
+      { text: fillVars(t(`pl.story.legacy.${(n + 2) % 4}`), { pastJob, title, tagline }), para: 2 },
+    ]
+    const traits = [
+      t(`pl.type.${id}.strength`),
+      fillVars(t(`pl.trait.dominant.${rank.top}.${n % 2}`), { v: stats[rank.top] }),
+      fillVars(t(`pl.trait.second.${rank.second}`), { v: stats[rank.second] }),
+      fillVars(t('pl.trait.summary'), { top: t(`pl.stat.${rank.top}`), low: t(`pl.stat.${rank.low}`) }),
+    ]
+    const flowDomains = [
+      {
+        key: 'work',
+        label: t('pl.flow.work'),
+        line: t(`pl.type.${id}.work`),
+        levelLine: fillVars(t(`pl.flow.work.level.${statLevel(stats.charisma)}`), { v: stats.charisma }),
+      },
+      {
+        key: 'money',
+        label: t('pl.flow.money'),
+        line: t(`pl.type.${id}.money`),
+        levelLine: fillVars(t(`pl.flow.money.level.${statLevel(stats.wealth)}`), { v: stats.wealth }),
+      },
+      {
+        key: 'bond',
+        label: t('pl.flow.bond'),
+        line: t(`pl.type.${id}.bond`),
+        levelLine: fillVars(t(`pl.flow.bond.level.${statLevel(stats.bond)}`), { v: stats.bond }),
+      },
+    ]
+    const shadows = [
+      t(`pl.type.${id}.shadow`),
+      fillVars(t(`pl.shadow.low.${rank.low}`), { v: stats[rank.low] }),
+      t(`pl.shadow.fix.${n % 3}`),
+    ]
+    const tips = [
+      t(`pl.type.${id}.tip`),
+      fillVars(t(`pl.tip.stat.${rank.top}.${n % 2}`), { v: stats[rank.top] }),
+      fillVars(t(`pl.tip.stat.${rank.low}.${n % 2}`), { v: stats[rank.low] }),
+    ]
+    return { storyLines, traits, flowDomains, shadows, tips }
+  }, [result, t])
+
   const DATE_INPUT_STYLE: React.CSSProperties = {
     ...SELECT_STYLE,
     padding: '0 4px',
@@ -1353,22 +1436,88 @@ export function PastLifeSection({
         </div>
       </div>
 
-      {/* 전생 이야기 */}
-      <div style={{ ...GLASS_SOFT_STYLE, padding: '10px 12px' }}>
+      {/* 전생 이야기 — 6줄 3문단(배경·일상 + 대표 장면 + 남긴 유산) */}
+      <div data-pl-card="story" style={{ ...GLASS_SOFT_STYLE, padding: '10px 12px' }}>
         <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', color: '#f7e7a8', marginBottom: 5 }}>
           ✦ {t('pl.section.story')}
         </div>
+        {richView && [0, 1, 2].map((para) => (
+          <div key={para} data-pl-story-para={para} style={{ display: 'flex', flexDirection: 'column', gap: 3, marginTop: para ? 7 : 0 }}>
+            {richView.storyLines.filter((l) => l.para === para).map((l, i) => (
+              <p
+                key={i}
+                dir="auto"
+                style={{
+                  fontSize: 13.5, lineHeight: 1.65,
+                  color: para === 1 && i === 0 ? '#fff4cf' : '#ece6ff',
+                  fontWeight: para === 1 && i === 0 ? 700 : 400,
+                }}
+              >
+                {l.text}
+              </p>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      {/* 현생에 남은 기질 · 강점 */}
+      <div data-pl-card="traits" style={{ ...GLASS_SOFT_STYLE, padding: '10px 12px' }}>
+        <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', color: '#f7e7a8', marginBottom: 5 }}>
+          ✦ {t('pl.section.traits')}
+        </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {[0, 1, 2].map((i) => (
-            <p key={i} dir="auto" style={{ fontSize: 13.5, lineHeight: 1.65, color: '#ece6ff' }}>
-              {t(`pl.type.${result.type.id}.story.${i}`)}
+          {richView?.traits.map((line, i) => (
+            <p key={i} dir="auto" style={{ fontSize: 13.5, lineHeight: 1.65, color: i === 0 ? '#fff4cf' : '#e6deff', fontWeight: i === 0 ? 700 : 400 }}>
+              {line}
             </p>
           ))}
         </div>
       </div>
 
-      {/* 2027 현생 조언 */}
+      {/* 재물 · 일 · 인연 흐름 */}
+      <div data-pl-card="flow" style={{ ...GLASS_SOFT_STYLE, padding: '10px 12px' }}>
+        <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', color: '#f7e7a8', marginBottom: 5 }}>
+          ✦ {t('pl.section.flow')}
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+          {richView?.flowDomains.map((d) => (
+            <div
+              key={d.key}
+              data-pl-flow={d.key}
+              style={{ padding: '7px 9px', borderRadius: 12, background: 'rgba(8,12,38,0.45)', border: '1px solid rgba(212,175,55,0.22)' }}
+            >
+              <div
+                style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11.5, fontWeight: 900, color: '#33230a',
+                  background: 'linear-gradient(135deg, #fff3c4 0%, #f7d774 50%, #d4af37 100%)', borderRadius: 999, padding: '2px 9px', marginBottom: 4,
+                }}
+              >
+                {d.label}
+              </div>
+              <p dir="auto" style={{ fontSize: 13.5, lineHeight: 1.62, color: '#f1ecff' }}>{d.line}</p>
+              <p dir="auto" style={{ marginTop: 3, fontSize: 12.5, lineHeight: 1.6, color: '#c3b8ea' }}>{d.levelLine}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 주의할 습관 · 그림자 */}
+      <div data-pl-card="shadow" style={{ ...GLASS_SOFT_STYLE, padding: '10px 12px' }}>
+        <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', color: '#f7e7a8', marginBottom: 5 }}>
+          ✦ {t('pl.section.shadow')}
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {richView?.shadows.map((line, i) => (
+            <p key={i} dir="auto" style={{ fontSize: 13.5, lineHeight: 1.65, color: i === 0 ? '#ffe6ee' : '#e6deff', fontWeight: i === 0 ? 700 : 400 }}>
+              {line}
+            </p>
+          ))}
+        </div>
+      </div>
+
+      {/* 2027 현생 조언 — 핵심 문장 + 실천 팁 3가지 */}
       <div
+        data-pl-card="advice"
         style={{
           ...GLASS_CARD_STYLE, padding: '11px 12px 12px',
           background: 'linear-gradient(170deg, rgba(44,26,92,0.78) 0%, rgba(14,18,62,0.9) 100%)',
@@ -1378,11 +1527,32 @@ export function PastLifeSection({
         <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.08em', color: '#ffd98a', marginBottom: 5 }}>
           ★ {t('pl.section.advice')}
         </div>
-        {[0, 1].map((i) => (
-          <p key={i} dir="auto" style={{ fontSize: 14, lineHeight: 1.65, color: '#f3eeff', marginTop: i ? 3 : 0 }}>
-            {t(`pl.type.${result.type.id}.advice.${i}`)}
-          </p>
-        ))}
+        <p dir="auto" style={{ fontSize: 14.5, lineHeight: 1.65, color: '#fff6da', fontWeight: 800 }}>
+          {t(`pl.type.${result.type.id}.advice.0`)}
+        </p>
+        <p dir="auto" style={{ marginTop: 3, fontSize: 13.5, lineHeight: 1.65, color: '#f3eeff' }}>
+          {t(`pl.type.${result.type.id}.advice.1`)}
+        </p>
+        <div style={{ marginTop: 9, fontSize: 11.5, fontWeight: 800, letterSpacing: '0.06em', color: '#ffd98a' }}>
+          ✦ {t('pl.section.tips')}
+        </div>
+        <ol data-pl-tips="1" style={{ listStyle: 'none', margin: '5px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 5 }}>
+          {richView?.tips.map((tip, i) => (
+            <li key={i} data-pl-tip-index={i} style={{ display: 'flex', gap: 7, alignItems: 'flex-start' }}>
+              <span
+                aria-hidden="true"
+                style={{
+                  flexShrink: 0, width: 18, height: 18, borderRadius: 999, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                  fontSize: 11, fontWeight: 900, color: '#33230a', marginTop: 2,
+                  background: 'linear-gradient(135deg, #fff3c4 0%, #f7d774 50%, #d4af37 100%)',
+                }}
+              >
+                {i + 1}
+              </span>
+              <span dir="auto" style={{ minWidth: 0, fontSize: 13.5, lineHeight: 1.62, color: '#f3eeff', overflowWrap: 'anywhere', wordBreak: 'break-word' }}>{tip}</span>
+            </li>
+          ))}
+        </ol>
       </div>
 
       {/* CTA */}

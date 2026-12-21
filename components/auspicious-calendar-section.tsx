@@ -22,6 +22,7 @@ import {
   CALENDAR_PURPOSES,
   buildMonthCells,
   computeCalendarPersonal,
+  dayFlowKindOf,
   getPersonalReasonHeadline,
   getTopDays,
   ymdString,
@@ -325,6 +326,45 @@ function wrapCanvasText(
   return lines
 }
 
+/** 추천 이유 코드 → 근거 설명 키 (`cal.why.*`) */
+function whyKeyOf(code: DayFactor['code']): string {
+  switch (code) {
+    case 'personal_source':
+    case 'personal_flow':
+      return 'cal.why.personal_good'
+    case 'personal_control':
+    case 'personal_neutral':
+      return 'cal.why.personal_soft'
+    case 'personal_press':
+    case 'personal_gusin':
+      return 'cal.why.personal_warn'
+    default:
+      return `cal.why.${code}`
+  }
+}
+
+/** 피할 점 코드 → 구체적 주의 문장 키 (`cal.avoidTip.*`) */
+function avoidFamilyOf(code: DayFactor['code']): string {
+  switch (code) {
+    case 'officer_bad':
+      return 'officer_bad'
+    case 'heidao':
+      return 'heidao'
+    case 'clash':
+      return 'clash'
+    case 'purpose_weak':
+      return 'purpose_weak'
+    case 'gisin':
+      return 'gisin'
+    case 'gusin':
+      return 'gusin'
+    case 'chung':
+      return 'chung'
+    default:
+      return 'default'
+  }
+}
+
 export function AuspiciousCalendarSection({
   profileId,
   initialYear,
@@ -545,35 +585,68 @@ export function AuspiciousCalendarSection({
     [monthDays, effectiveSelectedYmd],
   )
 
+  type ReasonItem = { code: string; text: string; why: string }
+
   /**
-   * 추천 이유 문구 목록.
+   * 추천 이유 + 짧은 근거 설명.
    * 내 생년월일이 입력된 상태에서는 **맨 첫 줄이 반드시 내 사주 기준 한 줄**이다:
    *  · 긍정 요소가 있으면 그중 가장 큰 점수의 요소
    *  · 긍정 요소가 없는 날에도 내 일간·용신과 그날 일진 오행의 관계 한 줄
    * 3줄 제한에서도 내 사주 기준 줄이 잘리지 않는다.
    */
-  const buildReasonTexts = useCallback(
-    (info: DayInfo | null, limit: number): string[] => {
+  const buildReasonItems = useCallback(
+    (info: DayInfo | null, limit: number): ReasonItem[] => {
       if (!info) return []
+      const mk = (f: DayFactor, personalForText?: CalendarPersonal | null): ReasonItem => ({
+        code: f.code,
+        text: describeFactor(f, purpose, personalForText),
+        why: t(whyKeyOf(f.code)),
+      })
       if (!personal) {
         return info.reasons.length
-          ? info.reasons.slice(0, limit).map((f) => describeFactor(f, purpose))
-          : [t('cal.reason.calm')]
+          ? info.reasons.slice(0, limit).map((f) => mk(f))
+          : [{ code: 'calm', text: t('cal.reason.calm'), why: t('cal.why.calm') }]
       }
       const headline = getPersonalReasonHeadline(info, personal)
-      const texts: string[] = [describeFactor(headline, purpose, personal)]
+      const items: ReasonItem[] = [mk(headline, personal)]
       let skippedHeadline = false
       for (const f of info.reasons) {
-        if (texts.length >= limit) break
+        if (items.length >= limit) break
         if (!skippedHeadline && f === headline) {
           skippedHeadline = true
           continue
         }
-        texts.push(describeFactor(f, purpose))
+        items.push(mk(f))
       }
-      return texts
+      return items
     },
     [personal, purpose, describeFactor, t],
+  )
+
+  const buildReasonTexts = useCallback(
+    (info: DayInfo | null, limit: number): string[] =>
+      buildReasonItems(info, limit).map((item) => item.text),
+    [buildReasonItems],
+  )
+
+  /** 피할 점 · 주의사항 — 기존 1줄 + 구체적 주의 행동/이유(최대 3줄) */
+  const buildAvoidItems = useCallback(
+    (info: DayInfo | null): Array<{ kind: 'head' | 'tip' | 'caution'; text: string }> => {
+      if (!info) return []
+      const avoids = info.avoids
+      const lines: Array<{ kind: 'head' | 'tip' | 'caution'; text: string }> = avoids.length
+        ? avoids.slice(0, 2).map((f) => ({ kind: 'head' as const, text: describeFactor(f, purpose) }))
+        : [{ kind: 'head' as const, text: t('cal.avoid.default') }]
+      if (lines.length < 3) {
+        const fam = avoids.length ? avoidFamilyOf(avoids[0].code) : 'default'
+        lines.push({ kind: 'tip', text: t(`cal.avoidTip.${fam}`) })
+      }
+      if (lines.length < 3) {
+        lines.push({ kind: 'caution', text: t(`cal.caution.${purpose}`) })
+      }
+      return lines
+    },
+    [purpose, describeFactor, t],
   )
 
   const monthTitle = tf('cal.monthTitle', { y: viewYear, m: viewMonth })
@@ -1909,7 +1982,52 @@ export function AuspiciousCalendarSection({
             </div>
           </div>
 
-          {/* 추천 이유 */}
+          {/* 이 날의 기운 풀이 — 일진 오행·관계·내 사주 반영을 3~4줄로 풀어 설명 */}
+          <div
+            data-cal="detail-energy"
+            style={{
+              marginTop: 11,
+              padding: '10px 12px',
+              borderRadius: 14,
+              background: 'rgba(8,12,38,0.5)',
+              border: '1px solid rgba(212,175,55,0.28)',
+            }}
+          >
+            <h4 style={{ margin: '0 0 5px', fontSize: 13.5, fontWeight: 900, color: '#f7d774' }}>
+              ✦ {t('cal.detail.energyTitle')}
+            </h4>
+            <div data-cal="detail-energy-lines" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <p data-cal-energy="lead" dir="auto" style={{ margin: 0, fontSize: 13.5, lineHeight: 1.62, color: '#f1ecff' }}>
+                {tf(`cal.energy.lead.${selectedInfo.grade}`, {
+                  ganji: selectedInfo.ganjiHanja,
+                  score: selectedInfo.score,
+                })}
+              </p>
+              <p data-cal-energy="flow" dir="auto" style={{ margin: 0, fontSize: 13.5, lineHeight: 1.62, color: '#f1ecff' }}>
+                {tf(`cal.energy.flow.${dayFlowKindOf(selectedInfo)}`, {
+                  stem: elemLabel(selectedInfo.stemElement),
+                  branch: elemLabel(selectedInfo.branchElement),
+                })}
+              </p>
+              <p data-cal-energy="personal" dir="auto" style={{ margin: 0, fontSize: 13.5, lineHeight: 1.62, color: '#e3d9ff' }}>
+                {personal
+                  ? tf('cal.energy.personal.on', {
+                      stem:
+                        language === 'ko'
+                          ? `${personal.dayMasterStemKr}(${personal.dayMasterStemHanja})`
+                          : personal.dayMasterStemHanja,
+                      yongsin: elemLabel(personal.yongsin),
+                      heesin: elemLabel(personal.heesin),
+                    })
+                  : t('cal.energy.personal.off')}
+              </p>
+              <p data-cal-energy="verdict" dir="auto" style={{ margin: 0, fontSize: 13.5, lineHeight: 1.62, color: '#ffe9a8', fontWeight: 700 }}>
+                {t(`cal.energy.verdict.${selectedInfo.grade}`)}
+              </p>
+            </div>
+          </div>
+
+          {/* 추천 이유 + 짧은 근거 설명 */}
           <div style={{ marginTop: 12 }}>
             <h4 style={{ margin: '0 0 5px', fontSize: 13.5, fontWeight: 900, color: '#f7d774' }}>
               ★ {t('cal.detail.reasonTitle')}
@@ -1917,12 +2035,13 @@ export function AuspiciousCalendarSection({
             <ul
               data-cal="detail-reasons"
               data-cal-personal-reason={personal ? '1' : '0'}
-              style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 4 }}
+              style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}
             >
-              {buildReasonTexts(selectedInfo, 3).map((txt, i) => (
+              {buildReasonItems(selectedInfo, 3).map((item, i) => (
                 <li
                   key={i}
                   data-cal-reason-index={i}
+                  data-cal-reason-code={item.code}
                   data-cal-reason-personal={personal && i === 0 ? '1' : undefined}
                   style={{
                     display: 'flex',
@@ -1944,13 +2063,42 @@ export function AuspiciousCalendarSection({
                   <span aria-hidden="true" style={{ color: '#f7d774', flexShrink: 0 }}>
                     ✦
                   </span>
-                  <span dir="auto">{txt}</span>
+                  <span dir="auto" style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, overflowWrap: 'anywhere', wordBreak: 'break-word' }}>
+                    <span>{item.text}</span>
+                    <span
+                      data-cal-reason-why="1"
+                      style={{ fontSize: 12.2, lineHeight: 1.55, color: '#bfb5e6', fontWeight: 500, overflowWrap: 'anywhere', wordBreak: 'break-word' }}
+                    >
+                      {item.why}
+                    </span>
+                  </span>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* 피할 점 */}
+          {/* 잘 맞는 행동 · 활용 팁 */}
+          <div data-cal="detail-tips" style={{ marginTop: 12 }}>
+            <h4 style={{ margin: '0 0 5px', fontSize: 13.5, fontWeight: 900, color: '#f7d774' }}>
+              ✓ {t('cal.detail.tipsTitle')}
+            </h4>
+            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 5 }}>
+              {[0, 1, 2].map((i) => (
+                <li
+                  key={i}
+                  data-cal-tip-index={i}
+                  style={{ display: 'flex', gap: 7, fontSize: 14, lineHeight: 1.62, color: '#f1ecff' }}
+                >
+                  <span aria-hidden="true" style={{ color: '#f7d774', fontWeight: 900, flexShrink: 0 }}>
+                    {i + 1}.
+                  </span>
+                  <span dir="auto" style={{ minWidth: 0, overflowWrap: 'anywhere', wordBreak: 'break-word' }}>{t(`cal.tip.${purpose}.${i}`)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* 피할 점 · 주의사항 */}
           <div style={{ marginTop: 10 }}>
             <h4 style={{ margin: '0 0 5px', fontSize: 13.5, fontWeight: 900, color: '#e6b3c0' }}>
               ✕ {t('cal.detail.avoidTitle')}
@@ -1959,24 +2107,28 @@ export function AuspiciousCalendarSection({
               data-cal="detail-avoids"
               style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 4 }}
             >
-              {(selectedInfo.avoids.length
-                ? selectedInfo.avoids.slice(0, 2).map((f) => describeFactor(f, purpose))
-                : [t('cal.avoid.default')]
-              ).map((txt, i) => (
+              {buildAvoidItems(selectedInfo).map((item, i) => (
                 <li
                   key={i}
-                  style={{ display: 'flex', gap: 6, fontSize: 13.5, lineHeight: 1.62, color: '#d6cdf2' }}
+                  data-cal-avoid-kind={item.kind}
+                  style={{
+                    display: 'flex',
+                    gap: 6,
+                    fontSize: 13.5,
+                    lineHeight: 1.62,
+                    color: item.kind === 'head' ? '#d6cdf2' : '#c9bfe6',
+                  }}
                 >
                   <span aria-hidden="true" style={{ color: '#e6b3c0', flexShrink: 0 }}>
-                    ✕
+                    {item.kind === 'head' ? '✕' : '•'}
                   </span>
-                  <span dir="auto">{txt}</span>
+                  <span dir="auto" style={{ minWidth: 0, overflowWrap: 'anywhere', wordBreak: 'break-word' }}>{item.text}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* 추천 시간대 */}
+          {/* 추천 시간대 + 시간대별 활용 가이드 */}
           <div style={{ marginTop: 12 }}>
             <h4 style={{ margin: '0 0 6px', fontSize: 13.5, fontWeight: 900, color: '#f7d774' }}>
               ◷ {t('cal.detail.timeTitle')}
@@ -1985,27 +2137,39 @@ export function AuspiciousCalendarSection({
               {selectedInfo.bestHours.map((h) => (
                 <div
                   key={h.branchIndex}
+                  data-cal-hour={h.branchHanja}
                   style={{
                     padding: '9px 8px',
                     borderRadius: 12,
                     background: 'rgba(15,23,52,0.7)',
                     border: '1px solid rgba(212,175,55,0.34)',
                     textAlign: 'center',
-                    fontSize: 14,
-                    fontWeight: 800,
-                    color: '#ffe9a8',
-                    fontVariantNumeric: 'tabular-nums',
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
                   }}
                 >
-                  {tf('cal.detail.timeFormat', {
-                    start: h.start,
-                    end: h.end,
-                    branchKr: h.branchKr,
-                    branchHanja: h.branchHanja,
-                  })}
+                  <div
+                    style={{
+                      fontSize: 13.5,
+                      fontWeight: 800,
+                      color: '#ffe9a8',
+                      fontVariantNumeric: 'tabular-nums',
+                      whiteSpace: 'normal',
+                      overflowWrap: 'anywhere',
+                      lineHeight: 1.35,
+                    }}
+                  >
+                    {tf('cal.detail.timeFormat', {
+                      start: h.start,
+                      end: h.end,
+                      branchKr: h.branchKr,
+                      branchHanja: h.branchHanja,
+                    })}
+                  </div>
+                  <div
+                    data-cal-hour-guide="1"
+                    style={{ marginTop: 4, fontSize: 11.8, lineHeight: 1.5, color: '#cfc3ee', fontWeight: 500, whiteSpace: 'normal', overflowWrap: 'anywhere' }}
+                  >
+                    {t(`cal.hourGuide.${h.branchIndex}`)}
+                  </div>
                 </div>
               ))}
             </div>
