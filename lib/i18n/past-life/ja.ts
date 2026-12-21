@@ -35,7 +35,7 @@ const base: Record<string, string> = {
   "pl.section.stats": "前世のステータス",
   "pl.newCard": "新しいカード",
   "pl.saveCard": "結果カードを保存・シェア",
-  "pl.invite": "友達も無料で見る · 招待リンクを送る",
+  "pl.invite": "友達も前世カードを見る · 招待リンクを送る",
   "pl.copied": "招待リンクをコピーしました",
   "pl.share.title": "前世カードを保存",
   "pl.share.hint": "画像を長押しして写真に保存してください。",
@@ -65,7 +65,7 @@ const base: Record<string, string> = {
   "pl.gloss.dayBranch": "日支（にっし）は生まれた日の地支で、子・丑・寅・卯・辰・巳・午・未・申・酉・戌・亥の12種です。性格や生活のリズムの土台になります。",
   "pl.gloss.hanja": "漢字は東アジアで使われる表意文字です。カードの四文字はその前世の輝いた気を四文字に凝縮した印で、どの国の人でも意味を読み取れるよう、やさしい解説を添えています。",
   "pl.gloss.privacy": "友達への招待リンクには24タイプのコードと紹介コードだけが入ります。誕生日がリンクに入ることは絶対にありません。",
-  "pl.caption": "私の前世は「{title}」・上位{rarity}%のレアタイプ！あなたも無料で前世カードを引いてみて 👉 {url}",
+  "pl.caption": "私の前世は「{title}」・上位{rarity}%のレアタイプ！あなたも前世カードを引いてみて（20P）👉 {url}",
 }
 
 const types: Record<string, PastLifeTypeEntry> = {

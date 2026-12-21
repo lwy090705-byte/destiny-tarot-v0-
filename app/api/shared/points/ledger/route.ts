@@ -25,6 +25,17 @@ export const dynamic = 'force-dynamic'
  *   * |amount| <= 5000 per request (the largest real reward is the 20P
  *     attendance / roulette and fortune prices are single digits).
  *   * a negative amount cannot take the nickname's balance below zero.
+ *
+ * Play 판 프리미엄 차감 타입
+ *   fortune_past_life(20) · fortune_auspicious(20) · fortune_palm(30) ·
+ *   fortune_face(30) · fortune_zodiac(10) · talisman_purchase(50/100)
+ *
+ * 신규 가입 보너스(`signup_bonus`)는 특별 규칙을 지킨다:
+ *   * 금액은 +30P 로 고정(다른 금액 거절).
+ *   * 같은 닉네임에 `signup_bonus` 행이 이미 있으면 거절(409 SIGNUP_BONUS_ALREADY_PAID).
+ *   * 같은 기기(지급 성공 시 심는 `dt_signup_bonus=1` 쿠키)에서 또 요청하면 거절
+ *     (409 SIGNUP_BONUS_DEVICE_USED).
+ *   * profiles 에 실제로 존재하는 닉네임만 지급한다(400 PROFILE_NOT_FOUND).
  */
 
 const NICK_MAX = 32
@@ -32,6 +43,10 @@ const DESCRIPTION_MAX = 200
 const MAX_ABS_AMOUNT = 5_000
 const PAGE_SIZE = 1_000
 const MAX_BALANCE_ROWS = 50_000
+
+const SIGNUP_BONUS_POINTS = 30
+const SIGNUP_BONUS_COOKIE = 'dt_signup_bonus'
+const SIGNUP_BONUS_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
 const CLIENT_POINT_TYPES = new Set([
   'reward',
@@ -47,10 +62,21 @@ const CLIENT_POINT_TYPES = new Set([
   'fortune_mbti_feature',
   'fortune_mbti_premium',
   'fortune_tarot',
+  'fortune_zodiac',
+  'fortune_past_life',
+  'fortune_auspicious',
+  'fortune_palm',
+  'fortune_face',
+  'talisman_purchase',
+  'signup_bonus',
   'referral_bonus',
   'referral_reward',
   'achievement_reward',
 ])
+
+function escapeIlike(value: string): string {
+  return value.replace(/[%_\\]/g, '\\$&')
+}
 
 type Body = {
   nickname?: string
@@ -115,6 +141,48 @@ export async function POST(request: NextRequest) {
   try {
     const admin = createSupabaseAdmin()
 
+    let setSignupCookie = false
+    let signupDescription = description
+
+    if (pointType === 'signup_bonus') {
+      // ── 신규 가입 보너스(+30P · 1회) 전용 가드 ──────────────────────────
+      if (amount !== SIGNUP_BONUS_POINTS) {
+        return sharedError(400, 'Signup bonus must be +30P', 'BAD_SIGNUP_BONUS_AMOUNT')
+      }
+      if (request.cookies.get(SIGNUP_BONUS_COOKIE)?.value === '1') {
+        return sharedError(409, 'Signup bonus already granted on this device', 'SIGNUP_BONUS_DEVICE_USED')
+      }
+
+      const { data: profiles, error: profileError } = await admin
+        .from('profiles')
+        .select('nickname')
+        .ilike('nickname', escapeIlike(nickname))
+        .limit(1)
+      if (profileError) {
+        console.error('[shared/points/ledger] signup profile check failed', profileError.message)
+        return sharedError(502, 'Failed to verify profile', 'PROFILE_CHECK_FAILED')
+      }
+      if ((profiles?.length ?? 0) === 0) {
+        return sharedError(400, 'Profile not found', 'PROFILE_NOT_FOUND')
+      }
+
+      const { count, error: dupError } = await admin
+        .from('points')
+        .select('id', { count: 'exact', head: true })
+        .ilike('nickname', escapeIlike(nickname))
+        .eq('point_type', 'signup_bonus')
+      if (dupError) {
+        console.error('[shared/points/ledger] signup duplicate check failed', dupError.message)
+        return sharedError(502, 'Failed to check signup bonus', 'SIGNUP_BONUS_CHECK_FAILED')
+      }
+      if ((count ?? 0) > 0) {
+        return sharedError(409, 'Signup bonus already granted', 'SIGNUP_BONUS_ALREADY_PAID')
+      }
+
+      signupDescription = description ?? `Sign-up bonus (+${SIGNUP_BONUS_POINTS}P)`
+      setSignupCookie = true
+    }
+
     if (amount < 0) {
       const balance = await readBalance(admin, nickname)
       if (balance + amount < 0) {
@@ -126,12 +194,18 @@ export async function POST(request: NextRequest) {
       nickname,
       point_type: pointType,
       amount,
-      description,
+      description: signupDescription,
     })
 
     if (error) {
       console.error('[shared/points/ledger] insert failed', error.message)
       return sharedError(502, 'Failed to record points', 'POINTS_INSERT_FAILED')
+    }
+
+    if (setSignupCookie) {
+      const isHttps = request.nextUrl.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https'
+      const cookie = `${SIGNUP_BONUS_COOKIE}=1; Path=/; Max-Age=${SIGNUP_BONUS_COOKIE_MAX_AGE}; SameSite=Lax; HttpOnly${isHttps ? '; Secure' : ''}`
+      return sharedJson({ ok: true, granted: true }, { headers: { 'Set-Cookie': cookie } })
     }
 
     return sharedJson({ ok: true })

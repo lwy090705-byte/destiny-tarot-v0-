@@ -4,12 +4,13 @@
 export const fr: Record<string, string> = {
   'category.calendar': 'Calendrier des jours fastes',
   'category.desc.calendar': 'Bons jours pour événements, contrats et déménagement',
-  'category.meta.calendar': 'Choix de date · Gratuit ›',
+  'category.meta.calendar': 'Choix de date · 20P ›',
   'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': 'Calendrier des jours fastes',
   'cal.subtitle': 'Trouvez les jours et les heures favorables à vos projets',
+  'cal.openCta': 'Ouvrir le calendrier des jours fastes',
 
   'cal.purpose.label': 'Choisir un objectif',
   'cal.purpose.all': 'Tous',

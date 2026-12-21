@@ -4,12 +4,13 @@
 export const bn: Record<string, string> = {
   'category.calendar': 'শুভ দিনের ক্যালেন্ডার',
   'category.desc.calendar': 'অনুষ্ঠান, চুক্তি ও বাসা বদলের জন্য ভালো দিন',
-  'category.meta.calendar': 'তারিখ বাছুন · বিনামূল্যে ›',
+  'category.meta.calendar': 'তারিখ বাছুন · 20P ›',
   'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': 'শুভ দিনের ক্যালেন্ডার',
   'cal.subtitle': 'আপনার কাজের জন্য শুভ দিন ও সময় বেছে নিন',
+  'cal.openCta': 'শুভ দিনের ক্যালেন্ডার খুলুন',
 
   'cal.purpose.label': 'উদ্দেশ্য বাছুন',
   'cal.purpose.all': 'সব',

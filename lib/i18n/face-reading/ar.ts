@@ -13,7 +13,7 @@ export const ar: FaceReadingCopy = {
     chipPoints: '468 نقطة',
     privacy1: '0 رفع للصورة',
     privacy2: 'تحليل داخل الجهاز',
-    privacy3: 'مجانًا',
+    privacy3: '30P',
     camBtn: 'التقط صورة',
     pickBtn: 'اختر صورة',
     actionNote: 'التقط في مكان مضيء ووجهك مستقيم أمام الكاميرا',
@@ -97,7 +97,7 @@ export const ar: FaceReadingCopy = {
       pointed: 'ذقن مدبب',
     },
     submit: 'اعرض نتيجة العناصر الخمسة',
-    privacy: 'بدون صورة · يُحسب في الجهاز فقط · مجانًا',
+    privacy: 'بدون صورة · يُحسب في الجهاز فقط · 30P',
     needAll: 'يرجى اختيار العناصر الأربعة',
   },
   result: {

@@ -13,8 +13,8 @@ export const ko: Record<string, string> = {
   'palm.eyebrow': '사진 분석 + 손금 풀이',
   'palm.title': '손금 풀이',
   'palm.subtitle': '세 갈래 선을 고르면 나의 손금 유형이 완성됩니다.',
-  'palm.trust': '사진 서버 전송 없음 · 비용 0원 · 3번 터치',
-  'palm.free': '무료',
+  'palm.trust': '사진 서버 전송 없음 · 30P · 3번 터치',
+  'palm.free': '30P',
 
   // ── 단계 안내 ──
   'palm.stepNum': '{n}/3',
@@ -63,7 +63,7 @@ export const ko: Record<string, string> = {
   // ── 고지·안내 ──
   'palm.disclaimer': '이 풀이는 전통 손금 문화를 재미있게 재해석한 엔터테인먼트 콘텐츠입니다. 과학적 근거가 없으며 의학적 진단이나 수명·건강을 예측하지 않습니다.',
   'palm.card.disclaimer': '전통 손금을 재해석한 엔터테인먼트 콘텐츠입니다.',
-  'palm.note': '사진 서버 전송 없음 · 개인정보 수집 없음 · 무료',
+  'palm.note': '사진 서버 전송 없음 · 개인정보 수집 없음 · 30P',
   'palm.retry': '다시 하기',
 
   // ── 결과 카드 저장·공유 ──
@@ -200,14 +200,14 @@ export const ko: Record<string, string> = {
   'palm.photo.camBtn': '손바닥 사진 찍기',
   'palm.photo.pickBtn': '사진 선택',
   'palm.photo.manualBtn': '사진 없이 바로 손금 고르기',
-  'palm.photo.actionNote': '기기 안에서만 분석 · 원본 사진 미저장 · 무료',
+  'palm.photo.actionNote': '기기 안에서만 분석 · 원본 사진 미저장 · 30P',
   'palm.photo.manualNote': '사진 없이 선 3개를 직접 골라 64가지 조합으로 보기',
   'palm.photo.honestTitle': '무엇을 분석하나요?',
   'palm.photo.honest1': '사진에서 손 관절 21개를 찾아 손형(불·땅·공기·물)·검지/약지 비율·엄지 각도와 감정선·두뇌선·생명선 3개를 기기 안 모델로 추정합니다.',
   'palm.photo.honest2': '자동 추정은 참고용이며 완벽하지 않아요. 선 3개는 직접 눌러 보정할 수 있고, 사진은 서버로 보내지 않습니다.',
   'palm.photo.privacy1': '기기 안에서 분석',
   'palm.photo.privacy2': '사진 서버 전송 없음',
-  'palm.photo.privacy3': '무료',
+  'palm.photo.privacy3': '30P',
   'palm.photo.scanTitle': '손바닥 사진 분석 중',
   'palm.photo.stageLoad': '기기 안에서 분석 엔진을 준비하는 중…',
   'palm.photo.stageFind': '손 관절 21개를 찾는 중…',
@@ -267,8 +267,8 @@ export const en: Record<string, string> = {
   'palm.eyebrow': 'PHOTO ANALYSIS + PALM READING',
   'palm.title': 'Palm Reading',
   'palm.subtitle': 'Choose three lines to complete your palm-reading type.',
-  'palm.trust': 'No photo sent to server · Free · 3 taps',
-  'palm.free': 'Free',
+  'palm.trust': 'No photo sent to server · 30P · 3 taps',
+  'palm.free': '30P',
 
   'palm.stepNum': '{n}/3',
   'palm.line.life': 'Life Line',
@@ -314,7 +314,7 @@ export const en: Record<string, string> = {
 
   'palm.disclaimer': 'This reading is entertainment that playfully reinterprets traditional palmistry. It has no scientific basis and does not predict medical conditions, lifespan, or health.',
   'palm.card.disclaimer': 'Entertainment reinterpreting traditional palmistry.',
-  'palm.note': 'No photo sent to server · No personal data collected · Free',
+  'palm.note': 'No photo sent to server · No personal data collected · 30P',
   'palm.retry': 'Try again',
 
   'palm.share.cta': 'Save & share result card',
@@ -447,14 +447,14 @@ export const en: Record<string, string> = {
   'palm.photo.camBtn': 'Take a palm photo',
   'palm.photo.pickBtn': 'Choose a photo',
   'palm.photo.manualBtn': 'Pick lines without a photo',
-  'palm.photo.actionNote': 'Analyzed on your device only · Original photo never stored · Free',
+  'palm.photo.actionNote': 'Analyzed on your device only · Original photo never stored · 30P',
   'palm.photo.manualNote': 'No photo needed: choose three lines for 64 combinations',
   'palm.photo.honestTitle': 'What gets analyzed?',
   'palm.photo.honest1': 'Finds 21 hand landmarks in your photo and estimates hand type (fire, earth, air, water), index/ring finger ratio, thumb angle, and the three heart, head, and life lines with an on-device model.',
   'palm.photo.honest2': 'Automatic estimates are a guide and not perfect. You can tap to adjust the three lines, and your photo is never sent to a server.',
   'palm.photo.privacy1': 'On-device analysis',
   'palm.photo.privacy2': 'No photo upload',
-  'palm.photo.privacy3': 'Free',
+  'palm.photo.privacy3': '30P',
   'palm.photo.scanTitle': 'Analyzing your palm photo',
   'palm.photo.stageLoad': 'Preparing the on-device engine…',
   'palm.photo.stageFind': 'Finding 21 hand landmarks…',

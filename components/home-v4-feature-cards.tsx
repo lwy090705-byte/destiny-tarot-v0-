@@ -1,6 +1,9 @@
 'use client'
 
 import { useLanguage } from '@/lib/language-context'
+import { usePointsExemption } from '@/lib/use-points-exemption'
+import { usePremium } from '@/lib/use-premium'
+import { shouldSkipFortunePointCharge } from '@/lib/premium-access'
 import { getPlayV4Cards, type PlayV4CardId } from '@/lib/i18n/play-v4-cards'
 
 interface HomeV4FeatureCardsProps {
@@ -21,11 +24,13 @@ const SQUARE_CARDS: {
   glow: string
   bg: string
   pos: string
+  /** 1회 열람 포인트 (Play 판) */
+  price: string
 }[] = [
-  { id: 'pastlife', image: '/icons/pastlife.jpg', glow: 'rgba(124,92,255,0.34)', bg: '#241a5e', pos: '50% 45%' },
-  { id: 'calendar', image: '/images/vote/emblem-calendar.webp', glow: 'rgba(251,191,36,0.30)', bg: '#2a2410', pos: '50% 50%' },
-  { id: 'palm', image: '/images/vote/emblem-palm.webp', glow: 'rgba(45,212,191,0.28)', bg: '#0c2e3a', pos: '50% 50%' },
-  { id: 'face', image: '/images/vote/emblem-face.webp', glow: 'rgba(244,114,182,0.26)', bg: '#33203a', pos: '50% 50%' },
+  { id: 'pastlife', image: '/icons/pastlife.jpg', glow: 'rgba(124,92,255,0.34)', bg: '#241a5e', pos: '50% 45%', price: '20P' },
+  { id: 'calendar', image: '/images/vote/emblem-calendar.webp', glow: 'rgba(251,191,36,0.30)', bg: '#2a2410', pos: '50% 50%', price: '20P' },
+  { id: 'palm', image: '/images/vote/emblem-palm.webp', glow: 'rgba(45,212,191,0.28)', bg: '#0c2e3a', pos: '50% 50%', price: '30P' },
+  { id: 'face', image: '/images/vote/emblem-face.webp', glow: 'rgba(244,114,182,0.26)', bg: '#33203a', pos: '50% 50%', price: '30P' },
 ]
 
 /** 하단 가로 배너 — 2027 맞춤 행운 부적 (붉은 도복 福 이미지 68px) */
@@ -35,6 +40,7 @@ const TALISMAN_BANNER = {
   pos: '50% 30%',
   glow: 'rgba(251,146,60,0.30)',
   bg: '#3a1610',
+  price: '50P·100P',
 }
 
 /**
@@ -49,6 +55,10 @@ export function HomeV4FeatureCards({ onSelect }: HomeV4FeatureCardsProps) {
   const { language } = useLanguage()
   const copy = getPlayV4Cards(language)
   const banner = copy.items[TALISMAN_BANNER.id]
+  const isPointsExempt = usePointsExemption()
+  const { premium } = usePremium()
+  // 운영자(무한 포인트)·프리미엄 이용 중에는 차감되지 않으므로 가격 배지를 숨긴다.
+  const hidePrices = isPointsExempt || shouldSkipFortunePointCharge(premium, 'myungli')
 
   return (
     <section
@@ -119,6 +129,26 @@ export function HomeV4FeatureCards({ onSelect }: HomeV4FeatureCardsProps) {
                 className="pointer-events-none absolute inset-[3px] rounded-[17px]"
                 style={{ border: '1px solid rgba(247,231,168,0.16)' }}
               />
+
+              {/* 가격 배지 — 누르기 전에 포인트를 알 수 있게 */}
+              {!hidePrices && (
+                <span
+                  data-testid={`v4-price-${card.id}`}
+                  aria-hidden
+                  className="pointer-events-none absolute z-20 rounded-full px-[6px] py-[2px] text-[9.5px] font-black leading-none"
+                  style={{
+                    top: 7,
+                    insetInlineEnd: 7,
+                    background: 'linear-gradient(135deg, #fff3c4 0%, #f7d774 46%, #d4af37 100%)',
+                    color: '#3a2a06',
+                    border: '1px solid rgba(255,255,255,0.6)',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.35)',
+                    letterSpacing: '0.01em',
+                  }}
+                >
+                  {card.price}
+                </span>
+              )}
 
               {/* 이미지 — 카드 안 최대 크기(390px에서 100px, 360px에서 92px) */}
               <span
@@ -267,6 +297,21 @@ export function HomeV4FeatureCards({ onSelect }: HomeV4FeatureCardsProps) {
           </span>
         </span>
 
+        <span
+          aria-hidden
+          data-testid="v4-price-talisman"
+          className="relative z-10 shrink-0 rounded-full px-2 py-1 text-[10px] font-black leading-none"
+          style={{
+            display: hidePrices ? 'none' : undefined,
+            background: 'linear-gradient(135deg, #fff3c4 0%, #f7d774 46%, #d4af37 100%)',
+            color: '#3a2a06',
+            border: '1px solid rgba(255,255,255,0.6)',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.35)',
+            letterSpacing: '0.01em',
+          }}
+        >
+          {TALISMAN_BANNER.price}
+        </span>
         <span
           aria-hidden
           className="relative z-10 shrink-0 text-[18px] font-extrabold leading-none"

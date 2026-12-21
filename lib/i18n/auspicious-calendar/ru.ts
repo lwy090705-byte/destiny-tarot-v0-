@@ -4,12 +4,13 @@
 export const ru: Record<string, string> = {
   'category.calendar': 'Календарь благоприятных дней',
   'category.desc.calendar': 'Хорошие дни для событий, договоров и переезда',
-  'category.meta.calendar': 'Выбор даты · Бесплатно ›',
+  'category.meta.calendar': 'Выбор даты · 20P ›',
   'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': 'Календарь благоприятных дней',
   'cal.subtitle': 'Подберите удачные дни и часы для ваших планов',
+  'cal.openCta': 'Открыть календарь благоприятных дней',
 
   'cal.purpose.label': 'Выберите цель',
   'cal.purpose.all': 'Все',

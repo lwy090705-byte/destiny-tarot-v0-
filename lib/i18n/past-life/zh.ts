@@ -35,7 +35,7 @@ const base: Record<string, string> = {
   "pl.section.stats": "前世属性",
   "pl.newCard": "新卡片",
   "pl.saveCard": "保存 · 分享结果卡",
-  "pl.invite": "好友免费看 · 发送邀请链接",
+  "pl.invite": "好友也看前世卡 · 发送邀请链接",
   "pl.copied": "邀请链接已复制",
   "pl.share.title": "保存前世卡",
   "pl.share.hint": "长按图片即可保存到相册。",
@@ -65,7 +65,7 @@ const base: Record<string, string> = {
   "pl.gloss.dayBranch": "日支是出生当天的地支，共有子、丑、寅、卯、辰、巳、午、未、申、酉、戌、亥12种，是性格与生活节奏的根基。",
   "pl.gloss.hanja": "汉字是东亚通用的表意文字。卡片上的四个字是对那种前世之气的凝练标记，并附有通俗释义，任何国家的读者都能读懂。",
   "pl.gloss.privacy": "发给好友的邀请链接只包含24种类型代码和推荐码。生日绝不会出现在链接里。",
-  "pl.caption": "我的前世是「{title}」· 前{rarity}%稀有类型！你也来免费抽一张前世卡 👉 {url}",
+  "pl.caption": "我的前世是「{title}」· 前{rarity}%稀有类型！你也来抽一张前世卡（20P）👉 {url}",
 }
 
 const types: Record<string, PastLifeTypeEntry> = {

@@ -13,7 +13,7 @@ export const hi: FaceReadingCopy = {
     chipPoints: '468 बिंदु',
     privacy1: 'फोटो सर्वर पर 0',
     privacy2: 'डिवाइस में तुरंत विश्लेषण',
-    privacy3: 'मुफ़्त',
+    privacy3: '30P',
     camBtn: 'कैमरे से फोटो लें',
     pickBtn: 'फोटो चुनें',
     actionNote: 'चेहरा सीधा सामने और रोशनी वाली जगह में फोटो लें',
@@ -97,7 +97,7 @@ export const hi: FaceReadingCopy = {
       pointed: 'नुकीली ठुड्डी',
     },
     submit: 'मेरा पंच तत्व परिणाम देखें',
-    privacy: 'बिना फोटो · केवल डिवाइस में गणना · मुफ़्त',
+    privacy: 'बिना फोटो · केवल डिवाइस में गणना · 30P',
     needAll: 'कृपया चारों विकल्प चुनें',
   },
   result: {

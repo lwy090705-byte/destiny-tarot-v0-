@@ -5,7 +5,7 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *  · 입력(폼): 생년월일(필수) · 양력/음력 — 저장된 사주 프로필이 있으면 자동으로 채운다.
  *      (출생시간·성별·이름은 쓰지 않는다 — 같은 생일이면 언제나 같은 카드)
- *  · 조회 비용: 10P — 기존 앱 패턴 그대로
+ *  · 조회 비용: 20P — Play 판 프리미엄 차감 가격
  *      - `usePointsExemption()`(운영자 면제) · 프리미엄 `shouldSkipFortunePointCharge`
  *      - 부족하면 `PointsInsufficientModal`
  *  · 결과: 아르카나 엠블럼 · 한자 4글자 + 현지어 제목 · 쉬운 뜻풀이 · 희귀도 배지 ·
@@ -329,7 +329,7 @@ export function PastLifeSection({
   // ── 라벨 도우미 ──
   const typeTitle = useCallback((id: string) => t(`pl.type.${id}.title`), [t])
 
-  // ── 조회(10P) ──
+  // ── 조회(20P) ──
   const handleReveal = useCallback(() => {
     setFormError(null)
     if (!year || !month || !day) {

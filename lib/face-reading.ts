@@ -9,6 +9,9 @@
  * · 결과는 참고용 오락 콘텐츠다(과학적·의학적 진단이 아니다). 모든 수식은 결정적이다.
  */
 
+/** AI 관상 결과 열람 1회 포인트 비용 (Play 판) */
+export const FACE_READING_COST = 30
+
 export type ElementKey = 'wood' | 'fire' | 'earth' | 'metal' | 'water'
 
 export const ELEMENT_KEYS: ElementKey[] = ['wood', 'fire', 'earth', 'metal', 'water']

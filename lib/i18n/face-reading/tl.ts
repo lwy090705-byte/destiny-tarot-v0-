@@ -13,7 +13,7 @@ export const tl: FaceReadingCopy = {
     chipPoints: '468 landmarks',
     privacy1: '0 upload ng photo',
     privacy2: 'Analysis sa device',
-    privacy3: 'Libre',
+    privacy3: '30P',
     camBtn: 'Kumuha ng photo',
     pickBtn: 'Pumili ng photo',
     actionNote: 'Kunan sa maliwanag na lugar, nakaharap diretso sa camera',
@@ -97,7 +97,7 @@ export const tl: FaceReadingCopy = {
       pointed: 'Matulis na baba',
     },
     submit: 'Tingnan ang limang elemento ko',
-    privacy: 'Walang photo · kinekuwenta sa device · libre',
+    privacy: 'Walang photo · kinekuwenta sa device · 30P',
     needAll: 'Piliin ang lahat ng apat na item',
   },
   result: {

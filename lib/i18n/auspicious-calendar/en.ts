@@ -4,12 +4,13 @@
 export const en: Record<string, string> = {
   'category.calendar': 'Auspicious Day Calendar',
   'category.desc.calendar': 'Good days for events, contracts & moving',
-  'category.meta.calendar': 'Date picker · Free ›',
+  'category.meta.calendar': 'Date picker · 20P ›',
   'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': 'Auspicious Day Calendar',
   'cal.subtitle': 'Find lucky days and hours for what you have planned',
+  'cal.openCta': 'Open the auspicious calendar',
 
   'cal.purpose.label': 'Choose a purpose',
   'cal.purpose.all': 'All',

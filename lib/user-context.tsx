@@ -30,6 +30,7 @@ import { isMasterNickname } from '@/lib/master-role'
 import { ensureMasterProfileFields } from '@/lib/supabase-profile-master'
 import { usePiAuth } from '@/lib/pi-auth-context'
 import { IS_PLAYSTORE } from '@/lib/platform'
+import { claimSignupBonus } from '@/lib/signup-bonus'
 
 const STORAGE_KEY = 'fortune-app-user'
 
@@ -215,6 +216,14 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     })
 
     const existing = user
+
+    // 🎉 신규 가입 보너스 +30P (1회) — 새 닉네임/프로필이 처음 만들어질 때만.
+    // 같은 닉네임·기기 중복 지급은 lib/signup-bonus.ts + 서버 원장이 막는다.
+    const isNewNickname = !existing || !existing.nickname
+    if (isNewNickname && !isMasterNickname(trimmed)) {
+      await claimSignupBonus(trimmed)
+    }
+
     const nextUser: UserData = existing
       ? { ...existing, nickname: trimmed }
       : {

@@ -18,10 +18,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLanguage } from '@/lib/language-context'
+import { usePoints } from '@/lib/points-context'
+import { usePointsExemption } from '@/lib/use-points-exemption'
+import { usePremium } from '@/lib/use-premium'
+import { shouldSkipFortunePointCharge } from '@/lib/premium-access'
+import { PointsInsufficientModal } from './points-insufficient-modal'
 import { useResultScroll } from '@/hooks/use-result-scroll'
 import { isInAppBrowserEnvironment } from '@/lib/in-app-browser'
 import {
   PALM_OPTIONS_BY_LINE,
+  PALM_READING_COST,
   PALM_LINE_ORDER,
   PALM_STAT_KEYS,
   PALM_ART,
@@ -446,6 +452,10 @@ export function PalmReadingSection() {
   const isRtl = language === 'ar'
   const textDir: 'rtl' | 'ltr' = isRtl ? 'rtl' : 'ltr'
   const { targetRef: resultRef, requestScroll: requestResultScroll } = useResultScroll()
+  const { deductPoints, hasEnoughPoints, points } = usePoints()
+  const { premium } = usePremium()
+  const isPointsExempt = usePointsExemption()
+  const skipPointCharge = isPointsExempt || shouldSkipFortunePointCharge(premium, 'myungli')
   const sectionTopRef = useRef<HTMLDivElement | null>(null)
 
   // ── 화면 흐름·단계·선택 상태 ──
@@ -489,6 +499,38 @@ export function PalmReadingSection() {
   const currentSelected = sel[currentLine]
   const allSelected = Boolean(sel.life && sel.heart && sel.head)
 
+  // ── 포인트 잠금(Play 판): 결과 열람 시 30P 차감 ────────────────────────────
+  const [showPointsModal, setShowPointsModal] = useState(false)
+
+  /** 사진 스캔 전 잔액 확인(부족하면 스캔 시작 전에 모달) */
+  const ensurePalmPointsReady = useCallback((): boolean => {
+    if (skipPointCharge) return true
+    if (!hasEnoughPoints(PALM_READING_COST)) {
+      setShowPointsModal(true)
+      return false
+    }
+    return true
+  }, [skipPointCharge, hasEnoughPoints])
+
+  /** 결과 보기 시점 — 충분하면 30P 차감 후 true */
+  const chargePalmResult = useCallback((): boolean => {
+    if (skipPointCharge) return true
+    if (!hasEnoughPoints(PALM_READING_COST)) {
+      setShowPointsModal(true)
+      return false
+    }
+    if (
+      !deductPoints(PALM_READING_COST, {
+        point_type: 'fortune_palm',
+        description: 'Palm reading result',
+      })
+    ) {
+      setShowPointsModal(true)
+      return false
+    }
+    return true
+  }, [skipPointCharge, hasEnoughPoints, deductPoints])
+
   const result = useMemo(() => {
     if (!sel.life || !sel.heart || !sel.head) return null
     return computePalmResult({ life: sel.life, heart: sel.heart, head: sel.head })
@@ -528,10 +570,11 @@ export function PalmReadingSection() {
       return
     }
     if (sel.life && sel.heart && sel.head) {
+      if (!chargePalmResult()) return
       setView('result')
       requestResultScroll()
     }
-  }, [currentSelected, stage, sel, scrollToSectionTop, requestResultScroll])
+  }, [currentSelected, stage, sel, scrollToSectionTop, requestResultScroll, chargePalmResult])
 
   const handlePrev = useCallback(() => {
     if (stage === 0) return
@@ -605,6 +648,8 @@ export function PalmReadingSection() {
   }, [scanLandmarks])
 
   const startPhotoAnalysis = useCallback((file: File) => {
+    // 스캔 전에 30P 잔액부터 확인 — 부족하면 스캔을 시작하지 않고 모달을 연다.
+    if (!ensurePalmPointsReady()) return
     const runId = ++scanRunIdRef.current
     lastPhotoFileRef.current = file
     setPhoto(null)
@@ -809,7 +854,7 @@ export function PalmReadingSection() {
         }
       }
     })()
-  }, [scrollToSectionTop])
+  }, [scrollToSectionTop, ensurePalmPointsReady])
 
   const handlePhotoFileChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -947,6 +992,7 @@ export function PalmReadingSection() {
   )
 
   const openPalmCamera = useCallback(() => {
+    if (!ensurePalmPointsReady()) return
     let supported = false
     try {
       supported =
@@ -965,7 +1011,7 @@ export function PalmReadingSection() {
     setCamError(null)
     setCamStatus('starting')
     setCamOpen(true)
-  }, [])
+  }, [ensurePalmPointsReady])
 
   const closePalmCamera = useCallback(() => {
     camReqIdRef.current += 1
@@ -1103,9 +1149,10 @@ export function PalmReadingSection() {
       scrollToSectionTop()
       return
     }
+    if (!chargePalmResult()) return
     setView('result')
     requestResultScroll()
-  }, [sel, scrollToSectionTop, requestResultScroll])
+  }, [sel, scrollToSectionTop, requestResultScroll, chargePalmResult])
 
   // 사진 분석 요약 → 3개 선 직접 보정(기존 3단계 선택, 자동 매칭값이 미리 선택된 상태)
   const handlePhotoAdjust = useCallback(() => {
@@ -1803,10 +1850,12 @@ export function PalmReadingSection() {
         <button type="button" data-palm="photo-camera" onClick={openPalmCamera} style={goldBtnStyle}>
           <span aria-hidden="true" style={{ fontSize: 18 }}>📷</span>
           <span>{t('palm.photo.camBtn')}</span>
+          {!skipPointCharge && <span style={{ fontSize: 11, fontWeight: 800, opacity: 0.72 }}>· {PALM_READING_COST}P</span>}
         </button>
         <button type="button" data-palm="photo-gallery" onClick={() => galleryInputRef.current?.click()} style={glassBtnStyle}>
           <span aria-hidden="true" style={{ fontSize: 17 }}>🖼</span>
           <span>{t('palm.photo.pickBtn')}</span>
+          {!skipPointCharge && <span style={{ fontSize: 11, fontWeight: 800, opacity: 0.72 }}>· {PALM_READING_COST}P</span>}
         </button>
         <p dir="auto" style={smallNoteStyle}>{t('palm.photo.actionNote')}</p>
       </div>
@@ -1815,6 +1864,7 @@ export function PalmReadingSection() {
         <button type="button" data-palm="photo-manual" onClick={goManualSelect} style={glassBtnStyle}>
           <span aria-hidden="true">✋</span>
           <span>{t('palm.photo.manualBtn')}</span>
+          {!skipPointCharge && <span style={{ fontSize: 11, fontWeight: 800, opacity: 0.72 }}>· {PALM_READING_COST}P</span>}
         </button>
         <p dir="auto" style={smallNoteStyle}>{t('palm.photo.manualNote')}</p>
       </div>
@@ -2084,6 +2134,9 @@ export function PalmReadingSection() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 7, marginTop: 2 }}>
         <button type="button" data-palm="photo-continue" onClick={handlePhotoViewResult} style={goldBtnStyle}>
           ✦ {t(sel.life && sel.heart && sel.head ? 'palm.photo.viewResultCta' : 'palm.photo.selectMissingCta')}
+          {sel.life && sel.heart && sel.head && !skipPointCharge && (
+            <span style={{ fontSize: 11.5, fontWeight: 800, opacity: 0.72 }}>· {PALM_READING_COST}P</span>
+          )}
         </button>
         <button type="button" data-palm="photo-adjust" onClick={handlePhotoAdjust} style={glassBtnStyle}>
           ✏ {t('palm.photo.continue')}
@@ -2383,6 +2436,9 @@ export function PalmReadingSection() {
       >
         {stage === 2 && <span aria-hidden="true">✦</span>}
         <span>{nextLabel}</span>
+        {stage === 2 && !skipPointCharge && (
+          <span data-palm="price-badge" style={{ fontSize: 11.5, fontWeight: 800, opacity: 0.72 }}>· {PALM_READING_COST}P</span>
+        )}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ transform: isRtl ? 'scaleX(-1)' : 'none' }} aria-hidden="true">
           <path d="M5 12h14m0 0l-5-5m5 5l-5 5" />
         </svg>
@@ -3707,6 +3763,23 @@ export function PalmReadingSection() {
         </div>,
         document.body,
       )}
+
+      {/* 포인트 부족 모달 — 결과 열람 30P 확인 */}
+      <PointsInsufficientModal
+        isOpen={showPointsModal}
+        onClose={() => setShowPointsModal(false)}
+        currentPoints={points ?? 0}
+        requiredPoints={PALM_READING_COST}
+        hideAdOptions={skipPointCharge || premium.benefits.hideAds}
+        onWatchAd={() => {
+          setShowPointsModal(false)
+          window.location.href = '/user-profile#bonus'
+        }}
+        onBuyPi={() => {
+          setShowPointsModal(false)
+          window.location.href = '/points-shop'
+        }}
+      />
     </div>
   )
 }

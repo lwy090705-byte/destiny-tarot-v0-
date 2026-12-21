@@ -4,12 +4,13 @@
 export const ar: Record<string, string> = {
   'category.calendar': 'تقويم الأيام المباركة',
   'category.desc.calendar': 'أيام طيبة للمناسبات والعقود والانتقال',
-  'category.meta.calendar': 'اختر يوماً · مجاناً ›',
+  'category.meta.calendar': 'اختر يوماً · 20P ›',
   'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': 'تقويم الأيام المباركة',
   'cal.subtitle': 'اختر الأيام والساعات الطيبة لما تنوي القيام به',
+  'cal.openCta': 'افتح تقويم الأيام المباركة',
 
   'cal.purpose.label': 'اختر الغرض',
   'cal.purpose.all': 'الكل',

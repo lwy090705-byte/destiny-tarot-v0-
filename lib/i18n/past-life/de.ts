@@ -35,7 +35,7 @@ const base: Record<string, string> = {
   "pl.section.stats": "Eigenschaften des früheren Lebens",
   "pl.newCard": "Neue Karte",
   "pl.saveCard": "Ergebniskarte speichern & teilen",
-  "pl.invite": "Freunde sehen ihre Karte gratis · Einladungslink senden",
+  "pl.invite": "Freunde sehen ihre Karte auch · Einladungslink senden",
   "pl.copied": "Einladungslink kopiert",
   "pl.share.title": "Karte aus dem früheren Leben speichern",
   "pl.share.hint": "Halte das Bild lange gedrückt, um es in deinen Fotos zu speichern.",
@@ -65,7 +65,7 @@ const base: Record<string, string> = {
   "pl.gloss.dayBranch": "Der Tag-Zweig (日支) ist die irdische Energie deines Geburtstags: zwölf Typen von 子 bis 亥. Er prägt Temperament und Alltagsrhythmus.",
   "pl.gloss.hanja": "Hanja (漢字) sind die Schriftzeichen Ostasiens. Die vier Zeichen auf deiner Karte sind ein verdichtetes Sinnbild jener Energie aus einem früheren Leben – mit einer einfachen Erklärung für jeden Leser.",
   "pl.gloss.privacy": "Der Einladungslink enthält nur den Typcode (24 Typen) und einen Empfehlungscode. Das Geburtsdatum steht niemals im Link.",
-  "pl.caption": "Mein früheres Leben ist „{title}“ – ein seltener Typ der Top {rarity}%! Zieh dir auch gratis deine Karte 👉 {url}",
+  "pl.caption": "Mein früheres Leben ist „{title}“ – ein seltener Typ der Top {rarity}%! Zieh dir deine Karte (20P) 👉 {url}",
 }
 
 const types: Record<string, PastLifeTypeEntry> = {

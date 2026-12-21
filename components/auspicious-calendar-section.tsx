@@ -16,9 +16,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { useLanguage } from '@/lib/language-context'
+import { usePoints } from '@/lib/points-context'
+import { usePointsExemption } from '@/lib/use-points-exemption'
+import { usePremium } from '@/lib/use-premium'
+import { shouldSkipFortunePointCharge } from '@/lib/premium-access'
+import { PointsInsufficientModal } from './points-insufficient-modal'
 import { toKstCalendarDate } from '@/lib/kst-date'
 import { isInAppBrowserEnvironment } from '@/lib/in-app-browser'
 import {
+  AUSPICIOUS_CALENDAR_COST,
   CALENDAR_PURPOSES,
   buildMonthCells,
   computeCalendarPersonal,
@@ -376,6 +382,15 @@ export function AuspiciousCalendarSection({
   const { language, t } = useLanguage()
   const isRtl = language === 'ar'
   const textDir = isRtl ? 'rtl' : 'ltr'
+
+  // ── 포인트 잠금(Play 판): 20P 확인·차감 후에만 길일 캘린더를 연다 ──────────
+  const { deductPoints, hasEnoughPoints, points } = usePoints()
+  const { premium } = usePremium()
+  const isPointsExempt = usePointsExemption()
+  const skipPointCharge = isPointsExempt || shouldSkipFortunePointCharge(premium, 'myungli')
+  const [unlocked, setUnlocked] = useState(false)
+  const [showPointsModal, setShowPointsModal] = useState(false)
+  const calendarUnlocked = skipPointCharge || unlocked
 
   // ── 문구 도우미 ────────────────────────────────────────────────────────────
   const tf = useCallback(
@@ -1226,6 +1241,126 @@ export function AuspiciousCalendarSection({
   const yearId = 'cal-birth-year'
   const monthId = 'cal-birth-month'
   const dayId = 'cal-birth-day'
+
+  // ── 잠금 해제(20P) ──────────────────────────────────────────────────────────
+  const handleUnlock = useCallback(() => {
+    if (calendarUnlocked) return
+    if (!skipPointCharge) {
+      if (!hasEnoughPoints(AUSPICIOUS_CALENDAR_COST)) {
+        setShowPointsModal(true)
+        return
+      }
+      if (
+        !deductPoints(AUSPICIOUS_CALENDAR_COST, {
+          point_type: 'fortune_auspicious',
+          description: 'Auspicious day calendar',
+        })
+      ) {
+        setShowPointsModal(true)
+        return
+      }
+    }
+    setUnlocked(true)
+  }, [calendarUnlocked, skipPointCharge, hasEnoughPoints, deductPoints])
+
+  // ── 잠금 화면(진입) — 20P 확인 후 길일 캘린더 열람 ──────────────────────────
+  if (!calendarUnlocked) {
+    return (
+      <div dir={textDir} data-cal-root="1" data-cal-locked="1" style={{ fontFamily: FONT_SANS }}>
+        <div style={{ textAlign: 'center', marginBottom: 12 }}>
+          <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.2em', color: '#f7d774' }}>
+            {t('cal.eyebrow')}
+          </div>
+          <h2
+            style={{
+              margin: '4px 0 0',
+              fontSize: 25,
+              fontWeight: 900,
+              lineHeight: 1.18,
+              fontFamily: FONT_DISPLAY,
+              ...GOLD_TEXT_STYLE,
+            }}
+          >
+            {t('cal.title')}
+          </h2>
+          <p style={{ margin: '6px 0 0', fontSize: 12.5, lineHeight: 1.5, color: '#d9c9a3' }}>
+            {t('cal.subtitle')}
+          </p>
+        </div>
+
+        <section
+          data-cal="locked-card"
+          style={{ ...GLASS_CARD_STYLE, padding: '14px 12px 13px', display: 'flex', flexDirection: 'column', gap: 9 }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>
+            {CALENDAR_PURPOSES.filter((p) => p !== 'all').map((p) => (
+              <span key={p} style={MINI_CHIP}>
+                {purposeLabel(p)}
+              </span>
+            ))}
+          </div>
+          <p dir="auto" style={{ margin: 0, fontSize: 11.5, lineHeight: 1.55, color: '#c4b5e8', textAlign: 'center' }}>
+            {t('cal.personal.hint')}
+          </p>
+        </section>
+
+        <button
+          type="button"
+          data-cal="unlock"
+          onClick={handleUnlock}
+          style={{
+            marginTop: 12,
+            width: '100%',
+            minHeight: 48,
+            padding: '10px 12px',
+            borderRadius: 15,
+            border: '1px solid rgba(255,255,255,0.55)',
+            background: 'linear-gradient(135deg, #fff3c4 0%, #f7d774 42%, #d4af37 100%)',
+            color: '#33230a',
+            fontWeight: 900,
+            fontSize: 15,
+            letterSpacing: '0.005em',
+            boxShadow: '0 10px 26px rgba(212,175,55,0.35), inset 0 1px 0 rgba(255,255,255,0.65)',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 6,
+            flexWrap: 'wrap',
+          }}
+        >
+          <span aria-hidden="true">✦</span>
+          <span>{t('cal.openCta')}</span>
+          {!skipPointCharge && (
+            <span style={{ fontSize: 12, fontWeight: 800, opacity: 0.75 }}>· {AUSPICIOUS_CALENDAR_COST}P</span>
+          )}
+        </button>
+
+        <p
+          dir="auto"
+          style={{ margin: '8px 4px 0', fontSize: 10, lineHeight: 1.55, color: 'rgba(247,231,168,0.6)', textAlign: 'center' }}
+        >
+          {t('cal.disclaimer')}
+        </p>
+
+        <PointsInsufficientModal
+          isOpen={showPointsModal}
+          onClose={() => setShowPointsModal(false)}
+          currentPoints={points ?? 0}
+          requiredPoints={AUSPICIOUS_CALENDAR_COST}
+          hideAdOptions={skipPointCharge || premium.benefits.hideAds}
+          onWatchAd={() => {
+            setShowPointsModal(false)
+            window.location.href = '/user-profile#bonus'
+          }}
+          onBuyPi={() => {
+            setShowPointsModal(false)
+            window.location.href = '/points-shop'
+          }}
+        />
+      </div>
+    )
+  }
 
   // ── 렌더 ──────────────────────────────────────────────────────────────────
   return (

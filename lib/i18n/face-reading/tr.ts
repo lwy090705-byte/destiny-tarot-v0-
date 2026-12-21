@@ -13,7 +13,7 @@ export const tr: FaceReadingCopy = {
     chipPoints: '468 nokta',
     privacy1: '0 fotoğraf yükleme',
     privacy2: 'Cihazda analiz',
-    privacy3: 'Ücretsiz',
+    privacy3: '30P',
     camBtn: 'Fotoğraf çek',
     pickBtn: 'Fotoğraf seç',
     actionNote: 'Aydınlık bir yerde, yüzün kameraya dönük çek',
@@ -97,7 +97,7 @@ export const tr: FaceReadingCopy = {
       pointed: 'Sivri çene',
     },
     submit: 'Beş element sonucumu gör',
-    privacy: 'Fotoğrafsız · yalnızca cihazda hesaplanır · ücretsiz',
+    privacy: 'Fotoğrafsız · yalnızca cihazda hesaplanır · 30P',
     needAll: 'Lütfen dört maddeyi de seç',
   },
   result: {

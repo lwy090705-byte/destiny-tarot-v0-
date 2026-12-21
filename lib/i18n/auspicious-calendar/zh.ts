@@ -4,12 +4,13 @@
 export const zh: Record<string, string> = {
   'category.calendar': '吉日日历',
   'category.desc.calendar': '活动、合同、搬家的好日子',
-  'category.meta.calendar': '择日日历 · 免费 ›',
+  'category.meta.calendar': '择日日历 · 20P ›',
   'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': '吉日择日日历',
   'cal.subtitle': '为你要办的事挑选吉利的日子和时辰',
+  'cal.openCta': '打开吉日日历',
 
   'cal.purpose.label': '选择目的',
   'cal.purpose.all': '全部',

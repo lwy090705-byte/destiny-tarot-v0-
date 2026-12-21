@@ -42,7 +42,7 @@ const KO: BuiltinAnnouncement[] = [
 
 4. 새 기능 안내
 • 별자리(Big3)×오행: 서양의 태양·달·상승 별자리와 동양의 오행을 함께 풀어 보는 교차 분석입니다. 홈의 별자리 카드에서 바로 이용할 수 있으며, 카드 저장·친구 궁합 비교를 지원합니다.
-• v4.0 새 기능: 홈의 ‘프리미엄’ 카드에서 전생 리포트(24종), 2027 맞춤 행운 부적 12종(포인트 50P·100P), 사진 판독 손금 분석, 길일 캘린더, AI 관상을 바로 이용할 수 있습니다. 손금·관상 사진은 기기 안에서만 분석합니다.
+• v4.0 새 기능: 홈의 ‘프리미엄’ 카드에서 전생 리포트(24종 · 20P), 2027 맞춤 행운 부적 12종(50P·100P), 사진 판독 손금 분석(30P), 길일 캘린더(20P), AI 관상(30P)을 바로 이용할 수 있습니다. 손금·관상 사진은 기기 안에서만 분석합니다. 새로 가입한 분에게는 신규 가입 보너스 +30P를 1회 지급합니다.
 • 별자리×오행 카테고리 카드가 딥 청록(틸) & 골드 테마로 바뀌었습니다.
 
 자세한 내용은 이용약관(/terms), 개인정보처리방침(/privacy), 이용 가이드(/guide), 별자리 가이드(/zodiac-guide)에서 확인해 주세요.
@@ -76,7 +76,7 @@ const EN: BuiltinAnnouncement[] = [
 
 4. New features
 • Zodiac (Big 3) × Five Elements: a cross chart of the Western Sun, Moon and Rising signs with the Eastern five elements, available from the home zodiac card, with card saving and friend comparison.
-• v4.0 new features: from the home “Premium” card, use the Past Life Report (24 types), 12 personalized 2027 Lucky Talismans (50P / 100P points), photo-based Palm Reading, the Auspicious Day Calendar and AI Face Reading. Palm and face photos are analysed on your device only.
+• v4.0 new features: from the home “Premium” card, use the Past Life Report (24 types · 20P), 12 personalized 2027 Lucky Talismans (50P / 100P points), photo-based Palm Reading (30P), the Auspicious Day Calendar (20P) and AI Face Reading (30P). Palm and face photos are analysed on your device only. New members receive a one-time +30P sign-up bonus.
 • The Zodiac category card now uses a deep teal & gold theme.
 
 See Terms (/terms), Privacy Policy (/privacy), the guide (/guide) and the Zodiac guide (/zodiac-guide) for details.

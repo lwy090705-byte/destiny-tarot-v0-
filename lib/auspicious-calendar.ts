@@ -35,6 +35,9 @@ import {
   type Element,
 } from './saju-engine'
 
+/** 결과(길일 캘린더) 열람 1회 포인트 비용 (Play 판) */
+export const AUSPICIOUS_CALENDAR_COST = 20
+
 export type CalendarPurpose = 'all' | 'contract' | 'move' | 'business' | 'wedding' | 'travel'
 
 export const CALENDAR_PURPOSES: CalendarPurpose[] = [

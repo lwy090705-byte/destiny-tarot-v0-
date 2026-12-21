@@ -4,12 +4,13 @@
 export const tl: Record<string, string> = {
   'category.calendar': 'Kalendaryo ng Masuwerteng Araw',
   'category.desc.calendar': 'Magagandang araw para sa okasyon, kontrata at paglipat',
-  'category.meta.calendar': 'Pumili ng araw · Libre ›',
+  'category.meta.calendar': 'Pumili ng araw · 20P ›',
   'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': 'Kalendaryo ng Masuwerteng Araw',
   'cal.subtitle': 'Hanapin ang suwerte at magandang oras para sa iyong balak',
+  'cal.openCta': 'Buksan ang kalendaryo ng masuwerteng araw',
 
   'cal.purpose.label': 'Pumili ng layunin',
   'cal.purpose.all': 'Lahat',

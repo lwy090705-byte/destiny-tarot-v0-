@@ -13,7 +13,7 @@ export const fr: FaceReadingCopy = {
     chipPoints: '468 points',
     privacy1: '0 photo envoyée',
     privacy2: 'Analyse sur l’appareil',
-    privacy3: 'Gratuit',
+    privacy3: '30P',
     camBtn: 'Prendre une photo',
     pickBtn: 'Choisir une photo',
     actionNote: 'Prenez la photo dans un endroit lumineux, bien face à l’appareil',
@@ -97,7 +97,7 @@ export const fr: FaceReadingCopy = {
       pointed: 'Menton pointu',
     },
     submit: 'Voir ma lecture des cinq éléments',
-    privacy: 'Sans photo · calculé sur votre appareil · gratuit',
+    privacy: 'Sans photo · calculé sur votre appareil · 30P',
     needAll: 'Veuillez choisir les quatre rubriques',
   },
   result: {

@@ -7,13 +7,14 @@ export const ko: Record<string, string> = {
   // ── 카테고리 카드 ──
   'category.calendar': '길일 캘린더',
   'category.desc.calendar': '행사·계약·이사에 좋은 날',
-  'category.meta.calendar': '택일 캘린더 · 무료 ›',
+  'category.meta.calendar': '택일 캘린더 · 20P ›',
   'category.badge.calendar': 'TEST',
 
   // ── 화면 머리 ──
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': '길일 택일 캘린더',
   'cal.subtitle': '하는 일에 길한 날과 시간을 골라 드려요',
+  'cal.openCta': '길일 캘린더 열기',
 
   // ── 목적 선택 ──
   'cal.purpose.label': '목적 선택',

@@ -18,8 +18,14 @@ import Link from 'next/link'
 import { Header } from '@/components/header'
 import { BottomNav } from '@/components/bottom-nav'
 import { useLanguage } from '@/lib/language-context'
+import { usePoints } from '@/lib/points-context'
+import { usePointsExemption } from '@/lib/use-points-exemption'
+import { usePremium } from '@/lib/use-premium'
+import { shouldSkipFortunePointCharge } from '@/lib/premium-access'
+import { PointsInsufficientModal } from '@/components/points-insufficient-modal'
 import { getFaceReadingCopy, fillTemplate } from '@/lib/i18n/face-reading'
 import {
+  FACE_READING_COST,
   ELEMENT_BAR_FROM,
   ELEMENT_COLORS,
   ELEMENT_HANJA,
@@ -177,6 +183,42 @@ export default function FaceReadingApp() {
   const [choices, setChoices] = useState<Partial<ManualChoices>>({})
   const [showNeed, setShowNeed] = useState(false)
 
+  // ── 포인트 잠금(Play 판): 결과 열람 시 30P 차감 ────────────────────────────
+  const { deductPoints, hasEnoughPoints, points } = usePoints()
+  const { premium } = usePremium()
+  const isPointsExempt = usePointsExemption()
+  const skipPointCharge = isPointsExempt || shouldSkipFortunePointCharge(premium, 'myungli')
+  const [showPointsModal, setShowPointsModal] = useState(false)
+
+  /** 사진 스캔 전 잔액 확인(부족하면 스캔 시작 전에 모달) */
+  const ensureFacePointsReady = useCallback((): boolean => {
+    if (skipPointCharge) return true
+    if (!hasEnoughPoints(FACE_READING_COST)) {
+      setShowPointsModal(true)
+      return false
+    }
+    return true
+  }, [skipPointCharge, hasEnoughPoints])
+
+  /** 결과 보기 시점 — 충분하면 30P 차감 후 true */
+  const chargeFaceResult = useCallback((): boolean => {
+    if (skipPointCharge) return true
+    if (!hasEnoughPoints(FACE_READING_COST)) {
+      setShowPointsModal(true)
+      return false
+    }
+    if (
+      !deductPoints(FACE_READING_COST, {
+        point_type: 'fortune_face',
+        description: 'AI face reading result',
+      })
+    ) {
+      setShowPointsModal(true)
+      return false
+    }
+    return true
+  }, [skipPointCharge, hasEnoughPoints, deductPoints])
+
   // 공유 모달
   const [shareOpen, setShareOpen] = useState(false)
   const [shareBusy, setShareBusy] = useState(false)
@@ -243,6 +285,8 @@ export default function FaceReadingApp() {
   }, [])
 
   const startPhotoAnalysis = useCallback((file: File) => {
+    // 스캔 전에 30P 잔액부터 확인 — 부족하면 스캔을 시작하지 않고 모달을 연다.
+    if (!ensureFacePointsReady()) return
     const runId = ++runIdRef.current
     lastFileRef.current = file
     setResult(null)
@@ -320,6 +364,8 @@ export default function FaceReadingApp() {
         setProgress(100)
         await new Promise((r) => window.setTimeout(r, 380))
         if (runIdRef.current !== runId) return
+        // 결과를 보여 주기 직전에 30P 확인·차감 — 부족하면 결과를 열지 않는다.
+        if (!chargeFaceResult()) return
         // 성공하면 사진 참조도 더 이상 들고 있지 않는다.
         lastFileRef.current = null
         setResult(computed)
@@ -330,7 +376,7 @@ export default function FaceReadingApp() {
         if (runIdRef.current === runId) setScanError('cdn')
       }
     })()
-  }, [])
+  }, [ensureFacePointsReady, chargeFaceResult])
 
   const handleFileChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -364,8 +410,9 @@ export default function FaceReadingApp() {
   /* ── 카메라 모달 ↔ 기존 촬영·앨범 폴백 ─────────────────────── */
 
   const openCamera = useCallback(() => {
+    if (!ensureFacePointsReady()) return
     setCameraOpen(true)
-  }, [])
+  }, [ensureFacePointsReady])
 
   const closeCamera = useCallback(() => {
     setCameraOpen(false)
@@ -409,9 +456,10 @@ export default function FaceReadingApp() {
       return
     }
     setShowNeed(false)
+    if (!chargeFaceResult()) return
     setResult(computeManualResult({ face, eyes, nose, jaw }))
     setStep('result')
-  }, [choices])
+  }, [choices, chargeFaceResult])
 
   const resetToEntry = useCallback(() => {
     runIdRef.current += 1
@@ -712,14 +760,18 @@ export default function FaceReadingApp() {
           >
             <IconCamera />
             <span>{copy.entry.camBtn}</span>
+            {!skipPointCharge && <span style={{ fontSize: 11, fontWeight: 800, opacity: 0.72 }}>· {FACE_READING_COST}P</span>}
           </button>
           <button
             type="button"
             className="fr-btn-glass"
-            onClick={() => galleryInputRef.current?.click()}
+            onClick={() => {
+              if (ensureFacePointsReady()) galleryInputRef.current?.click()
+            }}
           >
             <IconImage />
             <span>{copy.entry.pickBtn}</span>
+            {!skipPointCharge && <span style={{ fontSize: 11, fontWeight: 800, opacity: 0.72 }}>· {FACE_READING_COST}P</span>}
           </button>
           <div className="fr-action-note">{copy.entry.actionNote}</div>
         </div>
@@ -728,6 +780,7 @@ export default function FaceReadingApp() {
           <button type="button" className="fr-btn-glass" onClick={goManual}>
             <IconSoftFace />
             <span>{copy.entry.manualBtn}</span>
+            {!skipPointCharge && <span style={{ fontSize: 11, fontWeight: 800, opacity: 0.72 }}>· {FACE_READING_COST}P</span>}
           </button>
           <div className="fr-manual-note">{copy.entry.manualNote}</div>
         </div>
@@ -943,6 +996,7 @@ export default function FaceReadingApp() {
           <button type="button" className="fr-btn-gold fr-manual-submit" onClick={submitManual}>
             <IconSpark size={17} />
             <span>{copy.manual.submit}</span>
+            {!skipPointCharge && <span style={{ fontSize: 11, fontWeight: 800, opacity: 0.72 }}>· {FACE_READING_COST}P</span>}
           </button>
           <div className="fr-manual-privacy">{copy.manual.privacy}</div>
         </main>
@@ -1353,6 +1407,23 @@ export default function FaceReadingApp() {
       {notice && (
         <div className="fr-toast" role="status" aria-live="polite">{notice}</div>
       )}
+
+      {/* 포인트 부족 모달 — 결과 열람 30P 확인 */}
+      <PointsInsufficientModal
+        isOpen={showPointsModal}
+        onClose={() => setShowPointsModal(false)}
+        currentPoints={points ?? 0}
+        requiredPoints={FACE_READING_COST}
+        hideAdOptions={skipPointCharge || premium.benefits.hideAds}
+        onWatchAd={() => {
+          setShowPointsModal(false)
+          window.location.href = '/user-profile#bonus'
+        }}
+        onBuyPi={() => {
+          setShowPointsModal(false)
+          window.location.href = '/points-shop'
+        }}
+      />
     </div>
   )
 }

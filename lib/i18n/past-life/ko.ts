@@ -39,7 +39,7 @@ const base: Record<string, string> = {
   "pl.section.stats": "전생 능력치",
   "pl.newCard": "새 카드",
   "pl.saveCard": "결과 카드 저장 · 공유",
-  "pl.invite": "친구도 무료로 보기 · 초대 링크 보내기",
+  "pl.invite": "친구도 전생 카드 보기 · 초대 링크 보내기",
   "pl.copied": "초대 링크를 복사했어요",
   "pl.share.title": "전생 카드 저장",
   "pl.share.hint": "이미지를 길게 눌러 사진첩에 저장하세요.",
@@ -69,7 +69,7 @@ const base: Record<string, string> = {
   "pl.gloss.dayBranch": "일지(日支)는 태어난 날의 지지로, 자·축·인·묘·진·사·오·미·신·유·술·해 12종입니다. 성격과 생활 리듬의 바탕이 됩니다.",
   "pl.gloss.hanja": "한자(漢字)는 동아시아에서 쓰는 표의문자입니다. 카드 위 네 글자는 그 전생의 빛났던 기운을 네 글자로 압축한 표식이며, 어느 나라 유저든 뜻풀이를 함께 읽을 수 있습니다.",
   "pl.gloss.privacy": "친구 초대 링크에는 24종 유형 코드와 추천인 코드만 들어갑니다. 생일은 링크에 절대 담기지 않습니다.",
-  "pl.caption": "내 전생은 『{title}』 · 상위 {rarity}% 희귀 유형이래! 너도 무료로 내 전생 카드 뽑아 봐 👉 {url}",
+  "pl.caption": "내 전생은 『{title}』 · 상위 {rarity}% 희귀 유형이래! 너도 전생 카드 뽑아 봐 (20P) 👉 {url}",
 }
 
 const types: Record<string, PastLifeTypeEntry> = {

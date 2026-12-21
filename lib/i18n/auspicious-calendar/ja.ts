@@ -4,12 +4,13 @@
 export const ja: Record<string, string> = {
   'category.calendar': '吉日カレンダー',
   'category.desc.calendar': '行事・契約・引っ越しに良い日',
-  'category.meta.calendar': '吉日選び · 無料 ›',
+  'category.meta.calendar': '吉日選び · 20P ›',
   'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': '吉日 選定カレンダー',
   'cal.subtitle': 'したいことに縁起の良い日と時間を選びます',
+  'cal.openCta': '吉日カレンダーを開く',
 
   'cal.purpose.label': '目的を選ぶ',
   'cal.purpose.all': 'すべて',

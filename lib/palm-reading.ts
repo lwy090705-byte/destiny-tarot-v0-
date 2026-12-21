@@ -9,6 +9,9 @@
  *    과학적 근거나 의학적 진단·수명 예측이 아니다.
  */
 
+/** 손금 풀이 결과 열람 1회 포인트 비용 (Play 판) */
+export const PALM_READING_COST = 30
+
 export type PalmLineId = 'life' | 'heart' | 'head'
 export type PalmOptionId =
   | 'life-deep'

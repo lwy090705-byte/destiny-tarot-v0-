@@ -8,6 +8,8 @@ import { useLanguage } from "@/lib/language-context"
 import { fetchPointsTotalByNickname, insertPointTransaction } from "@/lib/supabase-points"
 import { grantCompletedAchievementRewards } from "@/lib/achievement-rewards"
 import { loadUserProgress, recordFortuneReading } from "@/lib/user-progress"
+import { consumePendingSignupBonusToast } from "@/lib/signup-bonus"
+import { getSignupBonusToastText } from "@/lib/i18n/signup-bonus"
 
 export type PointTransactionMeta = {
   point_type: string
@@ -67,6 +69,8 @@ export function PointsProvider({ children }: { children: ReactNode }) {
   const userReferralCode = user?.referralCode ?? ""
   const [points, setPoints] = useState(0)
   const [isHydrated, setIsHydrated] = useState(false)
+  const [signupToast, setSignupToast] = useState<number | null>(null)
+  const signupToastTimerRef = useRef<number | null>(null)
   const bootRanForRef = useRef<string>("")
   const achievementsRanForRef = useRef<string>("")
 
@@ -130,6 +134,25 @@ export function PointsProvider({ children }: { children: ReactNode }) {
       console.error("[points] refetch failed", err)
     }
   }, [refreshPoints, runAchievementGrants])
+
+  // 🎉 신규 가입 보너스(+30P) 지급 직후 한 번만 토스트로 알린다.
+  useEffect(() => {
+    if (!isHydrated || !nickname) return
+    const amount = consumePendingSignupBonusToast(nickname)
+    if (!amount) return
+    setSignupToast(amount)
+    if (signupToastTimerRef.current) window.clearTimeout(signupToastTimerRef.current)
+    signupToastTimerRef.current = window.setTimeout(() => {
+      setSignupToast(null)
+      signupToastTimerRef.current = null
+    }, 5000)
+  }, [isHydrated, nickname])
+
+  useEffect(() => {
+    return () => {
+      if (signupToastTimerRef.current) window.clearTimeout(signupToastTimerRef.current)
+    }
+  }, [])
 
   // Single boot path: one points fetch + one achievement pass (no double refreshPoints)
   useEffect(() => {
@@ -246,6 +269,35 @@ export function PointsProvider({ children }: { children: ReactNode }) {
       }}
     >
       {children}
+      {signupToast !== null && (
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="signup-bonus-toast"
+          dir="auto"
+          style={{
+            position: 'fixed',
+            left: '50%',
+            bottom: 92,
+            transform: 'translateX(-50%)',
+            zIndex: 120,
+            maxWidth: 'min(360px, calc(100vw - 32px))',
+            padding: '11px 16px',
+            borderRadius: 16,
+            background: 'linear-gradient(135deg, rgba(38,26,96,0.97) 0%, rgba(14,12,48,0.97) 100%)',
+            border: '1.5px solid rgba(247,213,116,0.9)',
+            boxShadow: '0 12px 30px rgba(2,6,24,0.55), inset 0 1px 0 rgba(255,255,255,0.14)',
+            color: '#fff6d5',
+            fontSize: 13,
+            fontWeight: 800,
+            lineHeight: 1.45,
+            textAlign: 'center',
+            pointerEvents: 'none',
+          }}
+        >
+          {getSignupBonusToastText(language, signupToast)}
+        </div>
+      )}
     </PointsContext.Provider>
   )
 }

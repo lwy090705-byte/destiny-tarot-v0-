@@ -4,12 +4,13 @@
 export const es: Record<string, string> = {
   'category.calendar': 'Calendario de días auspiciosos',
   'category.desc.calendar': 'Buenos días para eventos, contratos y mudanzas',
-  'category.meta.calendar': 'Elegir día · Gratis ›',
+  'category.meta.calendar': 'Elegir día · 20P ›',
   'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': 'Calendario de días auspiciosos',
   'cal.subtitle': 'Encuentra los días y las horas favorables para lo que planeas',
+  'cal.openCta': 'Abrir el calendario de días auspiciosos',
 
   'cal.purpose.label': 'Elige un propósito',
   'cal.purpose.all': 'Todos',

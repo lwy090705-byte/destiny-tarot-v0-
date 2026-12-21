@@ -39,7 +39,8 @@ const LANGS = ['ko', 'en', 'ja', 'zh', 'es', 'fr', 'de', 'pt', 'hi', 'vi', 'th',
 const HANGUL = /[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]/
 const PLACEHOLDER = /\{[a-zA-Z0-9_]+\}/g
 /** 한국어와 같아도 되는 키(숫자 자리표시자만 있는 키) */
-const SAME_AS_KO_OK = new Set(['palm.stepNum'])
+// 포인트 가격 표시('30P')는 모든 언어가 같은 숫자+P 표기를 쓴다.
+const SAME_AS_KO_OK = new Set(['palm.stepNum', 'palm.free', 'palm.photo.privacy3'])
 const OPTION_IDS = [
   'life-deep', 'life-fine', 'life-short', 'life-double',
   'heart-curve', 'heart-straight', 'heart-short', 'heart-wave',

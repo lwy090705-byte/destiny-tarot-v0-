@@ -35,7 +35,7 @@ const base: Record<string, string> = {
   "pl.section.stats": "Attributs de vie antérieure",
   "pl.newCard": "Nouvelle carte",
   "pl.saveCard": "Enregistrer et partager la carte",
-  "pl.invite": "Tes amis aussi, gratuitement · Envoyer le lien d’invitation",
+  "pl.invite": "Vos amis peuvent aussi voir leur carte · Envoyer le lien d’invitation",
   "pl.copied": "Lien d’invitation copié",
   "pl.share.title": "Enregistrer ta carte de vie antérieure",
   "pl.share.hint": "Appuie longuement sur l’image pour l’enregistrer dans tes photos.",
@@ -65,7 +65,7 @@ const base: Record<string, string> = {
   "pl.gloss.dayBranch": "La branche du jour (日支) est l’énergie terrestre de ton jour de naissance : douze types, de 子 à 亥. Elle façonne ton tempérament et ton rythme quotidien.",
   "pl.gloss.hanja": "Les hanja (漢字) sont les caractères utilisés dans toute l’Asie de l’Est. Les quatre caractères de ta carte sont un emblème condensé de cette énergie de vie antérieure, accompagné d’une explication en langage simple pour chaque lecteur.",
   "pl.gloss.privacy": "Le lien d’invitation ne contient que le code du type (24 types) et un code de parrainage. La date de naissance n’est jamais mise dans le lien.",
-  "pl.caption": "Ma vie antérieure est « {title} », un type rare du top {rarity}% ! Tire toi aussi gratuitement ta carte de vie antérieure 👉 {url}",
+  "pl.caption": "Ma vie antérieure est « {title} », un type rare du top {rarity}% ! Tire ta propre carte de vie antérieure (20P) 👉 {url}",
 }
 
 const types: Record<string, PastLifeTypeEntry> = {

@@ -35,7 +35,7 @@ const base: Record<string, string> = {
   "pl.section.stats": "Geçmiş yaşam özellikleri",
   "pl.newCard": "Yeni kart",
   "pl.saveCard": "Sonuç kartını kaydet ve paylaş",
-  "pl.invite": "Arkadaşlar da ücretsiz baksın · Davet bağlantısı gönder",
+  "pl.invite": "Arkadaşlar da kendi kartını görsün · Davet bağlantısı gönder",
   "pl.copied": "Davet bağlantısı kopyalandı",
   "pl.share.title": "Geçmiş yaşam kartını kaydet",
   "pl.share.hint": "Fotoğraflarına kaydetmek için resme uzun bas.",
@@ -65,7 +65,7 @@ const base: Record<string, string> = {
   "pl.gloss.dayBranch": "Gün dalı (日支) doğum gününüzün yer enerjisidir: 子'dan 亥'ya kadar on iki tip. Mizaç ve günlük ritminizi biçimlendirir.",
   "pl.gloss.hanja": "Hanja (漢字) Doğu Asya'da kullanılan karakter sistemidir. Kartınızdaki dört karakter o geçmiş yaşam enerjisinin yoğun bir amblemidir ve her okuyucu için sade bir açıklama eşlik eder.",
   "pl.gloss.privacy": "Davet bağlantısı yalnızca tip kodunu (24 tip) ve bir referans kodunu taşır. Doğum tarihi asla bağlantıya konmaz.",
-  "pl.caption": "Geçmiş yaşamım “{title}” — ilk %{rarity} nadir tip! Sen de ücretsiz geçmiş yaşam kartını çek 👉 {url}",
+  "pl.caption": "Geçmiş yaşamım “{title}” — ilk %{rarity} nadir tip! Sen de geçmiş yaşam kartını çek (20P) 👉 {url}",
 }
 
 const types: Record<string, PastLifeTypeEntry> = {
