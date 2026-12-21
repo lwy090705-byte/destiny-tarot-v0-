@@ -401,14 +401,14 @@
 .lux-halo { animation: luxHalo 7s ease-in-out infinite; }
 .lux-badge-glow { animation: luxBadgePulse 3.4s ease-in-out infinite; }
 
-/* ── 밝은 별 8개: 아주 작은 십자 광채 (✦) — 은은한 헤일로 pulse ── */
+/* ── 밝은 별 16개: 십자 광채 (✦) — 화이트~샴페인 골드, 은은한 헤일로 pulse ── */
 .lux-sparkle {
   position: absolute;
   border-radius: 9999px;
-  opacity: 0.4;
+  opacity: 0.45;
   pointer-events: none;
   transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(255, 252, 240, 0.34) 26%, rgba(247, 231, 168, 0.12) 52%, transparent 72%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(255, 250, 234, 0.42) 22%, rgba(247, 231, 168, 0.16) 46%, transparent 70%);
   animation: luxSparkPulse 5.2s ease-in-out infinite both;
   will-change: opacity, transform;
 }
@@ -421,24 +421,24 @@
   border-radius: 9999px;
 }
 .lux-sparkle::before {
-  width: var(--lux-sparkle-arm, 14px);
+  width: var(--lux-sparkle-arm, 16px);
   height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 252, 240, 0.9) 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(247, 231, 168, 0.32) 20%, rgba(255, 252, 240, 0.95) 50%, rgba(247, 231, 168, 0.32) 80%, transparent 100%);
   transform: translate(-50%, -50%);
 }
 .lux-sparkle::after {
   width: 1px;
-  height: var(--lux-sparkle-arm, 14px);
-  background: linear-gradient(180deg, transparent 0%, rgba(255, 252, 240, 0.9) 50%, transparent 100%);
+  height: var(--lux-sparkle-arm, 16px);
+  background: linear-gradient(180deg, transparent 0%, rgba(247, 231, 168, 0.32) 20%, rgba(255, 252, 240, 0.95) 50%, rgba(247, 231, 168, 0.32) 80%, transparent 100%);
   transform: translate(-50%, -50%);
 }
 
 @keyframes luxSparkPulse {
-  0%, 100% { opacity: 0.14; transform: translate(-50%, -50%) scale(0.78); }
-  50% { opacity: 0.85; transform: translate(-50%, -50%) scale(1.05); }
+  0%, 100% { opacity: 0.16; transform: translate(-50%, -50%) scale(0.78); }
+  50% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.05); }
 }
 
-/* ── 잔잔한 별똥별 4개: 얇은 샴페인 골드~화이트 꼬리, 긴 주기 중 짧게 스침 ── */
+/* ── 잔잔한 별똥별 6개: 얇은 샴페인 골드~화이트 꼬리, 긴 주기 중 짧게 스침 ── */
 .lux-shoot {
   position: absolute;
   border-radius: 9999px;
