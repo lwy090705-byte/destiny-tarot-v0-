@@ -36,6 +36,11 @@ export const dynamic = 'force-dynamic'
  *   * 같은 기기(지급 성공 시 심는 `dt_signup_bonus=1` 쿠키)에서 또 요청하면 거절
  *     (409 SIGNUP_BONUS_DEVICE_USED).
  *   * profiles 에 실제로 존재하는 닉네임만 지급한다(400 PROFILE_NOT_FOUND).
+ *
+ * 보상형 광고 보상(`ad_reward` · `ad_shop`) 가드 — 2026-12-21 광고 시청 보상 10P→20P 상향:
+ *   * `ad_shop`(Play 포인트 상점): 금액은 +20P 고정(다른 금액 거절, BAD_AD_REWARD_AMOUNT).
+ *   * `ad_reward`(포인트 부족 팝업 광고 시청 보상 +20P · 보너스 룰렛/뽑기 당첨액):
+ *     +20P 또는 룰렛·뽑기 당첨 금액(10·20·40·50P)만 허용한다. 룰렛 확률 보상은 바꾸지 않는다.
  */
 
 const NICK_MAX = 32
@@ -47,6 +52,11 @@ const MAX_BALANCE_ROWS = 50_000
 const SIGNUP_BONUS_POINTS = 30
 const SIGNUP_BONUS_COOKIE = 'dt_signup_bonus'
 const SIGNUP_BONUS_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
+
+/** 보상형 광고 1회 시청 보상 — 포인트 부족 팝업(ad_reward)·Play 포인트 상점(ad_shop) 모두 +20P. */
+const AD_WATCH_REWARD_POINTS = 20
+/** 보너스 룰렛·뽑기(광고 시청 후 하루 3회)의 확률 당첨 금액 — 2026-12-21 지시로 룰렛은 그대로 둔다. */
+const ROULETTE_AD_REWARD_POINTS = new Set([10, 20, 40, 50])
 
 const CLIENT_POINT_TYPES = new Set([
   'reward',
@@ -136,6 +146,25 @@ export async function POST(request: NextRequest) {
   }
   if (Math.abs(amount) > MAX_ABS_AMOUNT) {
     return sharedError(400, 'Amount too large', 'AMOUNT_TOO_LARGE')
+  }
+
+  // ── 보상형 광고 보상 가드 (+20P 고정 · 2026-12-21) ─────────────────────
+  if (pointType === 'ad_shop' && amount !== AD_WATCH_REWARD_POINTS) {
+    return sharedError(
+      400,
+      `Ad reward must be +${AD_WATCH_REWARD_POINTS}P`,
+      'BAD_AD_REWARD_AMOUNT'
+    )
+  }
+  if (pointType === 'ad_reward') {
+    // 포인트 부족 팝업 광고 시청 보상(+20P)과 보너스 룰렛·뽑기 당첨액(10/20/40/50P)만 허용한다.
+    if (amount !== AD_WATCH_REWARD_POINTS && !ROULETTE_AD_REWARD_POINTS.has(amount)) {
+      return sharedError(
+        400,
+        `Ad reward must be +${AD_WATCH_REWARD_POINTS}P or a roulette payout (10/20/40/50P)`,
+        'BAD_AD_REWARD_AMOUNT'
+      )
+    }
   }
 
   try {

@@ -253,7 +253,7 @@ export const bnPackA: Record<string, string> = {
   'userProfile.attendanceComplete': 'আজ চেক-ইন সম্পন্ন!',
   'userProfile.attendanceReward': 'আজ চেক-ইন করতে ট্যাপ করুন',
   'userProfile.watchAd': 'বিজ্ঞাপন দেখুন',
-  'userProfile.watchAdReward': '+10P',
+  'userProfile.watchAdReward': '+20P',
   'userProfile.bonus': '🎁 বোনাস নিন',
   'userProfile.onceDaily': 'দিনে একবার',
   'userProfile.availableTomorrow': 'আগামীকাল আবার',

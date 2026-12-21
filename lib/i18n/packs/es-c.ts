@@ -11,7 +11,7 @@ export const esPackC: Record<string, string> = {
   'userProfile.attendanceComplete': '¡Check-in de hoy hecho!',
   'userProfile.attendanceReward': 'Toca para registrar hoy',
   'userProfile.watchAd': 'Ver anuncio',
-  'userProfile.watchAdReward': '+10P',
+  'userProfile.watchAdReward': '+20P',
   'userProfile.bonus': '🎁 Bonus',
   'userProfile.onceDaily': '1 vez al día',
   'userProfile.availableTomorrow': 'Disponible mañana',

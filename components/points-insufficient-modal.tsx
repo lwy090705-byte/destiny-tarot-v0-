@@ -26,7 +26,7 @@ interface PointsInsufficientModalProps {
   onBuyPi: () => void
   /** Premium subscribers — hide ad reward CTA */
   hideAdOptions?: boolean
-  /** Play 스토어 빌드: 보상형 광고 +10P 적립 직후 호출(부족 팝업은 이어서 자동으로 닫힌다). */
+  /** Play 스토어 빌드: 보상형 광고 +20P 적립 직후 호출(부족 팝업은 이어서 자동으로 닫힌다). */
   onAdRewarded?: (amount: number) => void
 }
 
@@ -46,7 +46,7 @@ export function PointsInsufficientModal({
   const [showPiModal, setShowPiModal] = useState(false)
   const pointsNeeded = requiredPoints - currentPoints
 
-  /* Play 스토어 빌드: 「광고 보고 +10P 받기 (하루 3회)」 */
+  /* Play 스토어 빌드: 「광고 보고 +20P 받기 (하루 3회)」 */
   const { watch: watchRewardedAd, busy: adBusy, previewProgress } = useAdMobRewarded('points_reward')
   const [adRewardState, setAdRewardState] = useState<AdRewardState>(() => ({
     date: '',
@@ -55,7 +55,7 @@ export function PointsInsufficientModal({
     lastAdRewardAt: null,
   }))
   const [adNotice, setAdNotice] = useState<string | null>(null)
-  /** 광고 보상(+10P)을 원장에 저장하고 잔액을 새로고침하는 동안 버튼을 잠근다. */
+  /** 광고 보상(+20P)을 원장에 저장하고 잔액을 새로고침하는 동안 버튼을 잠근다. */
   const [granting, setGranting] = useState(false)
 
   useEffect(() => {
@@ -100,7 +100,7 @@ export function PointsInsufficientModal({
     }
     setAdRewardState(next)
 
-    // +10P 를 원장에 저장하고 잔액 새로고침이 끝날 때까지 기다린다.
+    // +20P 를 원장에 저장하고 잔액 새로고침이 끝날 때까지 기다린다.
     // (곧바로 이어서 결제(차감)를 실행해도 원장 잔액과 순서가 어긋나지 않는다.)
     setGranting(true)
     try {
@@ -186,7 +186,7 @@ export function PointsInsufficientModal({
 
             {/* Buttons */}
             <div className="space-y-3">
-              {/* Play 스토어 빌드: AdMob 보상형 광고를 보고 +10P (하루 3회) */}
+              {/* Play 스토어 빌드: AdMob 보상형 광고를 보고 +20P (하루 3회) */}
               {IS_PLAYSTORE && !hideAdOptions && (
                 <div className="space-y-1.5">
                   <button
@@ -213,7 +213,7 @@ export function PointsInsufficientModal({
                     <span>
                       {adBusy && previewProgress !== null
                         ? t('playstore.adPreviewWatching').replace('{progress}', String(previewProgress))
-                        : t('points.adReward10')}
+                        : t('points.adReward20')}
                     </span>
                   </button>
                   <p className="text-[11px] text-center text-gray-500" data-testid="points-ad-reward-remaining">

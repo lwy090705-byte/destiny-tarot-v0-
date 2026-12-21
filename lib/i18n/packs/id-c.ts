@@ -11,7 +11,7 @@ export const idPackC: Record<string, string> = {
   'userProfile.attendanceComplete': 'Check-in hari ini selesai!',
   'userProfile.attendanceReward': 'Ketuk untuk check-in hari ini',
   'userProfile.watchAd': 'Tonton iklan',
-  'userProfile.watchAdReward': '+10P',
+  'userProfile.watchAdReward': '+20P',
   'userProfile.bonus': '🎁 Klaim bonus',
   'userProfile.onceDaily': '1 kali sehari',
   'userProfile.availableTomorrow': 'Tersedia besok',

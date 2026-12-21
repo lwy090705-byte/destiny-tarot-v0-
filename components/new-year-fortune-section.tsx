@@ -168,7 +168,7 @@ export function NewYearFortuneSection({
     setRetryUnlockAfterAd(false)
   }, [unlocked, hasEnoughPoints, deductPoints, unlockStorageKey])
 
-  // 부족 팝업에서 광고 +10P를 받아 포인트가 충분해지면 팝업이 닫힌 뒤 바로 이어서 결제·열람한다.
+  // 부족 팝업에서 광고 +20P를 받아 포인트가 충분해지면 팝업이 닫힌 뒤 바로 이어서 결제·열람한다.
   useEffect(() => {
     if (!retryUnlockAfterAd) return
     if (!hasEnoughPoints(NEW_YEAR_FULL_COST)) {
@@ -577,7 +577,7 @@ export function NewYearFortuneSection({
       )}
     </div>
 
-    {/* 포인트 부족 → 충전/광고 +10P (하루 3회) 팝업 */}
+    {/* 포인트 부족 → 충전/광고 +20P (하루 3회) 팝업 */}
     <PointsInsufficientModal
       isOpen={showPointsModal}
       onClose={() => setShowPointsModal(false)}

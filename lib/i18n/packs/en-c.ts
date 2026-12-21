@@ -11,7 +11,7 @@ export const enPackC: Record<string, string> = {
   'userProfile.attendanceComplete': 'Checked in today!',
   'userProfile.attendanceReward': 'Tap to check in for today',
   'userProfile.watchAd': 'Watch ad',
-  'userProfile.watchAdReward': '+10P',
+  'userProfile.watchAdReward': '+20P',
   'userProfile.bonus': '🎁 Get bonus',
   'userProfile.onceDaily': 'Once per day',
   'userProfile.availableTomorrow': 'Available tomorrow',

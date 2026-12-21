@@ -11,7 +11,7 @@ export const viPackC: Record<string, string> = {
   'userProfile.attendanceComplete': 'Hôm nay đã điểm danh!',
   'userProfile.attendanceReward': 'Chạm để điểm danh hôm nay',
   'userProfile.watchAd': 'Xem quảng cáo',
-  'userProfile.watchAdReward': '+10P',
+  'userProfile.watchAdReward': '+20P',
   'userProfile.bonus': '🎁 Nhận thưởng',
   'userProfile.onceDaily': 'Mỗi ngày 1 lần',
   'userProfile.availableTomorrow': 'Ngày mai mới được',

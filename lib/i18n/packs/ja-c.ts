@@ -11,7 +11,7 @@ export const jaPackC: Record<string, string> = {
   'userProfile.attendanceComplete': '本日チェックイン済み！',
   'userProfile.attendanceReward': 'タップして今日のチェックイン',
   'userProfile.watchAd': '広告を見る',
-  'userProfile.watchAdReward': '+10P',
+  'userProfile.watchAdReward': '+20P',
   'userProfile.bonus': '🎁 ボーナスを受け取る',
   'userProfile.onceDaily': '1日1回',
   'userProfile.availableTomorrow': '明日から可能',

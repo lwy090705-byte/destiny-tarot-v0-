@@ -11,7 +11,7 @@ export const ptPackC: Record<string, string> = {
   'userProfile.attendanceComplete': 'Check-in de hoje feito!',
   'userProfile.attendanceReward': 'Toque para registrar hoje',
   'userProfile.watchAd': 'Ver anúncio',
-  'userProfile.watchAdReward': '+10P',
+  'userProfile.watchAdReward': '+20P',
   'userProfile.bonus': '🎁 Bônus',
   'userProfile.onceDaily': '1 vez ao dia',
   'userProfile.availableTomorrow': 'Disponível amanhã',

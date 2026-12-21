@@ -11,7 +11,7 @@ export const thPackC: Record<string, string> = {
   'userProfile.attendanceComplete': 'เช็คอินวันนี้แล้ว!',
   'userProfile.attendanceReward': 'แตะเพื่อเช็คอินวันนี้',
   'userProfile.watchAd': 'ดูโฆษณา',
-  'userProfile.watchAdReward': '+10P',
+  'userProfile.watchAdReward': '+20P',
   'userProfile.bonus': '🎁 รับโบนัส',
   'userProfile.onceDaily': 'วันละครั้ง',
   'userProfile.availableTomorrow': 'พรุ่งนี้ได้อีก',

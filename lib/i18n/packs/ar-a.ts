@@ -252,7 +252,7 @@ export const arPackA: Record<string, string> = {
   'userProfile.attendanceComplete': 'سجّلت حضورك اليوم!',
   'userProfile.attendanceReward': 'اضغط لتسجيل حضور اليوم',
   'userProfile.watchAd': 'شاهد إعلانًا',
-  'userProfile.watchAdReward': '+10P',
+  'userProfile.watchAdReward': '+20P',
   'userProfile.bonus': '🎁 احصل على مكافأة',
   'userProfile.onceDaily': 'مرة واحدة يوميًا',
   'userProfile.availableTomorrow': 'متاح غدًا',

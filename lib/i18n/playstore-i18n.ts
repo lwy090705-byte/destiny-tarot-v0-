@@ -556,7 +556,7 @@ export function getPlaystoreMessages(language: Language): Pack {
     ...pack,
     'playstore.howToDrawPoints': TAROT_GUIDE_POINTS[language] ?? TAROT_GUIDE_POINTS.en,
     ...getPlaystorePiTextOverrides(language),
-    // 2026-12-18 추가분: 룰렛 하루 3회(보상형 광고) · 광고 +10P(하루 3회) · 신년운세 30P 유료화
+    // 2026-12-18 추가분: 룰렛 하루 3회(보상형 광고) · 광고 +20P(하루 3회) · 신년운세 30P 유료화
     ...getPlaystoreAdditions2027(language),
   }
 }

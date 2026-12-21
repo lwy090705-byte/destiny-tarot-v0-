@@ -11,7 +11,7 @@ export const zhPackC: Record<string, string> = {
   'userProfile.attendanceComplete': '今日已签到！',
   'userProfile.attendanceReward': '轻点卡片完成今日签到',
   'userProfile.watchAd': '看广告',
-  'userProfile.watchAdReward': '+10P',
+  'userProfile.watchAdReward': '+20P',
   'userProfile.bonus': '🎁 领取奖励',
   'userProfile.onceDaily': '每日一次',
   'userProfile.availableTomorrow': '明天可领',

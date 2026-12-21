@@ -11,7 +11,7 @@ export const hiPackC: Record<string, string> = {
   'userProfile.attendanceComplete': 'आज की उपस्थिति पूरी!',
   'userProfile.attendanceReward': 'आज की उपस्थिति दर्ज करने के लिए टैप करें',
   'userProfile.watchAd': 'विज्ञापन देखें',
-  'userProfile.watchAdReward': '+10P',
+  'userProfile.watchAdReward': '+20P',
   'userProfile.bonus': '🎁 बोनस लें',
   'userProfile.onceDaily': 'दिन में एक बार',
   'userProfile.availableTomorrow': 'कल उपलब्ध',

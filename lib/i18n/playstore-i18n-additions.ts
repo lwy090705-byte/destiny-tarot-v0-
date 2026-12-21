@@ -3,7 +3,7 @@ import type { Language } from '../i18n'
 /**
  * Play 스토어 빌드 전용 문구 추가분 (2026-12-18) — 17개 언어.
  *
- * - 포인트 부족 팝업 「광고 보고 +10P 받기 (하루 3회)」 · 룰렛 보상형 광고 안내
+ * - 포인트 부족 팝업 「광고 보고 +20P 받기 (하루 3회)」 · 룰렛 보상형 광고 안내
  * - 2027 신년운세 유료화(30P) · 홈 배너 배지(30P)
  * - 룰렛 하루 3회에 맞춘 기존 문구 덮어쓰기(userProfile.bonusWatchAdLine 등)
  *
@@ -14,7 +14,7 @@ type Pack = Record<string, string>
 const BY_LANG: Record<Language, Pack> = {
   ko: {
     "points.topUpPlaystore": "포인트 충전하기",
-    "points.adReward10": "광고 보고 +10P 받기 (하루 3회)",
+    "points.adReward20": "광고 보고 +20P 받기 (하루 3회)",
     "points.adRewardLeft": "오늘 남은 횟수 {left}/{max}",
     "points.adRewardLimitReached": "오늘 광고 보상 3회를 모두 받았습니다.",
     "points.adRewardDismissed": "광고를 끝까지 보지 않아 포인트가 적립되지 않았습니다.",
@@ -34,7 +34,7 @@ const BY_LANG: Record<Language, Pack> = {
   },
   en: {
     "points.topUpPlaystore": "Top up points",
-    "points.adReward10": "Watch an ad for +10P (3 a day)",
+    "points.adReward20": "Watch an ad for +20P (3 a day)",
     "points.adRewardLeft": "{left}/{max} left today",
     "points.adRewardLimitReached": "You have received all 3 ad rewards for today.",
     "points.adRewardDismissed": "You did not finish the ad, so no points were added.",
@@ -54,7 +54,7 @@ const BY_LANG: Record<Language, Pack> = {
   },
   ja: {
     "points.topUpPlaystore": "ポイントをチャージする",
-    "points.adReward10": "広告を見て+10Pもらう（1日3回）",
+    "points.adReward20": "広告を見て+20Pもらう（1日3回）",
     "points.adRewardLeft": "本日の残り {left}/{max} 回",
     "points.adRewardLimitReached": "本日の広告報酬3回をすべて受け取りました。",
     "points.adRewardDismissed": "広告を最後まで見なかったため、ポイントは加算されませんでした。",
@@ -74,7 +74,7 @@ const BY_LANG: Record<Language, Pack> = {
   },
   zh: {
     "points.topUpPlaystore": "充值积分",
-    "points.adReward10": "看广告领 +10P（每天3次）",
+    "points.adReward20": "看广告领 +20P（每天3次）",
     "points.adRewardLeft": "今日剩余 {left}/{max} 次",
     "points.adRewardLimitReached": "今日的3次广告奖励已全部领取。",
     "points.adRewardDismissed": "广告未观看完毕，积分未到账。",
@@ -94,7 +94,7 @@ const BY_LANG: Record<Language, Pack> = {
   },
   es: {
     "points.topUpPlaystore": "Recargar puntos",
-    "points.adReward10": "Ver anuncio y ganar +10P (3 al día)",
+    "points.adReward20": "Ver anuncio y ganar +20P (3 al día)",
     "points.adRewardLeft": "Quedan {left}/{max} hoy",
     "points.adRewardLimitReached": "Ya has recibido las 3 recompensas por anuncios de hoy.",
     "points.adRewardDismissed": "No viste el anuncio hasta el final, así que no se añadieron puntos.",
@@ -114,7 +114,7 @@ const BY_LANG: Record<Language, Pack> = {
   },
   fr: {
     "points.topUpPlaystore": "Recharger des points",
-    "points.adReward10": "Regarder une pub et gagner +10P (3/jour)",
+    "points.adReward20": "Regarder une pub et gagner +20P (3/jour)",
     "points.adRewardLeft": "Restant aujourd’hui : {left}/{max}",
     "points.adRewardLimitReached": "Vous avez reçu les 3 récompenses publicitaires du jour.",
     "points.adRewardDismissed": "Vous n’avez pas regardé la publicité jusqu’au bout : aucun point ajouté.",
@@ -134,7 +134,7 @@ const BY_LANG: Record<Language, Pack> = {
   },
   de: {
     "points.topUpPlaystore": "Punkte aufladen",
-    "points.adReward10": "Werbung ansehen für +10P (3× täglich)",
+    "points.adReward20": "Werbung ansehen für +20P (3× täglich)",
     "points.adRewardLeft": "Heute noch {left}/{max}",
     "points.adRewardLimitReached": "Du hast alle 3 Werbeprämien für heute erhalten.",
     "points.adRewardDismissed": "Die Werbung wurde nicht zu Ende gesehen – keine Punkte gutgeschrieben.",
@@ -154,7 +154,7 @@ const BY_LANG: Record<Language, Pack> = {
   },
   pt: {
     "points.topUpPlaystore": "Recarregar pontos",
-    "points.adReward10": "Assistir anúncio e ganhar +10P (3 por dia)",
+    "points.adReward20": "Assistir anúncio e ganhar +20P (3 por dia)",
     "points.adRewardLeft": "Restam {left}/{max} hoje",
     "points.adRewardLimitReached": "Você já recebeu as 3 recompensas de anúncio de hoje.",
     "points.adRewardDismissed": "O anúncio não foi assistido até o fim, então nenhum ponto foi adicionado.",
@@ -174,7 +174,7 @@ const BY_LANG: Record<Language, Pack> = {
   },
   hi: {
     "points.topUpPlaystore": "पॉइंट रिचार्ज करें",
-    "points.adReward10": "विज्ञापन देखकर +10P पाएँ (दिन में 3 बार)",
+    "points.adReward20": "विज्ञापन देखकर +20P पाएँ (दिन में 3 बार)",
     "points.adRewardLeft": "आज शेष {left}/{max}",
     "points.adRewardLimitReached": "आज के तीनों विज्ञापन इनाम मिल चुके हैं।",
     "points.adRewardDismissed": "विज्ञापन पूरा नहीं देखा, इसलिए पॉइंट नहीं जुड़े।",
@@ -194,7 +194,7 @@ const BY_LANG: Record<Language, Pack> = {
   },
   vi: {
     "points.topUpPlaystore": "Nạp điểm",
-    "points.adReward10": "Xem quảng cáo nhận +10P (3 lần/ngày)",
+    "points.adReward20": "Xem quảng cáo nhận +20P (3 lần/ngày)",
     "points.adRewardLeft": "Còn lại hôm nay: {left}/{max}",
     "points.adRewardLimitReached": "Bạn đã nhận đủ 3 phần thưởng quảng cáo hôm nay.",
     "points.adRewardDismissed": "Bạn chưa xem hết quảng cáo nên không được cộng điểm.",
@@ -214,7 +214,7 @@ const BY_LANG: Record<Language, Pack> = {
   },
   th: {
     "points.topUpPlaystore": "เติมพอยต์",
-    "points.adReward10": "ดูโฆษณารับ +10P (วันละ 3 ครั้ง)",
+    "points.adReward20": "ดูโฆษณารับ +20P (วันละ 3 ครั้ง)",
     "points.adRewardLeft": "วันนี้เหลือ {left}/{max}",
     "points.adRewardLimitReached": "วันนี้รับรางวัลโฆษณาครบ 3 ครั้งแล้ว",
     "points.adRewardDismissed": "ดูโฆษณาไม่จบ จึงไม่ได้รับพอยต์",
@@ -234,7 +234,7 @@ const BY_LANG: Record<Language, Pack> = {
   },
   id: {
     "points.topUpPlaystore": "Isi ulang poin",
-    "points.adReward10": "Tonton iklan dapat +10P (3 kali sehari)",
+    "points.adReward20": "Tonton iklan dapat +20P (3 kali sehari)",
     "points.adRewardLeft": "Sisa hari ini: {left}/{max}",
     "points.adRewardLimitReached": "Kamu sudah menerima ketiga hadiah iklan hari ini.",
     "points.adRewardDismissed": "Iklan tidak ditonton sampai selesai, jadi poin tidak ditambahkan.",
@@ -254,7 +254,7 @@ const BY_LANG: Record<Language, Pack> = {
   },
   tl: {
     "points.topUpPlaystore": "Mag-top up ng points",
-    "points.adReward10": "Manood ng ad para sa +10P (3 beses sa isang araw)",
+    "points.adReward20": "Manood ng ad para sa +20P (3 beses sa isang araw)",
     "points.adRewardLeft": "Natitira ngayong araw: {left}/{max}",
     "points.adRewardLimitReached": "Natanggap mo na ang lahat ng 3 ad reward ngayong araw.",
     "points.adRewardDismissed": "Hindi natapos ang ad, kaya walang naidagdag na points.",
@@ -274,7 +274,7 @@ const BY_LANG: Record<Language, Pack> = {
   },
   tr: {
     "points.topUpPlaystore": "Puan yükle",
-    "points.adReward10": "Reklam izle +10P kazan (günde 3 kez)",
+    "points.adReward20": "Reklam izle +20P kazan (günde 3 kez)",
     "points.adRewardLeft": "Bugün kalan: {left}/{max}",
     "points.adRewardLimitReached": "Bugünkü 3 reklam ödülünün tamamını aldın.",
     "points.adRewardDismissed": "Reklam sonuna kadar izlenmediği için puan eklenmedi.",
@@ -294,7 +294,7 @@ const BY_LANG: Record<Language, Pack> = {
   },
   ar: {
     "points.topUpPlaystore": "شحن النقاط",
-    "points.adReward10": "شاهد إعلانًا واحصل على +10P (3 مرات يوميًا)",
+    "points.adReward20": "شاهد إعلانًا واحصل على +20P (3 مرات يوميًا)",
     "points.adRewardLeft": "المتبقي اليوم: {left}/{max}",
     "points.adRewardLimitReached": "لقد حصلت على مكافآت الإعلانات الثلاث لهذا اليوم.",
     "points.adRewardDismissed": "لم تُكمل مشاهدة الإعلان، لذلك لم تُضف نقاط.",
@@ -314,7 +314,7 @@ const BY_LANG: Record<Language, Pack> = {
   },
   bn: {
     "points.topUpPlaystore": "পয়েন্ট রিচার্জ করুন",
-    "points.adReward10": "বিজ্ঞাপন দেখে +10P নিন (দিনে ৩ বার)",
+    "points.adReward20": "বিজ্ঞাপন দেখে +20P নিন (দিনে ৩ বার)",
     "points.adRewardLeft": "আজ বাকি {left}/{max}",
     "points.adRewardLimitReached": "আজকের তিনটি বিজ্ঞাপন পুরস্কারই পেয়ে গেছেন।",
     "points.adRewardDismissed": "বিজ্ঞাপন শেষ পর্যন্ত দেখেননি, তাই পয়েন্ট যোগ হয়নি।",
@@ -334,7 +334,7 @@ const BY_LANG: Record<Language, Pack> = {
   },
   ru: {
     "points.topUpPlaystore": "Пополнить баллы",
-    "points.adReward10": "Смотреть рекламу +10P (3 раза в день)",
+    "points.adReward20": "Смотреть рекламу +20P (3 раза в день)",
     "points.adRewardLeft": "Осталось сегодня: {left}/{max}",
     "points.adRewardLimitReached": "Вы получили все 3 рекламные награды на сегодня.",
     "points.adRewardDismissed": "Реклама не досмотрена, поэтому баллы не начислены.",

@@ -9,12 +9,12 @@
 export const DAILY_AD_REWARD_LIMIT = 3
 
 /**
- * 포인트 부족 팝업의 「광고 보고 +10P 받기」 한도 — **하루 3회**(별도 카운터).
+ * 포인트 부족 팝업의 「광고 보고 +20P 받기」 한도 — **하루 3회**(별도 카운터).
  * 룰렛/뽑기의 광고 보상 한도(`DAILY_AD_REWARD_LIMIT`)와는 따로 센다.
  */
 export const DAILY_POINTS_AD_REWARD_LIMIT = 3
 /** 포인트 부족 팝업에서 보상형 광고 1회를 본 뒤 적립되는 포인트. */
-export const POINTS_AD_REWARD_AMOUNT = 10
+export const POINTS_AD_REWARD_AMOUNT = 20
 
 const KEYS = {
   date: 'adRewardDate',
@@ -164,7 +164,7 @@ export function canWatchAdReward(state?: AdRewardState): boolean {
 }
 
 /* ------------------------------------------------------------------ */
-/* 포인트 부족 팝업 전용 「광고 보고 +10P 받기」 (하루 3회) 카운터      */
+/* 포인트 부족 팝업 전용 「광고 보고 +20P 받기」 (하루 3회) 카운터      */
 /* ------------------------------------------------------------------ */
 
 function persistPointsState(state: AdRewardState): void {
@@ -176,7 +176,7 @@ function persistPointsState(state: AdRewardState): void {
   }
 }
 
-/** 포인트 부족 팝업의 +10P 광고 보상 상태(날짜가 바뀌면 0으로 초기화). */
+/** 포인트 부족 팝업의 +20P 광고 보상 상태(날짜가 바뀌면 0으로 초기화). */
 export function loadPointsAdRewardState(): AdRewardState {
   const today = getLocalCalendarDay()
   if (typeof window === 'undefined') {
@@ -214,7 +214,7 @@ export function loadPointsAdRewardState(): AdRewardState {
   }
 }
 
-/** +10P 광고 보상 1회 차감. 이미 하루 3회를 채웠으면 null. */
+/** +20P 광고 보상 1회 차감. 이미 하루 3회를 채웠으면 null. */
 export function incrementPointsAdRewardWatch(): AdRewardState | null {
   const current = loadPointsAdRewardState()
   if (current.watchCount >= DAILY_POINTS_AD_REWARD_LIMIT) return null

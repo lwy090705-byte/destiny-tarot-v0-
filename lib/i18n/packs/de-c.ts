@@ -11,7 +11,7 @@ export const dePackC: Record<string, string> = {
   'userProfile.attendanceComplete': 'Heute eingecheckt!',
   'userProfile.attendanceReward': 'Tippen, um heute einzuchecken',
   'userProfile.watchAd': 'Werbung ansehen',
-  'userProfile.watchAdReward': '+10P',
+  'userProfile.watchAdReward': '+20P',
   'userProfile.bonus': '🎁 Bonus holen',
   'userProfile.onceDaily': '1× täglich',
   'userProfile.availableTomorrow': 'Morgen wieder',

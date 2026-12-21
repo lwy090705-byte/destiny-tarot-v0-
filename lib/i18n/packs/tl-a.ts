@@ -253,7 +253,7 @@ export const tlPackA: Record<string, string> = {
   'userProfile.attendanceComplete': 'Naka-check in ka na ngayon!',
   'userProfile.attendanceReward': 'I-tap upang mag-check in ngayon',
   'userProfile.watchAd': 'Manood ng ad',
-  'userProfile.watchAdReward': '+10P',
+  'userProfile.watchAdReward': '+20P',
   'userProfile.bonus': '🎁 Kumuha ng bonus',
   'userProfile.onceDaily': 'Isang beses kada araw',
   'userProfile.availableTomorrow': 'Bukas na ulit',

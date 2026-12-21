@@ -11,7 +11,7 @@ export const frPackC: Record<string, string> = {
   'userProfile.attendanceComplete': 'Pointage du jour fait !',
   'userProfile.attendanceReward': 'Touchez pour le pointage du jour',
   'userProfile.watchAd': 'Voir une pub',
-  'userProfile.watchAdReward': '+10P',
+  'userProfile.watchAdReward': '+20P',
   'userProfile.bonus': '🎁 Bonus',
   'userProfile.onceDaily': '1 fois par jour',
   'userProfile.availableTomorrow': 'Disponible demain',

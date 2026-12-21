@@ -253,7 +253,7 @@ export const ruPackA: Record<string, string> = {
   'userProfile.attendanceComplete': 'Сегодня вы отметились!',
   'userProfile.attendanceReward': 'Нажмите, чтобы отметиться на сегодня',
   'userProfile.watchAd': 'Смотреть рекламу',
-  'userProfile.watchAdReward': '+10P',
+  'userProfile.watchAdReward': '+20P',
   'userProfile.bonus': '🎁 Получить бонус',
   'userProfile.onceDaily': 'Раз в день',
   'userProfile.availableTomorrow': 'Доступно завтра',

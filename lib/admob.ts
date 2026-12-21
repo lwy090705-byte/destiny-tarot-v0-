@@ -32,7 +32,7 @@ export type AdPlacement =
   | 'lucky_numbers'
   /** 보상형: 프로필 보너스 룰렛/뽑기 (광고 시청 후 하루 3회) */
   | 'roulette_reward'
-  /** 보상형: 포인트 부족 팝업 「광고 보고 +10P 받기」 (하루 3회) */
+  /** 보상형: 포인트 부족 팝업 「광고 보고 +20P 받기」 (하루 3회) */
   | 'points_reward'
 
 export type AdUnitIds = Partial<Record<AdPlacement, string>>

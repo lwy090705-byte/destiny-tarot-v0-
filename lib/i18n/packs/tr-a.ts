@@ -253,7 +253,7 @@ export const trPackA: Record<string, string> = {
   'userProfile.attendanceComplete': 'Bugün giriş yaptınız!',
   'userProfile.attendanceReward': 'Bugün için giriş yapmak üzere dokunun',
   'userProfile.watchAd': 'Reklam izle',
-  'userProfile.watchAdReward': '+10P',
+  'userProfile.watchAdReward': '+20P',
   'userProfile.bonus': '🎁 Bonus al',
   'userProfile.onceDaily': 'Günde bir kez',
   'userProfile.availableTomorrow': 'Yarın tekrar kullanılabilir',
