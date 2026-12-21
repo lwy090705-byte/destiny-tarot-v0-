@@ -21,13 +21,14 @@ export const SHARE_DEFAULT_TITLE = '운명과 타로 - Destiny & Tarot'
 export const SHARE_DEFAULT_DESCRIPTION =
   '타로 카드, 사주팔자, 궁합, 오늘의 운세·꿈해몽·MBTI를 확인해 보세요.'
 
-/** 공유 미리보기 이미지 — public/og-share-playstore.jpg (1024×500 황금 천체 고리 배너, JPEG q85 약 147KB) */
-export const SHARE_OG_IMAGE_PATH = '/og-share-playstore.jpg'
+/** 공유 미리보기 이미지 — public/og-share-playstore.jpg (1200×630 OG 표준, 마법사 수정구슬 배너, JPEG q92 약 447KB)
+ *  v=2: 2026-12-21 새 배너 교체 시 카톡·메신저의 이전 이미지 캐시를 피하려고 붙인 버전 쿼리 */
+export const SHARE_OG_IMAGE_PATH = '/og-share-playstore.jpg?v=2'
 
 export const SHARE_OG_IMAGE = {
   url: SHARE_OG_IMAGE_PATH,
-  width: 1024,
-  height: 500,
+  width: 1200,
+  height: 630,
   alt: SHARE_DEFAULT_TITLE,
 } as const
 
