@@ -15,40 +15,42 @@ type SquareCardId = 'pastlife' | 'calendar' | 'palm' | 'face'
 /**
  * 정사각 카드 4장(2×2) — `운세·타로` 카테고리 카드와 같은 163×163급 1:1 카드.
  * 1행: 전생 리포트 | 길일 캘린더 / 2행: 손금 분석 | AI 관상
- * 버튼 안 이미지는 카드 안에서 최대(약 92~100px)로 키우고,
- * 긴 설명·`열기 ›` 는 빼고 제목 16px·1줄 부제 10.5px만 둔다.
+ * v2 풀블리드: 카드 전체를 새 아이콘이 `object-fit: cover`로 꽉 채우고(이중 액자 0),
+ * 하단 전용 다크 그라데이션 스크림 위에 제목 16px·1줄 부제 10.5px만 둔다.
  */
 const SQUARE_CARDS: {
   id: SquareCardId
   image: string
-  glow: string
-  bg: string
-  pos: string
   /** 1회 열람 포인트 (Play 판) */
   price: string
 }[] = [
-  { id: 'pastlife', image: '/icons/pastlife.jpg', glow: 'rgba(124,92,255,0.34)', bg: '#241a5e', pos: '50% 45%', price: '20P' },
-  { id: 'calendar', image: '/images/vote/emblem-calendar.webp', glow: 'rgba(251,191,36,0.30)', bg: '#2a2410', pos: '50% 50%', price: '20P' },
-  { id: 'palm', image: '/images/vote/emblem-palm.webp', glow: 'rgba(45,212,191,0.28)', bg: '#0c2e3a', pos: '50% 50%', price: '30P' },
-  { id: 'face', image: '/images/vote/emblem-face.webp', glow: 'rgba(244,114,182,0.26)', bg: '#33203a', pos: '50% 50%', price: '30P' },
+  { id: 'pastlife', image: '/images/home-icons/08-pastlife.webp', price: '20P' },
+  { id: 'calendar', image: '/images/home-icons/09-calendar.webp', price: '20P' },
+  { id: 'palm', image: '/images/home-icons/10-palm.webp', price: '30P' },
+  { id: 'face', image: '/images/home-icons/11-face.webp', price: '30P' },
 ]
 
-/** 하단 가로 배너 — 2027 맞춤 행운 부적 (붉은 도복 福 이미지 68px) */
+/** 하단 가로 배너 — 2027 맞춤 행운 부적 (v3 은은한 딥 레드×골드 톤 · 부적 그림 150px 페이드 마스크) */
 const TALISMAN_BANNER = {
   id: 'talisman' as const,
-  image: '/talisman/thumbs/cn-daofu-2027.webp',
-  pos: '50% 30%',
-  glow: 'rgba(251,146,60,0.30)',
-  bg: '#3a1610',
+  image: '/images/home-icons/12-talisman.webp',
   price: '50P·100P',
 }
+
+/** 프리미엄 정사각 카드 하단 전용 다크 그라데이션 스크림 */
+const PREMIUM_SCRIM =
+  'linear-gradient(180deg, rgba(6,8,28,0) 0%, rgba(6,8,28,0) 36%, rgba(6,8,28,0.26) 56%, rgba(5,7,24,0.72) 74%, rgba(4,6,22,0.96) 100%)'
+
+/** 부적 배너 그림 타원형 페이드 마스크 */
+const TALISMAN_MASK =
+  'radial-gradient(ellipse 72% 88% at 50% 50%, #000 48%, rgba(0,0,0,0.6) 74%, transparent 100%)'
 
 /**
  * Play v4.0 홈 — ‘프리미엄’ 섹션(전생·길일·손금·관상 + 2027 맞춤 행운 부적).
  *
  * - 박스 좌우 패딩(13px)을 아래 `카테고리 선택` 박스와 똑같이 맞춰 카드 세로줄을 정렬한다.
- * - 정사각 카드 4장: 1:1 비율·radius 20px·금테 1.5px — `운세·타로` 카드와 동일한 크기·타이포.
- * - 하단 배너: 336px 풀와이드·높이 86px·도복 福 이미지 68px.
+ * - 정사각 카드 4장: 1:1 비율·radius 20px·금테 1.5px 한 겹 — 카드 전체가 새 아이콘 풀블리드.
+ * - 하단 배너: 336px 풀와이드·높이 86px·딥 레드×골드, 왼쪽 부적 그림은 액자 없이 타원형 페이드 블렌드.
  * 모든 텍스트는 17개국어 `lib/i18n/play-v4-cards.ts` 에서 온다.
  */
 export function HomeV4FeatureCards({ onSelect }: HomeV4FeatureCardsProps) {
@@ -103,31 +105,33 @@ export function HomeV4FeatureCards({ onSelect }: HomeV4FeatureCardsProps) {
               type="button"
               data-testid={`v4-feature-${card.id}`}
               onClick={() => onSelect(card.id)}
-              className="group relative flex aspect-square w-full min-w-0 flex-col items-center justify-between overflow-hidden rounded-[20px] px-[6px] pb-[6px] pt-[8px] text-center transition-all duration-300 active:scale-[0.97]"
+              className="group relative flex aspect-square w-full min-w-0 flex-col items-center justify-end overflow-hidden rounded-[20px] px-[6px] pb-[8px] pt-0 text-center transition-all duration-300 active:scale-[0.97]"
               style={{
-                background: 'linear-gradient(160deg, rgba(15,23,52,0.80) 0%, rgba(8,12,38,0.92) 100%)',
-                border: '1.5px solid rgba(212,175,55,0.55)',
-                boxShadow: '0 8px 24px rgba(2,6,24,0.5), inset 0 1px 0 rgba(255,255,255,0.12)',
-                backdropFilter: 'blur(10px) saturate(120%)',
+                background: '#140c38',
+                border: '1.5px solid rgba(226,186,78,0.85)',
+                boxShadow:
+                  '0 8px 24px rgba(2,6,24,0.5), 0 0 16px rgba(124,92,255,0.26), 0 1px 0 rgba(255,255,255,0.14) inset',
               }}
             >
-              {/* 카드별 은은한 색 기운 */}
-              <span
+              {/* 풀블리드 아이콘 — 카드 전체(inset 0)를 꽉 채운다(이중 액자 0) */}
+              <img
+                src={card.image}
+                alt=""
                 aria-hidden
-                className="pointer-events-none absolute inset-0"
-                style={{ background: `radial-gradient(ellipse at 50% 34%, ${card.glow} 0%, transparent 62%)` }}
+                draggable={false}
+                className="pointer-events-none absolute inset-0 z-[1] block h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
               />
-              {/* 상단 유리 반사 */}
+              {/* 하단 전용 다크 그라데이션 스크림 */}
               <span
                 aria-hidden
-                className="pointer-events-none absolute inset-x-0 top-0 h-1/3"
+                className="pointer-events-none absolute inset-0 z-[2]"
+                style={{ background: PREMIUM_SCRIM }}
+              />
+              {/* 상단 유리 반사 — 은은하게 */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 top-0 z-[3] h-[24%] opacity-70"
                 style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.10) 0%, transparent 100%)' }}
-              />
-              {/* 내부 금테 라인 */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-[3px] rounded-[17px]"
-                style={{ border: '1px solid rgba(247,231,168,0.16)' }}
               />
 
               {/* 가격 배지 — 누르기 전에 포인트를 알 수 있게 */}
@@ -149,32 +153,6 @@ export function HomeV4FeatureCards({ onSelect }: HomeV4FeatureCardsProps) {
                   {card.price}
                 </span>
               )}
-
-              {/* 이미지 — 카드 안 최대 크기(390px에서 100px, 360px에서 92px) */}
-              <span
-                aria-hidden
-                className="relative z-10 block aspect-square shrink-0 overflow-hidden"
-                style={{
-                  width: 'clamp(90px, 25.6vw, 100px)',
-                  borderRadius: 18,
-                  border: '1.5px solid rgba(240,201,74,0.92)',
-                  background: card.bg,
-                  boxShadow: `0 6px 16px rgba(0,0,0,0.5), 0 0 14px ${card.glow}, inset 0 1px 0 rgba(255,255,255,0.18)`,
-                }}
-              >
-                <img
-                  src={card.image}
-                  alt=""
-                  draggable={false}
-                  className="block h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  style={{ objectPosition: card.pos, filter: 'brightness(1.08) saturate(1.05)' }}
-                />
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-[2px] block rounded-[15px]"
-                  style={{ border: '1px solid rgba(247,231,168,0.24)' }}
-                />
-              </span>
 
               {/* 제목 16px bold + 1줄 부제 10.5px (운세·타로 카드와 동일 타이포) */}
               <span className="relative z-10 flex w-full min-w-0 flex-col items-center">
@@ -219,54 +197,53 @@ export function HomeV4FeatureCards({ onSelect }: HomeV4FeatureCardsProps) {
         onClick={() => onSelect(TALISMAN_BANNER.id)}
         className="group relative mt-3 flex h-[86px] w-full min-w-0 items-center gap-3 overflow-hidden rounded-[20px] px-3 text-left transition-all duration-300 active:scale-[0.98]"
         style={{
-          background: 'linear-gradient(160deg, rgba(72,38,20,0.84) 0%, rgba(16,10,30,0.94) 100%)',
-          border: '1.5px solid rgba(212,175,55,0.55)',
-          boxShadow: '0 8px 24px rgba(2,6,24,0.5), inset 0 1px 0 rgba(255,255,255,0.12)',
+          background:
+            'linear-gradient(112deg, rgba(74,24,42,0.98) 0%, rgba(50,16,34,0.98) 46%, rgba(26,10,24,0.99) 100%)',
+          border: '1.5px solid rgba(232,186,84,0.86)',
+          boxShadow:
+            '0 8px 24px rgba(2,6,24,0.5), 0 0 18px rgba(226,120,96,0.30), 0 1px 0 rgba(255,255,255,0.14) inset',
           backdropFilter: 'blur(10px) saturate(120%)',
         }}
       >
+        {/* 부적 그림 — 액자 없이 크게, 타원형 페이드 마스크로 배경과 자연 블렌드 */}
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{ background: `radial-gradient(ellipse at 16% 50%, ${TALISMAN_BANNER.glow} 0%, transparent 60%)` }}
-        />
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-1/2"
-          style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 100%)' }}
-        />
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-[3px] rounded-[17px]"
-          style={{ border: '1px solid rgba(247,231,168,0.16)' }}
-        />
-
-        {/* 도복 福 이미지 — 68px */}
-        <span
-          aria-hidden
-          className="relative z-10 block h-[68px] w-[68px] shrink-0 overflow-hidden"
-          style={{
-            borderRadius: 14,
-            border: '1.5px solid rgba(240,201,74,0.92)',
-            background: TALISMAN_BANNER.bg,
-            boxShadow: `0 5px 14px rgba(0,0,0,0.5), 0 0 14px ${TALISMAN_BANNER.glow}, inset 0 1px 0 rgba(255,255,255,0.18)`,
-          }}
+          className="pointer-events-none absolute left-0 top-0 z-[1] block h-full w-[82px] overflow-hidden"
+          style={{ WebkitMaskImage: TALISMAN_MASK, maskImage: TALISMAN_MASK }}
         >
           <img
             src={TALISMAN_BANNER.image}
             alt=""
-            draggable={false}
-            className="block h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            style={{ objectPosition: TALISMAN_BANNER.pos, filter: 'brightness(1.08) saturate(1.05)' }}
-          />
-          <span
             aria-hidden
-            className="pointer-events-none absolute inset-[2px] block rounded-[11px]"
-            style={{ border: '1px solid rgba(247,231,168,0.24)' }}
+            draggable={false}
+            className="block max-w-none object-cover"
+            style={{
+              position: 'absolute',
+              left: '50%',
+              top: '50%',
+              width: 150,
+              height: 150,
+              transform: 'translate(-50%, -50%) translateY(-2%)',
+            }}
           />
         </span>
+        {/* 딥 레드 글로우 */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-[2]"
+          style={{
+            background:
+              'radial-gradient(at 12% 50%, rgba(236,120,104,0.50) 0%, rgba(186,66,78,0.22) 42%, transparent 66%)',
+          }}
+        />
+        {/* 상단 유리 반사 */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 z-[3] h-[26%] opacity-70"
+          style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 100%)' }}
+        />
 
-        <span className="relative z-10 flex min-w-0 flex-1 flex-col">
+        <span className="relative z-10 ml-[78px] flex min-w-0 flex-1 flex-col">
           <span
             dir="auto"
             className="block w-full truncate"
