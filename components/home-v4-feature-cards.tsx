@@ -30,7 +30,7 @@ const SQUARE_CARDS: {
   { id: 'face', image: '/images/home-icons/11-face.webp', price: '30P' },
 ]
 
-/** 하단 가로 배너 — 2027 맞춤 행운 부적 (v3 은은한 딥 레드×골드 톤 · 부적 그림 150px 페이드 마스크) */
+/** 하단 가로 배너 — 2027 맞춤 행운 부적 (v3 은은한 딥 레드×골드 톤 · 부적 그림 140px 우측 0% 페이드 마스크) */
 const TALISMAN_BANNER = {
   id: 'talisman' as const,
   image: '/images/home-icons/12-talisman.webp',
@@ -41,16 +41,23 @@ const TALISMAN_BANNER = {
 const PREMIUM_SCRIM =
   'linear-gradient(180deg, rgba(6,8,28,0) 0%, rgba(6,8,28,0) 36%, rgba(6,8,28,0.26) 56%, rgba(5,7,24,0.72) 74%, rgba(4,6,22,0.96) 100%)'
 
-/** 부적 배너 그림 타원형 페이드 마스크 */
+/**
+ * 부적 배너 그림 — 오른쪽 끝이 0% 투명하게 끝나는 가로 페이드 마스크.
+ * (기존 타원형 마스크는 래퍼 오른쪽 경계에서 아직 ~65% 불투명해 수직 일자 경계선이 생겼다.)
+ * 부적 펜타곤 오른쪽 꼭짓점(약 73px)까지는 또렷하게 두고, 그 뒤 96px(래퍼 끝)에서 완전 투명으로 잇는다.
+ */
 const TALISMAN_MASK =
-  'radial-gradient(ellipse 72% 88% at 50% 50%, #000 48%, rgba(0,0,0,0.6) 74%, transparent 100%)'
+  'linear-gradient(to right, #000 0%, #000 66%, rgba(0,0,0,0.65) 80%, transparent 100%)'
+/** 부적 그림 자체의 타원형 비네트 — 위·아래·왼쪽 가장자리를 부드럽게 깎아 자연 블렌드 */
+const TALISMAN_VIGNETTE =
+  'radial-gradient(ellipse 60% 64% at 50% 47%, #000 52%, rgba(0,0,0,0.68) 78%, transparent 100%)'
 
 /**
  * Play v4.0 홈 — ‘프리미엄’ 섹션(전생·길일·손금·관상 + 2027 맞춤 행운 부적).
  *
  * - 박스 좌우 패딩(13px)을 아래 `카테고리 선택` 박스와 똑같이 맞춰 카드 세로줄을 정렬한다.
  * - 정사각 카드 4장: 1:1 비율·radius 20px·금테 1.5px 한 겹 — 카드 전체가 새 아이콘 풀블리드.
- * - 하단 배너: 336px 풀와이드·높이 86px·딥 레드×골드, 왼쪽 부적 그림은 액자 없이 타원형 페이드 블렌드.
+ * - 하단 배너: 336px 풀와이드·높이 86px·딥 레드×골드, 왼쪽 부적 그림은 액자 없이 우측 0% 페이드 + 타원형 비네트 블렌드.
  * 모든 텍스트는 17개국어 `lib/i18n/play-v4-cards.ts` 에서 온다.
  */
 export function HomeV4FeatureCards({ onSelect }: HomeV4FeatureCardsProps) {
@@ -205,10 +212,11 @@ export function HomeV4FeatureCards({ onSelect }: HomeV4FeatureCardsProps) {
           backdropFilter: 'blur(10px) saturate(120%)',
         }}
       >
-        {/* 부적 그림 — 액자 없이 크게, 타원형 페이드 마스크로 배경과 자연 블렌드 */}
+        {/* 부적 그림 — 액자 없이 크게, 오른쪽 0% 가로 페이드 + 타원형 비네트로 배경과 자연 블렌드 */}
         <span
           aria-hidden
-          className="pointer-events-none absolute left-0 top-0 z-[1] block h-full w-[82px] overflow-hidden"
+          data-testid="v4-talisman-image-wrap"
+          className="pointer-events-none absolute left-0 top-0 z-[1] block h-full w-[96px] overflow-hidden"
           style={{ WebkitMaskImage: TALISMAN_MASK, maskImage: TALISMAN_MASK }}
         >
           <img
@@ -219,11 +227,13 @@ export function HomeV4FeatureCards({ onSelect }: HomeV4FeatureCardsProps) {
             className="block max-w-none object-cover"
             style={{
               position: 'absolute',
-              left: '50%',
-              top: '50%',
-              width: 150,
-              height: 150,
-              transform: 'translate(-50%, -50%) translateY(-2%)',
+              left: 38,
+              top: 43,
+              width: 140,
+              height: 140,
+              transform: 'translate(-50%, -50%)',
+              WebkitMaskImage: TALISMAN_VIGNETTE,
+              maskImage: TALISMAN_VIGNETTE,
             }}
           />
         </span>
