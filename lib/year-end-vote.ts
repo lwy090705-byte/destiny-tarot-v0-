@@ -190,39 +190,57 @@ export function computeYearEndVoteStats(record: YearEndVoteRecord | null): YearE
 }
 
 /**
+ * 같은 투표(voterKey·choice·votedAt)를 동시에 두 번 보내지 않도록 진행 중인 요청을 공유한다.
+ * (컴포넌트가 연달아 두 번 마운트돼도 조용한 동기화 POST 는 정확히 1회만 나간다.)
+ */
+const inFlightSubmits = new Map<string, Promise<YearEndVoteSubmitResult | null>>()
+
+/**
  * 서버로 투표 1표를 보낸다. 성공하면 synced 플래그를 남겨 재전송을 막는다.
  * 실패해도 로컬 저장·화면 반영은 그대로 유지된다(다음 홈 방문에 재시도).
  */
-export async function submitYearEndVoteRemote(
+export function submitYearEndVoteRemote(
   choice: TeaserVoteChoice,
   votedAt: string
 ): Promise<YearEndVoteSubmitResult | null> {
-  if (typeof window === 'undefined') return null
+  if (typeof window === 'undefined') return Promise.resolve(null)
   const voterKey = getYearEndVoterKey()
-  if (!voterKey) return null
-  try {
-    const res = await fetch(getVoteEndpoint(), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      keepalive: true,
-      signal: timeoutSignal(),
-      body: JSON.stringify({ choice, votedAt, voterKey }),
-    })
-    if (!res.ok) return null
-    const data = (await res.json().catch(() => null)) as
-      | { ok?: boolean; duplicate?: boolean; stats?: unknown }
-      | null
-    if (!data || data.ok !== true) return null
-    markYearEndVoteSynced({ choice, votedAt })
-    return {
-      ok: true,
-      duplicate: data.duplicate === true,
-      stats: parseServerStats(data.stats),
+  if (!voterKey) return Promise.resolve(null)
+
+  const key = `${voterKey}|${choice}|${votedAt}`
+  const pending = inFlightSubmits.get(key)
+  if (pending) return pending
+
+  const task = (async (): Promise<YearEndVoteSubmitResult | null> => {
+    try {
+      const res = await fetch(getVoteEndpoint(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        signal: timeoutSignal(),
+        body: JSON.stringify({ choice, votedAt, voterKey }),
+      })
+      if (!res.ok) return null
+      const data = (await res.json().catch(() => null)) as
+        | { ok?: boolean; duplicate?: boolean; stats?: unknown }
+        | null
+      if (!data || data.ok !== true) return null
+      markYearEndVoteSynced({ choice, votedAt })
+      return {
+        ok: true,
+        duplicate: data.duplicate === true,
+        stats: parseServerStats(data.stats),
+      }
+    } catch {
+      /* 오프라인·타임아웃 — 로컬 저장 기준으로 계속 동작한다. */
+      return null
     }
-  } catch {
-    /* 오프라인·타임아웃 — 로컬 저장 기준으로 계속 동작한다. */
-    return null
-  }
+  })()
+  inFlightSubmits.set(key, task)
+  void task.finally(() => {
+    inFlightSubmits.delete(key)
+  })
+  return task
 }
 
 /**
