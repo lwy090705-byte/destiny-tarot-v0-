@@ -5,8 +5,8 @@
  */
 
 export const camKo: Record<string, string> = {
-  "palm.camera.title": "손바닥을 활짝 펴서 금빛 선 안에 맞춰 주세요",
-  "palm.camera.subtitle": "밝은 곳에서 정면으로 찍으면 3개 선이 더 잘 보여요",
+  "palm.camera.title": "손바닥을 네모 안에 맞춰 주세요",
+  "palm.camera.subtitle": "밝은 곳에서 15~20cm 띄워 찍어 주세요",
   "palm.camera.shutter": "촬영",
   "palm.camera.switchCam": "전·후면 전환",
   "palm.camera.album": "앨범",
@@ -31,8 +31,8 @@ export const camKo: Record<string, string> = {
 }
 
 export const camEn: Record<string, string> = {
-  "palm.camera.title": "Spread your palm open and fit it inside the golden lines",
-  "palm.camera.subtitle": "Shoot straight on in a bright spot for the best view of the three lines",
+  "palm.camera.title": "Fit your palm inside the square",
+  "palm.camera.subtitle": "Hold it 15–20 cm away and shoot in a bright spot",
   "palm.camera.shutter": "Capture",
   "palm.camera.switchCam": "Flip camera",
   "palm.camera.album": "Album",
@@ -57,8 +57,8 @@ export const camEn: Record<string, string> = {
 }
 
 export const camJa: Record<string, string> = {
-  "palm.camera.title": "手のひらを大きく開いて金色の線に合わせてください",
-  "palm.camera.subtitle": "明るい場所で正面から撮ると、3本の線がよく見えます",
+  "palm.camera.title": "手のひらを枠の中に合わせてください",
+  "palm.camera.subtitle": "明るい場所で15〜20cm離して撮影してください",
   "palm.camera.shutter": "撮影",
   "palm.camera.switchCam": "カメラ切替",
   "palm.camera.album": "アルバム",
@@ -83,8 +83,8 @@ export const camJa: Record<string, string> = {
 }
 
 export const camZh: Record<string, string> = {
-  "palm.camera.title": "请把张开的手掌对准金色引导线",
-  "palm.camera.subtitle": "在明亮处正面拍摄，三条线会更清楚",
+  "palm.camera.title": "请把手掌对准方框内",
+  "palm.camera.subtitle": "在明亮处距离15~20厘米拍摄",
   "palm.camera.shutter": "拍摄",
   "palm.camera.switchCam": "切换镜头",
   "palm.camera.album": "相册",
@@ -109,8 +109,8 @@ export const camZh: Record<string, string> = {
 }
 
 export const camEs: Record<string, string> = {
-  "palm.camera.title": "Abre bien la palma y encájala dentro de las líneas doradas",
-  "palm.camera.subtitle": "Toma la foto de frente y con buena luz para ver mejor las tres líneas",
+  "palm.camera.title": "Coloca la palma dentro del recuadro",
+  "palm.camera.subtitle": "Tómala a 15–20 cm en un lugar bien iluminado",
   "palm.camera.shutter": "Capturar",
   "palm.camera.switchCam": "Cambiar cámara",
   "palm.camera.album": "Álbum",
@@ -135,8 +135,8 @@ export const camEs: Record<string, string> = {
 }
 
 export const camFr: Record<string, string> = {
-  "palm.camera.title": "Ouvrez bien votre paume et placez-la dans les lignes dorées",
-  "palm.camera.subtitle": "De face et dans un endroit lumineux, les trois lignes se verront mieux",
+  "palm.camera.title": "Placez votre paume dans le cadre",
+  "palm.camera.subtitle": "Tenez-la à 15–20 cm dans un endroit bien éclairé",
   "palm.camera.shutter": "Capturer",
   "palm.camera.switchCam": "Changer de caméra",
   "palm.camera.album": "Album",
@@ -161,8 +161,8 @@ export const camFr: Record<string, string> = {
 }
 
 export const camDe: Record<string, string> = {
-  "palm.camera.title": "Öffne deine Handfläche weit und richte sie an den goldenen Linien aus",
-  "palm.camera.subtitle": "Von vorne bei gutem Licht aufgenommen sieht man die drei Linien deutlich besser",
+  "palm.camera.title": "Halte deine Handfläche im Rahmen",
+  "palm.camera.subtitle": "Halte sie 15–20 cm entfernt und fotografiere bei gutem Licht",
   "palm.camera.shutter": "Aufnehmen",
   "palm.camera.switchCam": "Kamera wechseln",
   "palm.camera.album": "Album",
@@ -187,8 +187,8 @@ export const camDe: Record<string, string> = {
 }
 
 export const camPt: Record<string, string> = {
-  "palm.camera.title": "Abra bem a palma da mão e enquadre-a dentro das linhas douradas",
-  "palm.camera.subtitle": "De frente e num local bem iluminado, as três linhas aparecem muito melhor",
+  "palm.camera.title": "Encaixe a palma dentro do quadrado",
+  "palm.camera.subtitle": "Segure a 15–20 cm e fotografe num local bem iluminado",
   "palm.camera.shutter": "Capturar",
   "palm.camera.switchCam": "Trocar câmara",
   "palm.camera.album": "Álbum",
@@ -213,8 +213,8 @@ export const camPt: Record<string, string> = {
 }
 
 export const camHi: Record<string, string> = {
-  "palm.camera.title": "हथेली को खुला फैलाकर सुनहरी रेखाओं के अंदर रखें",
-  "palm.camera.subtitle": "रोशनी वाली जगह पर सामने से खींचने पर तीनों रेखाएँ ज़्यादा साफ़ दिखती हैं",
+  "palm.camera.title": "हथेली को चौकोर फ्रेम के अंदर रखें",
+  "palm.camera.subtitle": "रोशनी वाली जगह पर 15–20 सेमी दूर रखकर तस्वीर लें",
   "palm.camera.shutter": "कैप्चर करें",
   "palm.camera.switchCam": "कैमरा बदलें",
   "palm.camera.album": "एल्बम",
@@ -239,8 +239,8 @@ export const camHi: Record<string, string> = {
 }
 
 export const camVi: Record<string, string> = {
-  "palm.camera.title": "Mở rộng lòng bàn tay và đặt vào giữa các đường vàng",
-  "palm.camera.subtitle": "Chụp chính diện ở nơi sáng sẽ thấy rõ ba đường hơn",
+  "palm.camera.title": "Đặt lòng bàn tay vào trong khung vuông",
+  "palm.camera.subtitle": "Giữ cách 15–20 cm và chụp ở nơi sáng",
   "palm.camera.shutter": "Chụp",
   "palm.camera.switchCam": "Đổi camera",
   "palm.camera.album": "Thư viện",
@@ -265,8 +265,8 @@ export const camVi: Record<string, string> = {
 }
 
 export const camTh: Record<string, string> = {
-  "palm.camera.title": "แบมือให้กว้างแล้วจัดให้อยู่ในเส้นสีทอง",
-  "palm.camera.subtitle": "ถ่ายตรงหน้าในที่สว่างจะเห็นสามเส้นชัดขึ้น",
+  "palm.camera.title": "จัดฝ่ามือให้อยู่ในกรอบสี่เหลี่ยม",
+  "palm.camera.subtitle": "วางห่าง 15–20 ซม. แล้วถ่ายในที่สว่าง",
   "palm.camera.shutter": "ถ่ายภาพ",
   "palm.camera.switchCam": "สลับกล้อง",
   "palm.camera.album": "อัลบั้ม",
@@ -291,8 +291,8 @@ export const camTh: Record<string, string> = {
 }
 
 export const camId: Record<string, string> = {
-  "palm.camera.title": "Bentangkan telapak tangan dan posisikan di dalam garis emas",
-  "palm.camera.subtitle": "Foto menghadap depan di tempat terang agar tiga garis terlihat lebih jelas",
+  "palm.camera.title": "Posisikan telapak tangan di dalam kotak",
+  "palm.camera.subtitle": "Jarak 15–20 cm dan foto di tempat terang",
   "palm.camera.shutter": "Ambil",
   "palm.camera.switchCam": "Ganti kamera",
   "palm.camera.album": "Album",
@@ -317,8 +317,8 @@ export const camId: Record<string, string> = {
 }
 
 export const camTl: Record<string, string> = {
-  "palm.camera.title": "Buksan nang husto ang palad at iayos sa loob ng gintong linya",
-  "palm.camera.subtitle": "Kunan nang nakaharap sa maliwanag upang mas makita ang tatlong linya",
+  "palm.camera.title": "Ilagay ang palad sa loob ng parisukat",
+  "palm.camera.subtitle": "Iharap nang 15–20 cm ang layo sa maliwanag na lugar",
   "palm.camera.shutter": "Kunan",
   "palm.camera.switchCam": "Lumipat ng camera",
   "palm.camera.album": "Album",
@@ -343,8 +343,8 @@ export const camTl: Record<string, string> = {
 }
 
 export const camTr: Record<string, string> = {
-  "palm.camera.title": "Avucunu iyice açıp altın çizgilerin içine hizala",
-  "palm.camera.subtitle": "Aydınlık bir yerde tam karşıdan çekersen üç çizgi daha iyi görünür",
+  "palm.camera.title": "Avucunu karenin içine yerleştir",
+  "palm.camera.subtitle": "15–20 cm uzakta tut ve aydınlık bir yerde çek",
   "palm.camera.shutter": "Çek",
   "palm.camera.switchCam": "Kamerayı değiştir",
   "palm.camera.album": "Albüm",
@@ -369,8 +369,8 @@ export const camTr: Record<string, string> = {
 }
 
 export const camAr: Record<string, string> = {
-  "palm.camera.title": "افرد راحة يدك جيدًا وضعها داخل الخطوط الذهبية",
-  "palm.camera.subtitle": "التصوير من الأمام في مكان مضيء يجعل الخطوط الثلاثة تظهر أوضح",
+  "palm.camera.title": "ضع راحة يدك داخل الإطار المربع",
+  "palm.camera.subtitle": "أبعدها 15–20 سم وصوّر في مكان مضيء",
   "palm.camera.shutter": "التقاط",
   "palm.camera.switchCam": "تبديل الكاميرا",
   "palm.camera.album": "الألبوم",
@@ -395,8 +395,8 @@ export const camAr: Record<string, string> = {
 }
 
 export const camBn: Record<string, string> = {
-  "palm.camera.title": "হাতের তালু পুরো খুলে সোনালি রেখার ভেতরে রাখুন",
-  "palm.camera.subtitle": "উজ্জ্বল জায়গায় সোজা সামনে থেকে তুললে তিনটি রেখাই আরও স্পষ্ট দেখা যায়",
+  "palm.camera.title": "হাতের তালু বর্গাকার ফ্রেমের ভেতরে রাখুন",
+  "palm.camera.subtitle": "উজ্জ্বল জায়গায় ১৫–২০ সেমি দূরে রেখে ছবি তুলুন",
   "palm.camera.shutter": "ছবি তুলুন",
   "palm.camera.switchCam": "ক্যামেরা বদলান",
   "palm.camera.album": "অ্যালবাম",
@@ -421,8 +421,8 @@ export const camBn: Record<string, string> = {
 }
 
 export const camRu: Record<string, string> = {
-  "palm.camera.title": "Раскройте ладонь и поместите её внутрь золотых линий",
-  "palm.camera.subtitle": "При ярком свете и съёмке анфас три линии видны гораздо лучше",
+  "palm.camera.title": "Поместите ладонь внутрь квадратной рамки",
+  "palm.camera.subtitle": "Держите на расстоянии 15–20 см и снимайте при хорошем свете",
   "palm.camera.shutter": "Снять",
   "palm.camera.switchCam": "Сменить камеру",
   "palm.camera.album": "Альбом",

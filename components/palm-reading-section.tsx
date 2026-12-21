@@ -374,119 +374,65 @@ function PalmMiniSvg({ optionId, active }: { optionId: PalmOptionId; active: boo
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
- * 앱 안 손바닥 촬영 카메라 — 금빛 손바닥(5손가락 활짝 편) 단일 베지어 실루엣 가이드
- *  · 390×844 좌표계 · preserveAspectRatio slice(비율 유지 — 늘어나거나 찌그러지지 않음)
- *  · 손바닥 + 손가락 5개를 하나로 이은 단일 윤곽(왼손 · 엄지 왼쪽):
- *      가로 약 353px(화면 폭의 약 90%) · 세로 약 478px(y 166~644)
- *      — 상단 안내문과 하단 `사진은 기기 안에서만 분석돼요` 사이 공간의 약 83%를 채운다.
- *  · `hand="right"` 이면 손 윤곽·3선 점선·반짝임만 좌우 반전(scale(-1 1))하고
- *    선 이름 라벨(감정선·두뇌선·생명선)은 거울 좌표로 옮기되 글자는 정상 방향으로 그린다.
+ * 앱 안 손바닥 촬영 카메라 — 화면 중앙 얇고 반투명한 금빛 둥근 네모 틀 가이드
+ *  · 손 모양 윤곽선·손금 점선 없이 간단한 네모 틀만 둔다 — 어떤 손 크기·비율에서도
+ *    손바닥을 네모 안에 맞추기만 하면 된다.
+ *  · 상단 안내문과 하단 촬영 버튼 사이의 빈 공간 중앙에 놓이도록 위·아래 여백을 둔다.
+ *  · 왼손/오른손 선택은 촬영 결과 배지·손형 분석에 쓰이고, 틀은 좌우 대칭이다.
  * ───────────────────────────────────────────────────────────────────────────── */
-const PALM_CAM_HAND_PATH =
-  'M 148.9 611 C 153 634.6 175.5 643.8 212.4 643.8 C 251.4 643.8 276 634.6 283.1 617.2 ' +
-  'C 317 594.6 331.3 543.4 327.2 494.2 C 324.1 457.3 319 434.7 316.7 421.2 L 366 293 ' +
-  'C 375.3 268.6 338.9 254.6 329.6 279 L 274.8 421.6 C 274.8 434.9 272.6 434.3 272.6 421 ' +
-  'L 301.7 214.2 C 305.9 183.6 260.3 177.1 256 207.8 L 229.1 399.2 C 229.1 412.5 227.3 412.4 227.3 399.1 ' +
-  'L 220 190.1 C 218.9 157.1 169.7 158.8 170.8 191.8 L 178.7 416.5 C 178.7 429.8 176.8 430.1 176.8 416.8 ' +
-  'L 130.8 217.8 C 123.7 187.1 77.7 197.6 84.8 228.4 L 148 501.7 C 148 516 144.8 517.4 144.8 503.1 ' +
-  'L 62.2 397.4 C 40.1 369.3 -1.9 402.1 20.1 430.2 L 105.3 539.3 C 97.6 565.9 105.8 598.7 148.9 611 Z'
-
-/** 손금 3선 점선 위치 힌트 (왼손 기준 · 오른손은 좌우 반전) */
-const PALM_CAM_GUIDE_LINES: { key: 'heart' | 'head' | 'life'; d: string; stroke: string }[] = [
-  { key: 'heart', d: 'M 321.1 483.9 C 276 453.2 216.5 440.9 157.1 453.2', stroke: '#f472b6' },
-  { key: 'head', d: 'M 134.5 494.2 C 189.9 514.7 253.4 524.9 314.9 535.2', stroke: '#a78bfa' },
-  { key: 'life', d: 'M 138.6 500.3 C 114 537.2 122.2 584.4 169.4 619.2', stroke: '#fbbf24' },
-]
-
-/** 선 이름 라벨 중심 좌표 (왼손 기준 · 오른손은 x 를 390-x 로 거울 이동하고 글자는 그대로 읽힘) */
-const PALM_CAM_GUIDE_LABELS: { key: 'heart' | 'head' | 'life'; x: number; y: number }[] = [
-  { key: 'heart', x: 239.1, y: 432.7 },
-  { key: 'head', x: 239.1, y: 555.7 },
-  { key: 'life', x: 206.3, y: 602.8 },
-]
-
-function PalmCameraGuideSvg({ t, hand = 'left' }: { t: (key: string) => string; hand?: 'left' | 'right' }) {
-  const mirrored = hand === 'right'
-  const mirrorTransform = mirrored ? 'translate(390 0) scale(-1 1)' : undefined
+function PalmCameraGuideSvg({ hand = 'left' }: { hand?: 'left' | 'right' }) {
   return (
     <div
       data-palm="camera-guide"
       data-palm-guide-hand={hand}
       aria-hidden="true"
-      style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}
+      style={{
+        position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        padding: 'clamp(104px, 15vh, 140px) 0 clamp(150px, 22vh, 200px)',
+        boxSizing: 'border-box',
+      }}
     >
-      <svg
-        viewBox="0 0 390 844"
-        preserveAspectRatio="xMidYMid slice"
-        focusable="false"
-        aria-hidden="true"
-        style={{ width: '100%', height: '100%', display: 'block' }}
+      <div
+        data-palm="camera-guide-frame"
+        style={{ width: 'min(74vw, 300px)', aspectRatio: '1 / 1' }}
       >
-        <defs>
-          <linearGradient id="palmCamGold" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#fff6d0" />
-            <stop offset="38%" stopColor="#f7d774" />
-            <stop offset="72%" stopColor="#d4af37" />
-            <stop offset="100%" stopColor="#b8902f" />
-          </linearGradient>
-          <filter id="palmCamGlow" x="-25%" y="-25%" width="150%" height="150%">
-            <feGaussianBlur stdDeviation="3.2" result="b" />
-            <feMerge>
-              <feMergeNode in="b" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-          <mask id="palmCamSpot" maskUnits="userSpaceOnUse" x="0" y="0" width="390" height="844">
-            <rect x="0" y="0" width="390" height="844" fill="#fff" />
-            {/* 손 모양 구멍 — 손바닥+5손가락을 하나로 이은 단일 베지어 윤곽(바깥으로 4.5px 여유) */}
-            <g transform={mirrorTransform}>
-              <path d={PALM_CAM_HAND_PATH} fill="#000" stroke="#000" strokeWidth="9" strokeLinejoin="round" />
-            </g>
-          </mask>
-        </defs>
-
-        {/* 손 바깥만 어둡게 덮는 반투명 다크 마스크 */}
-        <rect x="0" y="0" width="390" height="844" fill="#04081e" fillOpacity="0.58" mask="url(#palmCamSpot)" />
-
-        {/* 금빛 손 윤곽 + 손금 3선 점선 — 오른손은 좌우 반전 */}
-        <g transform={mirrorTransform}>
-          <path
-            data-palm="camera-guide-hand"
-            d={PALM_CAM_HAND_PATH}
-            fill="rgba(251,191,36,0.13)"
-            stroke="url(#palmCamGold)"
-            strokeWidth="3.2"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            filter="url(#palmCamGlow)"
-          />
-          {/* 손금 3선 점선 위치 힌트 — 감정선(로즈) · 두뇌선(바이올렛) · 생명선(호박금) */}
-          <g fill="none" strokeLinecap="round" strokeDasharray="9 7" opacity="0.95">
-            {PALM_CAM_GUIDE_LINES.map((l) => (
-              <path key={l.key} d={l.d} stroke={l.stroke} strokeWidth="2.4" />
-            ))}
-          </g>
-          {/* 반짝임 장식 */}
-          <path d="M 350 190 l 3.4 8 l 8 3.4 l -8 3.4 l -3.4 8 l -3.4 -8 l -8 -3.4 l 8 -3.4 z" fill="#fbbf24" fillOpacity="0.85" />
-        </g>
-
-        {/* 선 이름 라벨 — 오른손이면 자리만 거울 이동하고 글자는 좌우 반전되지 않게 정상 방향으로 */}
-        <g
-          fill="#ffe9a8"
-          fontSize="13"
-          fontWeight="800"
-          stroke="#04081e"
-          strokeWidth="3"
-          strokeLinejoin="round"
-          paintOrder="stroke"
+        <svg
+          viewBox="0 0 300 300"
+          focusable="false"
+          aria-hidden="true"
+          style={{ width: '100%', height: '100%', display: 'block', overflow: 'visible' }}
         >
-          {PALM_CAM_GUIDE_LABELS.map((l) => (
-            <text key={l.key} x={mirrored ? 390 - l.x : l.x} y={l.y} textAnchor="middle">
-              {t(`palm.line.${l.key}`)}
-            </text>
-          ))}
-        </g>
-      </svg>
+          <defs>
+            <filter id="palmCamFrameGlow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="2.2" result="b" />
+              <feMerge>
+                <feMergeNode in="b" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          {/* 얇고 반투명한 둥근 사각 점선 테두리 */}
+          <rect
+            data-palm="camera-guide-outline"
+            x="8" y="8" width="284" height="284" rx="34"
+            fill="rgba(246,217,138,0.05)"
+            stroke="#f6d98a" strokeOpacity="0.55" strokeWidth="1.6"
+            strokeDasharray="7 9" strokeLinecap="round"
+          />
+          {/* 네 모서리 금빛 브래킷 */}
+          <g
+            data-palm="camera-guide-corners"
+            fill="none" stroke="#f6d98a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"
+            opacity="0.95" filter="url(#palmCamFrameGlow)"
+          >
+            <path d="M 8 62 L 8 42 Q 8 8 42 8 L 62 8" />
+            <path d="M 238 8 L 258 8 Q 292 8 292 42 L 292 62" />
+            <path d="M 292 238 L 292 258 Q 292 292 258 292 L 238 292" />
+            <path d="M 62 292 L 42 292 Q 8 292 8 258 L 8 238" />
+          </g>
+        </svg>
+      </div>
     </div>
   )
 }
@@ -524,12 +470,12 @@ export function PalmReadingSection() {
   const cameraInputRef = useRef<HTMLInputElement | null>(null)
   const galleryInputRef = useRef<HTMLInputElement | null>(null)
 
-  // ── 앱 안 손바닥 촬영 카메라 모달(getUserMedia + 금빛 손 가이드) 상태 ──
+  // ── 앱 안 손바닥 촬영 카메라 모달(getUserMedia + 금빛 네모 틀 가이드) 상태 ──
   const [camOpen, setCamOpen] = useState(false)
   const [camFacing, setCamFacing] = useState<'user' | 'environment'>('environment')
   const [camStatus, setCamStatus] = useState<'starting' | 'live' | 'error'>('starting')
   const [camError, setCamError] = useState<'denied' | 'nodevice' | 'busy' | 'unsupported' | null>(null)
-  /** 카메라 가이드 손 선택 — 기본 왼손(엄지 왼쪽), 오른손은 가이드 좌우 반전 */
+  /** 카메라 왼손/오른손 선택 — 촬영 결과 배지·손형 분석에 사용(네모 틀은 좌우 대칭) */
   const [camHand, setCamHand] = useState<'left' | 'right'>('left')
   /** 촬영에 쓴 손 — 결과 화면 상단 배지(왼손 · 타고난 기질 / 오른손 · 만들어 가는 흐름) */
   const [palmHand, setPalmHand] = useState<'left' | 'right'>('left')
@@ -3236,7 +3182,7 @@ export function PalmReadingSection() {
       {view === 'select' && selectView}
       {view === 'result' && resultView}
 
-      {/* 앱 안 손바닥 촬영 카메라 모달 — 금빛 손 가이드 + getUserMedia(기본 후면 카메라) */}
+      {/* 앱 안 손바닥 촬영 카메라 모달 — 금빛 네모 틀 가이드 + getUserMedia(기본 후면 카메라) */}
       {camOpen && typeof document !== 'undefined' && createPortal(
         <div
           role="dialog"
@@ -3268,9 +3214,9 @@ export function PalmReadingSection() {
 
           {camStatus !== 'error' && (
             <>
-              <PalmCameraGuideSvg t={t} hand={camHand} />
+              <PalmCameraGuideSvg hand={camHand} />
 
-              {/* 왼손 / 오른손 가이드 전환 — 오른손은 금빛 손 윤곽·3선 점선만 좌우 반전, 글자는 정상 방향 */}
+              {/* 왼손 / 오른손 선택 — 촬영 결과 배지·손형 분석에 반영(틀은 좌우 대칭) */}
               <div
                 data-palm="camera-hand-toggle"
                 role="group"
