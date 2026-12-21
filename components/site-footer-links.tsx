@@ -100,14 +100,14 @@ export function SiteFooterLinks() {
         <p className="text-[11px] text-white/40 leading-relaxed mt-3 mb-0">
           {copy.disclaimer}
         </p>
-        {/* 사업자 정보 — 이용약관·개인정보처리방침과 같은 단일 출처(BUSINESS_INFO).
-            통신판매업 신고번호는 발급 전이라 자리 표시 문구만 둔다. */}
+        {/* 사업자 정보 — 이용약관·개인정보처리방침과 같은 단일 출처(BUSINESS_INFO). */}
         <div className="mt-3 pt-3 border-t border-white/10 text-[10px] leading-relaxed text-white/45 space-y-0.5">
           {language === 'ko' ? (
             <>
               <p className="m-0">
                 상호 {BUSINESS_INFO.companyKo} · 대표 {BUSINESS_INFO.ceoKo} · 사업자등록번호{' '}
-                {BUSINESS_INFO.registrationNumber} · 통신판매업 신고번호: 신고 진행 중 (취득 후 기재)
+                {BUSINESS_INFO.registrationNumber} · 통신판매업 신고번호:{' '}
+                {BUSINESS_INFO.mailOrderRegistrationNumber}
               </p>
               <p className="m-0">
                 {BUSINESS_INFO.addressKo} · 문의{' '}
@@ -123,8 +123,8 @@ export function SiteFooterLinks() {
             <>
               <p className="m-0">
                 {BUSINESS_INFO.companyEn} · Representative {BUSINESS_INFO.ceoEn} · Business
-                registration no. {BUSINESS_INFO.registrationNumber} · Mail-order sales no.:
-                registration in progress (to be added once issued)
+                registration no. {BUSINESS_INFO.registrationNumber} · Mail-order sales no.:{' '}
+                {BUSINESS_INFO.mailOrderRegistrationNumber}
               </p>
               <p className="m-0">
                 {BUSINESS_INFO.addressEn} · Contact{' '}

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { IS_PLAYSTORE } from '@/lib/platform'
 import { PUBLIC_SITE_ORIGIN, SHARE_OG_IMAGE } from '@/lib/seo'
+import { BUSINESS_INFO } from '@/lib/business-info'
 
 const CONTACT_EMAIL = 'lwy090705@gmail.com'
 const EFFECTIVE_DATE = '2026년 12월 20일'
@@ -565,7 +566,7 @@ export default function PrivacyPage() {
             <li>
               사업장 주소: 경기도 성남시 분당구 성남대로343번길 10-6, 3층 3265호(정자동)
             </li>
-            <li>통신판매업 신고번호: 신고 진행 중 (취득 후 기재)</li>
+            <li>통신판매업 신고번호: {BUSINESS_INFO.mailOrderRegistrationNumber}</li>
           </ul>
           <p className="m-0">
             개인정보 침해에 대한 신고·상담이 필요하면 개인정보침해신고센터(국번 없이 118,
@@ -678,7 +679,7 @@ export default function PrivacyPage() {
               Operator: The More Co., Ltd. (Republic of Korea) · Representative: Uyeol Lee ·
               Business registration no. 293-88-02200 · Address: 3F, Room 3265, 10-6 Seongnam-daero
               343beon-gil, Bundang-gu, Seongnam-si, Gyeonggi-do, Republic of Korea · Mail-order sales
-              registration no.: registration in progress (to be added once issued) ·
+              registration no.: {BUSINESS_INFO.mailOrderRegistrationNumber} ·
               Contact: lwy090705@gmail.com
             </p>
             <p className="m-0">Effective date: 20 December 2026.</p>
