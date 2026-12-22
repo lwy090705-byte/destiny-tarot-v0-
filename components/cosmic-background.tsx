@@ -249,7 +249,11 @@ function FullMoon() {
 
 export function CosmicBackground() {
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      style={{ isolation: 'isolate', transform: 'translateZ(0)' }}
+    >
       {/* 밤하늘 기본 그라데이션 */}
       <div
         className="absolute inset-0"

@@ -313,7 +313,7 @@ export function HomeClient({ children }: HomeClientProps) {
   return (
     <>
     <div
-      className="min-h-screen relative overflow-hidden"
+      className="min-h-screen relative isolate overflow-hidden"
       style={{
         background:
           'radial-gradient(125% 85% at 50% -18%, #1b2a6b 0%, #121c55 26%, #0b1244 48%, #070d2c 74%, #04081e 100%)',
