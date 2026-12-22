@@ -1,6 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { assertOperatorAccess } from '@/lib/operator-auth-server'
 import { createSupabaseAdmin, hasSupabaseServiceRole } from '@/lib/supabase-admin'
+import {
+  buildVisitDailySeries,
+  isValidVisitDate,
+  shiftVisitDate,
+  VISIT_DAILY_SERIES_MAX_DAYS,
+  type VisitDailyPoint,
+  type VisitDailyRawRow,
+} from '@/lib/visit-daily-series'
 
 export const runtime = 'nodejs'
 
@@ -180,13 +188,66 @@ async function fetchVisitStatsFallback(
 }
 
 /**
+ * 일별 시리즈의 시작일 — visit_source_logs 에 가장 먼저 기록된 KST 날짜.
+ * (행이 없으면 null)
+ */
+async function fetchFirstSourceDate(
+  admin: ReturnType<typeof createSupabaseAdmin>
+): Promise<string | null> {
+  const { data, error } = await admin
+    .from('visit_source_logs')
+    .select('visit_date')
+    .order('visit_date', { ascending: true })
+    .limit(1)
+    .maybeSingle()
+  if (error) throw new Error(error.message ?? 'first source date query failed')
+  if (!data || typeof data !== 'object') return null
+  const raw = String((data as Record<string, unknown>).visit_date ?? '').slice(0, 10)
+  return isValidVisitDate(raw) ? raw : null
+}
+
+/** 첫 집계일부터 오늘까지의 일별 시리즈(빠진 날 0 채움)를 만들 때 쓰는 시작일. */
+function dailySeriesStartDate(firstDate: string, today: string): string {
+  const minDate = shiftVisitDate(today, -(VISIT_DAILY_SERIES_MAX_DAYS - 1))
+  return firstDate < minDate ? minDate : firstDate
+}
+
+/**
+ * DB 스키마·RPC 변경 없이 `visit_source_logs` 최근 구간(첫 집계일~오늘)만
+ * 페이지 단위로 읽어 날짜별·출처별 고유 방문자 시리즈를 만든다.
+ * (1500명/일 수준이면 14일치가 1000행 페이지 몇 장이라 가볍다.)
+ */
+async function fetchDailySeriesFromTable(
+  admin: ReturnType<typeof createSupabaseAdmin>,
+  bounds: KstBounds
+): Promise<VisitDailyPoint[]> {
+  const firstDate = await fetchFirstSourceDate(admin)
+  if (!firstDate) return []
+  const fromDate = dailySeriesStartDate(firstDate, bounds.today)
+  if (fromDate > bounds.today) return []
+
+  const rows = await fetchAllRowsPaged((from, to) =>
+    admin
+      .from('visit_source_logs')
+      .select('visitor_key, source, visit_date')
+      .gte('visit_date', fromDate)
+      .lte('visit_date', bounds.today)
+      .order('visit_date', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, to)
+  )
+  return buildVisitDailySeries(rows as VisitDailyRawRow[], fromDate, bounds.today)
+}
+
+/**
  * get_visitor_source_stats_for_pi_uid 가 42501 등으로 거절될 때, service_role 로
  * visit_source_logs 를 직접 집계한다(출처별 고유 visitor_key, 같은 KST 창).
+ * 같은 페이징 결과로 dailySeries 도 함께 만든다(추가 쿼리 없음).
  */
 async function fetchSourceStatsFallback(
   admin: ReturnType<typeof createSupabaseAdmin>,
   bounds: KstBounds
-): Promise<BySource> {
+): Promise<{ bySource: BySource; dailySeries: VisitDailyPoint[] }> {
   const rows = await fetchAllRowsPaged((from, to) =>
     admin
       .from('visit_source_logs')
@@ -201,13 +262,15 @@ async function fetchSourceStatsFallback(
     bySourceSets[source] = emptyWindowSets()
   }
 
+  let firstDate: string | null = null
   for (const raw of rows) {
     const row = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
+    const visitDate = String(row.visit_date ?? '').slice(0, 10)
+    if (firstDate == null && isValidVisitDate(visitDate)) firstDate = visitDate
     const source = String(row.source ?? '') as VisitSourceKey
     if (!VISIT_SOURCES.includes(source)) continue
     const key = row.visitor_key != null ? String(row.visitor_key).trim() : ''
     if (!key) continue
-    const visitDate = String(row.visit_date ?? '').slice(0, 10)
     addToWindows(bySourceSets[source], key, visitDate, bounds)
   }
 
@@ -215,11 +278,22 @@ async function fetchSourceStatsFallback(
   for (const source of VISIT_SOURCES) {
     bySource[source] = windowCounts(bySourceSets[source])
   }
-  return bySource
+
+  let dailySeries: VisitDailyPoint[] = []
+  if (firstDate) {
+    const fromDate = dailySeriesStartDate(firstDate, bounds.today)
+    dailySeries = buildVisitDailySeries(
+      rows as VisitDailyRawRow[],
+      fromDate,
+      bounds.today
+    )
+  }
+  return { bySource, dailySeries }
 }
 
 /**
- * 출처별(7161 / 2286 / web + 2286_popup / 2286_direct) 고유 방문자. RPC 가 42501(마스터
+ * 출처별(7161 / 2286 / web + 2286_popup / 2286_direct) 고유 방문자와
+ * 일별 추이(dailySeries: 첫 집계일~오늘, 빠진 날 0 채움). RPC 가 42501(마스터
  * profiles.pi_uid NULL 등)로 거절되면 0 값으로 떨어지지 않고 visit_source_logs 를 service_role 로
  * 직접 집계한다. (테이블·RPC 가 아직 없고 직접 집계까지 실패하는 경우에만 0 값으로 대체한다.)
  */
@@ -227,21 +301,31 @@ async function fetchSourceStats(
   admin: ReturnType<typeof createSupabaseAdmin>,
   piUid: string,
   bounds: KstBounds
-): Promise<BySource> {
-  const empty = emptyBySource()
+): Promise<{ bySource: BySource; dailySeries: VisitDailyPoint[] }> {
+  const empty = { bySource: emptyBySource(), dailySeries: [] as VisitDailyPoint[] }
   try {
     const { data, error } = await admin.rpc('get_visitor_source_stats_for_pi_uid', {
       p_pi_uid: piUid,
     })
     if (!error && data && typeof data === 'object') {
       const o = data as Record<string, unknown>
-      return {
+      const bySource: BySource = {
         '7161': parseSourceStats(o['7161']),
         '2286': parseSourceStats(o['2286']),
         web: parseSourceStats(o.web),
         '2286_popup': parseSourceStats(o['2286_popup']),
         '2286_direct': parseSourceStats(o['2286_direct']),
       }
+      let dailySeries: VisitDailyPoint[] = []
+      try {
+        dailySeries = await fetchDailySeriesFromTable(admin, bounds)
+      } catch (err) {
+        console.warn(
+          '[visit-stats] daily series failed',
+          err instanceof Error ? err.message : 'error'
+        )
+      }
+      return { bySource, dailySeries }
     }
     console.warn(
       '[visit-stats] source rpc rejected, direct fallback',
@@ -343,7 +427,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    const bySource = await fetchSourceStats(admin, gate.user.uid, bounds)
+    const { bySource, dailySeries } = await fetchSourceStats(admin, gate.user.uid, bounds)
 
     return NextResponse.json({
       daily: stats.daily,
@@ -351,6 +435,8 @@ export async function GET(request: NextRequest) {
       monthly: stats.monthly,
       total: stats.total,
       bySource,
+      // 첫 집계일부터 오늘(Asia/Seoul)까지 — 빠진 날짜도 0 으로 채운 일별 시리즈(오래된 순).
+      dailySeries,
       timezone: stats.timezone,
       today: stats.today,
     })

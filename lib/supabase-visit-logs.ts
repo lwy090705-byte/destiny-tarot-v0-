@@ -15,6 +15,12 @@ import {
   type MainnetDetailSource,
   type VisitSource,
 } from '@/lib/visit-source'
+import {
+  VISIT_DAILY_SOURCES,
+  type VisitDailyPoint,
+} from '@/lib/visit-daily-series'
+
+export type { VisitDailyPoint }
 
 export type VisitLogRow = {
   user_code: string | null
@@ -43,6 +49,11 @@ export type VisitStats = {
    * 세부 SQL 적용 전·구버전 서버 응답에는 없을 수 있다.
    */
   bySource?: VisitStatsBySource
+  /**
+   * 일별 추이(첫 집계일부터 오늘 KST까지, 빠진 날짜도 0으로 채워 연속·오래된 순).
+   * 일별 시리즈를 모르는 구버전 서버 응답이면 없을 수 있다.
+   */
+  dailySeries?: VisitDailyPoint[]
 }
 
 const EMPTY_STATS: VisitStats = { daily: 0, weekly: 0, monthly: 0, total: 0 }
@@ -85,7 +96,13 @@ export function keepVisitorNumbers(
 ): VisitStats {
   const previous = prev ?? { ...EMPTY_STATS }
   if (!next) return previous
-  if (next.total > 0) return next
+  if (next.total > 0) {
+    // 새 응답에 일별 시리즈가 빠져 있으면(구버전·일시 실패) 직전 시리즈로 그래프를 지킨다.
+    if (next.dailySeries === undefined && previous.dailySeries !== undefined) {
+      return { ...next, dailySeries: previous.dailySeries }
+    }
+    return next
+  }
   if (previous.total > 0) return previous
   return next
 }
@@ -252,6 +269,33 @@ function parseVisitStatsBySource(raw: unknown): VisitStatsBySource | null {
   return bySource
 }
 
+function parseVisitDailySeries(raw: unknown): VisitDailyPoint[] | undefined {
+  if (!Array.isArray(raw)) return undefined
+  const toCount = (value: unknown): number => {
+    const n = Number(value)
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0
+  }
+  const byDate = new Map<string, VisitDailyPoint>()
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue
+    const o = item as Record<string, unknown>
+    const date = typeof o.date === 'string' ? o.date.slice(0, 10) : ''
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue
+    const point = {} as VisitDailyPoint
+    point.date = date
+    for (const source of VISIT_DAILY_SOURCES) {
+      point[source] = toCount(o[source])
+    }
+    const rate = o.conversionRate
+    point.conversionRate =
+      typeof rate === 'number' && Number.isFinite(rate)
+        ? Math.round(rate * 10) / 10
+        : null
+    byDate.set(date, point)
+  }
+  return Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date))
+}
+
 function parseVisitStatsPayload(raw: unknown): VisitStats | null {
   if (!raw || typeof raw !== 'object') return null
   const o = raw as Record<string, unknown>
@@ -261,12 +305,14 @@ function parseVisitStatsPayload(raw: unknown): VisitStats | null {
   const total = Number(o.total)
   if (![daily, weekly, monthly, total].every((n) => Number.isFinite(n))) return null
   const bySource = parseVisitStatsBySource(o.bySource)
+  const dailySeries = parseVisitDailySeries(o.dailySeries)
   return {
     daily: Math.max(0, Math.floor(daily)),
     weekly: Math.max(0, Math.floor(weekly)),
     monthly: Math.max(0, Math.floor(monthly)),
     total: Math.max(0, Math.floor(total)),
     ...(bySource ? { bySource } : {}),
+    ...(dailySeries !== undefined ? { dailySeries } : {}),
   }
 }
 

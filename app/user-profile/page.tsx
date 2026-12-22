@@ -12,6 +12,7 @@ import { usePremium } from "@/lib/use-premium"
 import { PremiumBadge } from "@/components/premium-badge"
 import { useMasterAccess } from "@/lib/use-master-access"
 import { MasterPointGrantPanel } from "@/components/master-point-grant-panel"
+import { VisitSourceCharts } from "@/components/visit-source-charts"
 import {
   getMasterPointsDisplay,
   getMasterPointsLabel,
@@ -670,6 +671,11 @@ export default function UserProfilePage() {
                 </div>
               ))}
             </div>
+            {/* 비중 막대 + 일별 추이 꺾은선 그래프 (오늘/누적 · 7일/14일/전체 · 날짜 탭 상세) */}
+            <VisitSourceCharts
+              sourceStats={sourceStats}
+              dailySeries={visitStats.dailySeries ?? []}
+            />
             {/* 신버전(2286) 세부 — 8위 앱 신버전 안내 팝업 경유 vs 신버전 직접 진입 */}
             <div
               className="space-y-1 rounded-lg border border-emerald-100 bg-emerald-50/60 px-3 py-2"
