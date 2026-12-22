@@ -232,7 +232,7 @@ export default function PointsShopPage() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#04081e] pb-16 text-white">
+    <div className="relative min-h-screen isolate overflow-hidden bg-[#04081e] pb-16 text-white">
       <AppStudioBackGuard />
       <CosmicBackground />
 
