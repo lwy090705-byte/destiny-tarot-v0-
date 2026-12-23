@@ -73,8 +73,9 @@ const ZODIAC_TEAL = {
 /**
  * 전생 리포트 히어로 카드 — 2탄 · 오픈! (보라 & 골드).
  * 바로 아래 `별자리×오행` 카드와 똑같은 껍데기(aspectRatio 2.55/1 · rounded-[20px] · 금테 · 내부 금테 ·
- * 왼쪽 텍스트 px-4)를 쓰고, 색 기운과 오른쪽 아이콘만 다르다.
- * 아이콘은 v4.0 전생 리포트 아이콘(`/icons/pastlife-v4.jpg`, 원본 `08-pastlife.png`)을 그대로 쓴다.
+ * 왼쪽 텍스트 px-4)를 쓰고, 색 기운과 우측 풀블리드 배경 아트만 다르다.
+ * 배경 아트는 v4.0 전생 리포트 일러스트(`/icons/pastlife-v4.jpg`, 원본 `08-pastlife.png`)를
+ * 금테 아이콘 박스 없이 카드 우측에 풀블리드로 깔고 왼쪽 텍스트 쪽으로 마스크·스크림 페이드한다.
  */
 const PASTLIFE_VIOLET = {
   bg: 'linear-gradient(115deg, rgba(24,18,66,0.97) 0%, rgba(52,36,116,0.95) 42%, rgba(28,18,72,0.96) 70%, rgba(46,32,104,0.94) 100%)',
@@ -85,7 +86,12 @@ const PASTLIFE_VIOLET = {
   shadowActive:
     '0 0 0 1px rgba(250,204,21,0.55), 0 12px 34px rgba(250,204,72,0.30), 0 0 28px rgba(139,92,246,0.58), inset 0 1px 0 rgba(255,255,255,0.24)',
   scrim:
-    'linear-gradient(90deg, rgba(10,8,40,0.95) 0%, rgba(14,10,52,0.80) 44%, rgba(24,16,68,0.14) 74%, rgba(24,16,68,0.30) 100%)',
+    'linear-gradient(90deg, rgba(10,8,40,0.96) 0%, rgba(14,10,52,0.90) 34%, rgba(18,12,58,0.60) 48%, rgba(20,14,64,0.16) 62%, rgba(20,14,64,0.0) 74%, rgba(20,14,64,0.0) 100%)',
+  // 풀블리드 배경 아트를 왼쪽 텍스트 영역 쪽으로 부드럽게 페이드 (이미지 자체를 투명하게) — 별자리×오행 카드와 같은 방식
+  artFade:
+    'linear-gradient(90deg, transparent 0%, transparent 50%, rgba(0,0,0,0.14) 54%, rgba(0,0,0,0.52) 61%, rgba(0,0,0,0.88) 68%, #000 76%, #000 100%)',
+  imgFilter: 'saturate(1.06) brightness(1.03)',
+  imgFilterActive: 'saturate(1.12) brightness(1.06)',
   inner: '1px solid rgba(196,181,253,0.36)',
 } as const
 
@@ -169,13 +175,36 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
           backdropFilter: 'blur(10px) saturate(120%)',
         }}
       >
-        {/* 보라 기운 광채 — 아이콘 뒤 은은한 확산 */}
+        {/* 풀블리드 배경 아트 — 별자리×오행 카드의 우측 천체 아트처럼 카드 전체에 깔고 왼쪽 텍스트 쪽으로 페이드 */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+          style={{ WebkitMaskImage: PASTLIFE_VIOLET.artFade, maskImage: PASTLIFE_VIOLET.artFade }}
+        >
+          <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-105">
+            <Image
+              src={PASTLIFE_CATEGORY.image}
+              alt=""
+              fill
+              className="object-contain"
+              sizes="(max-width: 768px) 60vw, 320px"
+              style={{
+                objectPosition: 'right center',
+                transform: 'scale(1.24)',
+                transformOrigin: 'right 55%',
+                opacity: pastlifeActive ? 0.98 : 0.96,
+                filter: pastlifeActive ? PASTLIFE_VIOLET.imgFilterActive : PASTLIFE_VIOLET.imgFilter,
+              }}
+            />
+          </div>
+        </div>
+        {/* 보라 기운 광채 — 텍스트 뒤 은은한 확산 */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 42% 70% at 86% 54%, rgba(167,139,250,0.34) 0%, rgba(124,92,255,0.12) 46%, transparent 72%)',
+              'radial-gradient(ellipse 42% 70% at 22% 54%, rgba(167,139,250,0.22) 0%, rgba(124,92,255,0.08) 46%, transparent 72%)',
           }}
         />
         {/* 왼쪽 텍스트 가독성 스크림 */}
@@ -215,31 +244,6 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
           }}
         >
           {t('teaser.t2.openBadge')}
-        </span>
-
-        {/* 오른쪽 아이콘 — v4.0 전생 리포트 아이콘을 금테 프레임에 그대로 */}
-        <span
-          aria-hidden
-          className="absolute bottom-2.5 right-3 top-[30px] z-[5] block aspect-square overflow-hidden rounded-[15px]"
-          style={{
-            border: '1.5px solid rgba(250,204,72,0.95)',
-            background: '#1a1040',
-            boxShadow:
-              '0 6px 16px rgba(0,0,0,0.5), 0 0 16px rgba(167,139,250,0.5), inset 0 1px 0 rgba(255,255,255,0.18)',
-          }}
-        >
-          <Image
-            src={PASTLIFE_CATEGORY.image}
-            alt=""
-            fill
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-            sizes="(max-width: 768px) 26vw, 160px"
-            style={{ objectPosition: '50% 50%' }}
-          />
-          <span
-            className="pointer-events-none absolute inset-[2px] block rounded-[12px]"
-            style={{ border: '1px solid rgba(247,231,168,0.28)' }}
-          />
         </span>
 
         {/* 텍스트 */}
