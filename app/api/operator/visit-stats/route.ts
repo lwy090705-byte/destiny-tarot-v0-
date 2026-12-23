@@ -9,6 +9,12 @@ import {
   type VisitDailyPoint,
   type VisitDailyRawRow,
 } from '@/lib/visit-daily-series'
+import {
+  buildVisitGeoStats,
+  emptyVisitGeoStats,
+  type VisitGeoRawRow,
+  type VisitGeoStats,
+} from '@/lib/visit-geo'
 
 export const runtime = 'nodejs'
 
@@ -42,6 +48,20 @@ type KstBounds = { today: string; weekStart: string; monthStart: string }
 type PageResponse = {
   data: unknown[] | null
   error: { message?: string; code?: string } | null
+}
+
+type SourceStatsResult = {
+  bySource: BySource
+  dailySeries: VisitDailyPoint[]
+  countries: VisitGeoStats
+  languages: VisitGeoStats
+}
+
+/** country / lang 컬럼이 아직 없는 DB(42703)·스키마 캐시 미반영(PGRST204) 판별. */
+function isMissingGeoColumnError(code: string | undefined, message: string | undefined): boolean {
+  if (code === '42703' || code === 'PGRST204') return true
+  const text = message ?? ''
+  return /column|schema cache/i.test(text) && /country|lang/i.test(text)
 }
 
 /** RPC 와 같은 기준: Asia/Seoul 날짜, 주는 월요일 시작(ISODOW), 월은 1일 시작. */
@@ -137,7 +157,11 @@ async function fetchAllRowsPaged(
     let reachedEnd = false
     for (const page of pages) {
       if (page.error) {
-        throw new Error(page.error.message ?? 'paged query failed')
+        const err = new Error(page.error.message ?? 'paged query failed') as Error & {
+          code?: string
+        }
+        err.code = page.error.code
+        throw err
       }
       const data = page.data ?? []
       rows.push(...data)
@@ -147,6 +171,38 @@ async function fetchAllRowsPaged(
     from += PAGE_CONCURRENCY * PAGE_SIZE
   }
   return rows
+}
+
+const SOURCE_LOG_COLUMNS_WITH_GEO = 'visitor_key, source, visit_date, country, lang'
+const SOURCE_LOG_COLUMNS_LEGACY = 'visitor_key, source, visit_date'
+
+/**
+ * visit_source_logs 를 페이지로 모두 읽는다. country / lang 컬럼이 아직 없어
+ * select 가 42703 을 내면(또는 스키마 캐시 미반영 PGRST204) 두 컬럼을 뺀 select 로 다시 읽고
+ * hasGeo=false 를 돌려준다 — 기존 통계(출처·일별 시리즈)가 그대로 동작한다.
+ */
+async function fetchSourceLogRowsWithGeo(
+  admin: ReturnType<typeof createSupabaseAdmin>,
+  range: { fromDate?: string; toDate?: string }
+): Promise<{ rows: unknown[]; hasGeo: boolean }> {
+  const queryFor = (columns: string) => (from: number, to: number) => {
+    let query = admin.from('visit_source_logs').select(columns)
+    if (range.fromDate) query = query.gte('visit_date', range.fromDate)
+    if (range.toDate) query = query.lte('visit_date', range.toDate)
+    return query
+      .order('visit_date', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, to)
+  }
+  try {
+    const rows = await fetchAllRowsPaged(queryFor(SOURCE_LOG_COLUMNS_WITH_GEO))
+    return { rows, hasGeo: true }
+  } catch (err) {
+    const e = err as Error & { code?: string }
+    if (!isMissingGeoColumnError(e.code, e.message)) throw err
+    const rows = await fetchAllRowsPaged(queryFor(SOURCE_LOG_COLUMNS_LEGACY))
+    return { rows, hasGeo: false }
+  }
 }
 
 /** visit_logs 의 visitor_key 기준(SQL 과 동일): code 우선, 없으면 nickname. */
@@ -214,48 +270,44 @@ function dailySeriesStartDate(firstDate: string, today: string): string {
 
 /**
  * DB 스키마·RPC 변경 없이 `visit_source_logs` 최근 구간(첫 집계일~오늘)만
- * 페이지 단위로 읽어 날짜별·출처별 고유 방문자 시리즈를 만든다.
+ * 페이지 단위로 읽어 날짜별·출처별 고유 방문자 시리즈와 국가별·언어별 집계를 만든다.
  * (1500명/일 수준이면 14일치가 1000행 페이지 몇 장이라 가볍다.)
  */
-async function fetchDailySeriesFromTable(
+async function fetchTableSeriesAndGeo(
   admin: ReturnType<typeof createSupabaseAdmin>,
   bounds: KstBounds
-): Promise<VisitDailyPoint[]> {
+): Promise<SourceStatsResult> {
+  const empty: SourceStatsResult = {
+    bySource: emptyBySource(),
+    dailySeries: [],
+    ...emptyVisitGeoStats(),
+  }
   const firstDate = await fetchFirstSourceDate(admin)
-  if (!firstDate) return []
+  if (!firstDate) return empty
   const fromDate = dailySeriesStartDate(firstDate, bounds.today)
-  if (fromDate > bounds.today) return []
+  if (fromDate > bounds.today) return empty
 
-  const rows = await fetchAllRowsPaged((from, to) =>
-    admin
-      .from('visit_source_logs')
-      .select('visitor_key, source, visit_date')
-      .gte('visit_date', fromDate)
-      .lte('visit_date', bounds.today)
-      .order('visit_date', { ascending: true })
-      .order('id', { ascending: true })
-      .range(from, to)
-  )
-  return buildVisitDailySeries(rows as VisitDailyRawRow[], fromDate, bounds.today)
+  const { rows, hasGeo } = await fetchSourceLogRowsWithGeo(admin, {
+    fromDate,
+    toDate: bounds.today,
+  })
+  const dailySeries = buildVisitDailySeries(rows as VisitDailyRawRow[], fromDate, bounds.today)
+  const geo = hasGeo
+    ? buildVisitGeoStats(rows as VisitGeoRawRow[], bounds)
+    : emptyVisitGeoStats()
+  return { bySource: emptyBySource(), dailySeries, ...geo }
 }
 
 /**
  * get_visitor_source_stats_for_pi_uid 가 42501 등으로 거절될 때, service_role 로
  * visit_source_logs 를 직접 집계한다(출처별 고유 visitor_key, 같은 KST 창).
- * 같은 페이징 결과로 dailySeries 도 함께 만든다(추가 쿼리 없음).
+ * 같은 페이징 결과로 dailySeries · 국가별(countries) · 언어별(languages) 도 함께 만든다(추가 쿼리 없음).
  */
 async function fetchSourceStatsFallback(
   admin: ReturnType<typeof createSupabaseAdmin>,
   bounds: KstBounds
-): Promise<{ bySource: BySource; dailySeries: VisitDailyPoint[] }> {
-  const rows = await fetchAllRowsPaged((from, to) =>
-    admin
-      .from('visit_source_logs')
-      .select('visitor_key, source, visit_date')
-      .order('visit_date', { ascending: true })
-      .order('id', { ascending: true })
-      .range(from, to)
-  )
+): Promise<SourceStatsResult> {
+  const { rows, hasGeo } = await fetchSourceLogRowsWithGeo(admin, {})
 
   const bySourceSets = {} as Record<VisitSourceKey, Record<StatsWindow, Set<string>>>
   for (const source of VISIT_SOURCES) {
@@ -288,21 +340,29 @@ async function fetchSourceStatsFallback(
       bounds.today
     )
   }
-  return { bySource, dailySeries }
+  const geo = hasGeo
+    ? buildVisitGeoStats(rows as VisitGeoRawRow[], bounds)
+    : emptyVisitGeoStats()
+  return { bySource, dailySeries, ...geo }
 }
 
 /**
  * 출처별(7161 / 2286 / web + 2286_popup / 2286_direct) 고유 방문자와
- * 일별 추이(dailySeries: 첫 집계일~오늘, 빠진 날 0 채움). RPC 가 42501(마스터
- * profiles.pi_uid NULL 등)로 거절되면 0 값으로 떨어지지 않고 visit_source_logs 를 service_role 로
- * 직접 집계한다. (테이블·RPC 가 아직 없고 직접 집계까지 실패하는 경우에만 0 값으로 대체한다.)
+ * 일별 추이(dailySeries: 첫 집계일~오늘, 빠진 날 0 채움), 국가별(countries)·언어별(languages)
+ * 고유 방문자 순위(기간별). RPC 가 42501(마스터 profiles.pi_uid NULL 등)로 거절되면 0 값으로
+ * 떨어지지 않고 visit_source_logs 를 service_role 로 직접 집계한다.
+ * (테이블·RPC 가 아직 없고 직접 집계까지 실패하는 경우에만 0 값으로 대체한다.)
  */
 async function fetchSourceStats(
   admin: ReturnType<typeof createSupabaseAdmin>,
   piUid: string,
   bounds: KstBounds
-): Promise<{ bySource: BySource; dailySeries: VisitDailyPoint[] }> {
-  const empty = { bySource: emptyBySource(), dailySeries: [] as VisitDailyPoint[] }
+): Promise<SourceStatsResult> {
+  const empty: SourceStatsResult = {
+    bySource: emptyBySource(),
+    dailySeries: [],
+    ...emptyVisitGeoStats(),
+  }
   try {
     const { data, error } = await admin.rpc('get_visitor_source_stats_for_pi_uid', {
       p_pi_uid: piUid,
@@ -317,15 +377,18 @@ async function fetchSourceStats(
         '2286_direct': parseSourceStats(o['2286_direct']),
       }
       let dailySeries: VisitDailyPoint[] = []
+      let geo = emptyVisitGeoStats()
       try {
-        dailySeries = await fetchDailySeriesFromTable(admin, bounds)
+        const table = await fetchTableSeriesAndGeo(admin, bounds)
+        dailySeries = table.dailySeries
+        geo = { countries: table.countries, languages: table.languages }
       } catch (err) {
         console.warn(
           '[visit-stats] daily series failed',
           err instanceof Error ? err.message : 'error'
         )
       }
-      return { bySource, dailySeries }
+      return { bySource, dailySeries, ...geo }
     }
     console.warn(
       '[visit-stats] source rpc rejected, direct fallback',
@@ -427,7 +490,11 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    const { bySource, dailySeries } = await fetchSourceStats(admin, gate.user.uid, bounds)
+    const { bySource, dailySeries, countries, languages } = await fetchSourceStats(
+      admin,
+      gate.user.uid,
+      bounds
+    )
 
     return NextResponse.json({
       daily: stats.daily,
@@ -437,6 +504,9 @@ export async function GET(request: NextRequest) {
       bySource,
       // 첫 집계일부터 오늘(Asia/Seoul)까지 — 빠진 날짜도 0 으로 채운 일별 시리즈(오래된 순).
       dailySeries,
+      // 국가별(country) · 언어별(lang) 고유 방문자 순위 — 오늘/최근 7일/이번 주/이번 달/전체.
+      countries,
+      languages,
       timezone: stats.timezone,
       today: stats.today,
     })

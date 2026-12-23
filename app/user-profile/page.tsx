@@ -13,6 +13,7 @@ import { PremiumBadge } from "@/components/premium-badge"
 import { useMasterAccess } from "@/lib/use-master-access"
 import { MasterPointGrantPanel } from "@/components/master-point-grant-panel"
 import { VisitSourceCharts } from "@/components/visit-source-charts"
+import { VisitGeoStatsCard } from "@/components/visit-geo-stats"
 import {
   getMasterPointsDisplay,
   getMasterPointsLabel,
@@ -717,6 +718,14 @@ export default function UserProfilePage() {
               </span>
             </div>
           </div>
+        )}
+
+        {/* 운영자: 국가별·언어별 유입 (방문 국가 x-vercel-ip-country · 선택 언어 lang) */}
+        {showMasterUi && (
+          <VisitGeoStatsCard
+            countries={visitStats.countries}
+            languages={visitStats.languages}
+          />
         )}
 
         {/* 운영자: 다음 업데이트 투표 현황 (실시간 서버 집계) */}
