@@ -27,8 +27,9 @@ interface CategoryConfig {
  * 럭셔리 다크 글래스 + 황금 테두리: 카드 이미지를 배경처럼 깔고 그 위에 제목/부제를 얹는다.
  * 모바일 2열 → 태블릿/데스크톱 3열, 어떤 화면에서도 카드 크기는 동일하다.
  *
- * 맨 위의 `별자리×오행`(East × West)은 2×3 그리드 위의 전체 너비 히어로 카드로 따로 보여
- * 기존 6장 그리드의 균형(2×3)을 그대로 유지한다.
+ * 맨 위의 `전생 리포트`(Past Life Archive)와 `별자리×오행`(East × West)은 2×3 그리드 위의
+ * 전체 너비 히어로 카드로 따로 보여 기존 6장 그리드의 균형(2×3)을 그대로 유지한다.
+ * 두 히어로 카드는 높이(aspectRatio 2.55/1)·라운드(20px)·패딩·타이포 구조가 완전히 같다.
  */
 const FEATURED_CATEGORY: CategoryConfig = {
   id: 'zodiac',
@@ -67,6 +68,35 @@ const ZODIAC_TEAL = {
   // 금테 41px 크림-골드 링 하이라이트 + 청록 확산광 (screen)
   aura:
     'radial-gradient(ellipse 14.14% 36.68% at 74.2% 52%, transparent 0 78.72%, rgba(255,226,140,0.50) 87.23%, rgba(251,191,36,0.12) 93.62%, transparent 100%), radial-gradient(ellipse 24.07% 62.43% at 74.2% 52%, rgba(255,230,150,0.36) 0%, rgba(251,191,36,0.16) 15%, rgba(45,212,191,0.22) 45%, rgba(20,184,166,0.08) 72.5%, transparent 100%)',
+} as const
+
+/**
+ * 전생 리포트 히어로 카드 — 2탄 · 오픈! (보라 & 골드).
+ * 바로 아래 `별자리×오행` 카드와 똑같은 껍데기(aspectRatio 2.55/1 · rounded-[20px] · 금테 · 내부 금테 ·
+ * 왼쪽 텍스트 px-4)를 쓰고, 색 기운과 오른쪽 아이콘만 다르다.
+ * 아이콘은 v4.0 전생 리포트 아이콘(`/icons/pastlife-v4.jpg`, 원본 `08-pastlife.png`)을 그대로 쓴다.
+ */
+const PASTLIFE_VIOLET = {
+  bg: 'linear-gradient(115deg, rgba(24,18,66,0.97) 0%, rgba(52,36,116,0.95) 42%, rgba(28,18,72,0.96) 70%, rgba(46,32,104,0.94) 100%)',
+  border: '1.8px solid rgba(250,204,72,0.96)',
+  borderActive: '2px solid rgba(253,214,110,0.98)',
+  shadow:
+    '0 0 0 1px rgba(250,204,21,0.42), 0 12px 30px rgba(2,6,24,0.55), 0 0 24px rgba(139,92,246,0.42), inset 0 1px 0 rgba(255,255,255,0.20)',
+  shadowActive:
+    '0 0 0 1px rgba(250,204,21,0.55), 0 12px 34px rgba(250,204,72,0.30), 0 0 28px rgba(139,92,246,0.58), inset 0 1px 0 rgba(255,255,255,0.24)',
+  scrim:
+    'linear-gradient(90deg, rgba(10,8,40,0.95) 0%, rgba(14,10,52,0.80) 44%, rgba(24,16,68,0.14) 74%, rgba(24,16,68,0.30) 100%)',
+  inner: '1px solid rgba(196,181,253,0.36)',
+} as const
+
+const PASTLIFE_CATEGORY = {
+  id: 'pastlife' as Category,
+  labelKey: 'category.pastlife',
+  descriptionKey: 'category.desc.pastlife',
+  image: '/icons/pastlife-v4.jpg',
+  imageAlt: '전생 리포트 — 아르카나 항해선',
+  eyebrow: '✦ PAST LIFE ARCHIVE',
+  meta: 'ARCANA 24 · 10P ›',
 } as const
 
 const CATEGORY_CONFIG: CategoryConfig[] = [
@@ -119,9 +149,138 @@ const CATEGORY_CONFIG: CategoryConfig[] = [
 export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsProps) {
   const { t } = useLanguage()
   const featuredActive = activeCategory === FEATURED_CATEGORY.id
+  const pastlifeActive = activeCategory === PASTLIFE_CATEGORY.id
 
   return (
     <>
+      {/* ★ 전생 리포트 — 2×3 그리드 위의 전체 너비 히어로 카드 (별자리×오행 카드와 같은 높이·라운드·패딩) */}
+      <button
+        type="button"
+        data-category={PASTLIFE_CATEGORY.id}
+        onClick={() => onCategoryChange(PASTLIFE_CATEGORY.id)}
+        className="group relative mb-3 block w-full overflow-hidden rounded-[20px] text-left transition-all duration-300 active:scale-[0.98]"
+        aria-pressed={pastlifeActive}
+        style={{
+          aspectRatio: '2.55 / 1',
+          background: PASTLIFE_VIOLET.bg,
+          border: pastlifeActive ? PASTLIFE_VIOLET.borderActive : PASTLIFE_VIOLET.border,
+          boxShadow: pastlifeActive ? PASTLIFE_VIOLET.shadowActive : PASTLIFE_VIOLET.shadow,
+          transform: pastlifeActive ? 'scale(1.012)' : 'scale(1)',
+          backdropFilter: 'blur(10px) saturate(120%)',
+        }}
+      >
+        {/* 보라 기운 광채 — 아이콘 뒤 은은한 확산 */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 42% 70% at 86% 54%, rgba(167,139,250,0.34) 0%, rgba(124,92,255,0.12) 46%, transparent 72%)',
+          }}
+        />
+        {/* 왼쪽 텍스트 가독성 스크림 */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{ background: PASTLIFE_VIOLET.scrim }}
+        />
+        {/* 상단 유리 반사 */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-1/3"
+          style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.10) 0%, transparent 100%)' }}
+        />
+        {/* 내부 금테 */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-[3px] rounded-[17px]"
+          style={{ border: PASTLIFE_VIOLET.inner }}
+        />
+        {pastlifeActive && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{ background: 'radial-gradient(ellipse at 20% 0%, rgba(167,139,250,0.24) 0%, transparent 60%)' }}
+          />
+        )}
+
+        {/* 2탄 · 오픈! 배지 */}
+        <span
+          className="absolute right-2.5 top-2.5 z-10 rounded-full px-2 py-0.5 text-[11px] font-extrabold"
+          style={{
+            background: 'linear-gradient(135deg, #fff3c4 0%, #f7d774 45%, #d4af37 100%)',
+            color: '#33230a',
+            border: '1px solid rgba(255,255,255,0.4)',
+            boxShadow: '0 2px 8px rgba(2,6,24,0.45)',
+          }}
+        >
+          {t('teaser.t2.openBadge')}
+        </span>
+
+        {/* 오른쪽 아이콘 — v4.0 전생 리포트 아이콘을 금테 프레임에 그대로 */}
+        <span
+          aria-hidden
+          className="absolute bottom-2.5 right-3 top-[30px] z-[5] block aspect-square overflow-hidden rounded-[15px]"
+          style={{
+            border: '1.5px solid rgba(250,204,72,0.95)',
+            background: '#1a1040',
+            boxShadow:
+              '0 6px 16px rgba(0,0,0,0.5), 0 0 16px rgba(167,139,250,0.5), inset 0 1px 0 rgba(255,255,255,0.18)',
+          }}
+        >
+          <Image
+            src={PASTLIFE_CATEGORY.image}
+            alt=""
+            fill
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            sizes="(max-width: 768px) 26vw, 160px"
+            style={{ objectPosition: '50% 50%' }}
+          />
+          <span
+            className="pointer-events-none absolute inset-[2px] block rounded-[12px]"
+            style={{ border: '1px solid rgba(247,231,168,0.28)' }}
+          />
+        </span>
+
+        {/* 텍스트 */}
+        <div className="absolute inset-y-0 left-0 z-10 flex w-[64%] flex-col justify-center px-4">
+          <span
+            className="text-[10px] font-extrabold tracking-[0.2em]"
+            style={{ color: '#f7d774', textShadow: '0 1px 6px rgba(2,6,24,0.9)' }}
+          >
+            {PASTLIFE_CATEGORY.eyebrow}
+          </span>
+          <h3
+            className="mt-1 text-[19px] font-extrabold leading-tight tracking-tight"
+            style={{
+              background: 'linear-gradient(180deg, #fff8dc 0%, #f7e7a8 40%, #e8c86a 70%, #d4af37 100%)',
+              WebkitBackgroundClip: 'text',
+              backgroundClip: 'text',
+              color: 'transparent',
+              filter: 'drop-shadow(0 2px 6px rgba(2,6,24,0.85))',
+            }}
+          >
+            {t(PASTLIFE_CATEGORY.labelKey)}
+          </h3>
+          <p
+            className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug"
+            style={{ color: pastlifeActive ? '#e9dcff' : '#d9cbf7', textShadow: '0 1px 6px rgba(2,6,24,0.9)' }}
+          >
+            {t(PASTLIFE_CATEGORY.descriptionKey)}
+          </p>
+          <span
+            className="mt-2 inline-flex w-fit items-center gap-1 rounded-full px-2 py-[2px] text-[10px] font-extrabold"
+            style={{
+              background: 'rgba(8,12,38,0.72)',
+              border: '1px solid rgba(251,191,36,0.65)',
+              color: '#ffe9a8',
+            }}
+          >
+            {PASTLIFE_CATEGORY.meta}
+          </span>
+        </div>
+      </button>
+
       {/* ★ 별자리 × 오행 — 2×3 그리드 위의 전체 너비 히어로 카드 */}
       <button
         type="button"

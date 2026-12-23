@@ -8,6 +8,7 @@ export const ar: Record<string, string> = {
   'teaser.soon': 'قريبًا',
   'teaser.dday': 'D-{d}',
   'teaser.t2.title': 'تقرير الحياة الماضية',
+  'teaser.t2.openBadge': 'الجزء 2 · متاح الآن!',
   'teaser.t2.date': '12.25–26',
   'teaser.t2.tagline': 'فكّ روابط وكارما حياتك الماضية',
   'teaser.t2.dateFull': '25–26 ديسمبر 2026',

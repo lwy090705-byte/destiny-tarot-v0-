@@ -436,7 +436,7 @@ export function HomeClient({ children }: HomeClientProps) {
           </span>
         </button>
 
-        {/* 연말 3연타 업데이트 — 2탄·3탄 자물쇠 티저 + 다음 업데이트 투표.
+        {/* 연말 3연타 업데이트 — 다음 업데이트 투표 → 3탄 부적 가로 배너 (2탄 전생 리포트는 카테고리 선택 박스 안 오픈 카드).
             `이번 주 행운번호 3D` 바로 아래, `카테고리 선택` 그리드 위에 독립 섹션으로 둔다. */}
         <YearEndTeaser />
 
