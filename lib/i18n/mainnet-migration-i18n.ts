@@ -1,7 +1,7 @@
 import type { Language } from '../i18n'
 
 /**
- * 정식 메인넷 이동 안내 팝업(+100P 보너스) — 17개국어.
+ * 정식 메인넷 이동 안내 팝업(+100포인트 보너스) — 17개국어.
  *
  * v8(B안 · 깔끔 요약형)부터 한국어도 그림이 아니라 코드로 그리는 카드다 —
  * 17개국어가 모두 이 문구로 같은 카드 레이아웃(`components/mainnet-migration-modal.tsx`)을
@@ -14,6 +14,7 @@ import type { Language } from '../i18n'
  * - `mm.dday1`·`mm.dday2`: 자물쇠 D-day 티저 2칩의 짧은 이름(전생 리포트 / 행운 부적).
  *   공개일(12/25 · 12/31, KST)은 컴포넌트가 `daysUntilKst` 로 계산해 `D-N` 을 붙인다.
  * - `mm.open`: 공개일이 지난 뒤 D-day 자리에 보여 줄 짧은 표시.
+ * - `mm.keepSafe`: 노란 이동 버튼 바로 아래의 금빛 한 줄 — 기존 포인트·기록은 그대로 이어진다.
  */
 const ko: Record<string, string> = {
   'mm.badge': '정식 메인넷 신버전 안내',
@@ -30,13 +31,14 @@ const ko: Record<string, string> = {
   'mm.b2s': '기다림 없이 쾌적하게 사주 · 타로 이용',
   'mm.b3t': 'Pi Apps → 해커톤(hackathon26)',
   'mm.b3s': '"Destiny and Tarot" 즐겨찾기!',
-  'mm.cta': '신버전 이동하고 +100P 받기',
+  'mm.cta': '신버전 이동하고 +100포인트 받기',
   'mm.ctaOnce': '(1회)',
   'mm.stay': '지금 화면에서 계속 이용하기',
+  'mm.keepSafe': '기존 포인트·기록 그대로 이어져요!',
   'mm.close': '닫기',
-  'mm.claimSuccess': '정식 메인넷 이동 보너스 +100P가 지급되었습니다!',
-  'mm.claimAlready': '이미 이동 보너스 +100P를 받으셨어요. 지금 포인트를 확인해 보세요.',
-  'mm.claimLogin': '로그인하면 +100P 이동 보너스를 받을 수 있어요.',
+  'mm.claimSuccess': '정식 메인넷 이동 보너스 +100포인트가 지급되었습니다!',
+  'mm.claimAlready': '이미 이동 보너스 +100포인트를 받으셨어요. 지금 포인트를 확인해 보세요.',
+  'mm.claimLogin': '로그인하면 +100포인트 이동 보너스를 받을 수 있어요.',
 }
 
 const en: Record<string, string> = {
@@ -54,13 +56,14 @@ const en: Record<string, string> = {
   'mm.b2s': 'Enjoy saju and tarot without waiting',
   'mm.b3t': 'Pi Apps → Hackathon (hackathon26)',
   'mm.b3s': 'Add "Destiny and Tarot" to favorites!',
-  'mm.cta': 'Move to the new version and get +100P',
+  'mm.cta': 'Move to the new version and get +100 points',
   'mm.ctaOnce': '(once)',
   'mm.stay': 'Keep using this screen',
+  'mm.keepSafe': 'Your points & history stay the same!',
   'mm.close': 'Close',
-  'mm.claimSuccess': 'Your Mainnet move bonus of +100P has been added!',
-  'mm.claimAlready': 'You already received the +100P move bonus. Check your points!',
-  'mm.claimLogin': 'Log in to receive the +100P move bonus.',
+  'mm.claimSuccess': 'Your Mainnet move bonus of +100 points has been added!',
+  'mm.claimAlready': 'You already received the +100 points move bonus. Check your points!',
+  'mm.claimLogin': 'Log in to receive the +100 points move bonus.',
 }
 
 const ja: Record<string, string> = {
@@ -78,13 +81,14 @@ const ja: Record<string, string> = {
   'mm.b2s': '待たずに快適に四柱・タロットを',
   'mm.b3t': 'Pi Apps → Hackathon (hackathon26)',
   'mm.b3s': '「Destiny and Tarot」をお気に入り登録！',
-  'mm.cta': '新版に移動して +100P もらう',
+  'mm.cta': '新版に移動して +100ポイントもらう',
   'mm.ctaOnce': '（1回）',
   'mm.stay': 'この画面で使い続ける',
+  'mm.keepSafe': '既存ポイント・記録はそのまま引き継がれます！',
   'mm.close': '閉じる',
-  'mm.claimSuccess': '正式メインネット移動ボーナス +100P を付与しました！',
-  'mm.claimAlready': '移動ボーナス +100P はすでに受け取り済みです。ポイントをご確認ください。',
-  'mm.claimLogin': 'ログインすると +100P 移動ボーナスを受け取れます。',
+  'mm.claimSuccess': '正式メインネット移動ボーナス +100ポイントを付与しました！',
+  'mm.claimAlready': '移動ボーナス +100ポイントはすでに受け取り済みです。ポイントをご確認ください。',
+  'mm.claimLogin': 'ログインすると +100ポイントの移動ボーナスを受け取れます。',
 }
 
 const zh: Record<string, string> = {
@@ -102,13 +106,14 @@ const zh: Record<string, string> = {
   'mm.b2s': '无需等待，畅享八字·塔罗',
   'mm.b3t': 'Pi Apps → Hackathon (hackathon26)',
   'mm.b3s': '收藏“Destiny and Tarot”！',
-  'mm.cta': '迁移到新版并领取 +100P',
+  'mm.cta': '迁移到新版并领取 +100积分',
   'mm.ctaOnce': '（1次）',
   'mm.stay': '继续使用当前画面',
+  'mm.keepSafe': '原有积分和记录完全保留！',
   'mm.close': '关闭',
-  'mm.claimSuccess': '正式主网迁移奖励 +100P 已发放！',
-  'mm.claimAlready': '您已领取过迁移奖励 +100P，请查看积分。',
-  'mm.claimLogin': '登录即可领取 +100P 迁移奖励。',
+  'mm.claimSuccess': '正式主网迁移奖励 +100积分已发放！',
+  'mm.claimAlready': '您已领取过迁移奖励 +100积分，请查看积分。',
+  'mm.claimLogin': '登录即可领取 +100积分迁移奖励。',
 }
 
 const es: Record<string, string> = {
@@ -126,13 +131,14 @@ const es: Record<string, string> = {
   'mm.b2s': 'Disfruta del saju y el tarot sin esperas',
   'mm.b3t': 'Pi Apps → Hackathon (hackathon26)',
   'mm.b3s': '¡Añade "Destiny and Tarot" a favoritos!',
-  'mm.cta': 'Ir a la nueva versión y recibir +100P',
+  'mm.cta': 'Ir a la nueva versión y recibir +100 puntos',
   'mm.ctaOnce': '(1 vez)',
   'mm.stay': 'Seguir en esta pantalla',
+  'mm.keepSafe': '¡Tus puntos y tu historial se mantienen igual!',
   'mm.close': 'Cerrar',
-  'mm.claimSuccess': '¡Se han añadido tus +100P por el cambio a Mainnet!',
-  'mm.claimAlready': 'Ya recibiste el bono de +100P. ¡Revisa tus puntos!',
-  'mm.claimLogin': 'Inicia sesión para recibir el bono de +100P.',
+  'mm.claimSuccess': '¡Se han añadido tus +100 puntos por el cambio a Mainnet!',
+  'mm.claimAlready': 'Ya recibiste el bono de +100 puntos. ¡Revisa tus puntos!',
+  'mm.claimLogin': 'Inicia sesión para recibir el bono de +100 puntos.',
 }
 
 const fr: Record<string, string> = {
@@ -150,13 +156,14 @@ const fr: Record<string, string> = {
   'mm.b2s': 'Profitez du saju et du tarot sans attendre',
   'mm.b3t': 'Pi Apps → Hackathon (hackathon26)',
   'mm.b3s': 'Ajoutez « Destiny and Tarot » aux favoris !',
-  'mm.cta': 'Passer à la nouvelle version et recevoir +100P',
+  'mm.cta': 'Passer à la nouvelle version et recevoir +100 points',
   'mm.ctaOnce': '(1 fois)',
   'mm.stay': 'Continuer sur cet écran',
+  'mm.keepSafe': 'Vos points et votre historique restent bien conservés !',
   'mm.close': 'Fermer',
-  'mm.claimSuccess': 'Vos +100P de bonus Mainnet ont été ajoutés !',
-  'mm.claimAlready': 'Vous avez déjà reçu le bonus de +100P. Vérifiez vos points !',
-  'mm.claimLogin': 'Connectez-vous pour recevoir le bonus de +100P.',
+  'mm.claimSuccess': 'Vos +100 points de bonus Mainnet ont été ajoutés !',
+  'mm.claimAlready': 'Vous avez déjà reçu le bonus de +100 points. Vérifiez vos points !',
+  'mm.claimLogin': 'Connectez-vous pour recevoir le bonus de +100 points.',
 }
 
 const de: Record<string, string> = {
@@ -174,13 +181,14 @@ const de: Record<string, string> = {
   'mm.b2s': 'Saju und Tarot ohne Warten genießen',
   'mm.b3t': 'Pi Apps → Hackathon (hackathon26)',
   'mm.b3s': '"Destiny and Tarot" als Favorit speichern!',
-  'mm.cta': 'Zur neuen Version wechseln und +100P erhalten',
+  'mm.cta': 'Zur neuen Version wechseln und +100 Punkte erhalten',
   'mm.ctaOnce': '(einmalig)',
   'mm.stay': 'Auf diesem Bildschirm bleiben',
+  'mm.keepSafe': 'Deine Punkte und dein Verlauf bleiben erhalten!',
   'mm.close': 'Schließen',
-  'mm.claimSuccess': 'Deine +100P Mainnet-Wechselbonus wurden gutgeschrieben!',
-  'mm.claimAlready': 'Du hast den +100P-Bonus bereits erhalten. Prüfe deine Punkte!',
-  'mm.claimLogin': 'Melde dich an, um den +100P-Bonus zu erhalten.',
+  'mm.claimSuccess': 'Dein Mainnet-Wechselbonus wurde gutgeschrieben: +100 Punkte!',
+  'mm.claimAlready': 'Du hast den Wechselbonus bereits erhalten: +100 Punkte. Prüfe deine Punkte!',
+  'mm.claimLogin': 'Melde dich an, um +100 Punkte Wechselbonus zu erhalten.',
 }
 
 const pt: Record<string, string> = {
@@ -198,13 +206,14 @@ const pt: Record<string, string> = {
   'mm.b2s': 'Aproveite o saju e o tarô sem esperar',
   'mm.b3t': 'Pi Apps → Hackathon (hackathon26)',
   'mm.b3s': 'Salve "Destiny and Tarot" nos favoritos!',
-  'mm.cta': 'Mudar para a nova versão e receber +100P',
+  'mm.cta': 'Mudar para a nova versão e receber +100 pontos',
   'mm.ctaOnce': '(1 vez)',
   'mm.stay': 'Continuar nesta tela',
+  'mm.keepSafe': 'Seus pontos e seu histórico continuam iguais!',
   'mm.close': 'Fechar',
-  'mm.claimSuccess': 'Seus +100P de bônus da Mainnet foram creditados!',
-  'mm.claimAlready': 'Você já recebeu o bônus de +100P. Confira seus pontos!',
-  'mm.claimLogin': 'Entre para receber o bônus de +100P.',
+  'mm.claimSuccess': 'Seus +100 pontos de bônus da Mainnet foram creditados!',
+  'mm.claimAlready': 'Você já recebeu o bônus de +100 pontos. Confira seus pontos!',
+  'mm.claimLogin': 'Entre para receber o bônus de +100 pontos.',
 }
 
 const hi: Record<string, string> = {
@@ -222,13 +231,14 @@ const hi: Record<string, string> = {
   'mm.b2s': 'बिना इंतज़ार साजू और टैरो का आनंद',
   'mm.b3t': 'Pi Apps → Hackathon (hackathon26)',
   'mm.b3s': '"Destiny and Tarot" को पसंदीदा बनाएँ!',
-  'mm.cta': 'नए संस्करण पर जाएँ और +100P पाएँ',
+  'mm.cta': 'नए संस्करण पर जाएँ और +100 अंक पाएँ',
   'mm.ctaOnce': '(एक बार)',
   'mm.stay': 'इसी स्क्रीन पर जारी रखें',
+  'mm.keepSafe': 'आपके पॉइंट और रिकॉर्ड वैसे ही बने रहेंगे!',
   'mm.close': 'बंद करें',
-  'mm.claimSuccess': 'आपका +100P मेननेट बोनस जोड़ दिया गया है!',
-  'mm.claimAlready': 'आप +100P बोनस पहले ही ले चुके हैं। अपने पॉइंट देखें।',
-  'mm.claimLogin': '+100P बोनस पाने के लिए लॉगिन करें।',
+  'mm.claimSuccess': 'आपका +100 अंक मेननेट बोनस जोड़ दिया गया है!',
+  'mm.claimAlready': 'आप +100 अंक बोनस पहले ही ले चुके हैं। अपने पॉइंट देखें।',
+  'mm.claimLogin': '+100 अंक बोनस पाने के लिए लॉगिन करें।',
 }
 
 const vi: Record<string, string> = {
@@ -246,13 +256,14 @@ const vi: Record<string, string> = {
   'mm.b2s': 'Dùng saju và tarot không phải chờ',
   'mm.b3t': 'Pi Apps → Hackathon (hackathon26)',
   'mm.b3s': 'Thêm "Destiny and Tarot" vào yêu thích!',
-  'mm.cta': 'Chuyển sang bản mới và nhận +100P',
+  'mm.cta': 'Chuyển sang bản mới và nhận +100 điểm',
   'mm.ctaOnce': '(1 lần)',
   'mm.stay': 'Tiếp tục dùng màn hình này',
+  'mm.keepSafe': 'Điểm và lịch sử của bạn vẫn được giữ nguyên!',
   'mm.close': 'Đóng',
-  'mm.claimSuccess': 'Đã cộng +100P thưởng chuyển sang Mainnet!',
-  'mm.claimAlready': 'Bạn đã nhận thưởng +100P rồi. Hãy xem điểm của bạn!',
-  'mm.claimLogin': 'Đăng nhập để nhận thưởng +100P.',
+  'mm.claimSuccess': 'Đã cộng +100 điểm thưởng chuyển sang Mainnet!',
+  'mm.claimAlready': 'Bạn đã nhận thưởng +100 điểm rồi. Hãy xem điểm của bạn!',
+  'mm.claimLogin': 'Đăng nhập để nhận thưởng +100 điểm.',
 }
 
 const th: Record<string, string> = {
@@ -270,13 +281,14 @@ const th: Record<string, string> = {
   'mm.b2s': 'ใช้ซาจูและไพ่ทาโรต์ได้ไม่ต้องรอ',
   'mm.b3t': 'Pi Apps → Hackathon (hackathon26)',
   'mm.b3s': 'เพิ่ม "Destiny and Tarot" ในรายการโปรด!',
-  'mm.cta': 'ย้ายไปเวอร์ชันใหม่และรับ +100P',
+  'mm.cta': 'ย้ายไปเวอร์ชันใหม่และรับ +100 แต้ม',
   'mm.ctaOnce': '(1 ครั้ง)',
   'mm.stay': 'ใช้หน้าจอนี้ต่อ',
+  'mm.keepSafe': 'คะแนนและประวัติของคุณยังคงอยู่เหมือนเดิม!',
   'mm.close': 'ปิด',
-  'mm.claimSuccess': 'เพิ่มโบนัส +100P จากการย้ายเมนเน็ตแล้ว!',
-  'mm.claimAlready': 'คุณได้รับโบนัส +100P แล้ว ตรวจสอบคะแนนของคุณ',
-  'mm.claimLogin': 'ล็อกอินเพื่อรับโบนัส +100P',
+  'mm.claimSuccess': 'เพิ่มโบนัส +100 แต้มจากการย้ายเมนเน็ตแล้ว!',
+  'mm.claimAlready': 'คุณได้รับโบนัส +100 แต้มแล้ว ตรวจสอบคะแนนของคุณ',
+  'mm.claimLogin': 'ล็อกอินเพื่อรับโบนัส +100 แต้ม',
 }
 
 const id: Record<string, string> = {
@@ -294,13 +306,14 @@ const id: Record<string, string> = {
   'mm.b2s': 'Nikmati saju dan tarot tanpa menunggu',
   'mm.b3t': 'Pi Apps → Hackathon (hackathon26)',
   'mm.b3s': 'Simpan "Destiny and Tarot" ke favorit!',
-  'mm.cta': 'Pindah ke versi baru dan dapat +100P',
+  'mm.cta': 'Pindah ke versi baru dan dapat +100 poin',
   'mm.ctaOnce': '(1 kali)',
   'mm.stay': 'Tetap di layar ini',
+  'mm.keepSafe': 'Poin dan riwayatmu tetap utuh!',
   'mm.close': 'Tutup',
-  'mm.claimSuccess': 'Bonus +100P pindah Mainnet sudah ditambahkan!',
-  'mm.claimAlready': 'Kamu sudah menerima bonus +100P. Cek poinmu!',
-  'mm.claimLogin': 'Masuk untuk menerima bonus +100P.',
+  'mm.claimSuccess': 'Bonus +100 poin pindah Mainnet sudah ditambahkan!',
+  'mm.claimAlready': 'Kamu sudah menerima bonus +100 poin. Cek poinmu!',
+  'mm.claimLogin': 'Masuk untuk menerima bonus +100 poin.',
 }
 
 const tl: Record<string, string> = {
@@ -318,13 +331,14 @@ const tl: Record<string, string> = {
   'mm.b2s': 'Gamitin ang saju at tarot nang walang hintay',
   'mm.b3t': 'Pi Apps → Hackathon (hackathon26)',
   'mm.b3s': 'I-favorite ang "Destiny and Tarot"!',
-  'mm.cta': 'Lumipat sa bagong bersyon at kumuha ng +100P',
+  'mm.cta': 'Lumipat sa bagong bersyon at kumuha ng +100 points',
   'mm.ctaOnce': '(isang beses)',
   'mm.stay': 'Magpatuloy sa screen na ito',
+  'mm.keepSafe': 'Mananatiling pareho ang points at history mo!',
   'mm.close': 'Isara',
-  'mm.claimSuccess': 'Naidagdag na ang +100P Mainnet bonus mo!',
-  'mm.claimAlready': 'Natanggap mo na ang +100P bonus. Tingnan ang points mo!',
-  'mm.claimLogin': 'Mag-log in para matanggap ang +100P bonus.',
+  'mm.claimSuccess': 'Naidagdag na ang +100 points Mainnet bonus mo!',
+  'mm.claimAlready': 'Natanggap mo na ang +100 points bonus. Tingnan ang points mo!',
+  'mm.claimLogin': 'Mag-log in para matanggap ang +100 points bonus.',
 }
 
 const tr: Record<string, string> = {
@@ -342,13 +356,14 @@ const tr: Record<string, string> = {
   'mm.b2s': 'Saju ve tarotu beklemeden kullan',
   'mm.b3t': 'Pi Apps → Hackathon (hackathon26)',
   'mm.b3s': '"Destiny and Tarot" favorilere ekle!',
-  'mm.cta': 'Yeni sürüme geç ve +100P al',
+  'mm.cta': 'Yeni sürüme geç ve +100 puan al',
   'mm.ctaOnce': '(1 kez)',
   'mm.stay': 'Bu ekranda devam et',
+  'mm.keepSafe': 'Puanların ve geçmişin aynen kalır!',
   'mm.close': 'Kapat',
-  'mm.claimSuccess': '+100P Mainnet geçiş bonusu eklendi!',
-  'mm.claimAlready': '+100P bonusunu zaten aldın. Puanlarına bak!',
-  'mm.claimLogin': '+100P bonusu için giriş yap.',
+  'mm.claimSuccess': '+100 puan Mainnet geçiş bonusu eklendi!',
+  'mm.claimAlready': '+100 puan bonusunu zaten aldın. Puanlarına bak!',
+  'mm.claimLogin': '+100 puan bonusu için giriş yap.',
 }
 
 const ar: Record<string, string> = {
@@ -366,13 +381,14 @@ const ar: Record<string, string> = {
   'mm.b2s': 'استمتع بالساجو والتاروت دون انتظار',
   'mm.b3t': 'Pi Apps → Hackathon (hackathon26)',
   'mm.b3s': 'أضف ‎"Destiny and Tarot"‎ إلى المفضلة!',
-  'mm.cta': 'انتقل إلى النسخة الجديدة واحصل على ‎+100P‎',
+  'mm.cta': 'انتقل إلى النسخة الجديدة واحصل على ‎+100 نقطة‎',
   'mm.ctaOnce': '(مرة واحدة)',
   'mm.stay': 'متابعة استخدام هذه الشاشة',
+  'mm.keepSafe': 'نقاطك وسجلك تبقى كما هي!',
   'mm.close': 'إغلاق',
-  'mm.claimSuccess': 'تمت إضافة مكافأة ‎+100P‎ للانتقال إلى الشبكة الرئيسية!',
-  'mm.claimAlready': 'لقد حصلت على مكافأة ‎+100P‎ بالفعل. تحقق من نقاطك!',
-  'mm.claimLogin': 'سجّل الدخول للحصول على مكافأة ‎+100P‎.',
+  'mm.claimSuccess': 'تمت إضافة مكافأة ‎+100 نقطة‎ للانتقال إلى الشبكة الرئيسية!',
+  'mm.claimAlready': 'لقد حصلت على مكافأة ‎+100 نقطة‎ بالفعل. تحقق من نقاطك!',
+  'mm.claimLogin': 'سجّل الدخول للحصول على مكافأة ‎+100 نقطة‎.',
 }
 
 const bn: Record<string, string> = {
@@ -390,13 +406,14 @@ const bn: Record<string, string> = {
   'mm.b2s': 'অপেক্ষা ছাড়াই সাজু ও ট্যারো ব্যবহার',
   'mm.b3t': 'Pi Apps → Hackathon (hackathon26)',
   'mm.b3s': '"Destiny and Tarot" পছন্দে যোগ করুন!',
-  'mm.cta': 'নতুন সংস্করণে যান ও +100P নিন',
+  'mm.cta': 'নতুন সংস্করণে যান ও +100 পয়েন্ট নিন',
   'mm.ctaOnce': '(১ বার)',
   'mm.stay': 'এই স্ক্রিনেই চালিয়ে যান',
+  'mm.keepSafe': 'আপনার পয়েন্ট ও রেকর্ড আগের মতোই থাকবে!',
   'mm.close': 'বন্ধ করুন',
-  'mm.claimSuccess': 'আপনার +100P মেইননেট বোনাস যোগ হয়েছে!',
-  'mm.claimAlready': 'আপনি ইতিমধ্যে +100P বোনাস পেয়েছেন। পয়েন্ট দেখুন!',
-  'mm.claimLogin': '+100P বোনাস পেতে লগইন করুন।',
+  'mm.claimSuccess': 'আপনার +100 পয়েন্ট মেইননেট বোনাস যোগ হয়েছে!',
+  'mm.claimAlready': 'আপনি ইতিমধ্যে +100 পয়েন্ট বোনাস পেয়েছেন। পয়েন্ট দেখুন!',
+  'mm.claimLogin': '+100 পয়েন্ট বোনাস পেতে লগইন করুন।',
 }
 
 const ru: Record<string, string> = {
@@ -414,13 +431,14 @@ const ru: Record<string, string> = {
   'mm.b2s': 'Суджу и таро без ожидания',
   'mm.b3t': 'Pi Apps → Hackathon (hackathon26)',
   'mm.b3s': 'Добавьте "Destiny and Tarot" в избранное!',
-  'mm.cta': 'Перейти в новую версию и получить +100P',
+  'mm.cta': 'Перейти в новую версию и получить +100 баллов',
   'mm.ctaOnce': '(один раз)',
   'mm.stay': 'Остаться на этом экране',
+  'mm.keepSafe': 'Ваши баллы и история останутся прежними!',
   'mm.close': 'Закрыть',
-  'mm.claimSuccess': 'Бонус +100P за переход в Mainnet начислен!',
-  'mm.claimAlready': 'Вы уже получили бонус +100P. Проверьте баллы!',
-  'mm.claimLogin': 'Войдите, чтобы получить бонус +100P.',
+  'mm.claimSuccess': 'Бонус +100 баллов за переход в Mainnet начислен!',
+  'mm.claimAlready': 'Вы уже получили бонус +100 баллов. Проверьте баллы!',
+  'mm.claimLogin': 'Войдите, чтобы получить бонус +100 баллов.',
 }
 
 const MAINNET_MIGRATION: Record<Language, Record<string, string>> = {

@@ -2,7 +2,7 @@ import type { Language } from '../i18n'
 import { NEW_LANG_EMPTY_MAP } from './lazy-new-lang'
 
 /**
- * 꿈해몽 카테고리 UI 문구 (12개국어).
+ * 꿈해몽 카테고리 UI 문구.
  * 카테고리 카드 라벨/부제, 검색·필터·상세·오늘의 꿈 운세에 쓰이는 키를 한곳에 모았다.
  */
 const ko: Record<string, string> = {

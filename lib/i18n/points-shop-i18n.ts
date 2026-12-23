@@ -2,7 +2,7 @@ import type { Language } from '../i18n'
 import { NEW_LANG_EMPTY_MAP } from './lazy-new-lang'
 
 /**
- * Points shop (포인트 충전) strings for all 12 languages.
+ * Points shop (포인트 충전) strings for the core languages.
  *
  * 2026-12-11: the shop was rebuilt around 1 / 5 / 10 / 20 Pi + a custom amount,
  * so these labels (amount picker, custom input, "points you get", pay button)

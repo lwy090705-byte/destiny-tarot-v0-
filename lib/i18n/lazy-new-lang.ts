@@ -1,7 +1,7 @@
 /**
  * 새로 추가된 5개 언어(tl·tr·ar·bn·ru)의 공용 문구는 **언어팩 청크**에 담긴다.
  *
- * 12개국어 때는 copyright-bodies·lucky-i18n·dream-i18n 같은 공용 모듈이 12개 언어를
+ * 예전에는 copyright-bodies·lucky-i18n·dream-i18n 같은 공용 모듈이 지원 언어를
  * 모두 정적 import해서 첫 화면 번들에 실려 있었다. 언어를 17개로 늘리면서 같은 방식을
  * 쓰면 쓰지도 않는 문구가 첫 화면 JS에 60KB 이상 더 실리므로, 새 5개 언어는
  * `loadLanguagePack(lang)`이 받아 오는 `packs/<lang>.ts` 안에 함께 넣었다.

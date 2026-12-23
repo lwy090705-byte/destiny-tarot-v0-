@@ -5,7 +5,7 @@
  * ─────────────────────────────────────────────────────────────
  * - 입력된 생년월일시로 `computeSajuChart`(만세력)를 계산해 그 결과만 사용한다.
  * - 점수·행운 요소는 `lib/new-year-fortune-2027.ts`, 해석 문장은
- *   12개국어 사주 문장 팩(`lib/saju-interpretation.ts`)에서 가져온다.
+ *   17개국어 사주 문장 팩(`lib/saju-interpretation.ts`)에서 가져온다.
  */
 
 import { useMemo, useState } from 'react'
@@ -240,40 +240,40 @@ export function NewYearFortuneSection({
 
         {/* 원국 요약 칩 */}
         <div className="mt-3 flex flex-wrap gap-1.5">
-          <span className="rounded-full px-2 py-0.5 text-[10.5px]" style={{ background: 'rgba(124,58,237,0.22)', border: '1px solid rgba(196,181,253,0.35)', color: '#e9dcff' }}>
+          <span className="rounded-full px-2 py-0.5 text-[11.5px]" style={{ background: 'rgba(124,58,237,0.22)', border: '1px solid rgba(196,181,253,0.35)', color: '#e9dcff' }}>
             {t('ny2027.dayMaster')} {report.dayMaster.hanja}({report.dayMaster.korean}) · {pack.elements[report.dayMaster.element]}
           </span>
-          <span className="rounded-full px-2 py-0.5 text-[10.5px]" style={{ background: 'rgba(59,130,246,0.18)', border: '1px solid rgba(147,197,253,0.35)', color: '#dbeafe' }}>
+          <span className="rounded-full px-2 py-0.5 text-[11.5px]" style={{ background: 'rgba(59,130,246,0.18)', border: '1px solid rgba(147,197,253,0.35)', color: '#dbeafe' }}>
             {pack.strength[report.strength]}
           </span>
-          <span className="rounded-full px-2 py-0.5 text-[10.5px]" style={{ background: 'rgba(251,191,36,0.16)', border: '1px solid rgba(251,191,36,0.4)', color: '#ffe9a8' }}>
+          <span className="rounded-full px-2 py-0.5 text-[11.5px]" style={{ background: 'rgba(251,191,36,0.16)', border: '1px solid rgba(251,191,36,0.4)', color: '#ffe9a8' }}>
             {pack.tenGodNames[report.yearTenGod]}
           </span>
         </div>
 
         <div className="mt-3 rounded-2xl p-3" style={SOFT_STYLE}>
-          <p className="mb-1 text-[11px] font-bold" style={{ color: '#f7e7a8' }}>
+          <p className="mb-1 text-[12.5px] font-bold" style={{ color: '#f7e7a8' }}>
             ✦ {t('ny2027.overall')}
           </p>
-          <p className="whitespace-pre-line text-[12.5px] leading-relaxed" style={{ color: '#ded4f3' }}>
+          <p className="whitespace-pre-line text-[14px] leading-[1.7]" style={{ color: '#ded4f3' }}>
             {annualText}
           </p>
         </div>
 
         <div className="mt-2.5 grid grid-cols-2 gap-2">
           <div className="rounded-xl px-2.5 py-1.5 text-center" style={{ background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(134,239,172,0.3)' }}>
-            <p className="text-[9.5px]" style={{ color: '#a7f3c8' }}>
+            <p className="text-[10.5px]" style={{ color: '#a7f3c8' }}>
               {t('ny2027.bestMonth')}
             </p>
-            <p className="text-[12.5px] font-bold" style={{ color: '#eafff2' }}>
+            <p className="text-[14px] font-bold" style={{ color: '#eafff2' }}>
               {monthName(report.bestMonth)}
             </p>
           </div>
           <div className="rounded-xl px-2.5 py-1.5 text-center" style={{ background: 'rgba(244,63,94,0.12)', border: '1px solid rgba(253,164,175,0.3)' }}>
-            <p className="text-[9.5px]" style={{ color: '#fecdd6' }}>
+            <p className="text-[10.5px]" style={{ color: '#fecdd6' }}>
               {t('ny2027.cautionMonth')}
             </p>
-            <p className="text-[12.5px] font-bold" style={{ color: '#fff1f3' }}>
+            <p className="text-[14px] font-bold" style={{ color: '#fff1f3' }}>
               {monthName(report.cautionMonth)}
             </p>
           </div>
@@ -289,16 +289,16 @@ export function NewYearFortuneSection({
           return (
             <div key={domain} className="rounded-2xl p-3.5" style={CARD_STYLE}>
               <div className="flex items-center justify-between gap-2">
-                <h4 className="text-[13.5px] font-extrabold" style={{ color: '#f4ecff' }}>
+                <h4 className="text-[15px] font-extrabold" style={{ color: '#f4ecff' }}>
                   {t(`ny2027.domain.${domain}`)}
                 </h4>
                 <div className="flex items-center gap-1.5">
-                  <span className="rounded-full px-1.5 py-[1px] text-[10px] font-bold" style={{ background: colors.bg, color: colors.fg, border: colors.border }}>
+                  <span className="rounded-full px-1.5 py-[1px] text-[11px] font-bold" style={{ background: colors.bg, color: colors.fg, border: colors.border }}>
                     {t(`ny2027.band.${fortune.band}`)}
                   </span>
-                  <span className="text-[12px] font-bold" style={{ color: '#ffe9a8' }}>
+                  <span className="text-[13px] font-bold" style={{ color: '#ffe9a8' }}>
                     {fortune.score}
-                    <span className="text-[10px] font-normal" style={{ color: '#b9add6' }}>
+                    <span className="text-[11px] font-normal" style={{ color: '#b9add6' }}>
                       /10
                     </span>
                   </span>
@@ -310,7 +310,7 @@ export function NewYearFortuneSection({
                   style={{ width: `${Math.max(8, fortune.score * 10)}%`, background: barGradient(fortune.band) }}
                 />
               </div>
-              <p className="mt-2 text-[12px] leading-relaxed" style={{ color: '#d9d0ee' }}>
+              <p className="mt-2 text-[13.5px] leading-[1.7]" style={{ color: '#d9d0ee' }}>
                 {domainTexts[domain]}
               </p>
             </div>

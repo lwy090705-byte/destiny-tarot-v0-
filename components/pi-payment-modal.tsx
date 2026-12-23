@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useLanguage } from "@/lib/language-context"
 import { useUser } from "@/lib/user-context"
+import { useBackLayer } from "@/lib/back-nav"
 import { usePiAuth } from "@/lib/pi-auth-context"
 import { PiSignInButton } from "@/components/pi-sign-in-button"
 import {
@@ -164,6 +165,9 @@ export function PiPaymentModal({
     setPaidNickname(null)
     onClose()
   }, [isProcessing, onClose])
+
+  // 폰 뒤로가기 → Pi 결제 모달을 닫는다(결제 진행 중에는 닫지 않는다).
+  useBackLayer(isOpen, handleClose)
 
   if (!isOpen) return null
 

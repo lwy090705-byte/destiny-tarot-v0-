@@ -9,22 +9,29 @@
  * 머지 충돌을 최소화한다.
  *
  * - 자물쇠 티저 2장(2탄 전생 리포트 / 3탄 2027 맞춤 행운 부적) → 티저 모달
- * - 다음 업데이트 투표 3후보 → localStorage 저장 · 1인 1회 고정(변경 불가)
- *   (서버 투표 테이블이 없으므로 전체 누적 수치를 꾸며내지 않는다 — % 표시 없이
- *    선택한 카드만 ✓ 내 선택으로 강조하고 "전체 집계는 추후 반영됩니다"를 안내.
- *    자세한 확장 지점은 lib/year-end-vote.ts 참고.)
+ * - 다음 업데이트 투표 3후보 → localStorage 저장 + 서버 `/api/shared/year-end-vote`
+ *   실시간 집계(1인 1표, `public.year_end_votes`).
+ *   · 이미 저장된 투표가 있는 기기는 홈을 다시 열 때 1회만 조용히 서버에 동기화.
+ *   · 화면에는 꾸며낸 % 없이 서버가 실제로 응답한 참여 수만 보여 주고,
+ *   · 2026-12-31(KST)부터 후보별 실제 득표수를 간략히 공개한다.
+ *   자세한 저장·동기화 규칙은 lib/year-end-vote.ts 참고.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { useBackLayer } from '@/lib/back-nav'
 import { createPortal } from "react-dom"
 import { useLanguage } from "@/lib/language-context"
 import {
   daysUntilKst,
+  fetchYearEndVoteStats,
+  isYearEndVoteResultOpen,
   readYearEndVote,
   saveYearEndVote,
   submitYearEndVoteRemote,
+  syncYearEndVoteIfNeeded,
   type TeaserVoteChoice,
   type YearEndVoteRecord,
+  type YearEndVoteStats,
 } from "@/lib/year-end-vote"
 
 type TeaserTier = 2 | 3
@@ -64,10 +71,10 @@ const TIER_CONFIG: TierConfig[] = [
   },
 ]
 
-const VOTE_CONFIG: { id: TeaserVoteChoice; nameKey: string; descKey: string }[] = [
-  { id: 'palm', nameKey: 'teaser.vote.opt.palm', descKey: 'teaser.vote.opt.palmDesc' },
-  { id: 'calendar', nameKey: 'teaser.vote.opt.calendar', descKey: 'teaser.vote.opt.calendarDesc' },
-  { id: 'gwan', nameKey: 'teaser.vote.opt.gwan', descKey: 'teaser.vote.opt.gwanDesc' },
+const VOTE_CONFIG: { id: TeaserVoteChoice; nameKey: string; descKey: string; emblem: string }[] = [
+  { id: 'palm', nameKey: 'teaser.vote.opt.palm', descKey: 'teaser.vote.opt.palmDesc', emblem: '/images/vote/emblem-palm.webp' },
+  { id: 'calendar', nameKey: 'teaser.vote.opt.calendar', descKey: 'teaser.vote.opt.calendarDesc', emblem: '/images/vote/emblem-calendar.webp' },
+  { id: 'gwan', nameKey: 'teaser.vote.opt.gwan', descKey: 'teaser.vote.opt.gwanDesc', emblem: '/images/vote/emblem-face.webp' },
 ]
 
 /** 자물쇠 아이콘 — 황금 자물쇠. */
@@ -158,6 +165,8 @@ export function YearEndTeaser() {
   const [mounted, setMounted] = useState(false)
   const [openTier, setOpenTier] = useState<TeaserTier | null>(null)
   const [vote, setVote] = useState<YearEndVoteRecord | null>(null)
+  const [serverStats, setServerStats] = useState<YearEndVoteStats | null>(null)
+  const [resultOpen, setResultOpen] = useState(false)
   const [dday, setDday] = useState<Record<TeaserTier, number | null>>({ 2: null, 3: null })
   const voteRef = useRef<HTMLDivElement | null>(null)
   const closeBtnRef = useRef<HTMLButtonElement | null>(null)
@@ -165,13 +174,31 @@ export function YearEndTeaser() {
   // 마운트 뒤에만 localStorage·KST 날짜를 읽어 SSR 하이드레이션 불일치를 피한다.
   useEffect(() => {
     setMounted(true)
-    setVote(readYearEndVote())
+    const saved = readYearEndVote()
+    setVote(saved)
+    setResultOpen(isYearEndVoteResultOpen())
     const next: Record<TeaserTier, number | null> = { 2: null, 3: null }
     for (const cfg of TIER_CONFIG) {
       const days = daysUntilKst(cfg.openDate)
       next[cfg.tier] = days > 0 ? days : null
     }
     setDday(next)
+
+    // 기존에 이 폰에 눌러 둔 투표가 아직 서버에 없으면 1회만 조용히 동기화하고,
+    // 실제 서버 집계(참여 수)를 읽어 온다. 실패하면 로컬 안내 문구로 남는다.
+    let cancelled = false
+    void (async () => {
+      let stats: YearEndVoteStats | null = null
+      if (saved) {
+        const syncResult = await syncYearEndVoteIfNeeded(saved)
+        stats = syncResult?.stats ?? null
+      }
+      if (!stats) stats = await fetchYearEndVoteStats()
+      if (!cancelled && stats) setServerStats(stats)
+    })()
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   // 모달 열림: 배경 스크롤 잠금 · ESC 닫기 · 닫기 버튼 포커스.
@@ -210,8 +237,10 @@ export function YearEndTeaser() {
     }
     const record = saveYearEndVote(choice)
     setVote(record)
-    // 서버 투표 API 확장 지점(env 미설정 시 아무 요청도 안 보냄). 포인트 지급은 없음.
-    submitYearEndVoteRemote(record.choice, record.votedAt)
+    // 버튼 클릭 즉시 로컬 저장 + 서버 POST(1인 1표). 포인트 지급은 없음.
+    void submitYearEndVoteRemote(record.choice, record.votedAt).then((result) => {
+      if (result?.stats) setServerStats(result.stats)
+    })
   }, [vote])
 
   // 모달의 "투표하고 기다리기" → 모달을 닫고 투표 영역으로 이동.
@@ -227,6 +256,9 @@ export function YearEndTeaser() {
   }, [])
 
   const activeTier = openTier != null ? TIER_CONFIG.find((c) => c.tier === openTier) ?? null : null
+
+  // 폰 뒤로가기 → 티저 미리보기 모달을 닫는다.
+  useBackLayer(!!activeTier, () => setOpenTier(null))
 
   return (
     <section
@@ -263,7 +295,7 @@ export function YearEndTeaser() {
                 </span>
               )}
               <span
-                className="rounded-full px-1.5 py-[2px] text-[8.5px] font-black leading-none"
+                className="rounded-full px-1.5 py-[2px] text-[9.5px] font-black leading-none"
                 style={
                   n === 1
                     ? {
@@ -313,7 +345,7 @@ export function YearEndTeaser() {
               {/* 상단: n탄 칩 + 날짜 칩 */}
               <div className="flex w-full items-center gap-1">
                 <span
-                  className="shrink-0 rounded-full px-1.5 py-[2px] text-[9px] font-black leading-none"
+                  className="shrink-0 rounded-full px-1.5 py-[2px] text-[10px] font-black leading-none"
                   style={{
                     background: 'rgba(8,10,34,0.78)',
                     color: '#ffe9a8',
@@ -323,7 +355,7 @@ export function YearEndTeaser() {
                   {tf('teaser.tierLabel', { n: cfg.tier })}
                 </span>
                 <span
-                  className="ml-auto shrink-0 rounded-full px-1.5 py-[2px] text-[9px] font-extrabold leading-none"
+                  className="ml-auto shrink-0 rounded-full px-1.5 py-[2px] text-[10px] font-extrabold leading-none"
                   style={{
                     background: 'rgba(58,36,0,0.45)',
                     color: '#ffe9a8',
@@ -339,13 +371,13 @@ export function YearEndTeaser() {
                 <TierArt tier={cfg.tier} tone={cfg.tone} />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span
-                    className="break-words text-[12px] font-extrabold leading-tight"
+                    className="break-words text-[13px] font-extrabold leading-tight"
                     style={{ color: '#fff7e0', textShadow: '0 1px 6px rgba(2,6,24,0.9)' }}
                   >
                     {t(cfg.titleKey)}
                   </span>
                   <span
-                    className="mt-0.5 line-clamp-2 break-words text-[9.5px] leading-snug"
+                    className="mt-0.5 line-clamp-2 break-words text-[10.5px] leading-snug"
                     style={{ color: '#c9bfe6' }}
                   >
                     {t(cfg.taglineKey)}
@@ -356,14 +388,14 @@ export function YearEndTeaser() {
               {/* 하단: Coming Soon + D-day */}
               <div className="flex w-full items-center gap-1">
                 <span
-                  className="text-[9px] font-extrabold leading-none"
+                  className="text-[10px] font-extrabold leading-none"
                   style={{ color: '#f6d365', letterSpacing: language === 'ar' ? 0 : '0.08em' }}
                 >
                   {t('teaser.soon')}
                 </span>
                 {days != null && (
                   <span
-                    className="ml-auto shrink-0 rounded-full px-1.5 py-[1px] text-[8.5px] font-black leading-none"
+                    className="ml-auto shrink-0 rounded-full px-1.5 py-[1px] text-[9.5px] font-black leading-none"
                     style={{ background: 'rgba(251,191,36,0.16)', color: '#ffe9a8', border: '1px solid rgba(251,191,36,0.45)' }}
                   >
                     {tf('teaser.dday', { d: days })}
@@ -391,7 +423,7 @@ export function YearEndTeaser() {
         }}
       >
         <div className="flex items-center gap-1.5">
-          <h3 className="min-w-0 flex-1 truncate text-[12px] font-extrabold" style={{ color: '#ffe9a8' }}>
+          <h3 className="min-w-0 flex-1 break-words text-[12px] font-extrabold" style={{ color: '#ffe9a8' }}>
             {t('teaser.vote.title')}
           </h3>
           {vote ? (
@@ -409,7 +441,7 @@ export function YearEndTeaser() {
             </span>
           ) : null}
         </div>
-        <p className="mt-0.5 text-[10px] leading-snug" style={{ color: '#cbbfe8' }}>
+        <p className="mt-0.5 text-[11.5px] leading-snug" style={{ color: '#cbbfe8' }}>
           {t('teaser.vote.subtitle')}
         </p>
 
@@ -420,6 +452,7 @@ export function YearEndTeaser() {
         >
           {VOTE_CONFIG.map((opt) => {
             const isPicked = vote?.choice === opt.id
+            const isDim = Boolean(vote) && !isPicked
             return (
               <button
                 key={opt.id}
@@ -439,10 +472,11 @@ export function YearEndTeaser() {
                       }
                     : vote
                       ? {
+                          // 비선택 카드는 카드 배경·테두리만 살짝 가라앉히고 opacity는 낮추지 않는다 —
+                          // 안쪽 엠블럼(손금·달력·관상)이 어둡게 묻히지 않도록.
                           background: 'linear-gradient(180deg, rgba(26,32,78,0.5) 0%, rgba(10,14,44,0.62) 100%)',
-                          border: '1.2px solid rgba(212,175,55,0.26)',
+                          border: '1.2px solid rgba(212,175,55,0.32)',
                           boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.04)',
-                          opacity: 0.72,
                         }
                       : {
                           background: 'linear-gradient(180deg, rgba(26,32,78,0.72) 0%, rgba(10,14,44,0.86) 100%)',
@@ -452,17 +486,47 @@ export function YearEndTeaser() {
                 }
               >
                 <span className="relative block min-w-0">
+                  {/* B안 미니 엠블럼 — 어두운 카드에서도 선명하게 보이도록 opacity 대신 은은한 밝기 보정 */}
+                  <span className="mb-[6px] flex justify-center">
+                    <span
+                      aria-hidden="true"
+                      data-testid={`vote-emblem-${opt.id}`}
+                      className="relative block h-[44px] w-[44px] shrink-0 overflow-hidden rounded-[11px]"
+                      style={{
+                        border: isPicked ? '1.3px solid rgba(255,246,208,0.95)' : '1.2px solid rgba(240,201,74,0.92)',
+                        background: '#141a46',
+                        boxShadow: isPicked
+                          ? '0 5px 14px rgba(40,22,0,0.45), 0 0 0 1px rgba(255,246,208,0.55), 0 0 16px rgba(255,236,160,0.55)'
+                          : '0 4px 12px rgba(0,0,0,0.5), 0 0 10px rgba(251,191,36,0.32), inset 0 1px 0 rgba(255,255,255,0.18)',
+                      }}
+                    >
+                      <img
+                        src={opt.emblem}
+                        alt=""
+                        width={44}
+                        height={44}
+                        draggable={false}
+                        className="block h-full w-full object-cover"
+                        style={{ filter: isPicked ? 'contrast(1.04) saturate(1.04)' : 'brightness(1.1) contrast(1.05) saturate(1.05)' }}
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-[2px] block rounded-[8px]"
+                        style={{ border: isPicked ? '1px solid rgba(255,246,208,0.4)' : '1px solid rgba(247,231,168,0.24)' }}
+                      />
+                    </span>
+                  </span>
                   <span className="flex items-start gap-1">
                     <span
-                      className="min-w-0 flex-1 break-words text-[10.5px] font-extrabold leading-tight"
-                      style={{ color: isPicked ? '#2a1a03' : '#efe6cf' }}
+                      className="min-w-0 flex-1 break-words text-[12px] font-extrabold leading-tight"
+                      style={{ color: isPicked ? '#2a1a03' : isDim ? 'rgba(239,230,207,0.86)' : '#efe6cf' }}
                     >
                       {t(opt.nameKey)}
                     </span>
                   </span>
                   <span
-                    className="mt-0.5 block break-words text-[8.5px] leading-tight"
-                    style={{ color: isPicked ? 'rgba(50,30,4,0.82)' : '#a99fd0' }}
+                    className="mt-0.5 block break-words text-[10px] leading-tight"
+                    style={{ color: isPicked ? 'rgba(50,30,4,0.82)' : isDim ? 'rgba(169,159,208,0.86)' : '#a99fd0' }}
                   >
                     {t(opt.descKey)}
                   </span>
@@ -484,19 +548,59 @@ export function YearEndTeaser() {
 
         <p
           data-testid="vote-note"
-          className="mt-1.5 break-words text-[9px] font-bold leading-snug"
+          className="mt-1.5 break-words text-[10.5px] font-bold leading-snug"
           style={{ color: '#e9d9a3' }}
         >
           {vote ? t('teaser.vote.lockedNote') : t('teaser.vote.hint')}
         </p>
-        {vote ? (
+        {serverStats && serverStats.total > 0 ? (
           <p
             data-testid="vote-total-note"
-            className="mt-0.5 break-words text-[8.5px] leading-snug"
+            data-source="server"
+            className="mt-0.5 break-words text-[10px] leading-snug"
+            style={{ color: '#8f86b8' }}
+          >
+            {tf('teaser.vote.participants', {
+              n: serverStats.total.toLocaleString(language === 'ko' ? 'ko-KR' : 'en-US'),
+            })}
+          </p>
+        ) : vote ? (
+          <p
+            data-testid="vote-total-note"
+            data-source="local"
+            className="mt-0.5 break-words text-[10px] leading-snug"
             style={{ color: '#8f86b8' }}
           >
             {t('teaser.vote.localNote')}
           </p>
+        ) : null}
+        {resultOpen && serverStats && serverStats.total > 0 ? (
+          <div
+            data-testid="vote-results"
+            className="mt-1.5 grid grid-cols-3 gap-1.5"
+          >
+            {VOTE_CONFIG.map((opt) => (
+              <div
+                key={opt.id}
+                data-testid={`vote-result-${opt.id}`}
+                className="min-w-0 rounded-[10px] px-1.5 py-1 text-center"
+                style={{
+                  background: 'rgba(8,11,36,0.72)',
+                  border: '1px solid rgba(212,175,55,0.32)',
+                }}
+              >
+                <div className="truncate text-[9.5px] font-bold" style={{ color: '#cbbfe8' }}>
+                  {t(opt.nameKey)}
+                </div>
+                <div className="text-[12px] font-black leading-tight" style={{ color: '#ffe9a8' }}>
+                  {serverStats.counts[opt.id].toLocaleString(language === 'ko' ? 'ko-KR' : 'en-US')}
+                  <span className="ml-0.5 text-[9.5px] font-bold" style={{ color: '#c9b98a' }}>
+                    · {serverStats.pct[opt.id]}%
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
         ) : null}
       </div>
 

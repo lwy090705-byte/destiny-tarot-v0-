@@ -3,7 +3,7 @@ import type { FortuneCategory, FortuneResult } from './types'
 import { dailyDetailNew } from './daily-detail-new'
 
 /**
- * 오늘의 운세 상세 문장 풀 (12개국어).
+ * 오늘의 운세 상세 문장 풀.
  * - 시간대별 흐름(오전·오후·밤)
  * - 오늘의 핵심 조언 / 피해야 할 행동
  * - 행운 아이템 / 행운 방위

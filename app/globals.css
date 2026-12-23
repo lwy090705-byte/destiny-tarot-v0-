@@ -363,8 +363,17 @@
 
 /* Animations used by the cosmic background and gold ornaments */
 @keyframes luxTwinkle {
-  0%, 100% { opacity: var(--lux-star-min, 0.25); transform: scale(0.85); }
-  50% { opacity: var(--lux-star-max, 0.95); transform: scale(1); }
+  0%, 100% { opacity: var(--lux-star-min, 0.2); transform: scale(0.82); }
+  44% { opacity: var(--lux-star-max, 0.95); transform: scale(1.07); }
+  64% { opacity: calc(var(--lux-star-max, 0.95) * 0.82); transform: scale(1); }
+}
+
+/* 두 번째 반짝임 리듬 — 3분의 1의 별에 섞어 밤하늘이 한꺼번에 깜빡이지 않게 */
+@keyframes luxTwinkleB {
+  0%, 100% { opacity: var(--lux-star-min, 0.2); transform: scale(0.84); }
+  32% { opacity: var(--lux-star-max, 0.95); transform: scale(1.05); }
+  56% { opacity: calc(var(--lux-star-min, 0.2) * 1.35); transform: scale(0.9); }
+  78% { opacity: calc(var(--lux-star-max, 0.95) * 0.78); transform: scale(1.02); }
 }
 
 @keyframes luxHalo {
@@ -392,6 +401,65 @@
 .lux-halo { animation: luxHalo 7s ease-in-out infinite; }
 .lux-badge-glow { animation: luxBadgePulse 3.4s ease-in-out infinite; }
 
+/* ── 밝은 별 16개: 십자 광채 (✦) — 화이트~샴페인 골드, 은은한 헤일로 pulse ── */
+.lux-sparkle {
+  position: absolute;
+  border-radius: 9999px;
+  opacity: 0.45;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(255, 250, 234, 0.42) 22%, rgba(247, 231, 168, 0.16) 46%, transparent 70%);
+  animation: luxSparkPulse 5.2s ease-in-out infinite both;
+}
+.lux-sparkle::before,
+.lux-sparkle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 9999px;
+}
+.lux-sparkle::before {
+  width: var(--lux-sparkle-arm, 16px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(247, 231, 168, 0.32) 20%, rgba(255, 252, 240, 0.95) 50%, rgba(247, 231, 168, 0.32) 80%, transparent 100%);
+  transform: translate(-50%, -50%);
+}
+.lux-sparkle::after {
+  width: 1px;
+  height: var(--lux-sparkle-arm, 16px);
+  background: linear-gradient(180deg, transparent 0%, rgba(247, 231, 168, 0.32) 20%, rgba(255, 252, 240, 0.95) 50%, rgba(247, 231, 168, 0.32) 80%, transparent 100%);
+  transform: translate(-50%, -50%);
+}
+
+@keyframes luxSparkPulse {
+  0%, 100% { opacity: 0.16; transform: translate(-50%, -50%) scale(0.78); }
+  50% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.05); }
+}
+
+/* ── 잔잔한 별똥별 6개: 얇은 샴페인 골드~화이트 꼬리, 긴 주기 중 짧게 스침 ── */
+.lux-shoot {
+  position: absolute;
+  border-radius: 9999px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(247, 231, 168, 0) 0%, rgba(247, 231, 168, 0.22) 34%, rgba(255, 243, 208, 0.62) 76%, rgba(255, 252, 244, 0.95) 100%);
+  box-shadow: 0 0 6px rgba(255, 240, 200, 0.28);
+  animation-name: luxShoot;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+
+@keyframes luxShoot {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(var(--lux-shoot-angle, 22deg)) scaleX(0.35); }
+  1.2% { opacity: 0; }
+  3% { opacity: var(--lux-shoot-peak, 0.78); }
+  6% { opacity: var(--lux-shoot-peak, 0.78); transform: translate3d(calc(var(--lux-shoot-dx) * 0.58), calc(var(--lux-shoot-dy) * 0.58), 0) rotate(var(--lux-shoot-angle, 22deg)) scaleX(1); }
+  10% { opacity: 0; transform: translate3d(var(--lux-shoot-dx), var(--lux-shoot-dy), 0) rotate(var(--lux-shoot-angle, 22deg)) scaleX(1); }
+  100% { opacity: 0; transform: translate3d(var(--lux-shoot-dx), var(--lux-shoot-dy), 0) rotate(var(--lux-shoot-angle, 22deg)) scaleX(0.35); }
+}
+
 /* Horizontal gold rule with a centre diamond, used under section titles */
 .lux-rule {
   display: flex;
@@ -410,8 +478,12 @@
 @media (prefers-reduced-motion: reduce) {
   .lux-star,
   .lux-halo,
-  .lux-badge-glow {
+  .lux-badge-glow,
+  .lux-sparkle {
     animation: none !important;
+  }
+  .lux-shoot {
+    display: none;
   }
 }
 
@@ -1807,6 +1879,20 @@
   font-size: clamp(14px, 4.36vw, 17px);
   font-weight: 900;
   transform: translateY(-0.5px);
+}
+
+/* 노란 이동 버튼 바로 아래 — 기존 포인트·기록이 그대로 이어진다는 금빛 한 줄 */
+.mm8-keep {
+  margin: 6px 0 0;
+  padding: 0 8px;
+  text-align: center;
+  font-size: clamp(11.5px, 3.08vw, 12px);
+  font-weight: 700;
+  color: #f6d98a;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.28);
+  overflow-wrap: anywhere;
 }
 
 .mm8-card .mm8-stay {

@@ -19,7 +19,7 @@ export const homeTl: HomeEditorialContent = {
     steps: [
       {
         title: 'Pumili ng kategorya',
-        body: 'Gamitin ang mga kategorya sa itaas upang pumili ng saju, swerteng pang-araw, tarot, pagkakatugma o MBTI.',
+        body: "Sa mga kategorya sa itaas ng screen, piliin ang Zodiac (Big 3) × Limang Elemento, Eastern saju, swerte ngayong araw, compatibility, tarot, MBTI o dream dictionary. Sa unang pagbisita, naka-select na ang swerte ngayong araw.",
       },
       {
         title: 'Ilagay ang batayang detalye',
@@ -29,12 +29,20 @@ export const homeTl: HomeEditorialContent = {
         title: 'Suriin at basahin',
         body: 'Pindutin ang pagsusuri upang makita ang resulta. Nano-save ang mga profile para sa susunod na bisita.',
       },
+      {
+        title: "Bumunot ng tarot cards",
+        body: "Sa tarot, pumili muna ng paksa — pag-ibig, pera, karera o kalusugan — at pagkatapos ang 1, 3 o 5 card na bunot. Maglagay ng one-line na alalahanin at i-on ang reversed cards para sa mas malalim na basa; ikaw mismo ang pumipili mula sa 78 cards.",
+      },
+      {
+        title: "Pagkakatugma at MBTI",
+        body: "Sa compatibility, pumili ng dalawang naka-save na profile o ilagay ang detalye ng dalawa. Sa MBTI, sagutin ang 12 tanong at lalabas ang tipo at paliwanag.",
+      },
     ],
     note: 'Ang mga resulta ay gabay lamang at maaaring iba sa tunay na kalagayan.',
   },
   features: {
     heading: 'Ano ang ipinapakita ng bawat feature',
-    intro: 'Tingnan nang mabilis ang makikita sa limang kategorya.',
+    intro: "Mula sa Zodiac (Big 3) × Limang Elemento, Eastern saju, swerte ngayong araw, compatibility, tarot at MBTI hanggang dream dictionary at weekly lucky numbers — tingnan nang isang sulyap ang lahat ng pangunahing feature.",
     items: [
       {
         icon: '🌙',
@@ -56,7 +64,7 @@ export const homeTl: HomeEditorialContent = {
         icon: '🔮',
         title: 'Tarot',
         summary: 'Pumili ng kard at basahin ang kahulugan.',
-        detail: 'Maaari kang pumili ng isa o tatlong kard mula sa 78-kard na deck.',
+        detail: "Pumili ng paksa — pag-ibig, pera, karera o kalusugan — at pagkatapos ay pumili ng isa, tatlo o limang card mula sa 78 nang ikaw mismo. Sinusuportahan din ang one-line na alalahanin at reversed-card setting.",
         href: '/tarot-guide',
         linkLabel: 'Tingnan ang gabay sa tarot',
       },
@@ -75,6 +83,30 @@ export const homeTl: HomeEditorialContent = {
         detail: 'May kalakasan, kahinaan, estilo sa pag-ibig at bagay na trabaho.',
         href: '/guide',
         linkLabel: 'Gabay sa MBTI',
+      },
+      {
+        icon: "🌌",
+        title: "Zodiac (Big 3) × Limang Elemento",
+        summary: "Cross-reading ng Araw, Buwan at Rising kasama ang limang elemento.",
+        detail: "Tingnan ang Western Big 3 at Eastern five elements sa 20 kombinasyon, i-save bilang card at ihambing ang compatibility sa kaibigan.",
+        href: "/zodiac-guide",
+        linkLabel: "Buksan ang gabay sa zodiac",
+      },
+      {
+        icon: "💭",
+        title: "Diksyunaryo ng panaginip",
+        summary: "Simbolo at senyales ng mabuti o masamang kapalaran ayon sa hayop, pera, kalikasan, tao, sitwasyon at lugar.",
+        detail: "Hanapin ang 156 entry sa keyword search at theme filter, at tingnan nang libre ang swerteng panaginip ngayong araw.",
+        href: "/dreams",
+        linkLabel: "Buksan ang diksyunaryo ng panaginip",
+      },
+      {
+        icon: "🎰",
+        title: "Linggong lucky numbers",
+        summary: "Ang lucky numbers ngayong linggo mula sa 3D draw machine.",
+        detail: "Pumili ng Lotto 6/45 ng Korea, Pension Lottery 720+, US Powerball o Mega Millions at bumunot nang libre; ang huling 10 bunot ay nasa device lang na ito. Hindi garantisado ang panalo.",
+        href: "/guide#lucky-numbers",
+        linkLabel: "Paano gamitin ang lucky numbers",
       },
     ],
   },

@@ -9,6 +9,7 @@ import { useUser } from "@/lib/user-context"
 import { useMasterAccess } from "@/lib/use-master-access"
 import { usePoints } from "@/lib/points-context"
 import { APP_ROUTES } from "@/lib/app-routes"
+import { useBackLayer } from "@/lib/back-nav"
 import {
   normalizeAuthorKey,
   resolveAuthorDisplayMeta,
@@ -224,6 +225,15 @@ export default function CommunityPage() {
   const recommendedLoadedRef = useRef(false)
   const authorMetaKeysRef = useRef<Set<string>>(new Set())
   const POSTS_REFETCH_COOLDOWN_MS = 60_000
+
+  // 폰 뒤로가기 → 열린 시트·모달(상세, 글쓰기)을 위에서부터 닫는다.
+  useBackLayer(!!selectedPost, () => {
+    setSelectedPost(null)
+    setComments([])
+    setCommentText('')
+    setMutateNotice(null)
+  })
+  useBackLayer(showWriteModal, () => setShowWriteModal(false))
 
   const defaultLevelTitle = getLevelTitleKo(6)
 

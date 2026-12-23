@@ -2,8 +2,8 @@ import type { Language } from '../i18n'
 import { NEW_LANG_EMPTY_MAP } from './lazy-new-lang'
 
 /**
- * 2027 신년운세 (정미년) UI 문구 — 12개국어.
- * 해석 본문은 `lib/saju-content/*`의 사주 문장 팩(12개국어)을 그대로 쓰고,
+ * 2027 신년운세 (정미년) UI 문구.
+ * 해석 본문은 `lib/saju-content/*`의 사주 문장 팩(17개국어)을 그대로 쓰고,
  * 여기에는 화면 라벨과 주의 문구만 담는다.
  */
 

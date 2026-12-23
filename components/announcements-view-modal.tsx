@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { X } from 'lucide-react'
 import { useLanguage } from '@/lib/language-context'
 import { useAnnouncement } from '@/lib/announcement-context'
+import { useBackLayer } from '@/lib/back-nav'
 import { WELCOME_ANNOUNCEMENT_ID, WELCOME_ANNOUNCEMENT_UPDATED_AT } from '@/lib/update-announcement-content'
 import {
   getLanguageTypographyClass,
@@ -57,8 +58,6 @@ export function AnnouncementsViewModal({ isOpen, onClose }: AnnouncementsViewMod
     return formatAnnouncementDate(language, iso)
   }, [announcement, language])
 
-  if (!isOpen) return null
-
   const handleClose = () => {
     if (isClosing) return
     setIsClosing(true)
@@ -67,6 +66,11 @@ export function AnnouncementsViewModal({ isOpen, onClose }: AnnouncementsViewMod
       setIsClosing(false)
     }, 220)
   }
+
+  // 폰 뒤로가기 → 공지사항 보기 모달을 닫는다.
+  useBackLayer(isOpen, handleClose)
+
+  if (!isOpen) return null
 
   return (
     <div
@@ -117,7 +121,7 @@ export function AnnouncementsViewModal({ isOpen, onClose }: AnnouncementsViewMod
             )}
           </div>
 
-          {/* v3.5 대규모 업데이트 배너 */}
+          {/* 2026.12.20 업데이트 배너 */}
           <div
             className="flex items-center justify-center gap-1.5 mb-2.5 py-1 rounded-full"
             style={{
@@ -125,8 +129,8 @@ export function AnnouncementsViewModal({ isOpen, onClose }: AnnouncementsViewMod
               boxShadow: '0 4px 14px rgba(108,43,217,0.28)',
             }}
           >
-            <span className="text-[11px] font-black tracking-widest text-white">v3.5</span>
-            <span className="text-[10px] font-bold text-white/90">MAJOR UPDATE</span>
+            <span className="text-[11px] font-black tracking-widest text-white">2026.12.20</span>
+            <span className="text-[10px] font-bold text-white/90">UPDATE</span>
           </div>
 
           <p

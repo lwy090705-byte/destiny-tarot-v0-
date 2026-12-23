@@ -14,6 +14,7 @@ import {
   searchDreams,
 } from "@/lib/dreams"
 import { getDailyDreamFortune } from "@/lib/dreams/daily"
+import { useBackLayer } from "@/lib/back-nav"
 import type { DreamColor, DreamPolarity, DreamTheme, LocalizedDream } from "@/lib/dreams/dream-types"
 
 const THEME_ORDER: DreamTheme[] = [
@@ -69,6 +70,8 @@ export function DreamSection() {
   const deferredQuery = useDeferredValue(query)
   const [theme, setTheme] = useState<DreamTheme | 'all'>('all')
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  // 폰 뒤로가기 → 상세 해몽 카드를 닫고 목록으로 돌아간다.
+  useBackLayer(!!selectedId, () => setSelectedId(null))
   const [visible, setVisible] = useState(PAGE_SIZE)
   const [showDaily, setShowDaily] = useState(false)
 

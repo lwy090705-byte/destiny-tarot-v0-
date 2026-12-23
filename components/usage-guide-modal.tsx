@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { useLanguage } from '@/lib/language-context'
+import { useBackLayer } from '@/lib/back-nav'
 import {
   getLanguageTypographyClass,
   languageTypography,
@@ -63,8 +64,6 @@ export function UsageGuideModal({ isOpen, onClose }: UsageGuideModalProps) {
   const langClass = getLanguageTypographyClass(language)
   const typo = languageTypography[language]
 
-  if (!isOpen) return null
-
   const handleClose = () => {
     if (isClosing) return
     setIsClosing(true)
@@ -73,6 +72,11 @@ export function UsageGuideModal({ isOpen, onClose }: UsageGuideModalProps) {
       setIsClosing(false)
     }, 220)
   }
+
+  // 폰 뒤로가기 → 이용방법 모달을 닫는다.
+  useBackLayer(isOpen, handleClose)
+
+  if (!isOpen) return null
 
   return (
     <div
@@ -124,7 +128,7 @@ export function UsageGuideModal({ isOpen, onClose }: UsageGuideModalProps) {
             {t('usageGuide.intro')}
           </p>
 
-          {/* v3.5 새 기능 안내 */}
+          {/* 새 기능 안내 */}
           <div
             className="rounded-2xl px-3.5 py-3 mb-4"
             style={{
@@ -142,7 +146,7 @@ export function UsageGuideModal({ isOpen, onClose }: UsageGuideModalProps) {
                 className="text-[10px] font-black px-1.5 py-0.5 rounded-full text-white"
                 style={{ background: 'linear-gradient(90deg, #6c2bd9, #d4af37)' }}
               >
-                v3.5
+                NEW
               </span>
               {t('usageGuide.v35Title')}
             </p>

@@ -15,6 +15,7 @@ import { buildSajuSeedKey, formatTodayKey, userProfileToFortuneContext } from "@
 import { useResultScroll } from "@/hooks/use-result-scroll"
 import { NewYearFortuneSection } from "./new-year-fortune-section"
 import type { FortuneView } from "./fortune-view-toggle"
+import { useBackLayer } from "@/lib/back-nav"
 
 interface DailyFortuneSectionProps {
   /** '오늘 운세' ↔ '2027 신년운세' 전환 상태 — 화면 맨 위 탭이 부모(home-client)에 있다. */
@@ -90,6 +91,8 @@ export function DailyFortuneSection({
   const [name, setName] = useState(initialName)
   const [showResult, setShowResult] = useState(false)
   const [bundle, setBundle] = useState<DailyFortuneBundle | null>(null)
+  // 폰 뒤로가기 → 오늘의 운세 결과 화면에서 입력 화면으로 돌아간다.
+  useBackLayer(showResult, () => setShowResult(false))
   const fortuneResults: FortuneResult[] = bundle?.results ?? []
 
   // 프로필 미선택 상태 처리 (화면 분기보다 먼저 필요하다)

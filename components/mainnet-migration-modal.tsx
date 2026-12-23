@@ -6,6 +6,7 @@ import { useLanguage } from '@/lib/language-context'
 import { useUser } from '@/lib/user-context'
 import { usePiAuth } from '@/lib/pi-auth-context'
 import { isPiNetShellPage } from '@/lib/pi-client'
+import { useBackLayer } from '@/lib/back-nav'
 import { daysUntilKst } from '@/lib/year-end-vote'
 import {
   MAINNET_MIGRATION_URL,
@@ -179,6 +180,9 @@ export function MainnetMigrationModal() {
     markMigrationModalDismissed()
     setOpen(false)
   }, [])
+
+  // 폰 뒤로가기 → 메인넷 이동 안내 팝업을 닫는다(앱 밖으로 나가지 않게).
+  useBackLayer(open, dismiss)
 
   // ESC 로도 닫힌다.
   useEffect(() => {
@@ -404,6 +408,10 @@ export function MainnetMigrationModal() {
               {arrow}
             </span>
           </button>
+
+          <p className="mm8-keep" data-testid="mainnet-migration-keep-safe">
+            {t('mm.keepSafe')}
+          </p>
 
           <button
             type="button"

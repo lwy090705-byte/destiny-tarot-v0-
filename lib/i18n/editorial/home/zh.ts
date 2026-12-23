@@ -5,7 +5,7 @@ export const homeEditorialZh: HomeEditorialContent = {
     heading: '命运与塔罗是一项怎样的服务？',
     paragraphs: [
       '命运与塔罗（Destiny & Tarot）是一项占卜服务，以出生日期为基础，将东方四柱命理、今日运势、塔罗牌解读、两人合婚以及 MBTI 性格分析汇集在同一屏幕上。',
-      '你不需要自己解读复杂的万年历表格。只需输入姓名和出生日期，应用就会整理出四柱与五行的分布，并把当天的走势分为总运、财运、事业运、爱情运、人际运和健康运来呈现。塔罗由你从 78 张牌中亲自选出一张或三张进行解读；合婚则把两人的出生日期并列，分别查看爱情、缘分与信任。',
+      '你不需要自己解读复杂的万年历表格。只需输入姓名和出生日期，应用就会整理出四柱与五行的分布，并把当天的走势分为总运、财运、事业运、爱情运、人际运和健康运来呈现。塔罗由你从 78 张牌中亲自选出一张、三张或五张进行解读；合婚则把两人的出生日期并列，分别查看爱情、缘分与信任。',
       '无需注册即可开始使用，输入的档案会保存在本设备上，下次访问时依然保留。所有结果都是基于传统解读方式的参考内容。',
     ],
   },
@@ -15,7 +15,7 @@ export const homeEditorialZh: HomeEditorialContent = {
     steps: [
       {
         title: '选择类别',
-        body: '在屏幕上方的类别中选择东方四柱、今日运势、塔罗、合婚或 MBTI。首次访问时，今日运势已被选中。',
+        body: "在页面上方的分类中选择星座（Big3）×五行、东方八字、今日运势、合婚配对、塔罗、MBTI 或解梦。首次访问时默认选中今日运势。",
       },
       {
         title: '输入基本信息',
@@ -27,7 +27,7 @@ export const homeEditorialZh: HomeEditorialContent = {
       },
       {
         title: '抽取塔罗牌',
-        body: '塔罗先选择爱情、财运、前程、健康中的一个主题，再选择抽一张或抽三张。由你亲自选牌时，会根据所选牌面的象征进行解读。',
+        body: "塔罗先选择爱情、财富、事业或健康主题，再选择单张（一张牌）、三张或五张牌阵。输入一行烦恼并开启逆位设置可以读得更深入，牌从78张中亲自挑选。",
       },
       {
         title: '合婚与 MBTI',
@@ -38,7 +38,7 @@ export const homeEditorialZh: HomeEditorialContent = {
   },
   features: {
     heading: '主要功能介绍',
-    intro: '先来看看五个类别分别能看到什么。',
+    intro: "从星座（Big3）×五行、东方八字、今日运势、合婚配对、塔罗、MBTI 到解梦、本周幸运号码，主要功能一目了然。",
     items: [
       {
         icon: '🌙',
@@ -60,7 +60,7 @@ export const homeEditorialZh: HomeEditorialContent = {
         icon: '🔮',
         title: '塔罗',
         summary: '通过塔罗牌解读当前的处境与未来的可能性。',
-        detail: '在爱情、财运、前程、健康中选择主题，再从 78 张牌中亲自选出一张或三张查看解读。',
+        detail: "选择爱情、财富、事业或健康主题后，从78张牌中亲自挑选一张、三张或五张进行解读。支持一行烦恼输入与逆位设置。",
         href: '/tarot-guide',
         linkLabel: '阅读塔罗入门指南',
       },
@@ -79,6 +79,30 @@ export const homeEditorialZh: HomeEditorialContent = {
         detail: '回答 12 个问题，即可查看性格类型以及性格特征、优势与弱点、恋爱风格、职业倾向和 MBTI 相合度。',
         href: '/guide',
         linkLabel: 'MBTI 使用说明',
+      },
+      {
+        icon: "🌌",
+        title: "星座（Big3）×五行",
+        summary: "将太阳、月亮、上升星座与五行交叉解读。",
+        detail: "把西方的 Big3 星座与东方的五行拆解为20种组合，支持保存卡片和与好友比较相性。",
+        href: "/zodiac-guide",
+        linkLabel: "查看星座指南",
+      },
+      {
+        icon: "💭",
+        title: "解梦",
+        summary: "按动物、财物、自然、人物、情境、场所解读梦境象征与吉凶。",
+        detail: "可用关键词搜索和主题筛选查阅156篇解梦词典，今日梦境运势也可免费查看。",
+        href: "/dreams",
+        linkLabel: "查看解梦词典",
+      },
+      {
+        icon: "🎰",
+        title: "本周幸运号码",
+        summary: "用3D抽号机抽取的本周幸运号码。",
+        detail: "在韩国乐透6/45、年金彩票720+、美国强力球、超级百万中任选其一免费抽号，最近10次记录仅保存在本机。不保证中奖。",
+        href: "/guide#lucky-numbers",
+        linkLabel: "查看幸运号码用法",
       },
     ],
   },

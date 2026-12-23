@@ -25,6 +25,7 @@ import { usePointsExemption } from "@/lib/use-points-exemption"
 import { usePremium } from "@/lib/use-premium"
 import { isMbtiSectionUnlocked, shouldSkipFortunePointCharge } from "@/lib/premium-access"
 import { PointsInsufficientModal } from "./points-insufficient-modal"
+import { useBackLayer } from "@/lib/back-nav"
 import { useResultScroll } from "@/hooks/use-result-scroll"
 import { Brain, Heart, Briefcase, Users, Lock, Sparkles, ChevronRight, Check } from "lucide-react"
 
@@ -45,6 +46,25 @@ export function MbtiSection() {
   const [showPremium, setShowPremium] = useState(false)
   const [unlockedSections, setUnlockedSections] = useState<string[]>([])
   const [showPointsModal, setShowPointsModal] = useState(false)
+  // 폰 뒤로가기 → MBTI 단계별로 한 단계씩 뒤로: 하위 분석 → 결과 → 시작.
+  const handleMbtiBack = useCallback(() => {
+    if (step === 'test') {
+      setStep('start')
+      setCurrentQuestion(0)
+      setAnswers({})
+      return
+    }
+    if (step === 'result') {
+      setStep('start')
+      setCurrentQuestion(0)
+      setAnswers({})
+      setResult(null)
+      setPartnerType(null)
+      return
+    }
+    setStep(result ? 'result' : 'start')
+  }, [step, result])
+  useBackLayer(step !== 'start', handleMbtiBack)
   // 테스트 결과·상세 페이지가 새로 렌더링된 직후에만 해당 영역 위로 이동한다.
   const { targetRef: resultRef, requestScroll: requestResultScroll } = useResultScroll()
 

@@ -6,7 +6,7 @@
  * - 대각선 금빛 쉬머 · 테두리 글로우 펄스 · 우측 화살표 반짝임은
  *   `app/globals.css`의 `.ny-banner-*` 클래스가 담당하고,
  *   `prefers-reduced-motion: reduce`에서는 모두 정지한다(정적인 금테는 유지).
- * - 우측 상단에 `무료` / `FREE` 12개국어 뱃지(`ny2027.banner.badge`).
+ * - 우측 상단에 `무료` / `FREE` 17개국어 뱃지(`ny2027.banner.badge`).
  * - 누르면 사주/운세 화면의 `2027 신년운세` 탭이 열린 상태로 이동한다.
  * - `NEW_YEAR_2027_BANNER_END_KST`(KST) 이후에는 스스로 렌더링을 멈춘다.
  */

@@ -11,7 +11,7 @@ import { ar } from './ar'
  * 연말 3연타 업데이트 — 홈 자물쇠 티저·다음 업데이트 투표 문구 (17개국어 전체).
  *
  * 새 기능 전용 모듈이므로 17개 언어를 모두 정적으로 담는다.
- * (12개 언어만 두고 새 5개 언어를 언어팩에 맡기면 키 누락·영어 fallback 이 생긴다.)
+ * (핵심 언어만 두고 새 5개 언어를 언어팩에 맡기면 키 누락·영어 fallback 이 생긴다.)
  */
 const YEAR_END_TEASER: Record<Language, Record<string, string>> = {
   ko,

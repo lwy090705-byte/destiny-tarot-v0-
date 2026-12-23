@@ -5,9 +5,9 @@ import { GuideContent } from '@/components/guide-content'
 const SITE_URL = 'https://www.destiny-tarot.kr'
 
 export const metadata: Metadata = {
-  title: '사주·운세 이용 가이드 - 음양오행과 사주 기초 | 운명과 타로',
+  title: '사주·타로·행운번호·별자리 이용 가이드 - 음양오행과 사주 기초 | 운명과 타로',
   description:
-    '사주 네 기둥과 천간·지지, 음양오행의 상생과 상극을 쉽게 정리했습니다. 오늘의 운세 활용법, 궁합 결과 읽는 법, 정확한 결과를 위한 입력 요령까지 한 페이지에서 확인하세요.',
+    '사주 네 기둥과 천간·지지, 음양오행의 상생과 상극을 쉽게 정리했습니다. 오늘의 운세 활용법, 궁합 결과 읽는 법, 타로 리딩·행운번호·별자리(Big3)×오행·다음 업데이트 투표 이용 방법, 정확한 결과를 위한 입력 요령까지 한 페이지에서 확인하세요.',
   alternates: {
     canonical: '/guide',
   },
@@ -15,9 +15,9 @@ export const metadata: Metadata = {
     type: 'article',
     url: `${SITE_URL}/guide`,
     siteName: '운명과 타로 - Destiny & Tarot',
-    title: '사주·운세 이용 가이드 - 음양오행과 사주 기초',
+    title: '사주·타로·행운번호·별자리 이용 가이드 - 음양오행과 사주 기초',
     description:
-      '사주 네 기둥, 천간과 지지, 음양오행의 상생·상극, 오늘의 운세 활용법을 정리한 안내 페이지입니다.',
+      '사주 네 기둥, 천간과 지지, 음양오행의 상생·상극, 오늘의 운세·타로·행운번호·별자리×오행 활용법을 정리한 안내 페이지입니다.',
     locale: 'ko_KR',
   },
 }
@@ -48,6 +48,18 @@ export default function GuidePage() {
               <span className="block text-sm font-bold text-[#5b21b6]">타로 78장 카드 사전</span>
               <span className="block text-xs text-[#4b3a6b] leading-relaxed mt-0.5">
                 메이저 22장·마이너 56장의 정방향·역방향 키워드와 분야별 해석
+              </span>
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/zodiac-guide"
+              className="block rounded-2xl px-4 py-3 transition-colors hover:bg-[#f3ecff]"
+              style={{ background: '#faf5ff', border: '1px solid #e9dcff' }}
+            >
+              <span className="block text-sm font-bold text-[#5b21b6]">별자리(Big3)×오행 가이드</span>
+              <span className="block text-xs text-[#4b3a6b] leading-relaxed mt-0.5">
+                태양·달·상승 별자리 계산 기준, 오행과의 20가지 조합, 결과 읽는 법
               </span>
             </Link>
           </li>

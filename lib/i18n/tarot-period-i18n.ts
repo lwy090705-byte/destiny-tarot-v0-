@@ -2,7 +2,7 @@ import type { Language } from '../i18n'
 import { NEW_LANG_EMPTY_MAP } from './lazy-new-lang'
 
 /**
- * Tarot period selector labels (12 languages).
+ * Tarot period selector labels (core language pack).
  * - 타로 기간 선택 탭: 오늘 · 이번 달 · 올해
  * - 리딩 결과 헤더 배지: 오늘의 리딩 · 이번 달 리딩 · 올해 리딩
  *

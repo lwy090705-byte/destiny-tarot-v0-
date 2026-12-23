@@ -5,7 +5,7 @@ export const homeEditorialFr: HomeEditorialContent = {
     heading: 'Quel type de service est Destiny & Tarot ?',
     paragraphs: [
       'Destiny & Tarot est un service de divination qui réunit sur un même écran la lecture du saju oriental, la fortune du jour, les tirages de tarot, la compatibilité entre deux personnes et l’analyse de personnalité MBTI, le tout à partir de votre date de naissance.',
-      'Vous n’avez pas besoin de déchiffrer vous-même un tableau calendaire compliqué. Il suffit d’entrer un nom et une date de naissance pour que l’application présente les quatre piliers du saju et l’équilibre des cinq éléments, puis divise le flux de la journée en fortune générale, argent, travail, amour, relations et santé. Pour le tarot, vous choisissez vous-même une ou trois cartes parmi un jeu de 78 ; pour la compatibilité, l’application place deux dates de naissance côte à côte et examine séparément l’affection, le lien et la confiance.',
+      'Vous n’avez pas besoin de déchiffrer vous-même un tableau calendaire compliqué. Il suffit d’entrer un nom et une date de naissance pour que l’application présente les quatre piliers du saju et l’équilibre des cinq éléments, puis divise le flux de la journée en fortune générale, argent, travail, amour, relations et santé. Pour le tarot, vous choisissez vous-même une, trois ou cinq cartes parmi un jeu de 78 ; pour la compatibilité, l’application place deux dates de naissance côte à côte et examine séparément l’affection, le lien et la confiance.',
       'Vous pouvez commencer immédiatement, sans inscription, et les profils saisis restent sur cet appareil pour votre prochaine visite. Tous les résultats sont des contenus de référence fondés sur des méthodes d’interprétation traditionnelles.',
     ],
   },
@@ -15,7 +15,7 @@ export const homeEditorialFr: HomeEditorialContent = {
     steps: [
       {
         title: 'Choisir une catégorie',
-        body: 'Avec les catégories en haut de l’écran, choisissez le saju oriental, la fortune du jour, le tarot, la compatibilité ou le MBTI. Lors de la première visite, la fortune du jour est déjà sélectionnée.',
+        body: "Dans les catégories en haut de l’écran, choisissez Zodiaque (Big 3) × cinq éléments, Saju oriental, fortune du jour, compatibilité, tarot, MBTI ou dictionnaire des rêves. Lors de la première visite, la fortune du jour est déjà sélectionnée.",
       },
       {
         title: 'Saisir les informations de base',
@@ -27,7 +27,7 @@ export const homeEditorialFr: HomeEditorialContent = {
       },
       {
         title: 'Tirer les cartes de tarot',
-        body: 'Pour le tarot, choisissez d’abord un thème parmi amour, argent, carrière et santé, puis un tirage à une ou trois cartes. Lorsque vous choisissez vous-même les cartes, le tirage est construit à partir des symboles des cartes sélectionnées.',
+        body: "Pour le tarot, choisissez d’abord un thème parmi amour, argent, carrière et santé, puis un tirage d’une, trois ou cinq cartes. Ajoutez votre question en une ligne et activez les cartes renversées pour une lecture plus profonde ; choisissez vos cartes parmi les 78.",
       },
       {
         title: 'Compatibilité et MBTI',
@@ -38,7 +38,7 @@ export const homeEditorialFr: HomeEditorialContent = {
   },
   features: {
     heading: 'Ce que montre chaque fonction',
-    intro: 'Découvrez d’un coup d’œil ce que proposent les cinq catégories.',
+    intro: "Du zodiaque (Big 3) × cinq éléments au saju oriental, à la fortune du jour, à la compatibilité, au tarot, au MBTI, au dictionnaire des rêves et aux numéros porte-bonheur de la semaine : voyez les fonctions principales en un coup d’œil.",
     items: [
       {
         icon: '🌙',
@@ -63,7 +63,7 @@ export const homeEditorialFr: HomeEditorialContent = {
         title: 'Tarot',
         summary: 'Interprète la situation actuelle et les possibilités futures à travers les cartes de tarot.',
         detail:
-          'Choisissez un thème parmi amour, argent, carrière et santé, puis sélectionnez une ou trois cartes parmi les 78 pour voir le tirage.',
+          "Choisissez un thème parmi amour, argent, carrière et santé, puis un tirage d’une, trois ou cinq cartes parmi les 78. La question en une ligne et les cartes renversées sont aussi prises en charge.",
         href: '/tarot-guide',
         linkLabel: 'Lire le guide d’initiation au tarot',
       },
@@ -84,6 +84,30 @@ export const homeEditorialFr: HomeEditorialContent = {
           'Répondez à 12 questions pour voir votre type de personnalité avec ses traits, ses forces et ses faiblesses, son style amoureux, ses tendances professionnelles et sa compatibilité MBTI.',
         href: '/guide',
         linkLabel: 'Comment exploiter le MBTI',
+      },
+      {
+        icon: "🌌",
+        title: "Zodiaque (Big 3) × cinq éléments",
+        summary: "Lecture croisée du Soleil, de la Lune et de l’Ascendant avec les cinq éléments.",
+        detail: "Découvrez vos Big 3 occidentaux et les cinq éléments orientaux en 20 combinaisons, enregistrez le résultat en carte et comparez la compatibilité avec un ami.",
+        href: "/zodiac-guide",
+        linkLabel: "Ouvrir le guide du zodiaque",
+      },
+      {
+        icon: "💭",
+        title: "Dictionnaire des rêves",
+        summary: "Symboles et présages selon l’animal, l’argent, la nature, les personnes, la situation et le lieu.",
+        detail: "Cherchez parmi 156 entrées par mot-clé et filtre de thème, et consultez gratuitement la fortune onirique du jour.",
+        href: "/dreams",
+        linkLabel: "Ouvrir le dictionnaire des rêves",
+      },
+      {
+        icon: "🎰",
+        title: "Numéros porte-bonheur de la semaine",
+        summary: "Les numéros porte-bonheur de la semaine tirés dans la machine 3D.",
+        detail: "Choisissez Lotto 6/45 de Corée, Loterie Retraite 720+, Powerball américain ou Mega Millions et tirez des numéros gratuitement ; les 10 derniers tirages restent sur cet appareil uniquement. Aucun gain n’est garanti.",
+        href: "/guide#lucky-numbers",
+        linkLabel: "Voir comment fonctionnent les numéros porte-bonheur",
       },
     ],
   },
@@ -119,7 +143,7 @@ export const homeEditorialFr: HomeEditorialContent = {
       {
         question: 'Comment tire-t-on les cartes de tarot ?',
         answer:
-          'Choisissez un thème, sélectionnez un tirage à une ou trois cartes, puis choisissez vous-même les cartes parmi celles étalées. Pour un tirage à trois, la première carte est placée comme passé, la deuxième comme présent et la troisième comme avenir.',
+          'Choisissez un thème, sélectionnez un tirage à une, trois ou cinq cartes, puis choisissez vous-même les cartes parmi celles étalées. Pour un tirage à trois, la première carte est placée comme passé, la deuxième comme présent et la troisième comme avenir.',
       },
       {
         question: 'Le résultat ne correspond pas à ma situation réelle.',

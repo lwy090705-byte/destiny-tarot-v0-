@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { homeEditorial, loadHomeEditorial } from '@/lib/i18n/editorial/home'
+import { homeHowToExtras } from '@/lib/i18n/editorial/home-howto-extras'
 import { EDITORIAL_CARD_STYLE as CARD_STYLE } from '@/lib/editorial-styles'
 import { useEditorialLanguage } from '@/lib/use-editorial-language'
 
@@ -29,6 +30,9 @@ export function HomeEditorialSection() {
   }, [language])
 
   const content = homeEditorial[language]
+  // 기존 1~5단계 뒤에 신규 기능 4단계(타로 심화 리딩·행운번호·별자리×오행·업데이트 투표)를 잇는다.
+  const howToExtras = homeHowToExtras[language] ?? homeHowToExtras.en
+  const baseStepCount = content.howTo.steps.length
 
   return (
     <div className="relative z-10 max-w-lg mx-auto px-4 pb-24">
@@ -69,6 +73,29 @@ export function HomeEditorialSection() {
                 <div>
                   <p className="text-sm font-bold text-[#5b21b6] leading-snug m-0">{step.title}</p>
                   <p className="text-sm text-[#3b0764] leading-[1.7] mt-1 mb-0">{step.body}</p>
+                </div>
+              </li>
+            ))}
+            {howToExtras.map((step, index) => (
+              <li key={step.title} className="flex gap-3">
+                <span
+                  aria-hidden
+                  className="flex-shrink-0 w-6 h-6 rounded-full text-xs font-bold text-[#fefcf8] flex items-center justify-center mt-0.5"
+                  style={{ background: 'linear-gradient(180deg, #7c3aed 0%, #5b21b6 100%)' }}
+                >
+                  {baseStepCount + index + 1}
+                </span>
+                <div>
+                  <p className="text-sm font-bold text-[#5b21b6] leading-snug m-0">{step.title}</p>
+                  <p className="text-sm text-[#3b0764] leading-[1.7] mt-1 mb-0">{step.body}</p>
+                  <p className="mt-1.5 mb-0">
+                    <Link
+                      href={step.href}
+                      className="text-xs font-semibold text-[#6d28d9] underline decoration-[#d4af37] decoration-2 underline-offset-2 hover:text-[#4c1d95]"
+                    >
+                      {step.linkLabel}
+                    </Link>
+                  </p>
                 </div>
               </li>
             ))}

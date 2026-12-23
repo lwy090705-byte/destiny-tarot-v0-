@@ -1,7 +1,7 @@
 //
 // 언어팩은 **한국어만 정적 import**하고, 나머지 11개는 그 언어를 고를 때
-// `loadLanguagePack()`이 동적 import로 받아 온다. 예전에는 12개 언어팩을 전부
-// 정적 import해서 방문마다 쓰지도 않는 11개 언어 문자열을 내려받았다
+// `loadLanguagePack()`이 동적 import로 받아 온다. 예전에는 모든 언어팩을 한 번에
+// 정적 import해서 방문마다 쓰지도 않는 언어 문자열을 내려받았다
 // (2026-12-12 실측: 초기 JS 1.27MB 전송). 첫 화면 번들에서 빠지고,
 // 사용자가 언어를 바꿀 때만 그 언어 파일을 받는다.
 import { getCopyrightBodies } from './i18n/copyright-bodies'
@@ -19,6 +19,7 @@ import { getTarotUpgradeMessages } from './i18n/tarot-deep-upgrade-i18n'
 import { getMainnetMigrationMessages } from './i18n/mainnet-migration-i18n'
 import { getPastLifeMessages, loadPastLifeMessages } from './i18n/past-life'
 import { getZodiacEastWestMessages } from './i18n/zodiac-eastwest'
+import { getZodiacEastWestRichKo, loadZodiacEastWestRichMessages } from './i18n/zodiac-eastwest/rich-load'
 import { getYearEndTeaserMessages } from './i18n/year-end-teaser'
 
 export { resolveTranslation } from './i18n/resolve-translation'
@@ -812,6 +813,7 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getMainnetMigrationMessages('ko'),
     ...getPastLifeMessages('ko'),
     ...getZodiacEastWestMessages('ko'),
+    ...getZodiacEastWestRichKo(),
     ...getYearEndTeaserMessages('ko'),
   },
   en: {},
@@ -872,7 +874,15 @@ export function loadLanguagePack(language: Language): Promise<void> {
       } catch (err) {
         console.error('[i18n] past-life messages load failed', language, err)
       }
-      translations[language] = buildLangPack(language, pack)
+      // 별자리×오행 · 우주 궁합 심화 리포트 — en·15개 언어는 언어팩과 같은 시점에 동적 import
+      // (첫 화면 번들을 키우지 않는다. 실패해도 언어팩은 그대로 쓴다 → 한국어로 폴백).
+      let zodiacRich: Record<string, string> = {}
+      try {
+        zodiacRich = await loadZodiacEastWestRichMessages(language)
+      } catch (err) {
+        console.error('[i18n] zodiac rich load failed', language, err)
+      }
+      translations[language] = { ...buildLangPack(language, pack), ...zodiacRich }
       loadedLanguages.add(language)
     })
     .catch((err) => {

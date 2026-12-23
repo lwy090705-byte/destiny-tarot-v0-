@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react'
 import { X } from 'lucide-react'
 import { useAnnouncement } from '@/lib/announcement-context'
 import { useLanguage } from '@/lib/language-context'
+import { useBackLayer } from '@/lib/back-nav'
 import {
   buildUpdateAnnouncementContent,
   WELCOME_ANNOUNCEMENT_ID,
@@ -25,7 +26,7 @@ export function AnnouncementModal({ isOpen, onClose }: AnnouncementModalProps) {
   const { getLatestAnnouncement, markAnnouncementAsSeen } = useAnnouncement()
   const { t, language } = useLanguage()
   const [isClosing, setIsClosing] = useState(false)
-  // v3.5 공지 팝업은 **버전당 1회**만 뜬다.
+  // 공지 팝업은 **버전당 1회**만 뜬다.
   // (예전에는 '다시 보지 않기'를 직접 누를 때만 저장돼 매 방문마다 떴다.)
   // 체크박스는 켜진 채로 시작하고, 그대로 닫 우면 바로 '본 것으로' 저장한다.
   const [doNotShow, setDoNotShow] = useState(true)
@@ -40,7 +41,7 @@ export function AnnouncementModal({ isOpen, onClose }: AnnouncementModalProps) {
     return { title: announcement.title, content: announcement.content }
   }, [announcement, t])
 
-  if (!isOpen || !announcement) return null
+  const visible = isOpen && !!announcement
 
   const handleClose = () => {
     setIsClosing(true)
@@ -52,6 +53,11 @@ export function AnnouncementModal({ isOpen, onClose }: AnnouncementModalProps) {
       setIsClosing(false)
     }, 300)
   }
+
+  // 폰 뒤로가기 → 공지 팝업을 닫는다.
+  useBackLayer(visible, handleClose)
+
+  if (!isOpen || !announcement) return null
 
   return (
     <div

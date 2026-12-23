@@ -7,6 +7,7 @@ import { languages, type Language } from "@/lib/i18n"
 import { useLanguage } from "@/lib/language-context"
 import { usePoints } from "@/lib/points-context"
 import { PiSignInButton } from "@/components/pi-sign-in-button"
+import { useBackLayer } from "@/lib/back-nav"
 
 /** 왕관 장식 — 타이틀 위의 황금 왕관 */
 function Crown({ size = 22 }: { size?: number }) {
@@ -80,6 +81,8 @@ export function Header() {
   const { displayPoints, isHydrated } = usePoints()
   const [open, setOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
+  // 폰 뒤로가기 → 열린 언어 목록만 닫는다.
+  useBackLayer(open, () => setOpen(false))
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -97,12 +100,18 @@ export function Header() {
   const BRAND = "Destiny & Tarot"
 
   return (
-    <header className="z-20 px-4 pb-2 pt-3" style={{ position: "relative" }}>
+    <header
+      className="z-20 px-4 pb-2 pt-3"
+      style={{ position: "relative", isolation: "isolate", transform: "translateZ(0)" }}
+    >
       <div className="mx-auto w-full max-w-lg">
       {/* 1행: 로고 · 왕관 타이틀 · v3.5 배지 */}
       <div className="flex items-center gap-2.5">
         {/* Logo image — 금테 + 은은한 후광 */}
-        <div className="shrink-0 relative" style={{ width: 64, height: 64 }}>
+        <div
+          className="shrink-0 relative"
+          style={{ width: 64, height: 64, position: "relative", transform: "translateZ(0)" }}
+        >
           <div
             className="absolute -inset-1.5 rounded-[20px]"
             style={{
@@ -117,6 +126,7 @@ export function Header() {
               border: "1.5px solid rgba(212,175,55,0.85)",
               boxShadow:
                 "0 0 18px rgba(212,175,55,0.35), 0 6px 18px rgba(2,6,24,0.55), inset 0 1px 0 rgba(255,255,255,0.25)",
+              transform: "translateZ(0)",
             }}
           >
             <Image
@@ -130,7 +140,10 @@ export function Header() {
         </div>
 
         {/* Title block */}
-        <div className="min-w-0 flex-1 text-center">
+        <div
+          className="min-w-0 flex-1 text-center"
+          style={{ position: "relative", transform: "translateZ(0)" }}
+        >
           <div className="flex items-center justify-center gap-1 leading-none">
             <Crown size={20} />
           </div>

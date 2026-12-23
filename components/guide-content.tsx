@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { guideEditorial } from '@/lib/i18n/editorial'
+import { guideUpdates } from '@/lib/i18n/editorial/guide-updates'
 import { EDITORIAL_CARD_STYLE as CARD_STYLE, EDITORIAL_PAGE_BACKGROUND as PAGE_BACKGROUND } from '@/lib/editorial-styles'
 import { useEditorialLanguage } from '@/lib/use-editorial-language'
 
@@ -13,7 +14,13 @@ import { useEditorialLanguage } from '@/lib/use-editorial-language'
 export function GuideContent({ extraRelated }: { extraRelated?: React.ReactNode }) {
   const language = useEditorialLanguage()
   const content = guideEditorial[language]
+  const updates = guideUpdates[language] ?? guideUpdates.en
   const { chapters } = content
+  // 목차 = 기존 1~8장 + 새 기능 9~12장(타로 리딩·행운번호·별자리×오행·업데이트 투표)
+  const tocItems = [
+    ...content.toc.items,
+    ...updates.chapters.map((chapter) => ({ href: `#${chapter.id}`, label: chapter.tocLabel })),
+  ]
 
   return (
     <div className="min-h-screen" style={{ background: PAGE_BACKGROUND }}>
@@ -39,6 +46,9 @@ export function GuideContent({ extraRelated }: { extraRelated?: React.ReactNode 
               {content.hero.title}
             </h1>
             <p className="text-sm text-[#3b0764] leading-[1.8] m-0">{content.hero.intro}</p>
+            <p className="text-sm text-[#5b21b6] leading-[1.8] mt-3 mb-0 font-medium">
+              {updates.heroNote}
+            </p>
           </div>
         </section>
 
@@ -46,7 +56,7 @@ export function GuideContent({ extraRelated }: { extraRelated?: React.ReactNode 
           <div className="rounded-3xl p-5" style={CARD_STYLE}>
             <h2 className="text-base font-bold text-[#5b21b6] m-0 mb-3">{content.toc.heading}</h2>
             <ol className="space-y-2 m-0 p-0 list-none">
-              {content.toc.items.map((item, index) => (
+              {tocItems.map((item, index) => (
                 <li key={item.href}>
                   <a
                     href={item.href}
@@ -218,7 +228,7 @@ export function GuideContent({ extraRelated }: { extraRelated?: React.ReactNode 
             </ul>
           </section>
 
-          <section id="misconceptions" className="rounded-3xl p-5" style={CARD_STYLE}>
+          <section id="misconceptions" className="rounded-3xl p-5 scroll-mt-20" style={CARD_STYLE}>
             <h2 className="text-xl font-bold text-[#4c1d95] mb-3 leading-snug">
               {chapters.misconceptions.heading}
             </h2>
@@ -239,6 +249,27 @@ export function GuideContent({ extraRelated }: { extraRelated?: React.ReactNode 
               ))}
             </dl>
           </section>
+
+          {/* 9~12장 — 새로 구현된 기능의 이용 방법 (17개국어) */}
+          {updates.chapters.map((chapter) => (
+            <section
+              key={chapter.id}
+              id={chapter.id}
+              className="rounded-3xl p-5 scroll-mt-20"
+              style={CARD_STYLE}
+            >
+              <h2 className="text-xl font-bold text-[#4c1d95] mb-3 leading-snug">
+                {chapter.heading}
+              </h2>
+              <div className="text-sm text-[#3b0764] leading-[1.8] space-y-3">
+                {chapter.paragraphs.map((paragraph) => (
+                  <p key={paragraph} className="m-0">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            </section>
+          ))}
         </article>
 
         <section className="mt-4 rounded-3xl p-5" style={CARD_STYLE}>

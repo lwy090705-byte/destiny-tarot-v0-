@@ -9,6 +9,7 @@ import { AnnouncementProvider } from '@/lib/announcement-context'
 import { UserProvider } from '@/lib/user-context'
 import { PremiumProvider } from '@/lib/premium-context'
 import { VisitLogTracker } from '@/components/visit-log-tracker'
+import { BackNavProvider } from '@/components/back-nav-provider'
 import { PinetShellMarker } from '@/components/pinet-shell-marker'
 import { AdsenseGuard } from '@/components/adsense-guard'
 import { ADSENSE_HEAD_LOADER } from '@/lib/adsense-policy'
@@ -102,6 +103,7 @@ export default function RootLayout({
           <UserProvider>
             <PremiumProvider>
             <VisitLogTracker />
+            <BackNavProvider />
             <PinetShellMarker />
             {/* 애드센스 1차 판정(파스 로더)을 마운트 뒤 Pi 상태로 한 번 더 확인한다. */}
             <AdsenseGuard />

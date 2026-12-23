@@ -5,7 +5,7 @@ export const homeEditorialDe: HomeEditorialContent = {
     heading: 'Was ist Destiny & Tarot für ein Dienst?',
     paragraphs: [
       'Destiny & Tarot ist ein Wahrsagedienst, der die östliche Saju-Deutung, die heutige Tagesprognose, Tarotkartenlegungen, die Partnerschaftsanalyse zweier Menschen und die MBTI-Persönlichkeitsanalyse auf einem Bildschirm zusammenführt – alles auf Grundlage des Geburtsdatums.',
-      'Sie müssen keine komplizierte Kalendertabelle selbst lesen. Name und Geburtsdatum genügen, und die App stellt die vier Säulen des Saju und die Verteilung der fünf Elemente zusammen und teilt den Tagesverlauf in Gesamt-, Geld-, Berufs-, Liebes-, Sozial- und Gesundheitsglück. Beim Tarot wählen Sie selbst eine oder drei Karten aus 78; bei der Partnerschaft legt die App zwei Geburtsdaten nebeneinander und betrachtet Zuneigung, Verbindung und Vertrauen getrennt.',
+      'Sie müssen keine komplizierte Kalendertabelle selbst lesen. Name und Geburtsdatum genügen, und die App stellt die vier Säulen des Saju und die Verteilung der fünf Elemente zusammen und teilt den Tagesverlauf in Gesamt-, Geld-, Berufs-, Liebes-, Sozial- und Gesundheitsglück. Beim Tarot wählen Sie selbst eine, drei oder fünf Karten aus 78; bei der Partnerschaft legt die App zwei Geburtsdaten nebeneinander und betrachtet Zuneigung, Verbindung und Vertrauen getrennt.',
       'Sie können ohne Anmeldung sofort beginnen, und die eingegebenen Profile bleiben für den nächsten Besuch auf diesem Gerät gespeichert. Alle Ergebnisse sind Referenzinhalte auf Grundlage traditioneller Deutungsmethoden.',
     ],
   },
@@ -15,7 +15,7 @@ export const homeEditorialDe: HomeEditorialContent = {
     steps: [
       {
         title: 'Kategorie wählen',
-        body: 'Wählen Sie oben auf dem Bildschirm zwischen östlichem Saju, heutigem Glück, Tarot, Partnerschaft und MBTI. Beim ersten Besuch ist das heutige Glück bereits ausgewählt.',
+        body: "Wählen Sie in den Kategorien oben am Bildschirm Sternzeichen (Big 3) × fünf Elemente, Östliches Saju, Tageshoroskop, Partnerschaft, Tarot, MBTI oder Traumdeutung. Beim ersten Besuch ist das Tageshoroskop bereits ausgewählt.",
       },
       {
         title: 'Grunddaten eingeben',
@@ -27,7 +27,7 @@ export const homeEditorialDe: HomeEditorialContent = {
       },
       {
         title: 'Tarotkarten ziehen',
-        body: 'Wählen Sie beim Tarot zuerst ein Thema aus Liebe, Geld, Beruf und Gesundheit und dann eine Legung mit einer oder drei Karten. Wenn Sie die Karten selbst wählen, entsteht die Deutung aus den Symbolen der gewählten Karten.',
+        body: "Wählen Sie beim Tarot zuerst ein Thema aus Liebe, Geld, Beruf und Gesundheit und dann eine Legung mit einer, drei oder fünf Karten. Ergänzen Sie ein Anliegen in einer Zeile und aktivieren Sie umgekehrte Karten für eine tiefere Deutung; wählen Sie die Karten selbst aus 78.",
       },
       {
         title: 'Partnerschaft und MBTI',
@@ -38,7 +38,7 @@ export const homeEditorialDe: HomeEditorialContent = {
   },
   features: {
     heading: 'Was die einzelnen Funktionen zeigen',
-    intro: 'Sehen Sie auf einen Blick, was die fünf Kategorien bieten.',
+    intro: "Von Sternzeichen (Big 3) × fünf Elementen über östliches Saju, Tageshoroskop, Partnerschaft, Tarot und MBTI bis zu Traumdeutung und wöchentlichen Glückszahlen — alle Hauptfunktionen auf einen Blick.",
     items: [
       {
         icon: '🌙',
@@ -63,7 +63,7 @@ export const homeEditorialDe: HomeEditorialContent = {
         title: 'Tarot',
         summary: 'Deutet die aktuelle Situation und künftige Möglichkeiten durch Tarotkarten.',
         detail:
-          'Wählen Sie ein Thema aus Liebe, Geld, Beruf und Gesundheit und dann eine oder drei Karten aus den 78, um die Legung zu sehen.',
+          "Wählen Sie ein Thema aus Liebe, Geld, Beruf und Gesundheit und dann eine Legung mit einer, drei oder fünf Karten aus den 78. Auch Anliegen in einer Zeile und umgekehrte Karten werden unterstützt.",
         href: '/tarot-guide',
         linkLabel: 'Den Tarot-Einsteigerleitfaden lesen',
       },
@@ -84,6 +84,30 @@ export const homeEditorialDe: HomeEditorialContent = {
           'Beantworten Sie 12 Fragen, um Ihren Persönlichkeitstyp mit Eigenschaften, Stärken und Schwächen, Liebesstil, beruflichen Neigungen und MBTI-Partnerschaft zu sehen.',
         href: '/guide',
         linkLabel: 'So nutzen Sie die MBTI-Ergebnisse',
+      },
+      {
+        icon: "🌌",
+        title: "Sternzeichen (Big 3) × fünf Elemente",
+        summary: "Kreuzdeutung von Sonne, Mond und Aszendent mit den fünf Elementen.",
+        detail: "Erkunde deine westlichen Big-3-Zeichen und die fünf östlichen Elemente in 20 Kombinationen, speichere das Ergebnis als Karte und vergleiche die Partnerschaft mit einem Freund.",
+        href: "/zodiac-guide",
+        linkLabel: "Sternzeichen-Leitfaden öffnen",
+      },
+      {
+        icon: "💭",
+        title: "Traumdeutung",
+        summary: "Symbole und Vorzeichen nach Tier, Geld, Natur, Menschen, Situation und Ort.",
+        detail: "Durchsuche 156 Traumeinträge per Stichwortsuche und Themenfilter und sieh dir das heutige Traumglück kostenlos an.",
+        href: "/dreams",
+        linkLabel: "Traumlexikon öffnen",
+      },
+      {
+        icon: "🎰",
+        title: "Wöchentliche Glückszahlen",
+        summary: "Die Glückszahlen der Woche aus dem 3D-Ziehautomaten.",
+        detail: "Wähle koreanisches Lotto 6/45, Rentenlotterie 720+, US-Powerball oder Mega Millions und ziehe Zahlen gratis; die letzten 10 Ziehungen bleiben nur auf diesem Gerät. Gewinne werden nicht garantiert.",
+        href: "/guide#lucky-numbers",
+        linkLabel: "So funktionieren die Glückszahlen",
       },
     ],
   },

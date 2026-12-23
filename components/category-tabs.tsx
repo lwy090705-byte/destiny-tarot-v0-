@@ -27,57 +27,47 @@ interface CategoryConfig {
  * 럭셔리 다크 글래스 + 황금 테두리: 카드 이미지를 배경처럼 깔고 그 위에 제목/부제를 얹는다.
  * 모바일 2열 → 태블릿/데스크톱 3열, 어떤 화면에서도 카드 크기는 동일하다.
  *
- * 맨 위의 `별자리×오행`(East × West)과 `전생 리포트`(Past Life Archive)는 2×3 그리드 위의
- * 전체 너비 히어로 카드로 따로 보여 기존 6장 그리드의 균형(2×3)을 그대로 유지한다.
+ * 맨 위의 `별자리×오행`(East × West)은 2×3 그리드 위의 전체 너비 히어로 카드로 따로 보여
+ * 기존 6장 그리드의 균형(2×3)을 그대로 유지한다.
  */
-interface FeaturedCategoryConfig extends CategoryConfig {
-  /** 카드 상단 작은 영문 아이브로우 */
-  eyebrow: string
-  /** 카드 하단 배지 문구 */
-  meta: string
-  /** 배경 이미지 초점 위치 */
-  objectPosition: string
-  /** 왼쪽 텍스트 가독성 스크림 */
-  scrim: string
-  /** 텍스트 영역 너비 클래스 */
-  textWidthClass: string
-  /** 비활성 배경 이미지 불투명도·필터 */
-  idleOpacity: number
-  idleFilter: string
+const FEATURED_CATEGORY: CategoryConfig = {
+  id: 'zodiac',
+  labelKey: 'category.zodiac',
+  descriptionKey: 'category.desc.zodiac',
+  image: '/icons/zodiac.jpg',
+  imageAlt: '별자리 × 오행 — 천구 휠',
+  badge: { text: 'NEW', bg: 'linear-gradient(135deg, #fff3c4 0%, #f7d774 45%, #d4af37 100%)', color: '#33230a' },
 }
 
-const FEATURED_CATEGORIES: FeaturedCategoryConfig[] = [
-  {
-    id: 'zodiac',
-    labelKey: 'category.zodiac',
-    descriptionKey: 'category.desc.zodiac',
-    image: '/icons/zodiac.jpg',
-    imageAlt: '별자리 × 오행 — 천구 휠',
-    badge: { text: 'NEW', bg: 'linear-gradient(135deg, #fff3c4 0%, #f7d774 45%, #d4af37 100%)', color: '#33230a' },
-    eyebrow: '✦ EAST × WEST',
-    meta: 'Big 3 × 五行 · 10P ›',
-    objectPosition: '72% 42%',
-    scrim: 'linear-gradient(90deg, rgba(5,9,30,0.94) 0%, rgba(5,9,30,0.78) 42%, rgba(5,9,30,0.18) 74%, rgba(5,9,30,0.34) 100%)',
-    textWidthClass: 'w-[68%]',
-    idleOpacity: 0.82,
-    idleFilter: 'saturate(0.95) brightness(0.95)',
-  },
-  {
-    id: 'pastlife',
-    labelKey: 'category.pastlife',
-    descriptionKey: 'category.desc.pastlife',
-    image: '/icons/pastlife.jpg',
-    imageAlt: '전생 리포트 — 아르카나 엠블럼',
-    badge: { text: 'NEW', bg: 'linear-gradient(135deg, #fff3c4 0%, #f7d774 45%, #d4af37 100%)', color: '#33230a' },
-    eyebrow: '✦ PAST LIFE ARCHIVE',
-    meta: 'ARCANA 24 · 10P ›',
-    objectPosition: '78% 45%',
-    scrim: 'linear-gradient(90deg, rgba(5,9,30,0.95) 0%, rgba(5,9,30,0.82) 42%, rgba(5,9,30,0.22) 72%, rgba(5,9,30,0.30) 100%)',
-    textWidthClass: 'w-[64%]',
-    idleOpacity: 0.85,
-    idleFilter: 'saturate(0.98) brightness(0.96)',
-  },
-]
+/**
+ * 별자리×오행 히어로 카드 — 2안 · 딥 청록(틸) & 골드 테마.
+ * 시안(render.py "2")의 배경·테두리·블렌드 레이어를 그대로 옮겼다.
+ * 원반·마스크·오라 반지름은 390px 폰 기준 px(원판 34px, 금테 41~46px 등)를
+ * 카드 2.55:1 비율의 퍼센트 타원(ellipse 가로% 세로%)으로 환산해,
+ * 360~430px 어떤 폭에서도 천구 휠 원반과 정렬이 어긋나지 않게 했다.
+ */
+const ZODIAC_TEAL = {
+  bg: 'linear-gradient(115deg, rgba(6,44,52,0.97) 0%, rgba(12,80,88,0.95) 42%, rgba(8,56,70,0.96) 70%, rgba(12,74,86,0.94) 100%)',
+  border: '1.8px solid rgba(250,204,72,0.96)',
+  borderActive: '2px solid rgba(253,214,110,0.98)',
+  shadow:
+    '0 0 0 1px rgba(250,204,21,0.42), 0 12px 30px rgba(2,6,24,0.55), 0 0 24px rgba(45,212,191,0.42), inset 0 1px 0 rgba(255,255,255,0.20)',
+  shadowActive:
+    '0 0 0 1px rgba(250,204,21,0.55), 0 12px 34px rgba(250,204,72,0.30), 0 0 28px rgba(45,212,191,0.58), inset 0 1px 0 rgba(255,255,255,0.24)',
+  imgFilter: 'saturate(1.08) brightness(1.03)',
+  imgFilterActive: 'saturate(1.14) brightness(1.06)',
+  scrim:
+    'linear-gradient(90deg, rgba(3,26,34,0.95) 0%, rgba(5,36,44,0.80) 42%, rgba(8,54,62,0.16) 74%, rgba(8,50,58,0.32) 100%)',
+  inner: '1px solid rgba(153,246,228,0.36)',
+  tint: 'linear-gradient(115deg, #0a3a44 0%, #0e5e68 42%, #0b4454 70%, #0e5666 100%)',
+  // 원판 내부(34→39px)는 color 블렌드(#12626f) 마스크로 보라색 잔존을 제거
+  disc: '#12626f',
+  discMask:
+    'radial-gradient(ellipse 11.73% 30.43% at 74.2% 52%, #000 0 87.18%, transparent 100%)',
+  // 금테 41px 크림-골드 링 하이라이트 + 청록 확산광 (screen)
+  aura:
+    'radial-gradient(ellipse 14.14% 36.68% at 74.2% 52%, transparent 0 78.72%, rgba(255,226,140,0.50) 87.23%, rgba(251,191,36,0.12) 93.62%, transparent 100%), radial-gradient(ellipse 24.07% 62.43% at 74.2% 52%, rgba(255,230,150,0.36) 0%, rgba(251,191,36,0.16) 15%, rgba(45,212,191,0.22) 45%, rgba(20,184,166,0.08) 72.5%, transparent 100%)',
+} as const
 
 const CATEGORY_CONFIG: CategoryConfig[] = [
   {
@@ -128,127 +118,148 @@ const CATEGORY_CONFIG: CategoryConfig[] = [
 
 export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsProps) {
   const { t } = useLanguage()
+  const featuredActive = activeCategory === FEATURED_CATEGORY.id
 
   return (
     <>
-      {FEATURED_CATEGORIES.map((featured) => {
-        const featuredActive = activeCategory === featured.id
-        return (
-          <button
-            key={featured.id}
-            type="button"
-            data-category={featured.id}
-            onClick={() => onCategoryChange(featured.id)}
-            className="group relative mb-3 block w-full overflow-hidden rounded-[20px] text-left transition-all duration-300 active:scale-[0.98]"
-            aria-pressed={featuredActive}
+      {/* ★ 별자리 × 오행 — 2×3 그리드 위의 전체 너비 히어로 카드 */}
+      <button
+        type="button"
+        data-category={FEATURED_CATEGORY.id}
+        onClick={() => onCategoryChange(FEATURED_CATEGORY.id)}
+        className="group relative mb-3 block w-full overflow-hidden rounded-[20px] text-left transition-all duration-300 active:scale-[0.98]"
+        aria-pressed={featuredActive}
+        style={{
+          aspectRatio: '2.55 / 1',
+          background: ZODIAC_TEAL.bg,
+          border: featuredActive ? ZODIAC_TEAL.borderActive : ZODIAC_TEAL.border,
+          boxShadow: featuredActive ? ZODIAC_TEAL.shadowActive : ZODIAC_TEAL.shadow,
+          transform: featuredActive ? 'scale(1.012)' : 'scale(1)',
+          backdropFilter: 'blur(10px) saturate(120%)',
+        }}
+      >
+        <Image
+          src={FEATURED_CATEGORY.image}
+          alt={FEATURED_CATEGORY.imageAlt}
+          fill
+          className="object-cover transition-all duration-500 group-hover:scale-105"
+          sizes="(max-width: 768px) 92vw, 640px"
+          style={{
+            objectPosition: '72% 42%',
+            opacity: featuredActive ? 0.96 : 0.92,
+            filter: featuredActive ? ZODIAC_TEAL.imgFilterActive : ZODIAC_TEAL.imgFilter,
+          }}
+        />
+        {/* 틸 틴트 — 카드 전체를 lighten 으로 물들여 남색 배경을 청록으로 */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: ZODIAC_TEAL.tint,
+            mixBlendMode: 'lighten',
+          }}
+        />
+        {/* 원판 내부 마스크 — 보라색 잔존 제거(color 블렌드 #12626f) */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: ZODIAC_TEAL.disc,
+            mixBlendMode: 'color',
+            WebkitMaskImage: ZODIAC_TEAL.discMask,
+            maskImage: ZODIAC_TEAL.discMask,
+          }}
+        />
+        {/* 왼쪽 텍스트 가독성 스크림 */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: ZODIAC_TEAL.scrim,
+          }}
+        />
+        {/* 상단 유리 반사 */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-1/3"
+          style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.10) 0%, transparent 100%)' }}
+        />
+        {/* 내부 금테 */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-[3px] rounded-[17px]"
+          style={{ border: ZODIAC_TEAL.inner }}
+        />
+        {featuredActive && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{ background: 'radial-gradient(ellipse at 20% 0%, rgba(45,212,191,0.24) 0%, transparent 60%)' }}
+          />
+        )}
+
+        {/* NEW 배지 */}
+        {FEATURED_CATEGORY.badge && (
+          <span
+            className="absolute right-2.5 top-2.5 z-10 rounded-full px-2 py-0.5 text-[11px] font-extrabold"
             style={{
-              aspectRatio: '2.55 / 1',
-              background: featuredActive
-                ? 'linear-gradient(120deg, rgba(32,46,110,0.94) 0%, rgba(20,16,64,0.94) 55%, rgba(70,44,10,0.92) 100%)'
-                : 'linear-gradient(120deg, rgba(15,23,52,0.86) 0%, rgba(20,14,52,0.9) 55%, rgba(44,28,8,0.86) 100%)',
-              border: featuredActive
-                ? '2px solid rgba(251,191,36,0.95)'
-                : '1.5px solid rgba(212,175,55,0.62)',
-              boxShadow: featuredActive
-                ? '0 0 0 1px rgba(251,191,36,0.55), 0 12px 34px rgba(251,191,36,0.30), 0 0 26px rgba(212,175,55,0.26), inset 0 1px 0 rgba(255,255,255,0.22)'
-                : '0 10px 28px rgba(2,6,24,0.55), inset 0 1px 0 rgba(255,255,255,0.12)',
-              transform: featuredActive ? 'scale(1.012)' : 'scale(1)',
-              backdropFilter: 'blur(10px) saturate(120%)',
+              background: FEATURED_CATEGORY.badge.bg,
+              color: FEATURED_CATEGORY.badge.color,
+              border: '1px solid rgba(255,255,255,0.4)',
+              boxShadow: '0 2px 8px rgba(2,6,24,0.45)',
             }}
           >
-            <Image
-              src={featured.image}
-              alt={featured.imageAlt}
-              fill
-              className="object-cover transition-all duration-500 group-hover:scale-105"
-              sizes="(max-width: 768px) 92vw, 640px"
-              style={{
-                objectPosition: featured.objectPosition,
-                opacity: featuredActive ? 0.95 : featured.idleOpacity,
-                filter: featuredActive ? 'saturate(1.15) brightness(1.05)' : featured.idleFilter,
-              }}
-            />
-            {/* 왼쪽 텍스트 가독성 스크림 */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0"
-              style={{ background: featured.scrim }}
-            />
-            {/* 상단 유리 반사 */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-0 h-1/3"
-              style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.10) 0%, transparent 100%)' }}
-            />
-            {/* 내부 금테 */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-[3px] rounded-[17px]"
-              style={{ border: '1px solid rgba(247,231,168,0.18)' }}
-            />
-            {featuredActive && (
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0"
-                style={{ background: 'radial-gradient(ellipse at 20% 0%, rgba(251,191,36,0.26) 0%, transparent 60%)' }}
-              />
-            )}
+            {FEATURED_CATEGORY.badge.text}
+          </span>
+        )}
 
-            {/* NEW 배지 */}
-            {featured.badge && (
-              <span
-                className="absolute right-2.5 top-2.5 z-10 rounded-full px-2 py-0.5 text-[10px] font-extrabold"
-                style={{
-                  background: featured.badge.bg,
-                  color: featured.badge.color,
-                  border: '1px solid rgba(255,255,255,0.4)',
-                  boxShadow: '0 2px 8px rgba(2,6,24,0.45)',
-                }}
-              >
-                {featured.badge.text}
-              </span>
-            )}
-
-            {/* 텍스트 */}
-            <div className={`absolute inset-y-0 left-0 z-10 flex ${featured.textWidthClass} flex-col justify-center px-4`}>
-              <span
-                className="text-[8.5px] font-extrabold tracking-[0.2em]"
-                style={{ color: '#f7d774', textShadow: '0 1px 6px rgba(2,6,24,0.9)' }}
-              >
-                {featured.eyebrow}
-              </span>
-              <h3
-                className="mt-1 text-[19px] font-extrabold leading-tight tracking-tight"
-                style={{
-                  background: 'linear-gradient(180deg, #fff8dc 0%, #f7e7a8 40%, #e8c86a 70%, #d4af37 100%)',
-                  WebkitBackgroundClip: 'text',
-                  backgroundClip: 'text',
-                  color: 'transparent',
-                  filter: 'drop-shadow(0 2px 6px rgba(2,6,24,0.85))',
-                }}
-              >
-                {t(featured.labelKey)}
-              </h3>
-              <p
-                className="mt-0.5 line-clamp-2 text-[11px] leading-snug"
-                style={{ color: featuredActive ? '#ffe9a8' : '#e9d9a3', textShadow: '0 1px 6px rgba(2,6,24,0.9)' }}
-              >
-                {t(featured.descriptionKey)}
-              </p>
-              <span
-                className="mt-2 inline-flex w-fit items-center gap-1 rounded-full px-2 py-[2px] text-[9px] font-extrabold"
-                style={{
-                  background: 'rgba(8,12,38,0.72)',
-                  border: '1px solid rgba(251,191,36,0.65)',
-                  color: '#ffe9a8',
-                }}
-              >
-                {featured.meta}
-              </span>
-            </div>
-          </button>
-        )
-      })}
+        {/* 텍스트 */}
+        <div className="absolute inset-y-0 left-0 z-10 flex w-[68%] flex-col justify-center px-4">
+          <span
+            className="text-[10px] font-extrabold tracking-[0.2em]"
+            style={{ color: '#f7d774', textShadow: '0 1px 6px rgba(2,6,24,0.9)' }}
+          >
+            ✦ EAST × WEST
+          </span>
+          <h3
+            className="mt-1 text-[19px] font-extrabold leading-tight tracking-tight"
+            style={{
+              background: 'linear-gradient(180deg, #fff8dc 0%, #f7e7a8 40%, #e8c86a 70%, #d4af37 100%)',
+              WebkitBackgroundClip: 'text',
+              backgroundClip: 'text',
+              color: 'transparent',
+              filter: 'drop-shadow(0 2px 6px rgba(2,6,24,0.85))',
+            }}
+          >
+            {t(FEATURED_CATEGORY.labelKey)}
+          </h3>
+          <p
+            className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug"
+            style={{ color: featuredActive ? '#ffe9a8' : '#e9d9a3', textShadow: '0 1px 6px rgba(2,6,24,0.9)' }}
+          >
+            {t(FEATURED_CATEGORY.descriptionKey)}
+          </p>
+          <span
+            className="mt-2 inline-flex w-fit items-center gap-1 rounded-full px-2 py-[2px] text-[10px] font-extrabold"
+            style={{
+              background: 'rgba(8,12,38,0.72)',
+              border: '1px solid rgba(251,191,36,0.65)',
+              color: '#ffe9a8',
+            }}
+          >
+            Big 3 × 五行 · 10P ›
+          </span>
+        </div>
+        {/* 금테 링 하이라이트 + 청록 확산광 — 텍스트 위에 screen 블렌드로 얹는다 */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: ZODIAC_TEAL.aura,
+            mixBlendMode: 'screen',
+          }}
+        />
+      </button>
 
       <div className="grid auto-rows-fr grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
       {CATEGORY_CONFIG.map((cat) => {
