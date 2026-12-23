@@ -1,4 +1,3 @@
-import { supabase } from '@/lib/supabase'
 import type { CommunityCategoryKey } from '@/lib/community-sample-posts'
 import { piAuthHeaders } from '@/lib/pi-session-client'
 
@@ -71,45 +70,75 @@ function mapRawRow(row: Record<string, unknown>): CommunityPostRow {
 export type FetchCommunityPostsOptions = {
   /** When true (master), includes is_hidden posts for moderation. */
   includeHidden?: boolean
+  /**
+   * Logged-in nickname (shadow hide): hidden posts authored by this viewer are
+   * returned as ordinary posts. Ignored when `includeHidden` is true.
+   */
+  viewer?: string | null
   /** Max rows to return (default COMMUNITY_POSTS_PAGE_SIZE). */
   limit?: number
   /** 0-based offset for pagination. */
   offset?: number
 }
 
-/** Load posts newest first with limit/offset. Never throws. */
+function buildPostsApiUrl(params: {
+  limit: number
+  offset?: number
+  includeHidden: boolean
+  viewer?: string | null
+  recommended?: boolean
+}): string {
+  const search = new URLSearchParams()
+  if (params.recommended) search.set('recommended', '1')
+  search.set('limit', String(params.limit))
+  if (typeof params.offset === 'number') search.set('offset', String(params.offset))
+  if (params.includeHidden) {
+    search.set('includeHidden', '1')
+  } else {
+    const viewer = (params.viewer ?? '').trim()
+    if (viewer) search.set('viewer', viewer)
+  }
+  return `/api/shared/community/posts?${search.toString()}`
+}
+
+/** Load posts newest first with limit/offset via the shared API. Never throws. */
 export async function fetchCommunityPosts(
   options?: FetchCommunityPostsOptions
 ): Promise<CommunityPostRow[]> {
   const includeHidden = options?.includeHidden === true
   const limit = Math.max(1, Math.min(options?.limit ?? COMMUNITY_POSTS_PAGE_SIZE, 100))
   const offset = Math.max(0, options?.offset ?? 0)
+  const viewer = (options?.viewer ?? '').trim()
 
   try {
-    let query = supabase
-      .from('community_posts')
-      .select(POST_SELECT)
-      .order('created_at', { ascending: false })
-      .order('id', { ascending: false })
-      .range(offset, offset + limit - 1)
-
-    if (!includeHidden) {
-      query = query.or('is_hidden.is.null,is_hidden.eq.false')
-    }
-
-    const { data, error } = await query
-
-    if (error) {
-      console.error('[community_posts] fetch failed', error)
+    const res = await fetch(
+      buildPostsApiUrl({
+        limit,
+        offset,
+        includeHidden,
+        viewer,
+      }),
+      { cache: 'no-store' }
+    )
+    if (!res.ok) {
+      console.error('[community_posts] fetch API failed', res.status)
       return []
     }
 
-    const rows = (data ?? []).map((row) => mapRawRow(row as Record<string, unknown>))
+    let body: { posts?: Record<string, unknown>[] } = {}
+    try {
+      body = (await res.json()) as typeof body
+    } catch {
+      return []
+    }
+
+    const rows = (body.posts ?? []).map((row) => mapRawRow(row))
     console.log('[community_posts] fetch success', {
       total: rows.length,
       offset,
       limit,
       includeHidden,
+      viewer: includeHidden ? null : viewer || null,
     })
     return rows
   } catch (err) {
@@ -118,35 +147,37 @@ export async function fetchCommunityPosts(
   }
 }
 
-/** Recommended posts (likes >= 80), limited. Never throws. */
+/** Recommended posts (likes >= 80), limited, via the shared API. Never throws. */
 export async function fetchRecommendedCommunityPosts(
   options?: FetchCommunityPostsOptions
 ): Promise<CommunityPostRow[]> {
   const includeHidden = options?.includeHidden === true
   const limit = Math.max(1, Math.min(options?.limit ?? COMMUNITY_POSTS_PAGE_SIZE, 100))
+  const viewer = (options?.viewer ?? '').trim()
 
   try {
-    let query = supabase
-      .from('community_posts')
-      .select(POST_SELECT)
-      .gte('likes', 80)
-      .order('likes', { ascending: false })
-      .order('created_at', { ascending: false })
-      .order('id', { ascending: false })
-      .limit(limit)
-
-    if (!includeHidden) {
-      query = query.or('is_hidden.is.null,is_hidden.eq.false')
-    }
-
-    const { data, error } = await query
-
-    if (error) {
-      console.error('[community_posts] recommended fetch failed', error)
+    const res = await fetch(
+      buildPostsApiUrl({
+        limit,
+        includeHidden,
+        viewer,
+        recommended: true,
+      }),
+      { cache: 'no-store' }
+    )
+    if (!res.ok) {
+      console.error('[community_posts] recommended fetch API failed', res.status)
       return []
     }
 
-    const rows = (data ?? []).map((row) => mapRawRow(row as Record<string, unknown>))
+    let body: { posts?: Record<string, unknown>[] } = {}
+    try {
+      body = (await res.json()) as typeof body
+    } catch {
+      return []
+    }
+
+    const rows = (body.posts ?? []).map((row) => mapRawRow(row))
     console.log('[community_posts] recommended fetch success', { total: rows.length })
     return rows
   } catch (err) {

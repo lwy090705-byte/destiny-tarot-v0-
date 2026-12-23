@@ -13,8 +13,27 @@ export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 const COMMENT_SELECT = 'id, created_at, post_id, author, content, is_hidden, hidden_by, hidden_at'
+/** Max rows scanned in JS for the shadow-hide viewer match. */
+const VIEWER_SCAN_LIMIT = 1000
 
-/** GET /api/shared/community/comments?postId=… — shared comments for one post. */
+/** Author identity: trims, drops leading '@' (legacy nicknames), folds case. */
+function normalizeAuthorKey(value: unknown): string {
+  if (typeof value !== 'string') return ''
+  return value.trim().replace(/^@+/, '').trim().toLowerCase()
+}
+
+/** Shadow hide: never expose moderation traces to non-master responses. */
+function maskHiddenRow(row: Record<string, unknown>): Record<string, unknown> {
+  if (row.is_hidden !== true) return row
+  return { ...row, is_hidden: false, hidden_by: null, hidden_at: null }
+}
+
+/** GET /api/shared/community/comments?postId=… — shared comments for one post.
+ *  - includeHidden=1 → master view: every row (hidden included, with moderation fields).
+ *  - viewer=<nickname> → shadow hide: public rows + hidden rows authored by that viewer,
+ *    returned as ordinary comments (is_hidden=false, hidden_by/hidden_at masked).
+ *  - neither → public rows only.
+ */
 export async function GET(request: NextRequest) {
   if (!hasSupabaseServiceRole()) {
     return sharedError(503, 'Shared community API is not configured', 'SERVICE_ROLE_MISSING')
@@ -23,15 +42,48 @@ export async function GET(request: NextRequest) {
   const url = new URL(request.url)
   const postId = (url.searchParams.get('postId') ?? '').trim()
   const includeHidden = url.searchParams.get('includeHidden') === '1'
-  const limitParam = Number(url.searchParams.get('limit'))
+  const limitRaw = url.searchParams.get('limit')
+  // Number(null) === 0, so an absent limit must not collapse to limit=1.
+  const limitParam =
+    limitRaw == null || limitRaw.trim() === '' ? Number.NaN : Number(limitRaw)
   const limit = Number.isFinite(limitParam)
     ? Math.max(1, Math.min(200, Math.floor(limitParam)))
     : 200
+  const viewerRaw = (url.searchParams.get('viewer') ?? '').trim().slice(0, 64)
+  const viewerKey = normalizeAuthorKey(viewerRaw)
 
   if (!postId) return sharedError(400, 'postId is required')
 
   try {
     const admin = createSupabaseAdmin()
+
+    // Shadow hide (non-master viewer): visible comments + the viewer's own hidden
+    // comments. `viewer` is never interpolated into a PostgREST filter string;
+    // hidden rows are matched in JS with normalizeAuthorKey().
+    if (!includeHidden && viewerKey) {
+      const { data, error } = await admin
+        .from('community_comments')
+        .select(COMMENT_SELECT)
+        .eq('post_id', postId)
+        .order('created_at', { ascending: true })
+        .limit(VIEWER_SCAN_LIMIT)
+
+      if (error) {
+        console.error('[shared/comments] select failed', error.message)
+        return sharedError(502, 'Failed to load comments', 'COMMENTS_UNAVAILABLE')
+      }
+
+      const comments = ((data ?? []) as Record<string, unknown>[])
+        .filter(
+          (row) =>
+            row.is_hidden !== true || normalizeAuthorKey(row.author) === viewerKey
+        )
+        .slice(0, limit)
+        .map(maskHiddenRow)
+
+      return sharedJson({ comments })
+    }
+
     let query = admin
       .from('community_comments')
       .select(COMMENT_SELECT)

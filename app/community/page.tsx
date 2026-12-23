@@ -63,10 +63,14 @@ type Post = {
 
 type SearchField = "title" | "author"
 
+function normalizeAuthorId(value: string | undefined | null): string {
+  return (value ?? "").trim().replace(/^@+/, "").trim().toLowerCase()
+}
+
 function isAuthorMatch(author: string, nickname: string | undefined): boolean {
-  const nick = nickname?.trim()
+  const nick = normalizeAuthorId(nickname)
   if (!nick) return false
-  return author.trim() === nick
+  return normalizeAuthorId(author) === nick
 }
 
 function mapRowToPost(row: CommunityPostRow): Post {
@@ -117,6 +121,7 @@ function PostCard({
   onSelect,
   isUserLiked,
   t,
+  isMaster,
 }: {
   post: Post
   authorMeta: AuthorDisplayMeta
@@ -124,7 +129,10 @@ function PostCard({
   onSelect: (post: Post) => void
   isUserLiked: boolean
   t: (k: string) => string
+  isMaster?: boolean
 }) {
+  // Shadow hide: only the master sees the hidden badge; the author sees a normal post.
+  const showHiddenMark = isMaster === true && post.isHidden === true
   return (
     <div onClick={() => onSelect(post)} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition-shadow cursor-pointer">
       <div className="flex items-start justify-between gap-2 mb-2">
@@ -136,7 +144,7 @@ function PostCard({
             className="mb-1.5"
             trailing={
               <>
-                {post.isHidden && (
+                {showHiddenMark && (
                   <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">
                     {t('community.hiddenBadge')}
                   </span>
@@ -287,6 +295,7 @@ export default function CommunityPage() {
         const offset = mode === "replace" ? 0 : postsOffsetRef.current
         const rows = await fetchCommunityPosts({
           includeHidden: isMaster,
+          viewer: isMaster ? undefined : currentNickname || undefined,
           limit: COMMUNITY_POSTS_PAGE_SIZE,
           offset,
         })
@@ -320,7 +329,7 @@ export default function CommunityPage() {
         postsLoadingMoreRef.current = false
       }
     },
-    [isMaster]
+    [isMaster, currentNickname]
   )
 
   const loadRecommendedIfNeeded = useCallback(async () => {
@@ -329,6 +338,7 @@ export default function CommunityPage() {
     try {
       const rows = await fetchRecommendedCommunityPosts({
         includeHidden: isMaster,
+        viewer: isMaster ? undefined : currentNickname || undefined,
         limit: COMMUNITY_POSTS_PAGE_SIZE,
       })
       const mapped = rows.map(mapRowToPost)
@@ -340,7 +350,7 @@ export default function CommunityPage() {
     } catch {
       recommendedLoadedRef.current = false
     }
-  }, [isMaster])
+  }, [isMaster, currentNickname])
 
   // Wait for master hydration so we do not fetch twice (anon then master)
   useEffect(() => {
@@ -421,13 +431,14 @@ export default function CommunityPage() {
       try {
         const rows = await fetchCommunityCommentsByPostId(postId, {
           includeHidden: isMaster,
+          viewer: isMaster ? undefined : currentNickname || undefined,
         })
         setComments(rows.map(mapCommentRowToView))
       } catch {
         setComments([])
       }
     },
-    [isMaster]
+    [isMaster, currentNickname]
   )
 
   useEffect(() => {
@@ -834,6 +845,7 @@ export default function CommunityPage() {
                 onSelect={setSelectedPost}
                 isUserLiked={isPostLikedByUser(post.id)}
                 t={t}
+                isMaster={isMaster}
               />
             ))
           ) : !postsLoading ? (
@@ -967,7 +979,7 @@ export default function CommunityPage() {
                 meta={getAuthorMeta(selectedPost.author)}
                 className="mb-2"
                 trailing={
-                  selectedPost.isHidden ? (
+                  isMaster && selectedPost.isHidden ? (
                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">
                       {t('community.hiddenBadge')}
                     </span>
@@ -1024,7 +1036,7 @@ export default function CommunityPage() {
                 {comments.map((comment) => (
                   <div
                     key={comment.id}
-                    className={`p-3 rounded-lg ${comment.isHidden ? 'bg-amber-50 border border-amber-100' : 'bg-gray-50'}`}
+                    className={`p-3 rounded-lg ${isMaster && comment.isHidden ? 'bg-amber-50 border border-amber-100' : 'bg-gray-50'}`}
                   >
                     <div className="flex items-center justify-between mb-1 gap-2">
                       <CommunityAuthorMeta
@@ -1034,7 +1046,7 @@ export default function CommunityPage() {
                         size="sm"
                         className="flex-1 min-w-0"
                         trailing={
-                          comment.isHidden ? (
+                          isMaster && comment.isHidden ? (
                             <span className="text-[10px] text-amber-700 shrink-0">
                               ({t('community.hiddenBadge')})
                             </span>

@@ -1,4 +1,3 @@
-import { supabase } from '@/lib/supabase'
 import { formatCommunityPostDate } from '@/lib/supabase-community-posts'
 import { piAuthHeaders } from '@/lib/pi-session-client'
 
@@ -41,14 +40,6 @@ function mapRawRow(row: Record<string, unknown>): CommunityCommentRow {
   }
 }
 
-function filterVisibleComments(
-  rows: CommunityCommentRow[],
-  includeHidden: boolean
-): CommunityCommentRow[] {
-  if (includeHidden) return rows
-  return rows.filter((row) => !row.is_hidden)
-}
-
 export function mapCommentRowToView(row: CommunityCommentRow): CommunityCommentView {
   return {
     id: row.id,
@@ -61,9 +52,14 @@ export function mapCommentRowToView(row: CommunityCommentRow): CommunityCommentV
 
 export type FetchCommunityCommentsOptions = {
   includeHidden?: boolean
+  /**
+   * Logged-in nickname (shadow hide): hidden comments authored by this viewer
+   * are returned as ordinary comments. Ignored when `includeHidden` is true.
+   */
+  viewer?: string | null
 }
 
-/** Load comments for a post, oldest first. Never throws. */
+/** Load comments for a post, oldest first, via the shared API. Never throws. */
 export async function fetchCommunityCommentsByPostId(
   postId: string,
   options?: FetchCommunityCommentsOptions
@@ -71,25 +67,38 @@ export async function fetchCommunityCommentsByPostId(
   const id = postId.trim()
   if (!id) return []
   const includeHidden = options?.includeHidden === true
+  const viewer = (options?.viewer ?? '').trim()
 
   try {
-    const { data, error } = await supabase
-      .from('community_comments')
-      .select('id, created_at, post_id, author, content, is_hidden, hidden_by, hidden_at')
-      .eq('post_id', id)
-      .order('created_at', { ascending: true })
+    const search = new URLSearchParams()
+    search.set('postId', id)
+    if (includeHidden) {
+      search.set('includeHidden', '1')
+    } else if (viewer) {
+      search.set('viewer', viewer)
+    }
 
-    if (error) {
-      console.error('[community_comments] fetch failed', error)
+    const res = await fetch(`/api/shared/community/comments?${search.toString()}`, {
+      cache: 'no-store',
+    })
+    if (!res.ok) {
+      console.error('[community_comments] fetch API failed', res.status)
       return []
     }
 
-    const rows = (data ?? []).map((row) => mapRawRow(row as Record<string, unknown>))
-    const visible = filterVisibleComments(rows, includeHidden)
+    let body: { comments?: Record<string, unknown>[] } = {}
+    try {
+      body = (await res.json()) as typeof body
+    } catch {
+      return []
+    }
+
+    const visible = (body.comments ?? []).map((row) => mapRawRow(row))
     console.log('[community_comments] fetch success', {
       post_id: id,
-      total: rows.length,
       visible: visible.length,
+      includeHidden,
+      viewer: includeHidden ? null : viewer || null,
     })
     return visible
   } catch (err) {
