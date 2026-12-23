@@ -13,7 +13,7 @@ export const ptPackC: Record<string, string> = {
   'userProfile.watchAd': 'Ver anúncio',
   'userProfile.watchAdReward': '+10P',
   'userProfile.bonus': '🎁 Bônus',
-  'userProfile.onceDaily': '3 vezes ao dia',
+  'userProfile.onceDaily': '1 vez ao dia',
   'userProfile.availableTomorrow': 'Disponível amanhã',
   'userProfile.achievements': 'Conquistas',
   'userProfile.levelSystem': 'Níveis',

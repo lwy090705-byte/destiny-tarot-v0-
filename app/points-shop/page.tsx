@@ -23,6 +23,17 @@ import {
 import { AppStudioBackGuard } from "@/components/appstudio-back-guard"
 
 /**
+ * 포인트 상점 광고 시청 보상 스위치.
+ *
+ * TODO(Pi Ad Network 승인 후): 지금 꺼져 있는 `광고 시청 보상` 섹션은 실제 광고 없이
+ * 타이머 바만 채우고 포인트를 주는 임시 구조다(2026-12-23 비노출). Pi Ad Network 승인을
+ * 받으면 이 값을 true로 켜고, `handleWatchAd` 안에서 타이머 대신
+ * `showPiRewardedAd()`(`lib/pi-ads.ts` → `Pi.Ads.showAd('rewarded')`)를 호출한 뒤
+ * 서버/광고 결과가 성공한 경우에만 `addPoints`를 지급하도록 바꾼다.
+ */
+const ENABLE_POINTS_SHOP_AD_REWARD: boolean = false
+
+/**
  * 포인트 충전 — 럭셔리 다크 글래스.
  *
  * 2026-12-11 개편: 보라색 10/40/70/120 Pi 패키지 화면을 없애고
@@ -209,6 +220,8 @@ export default function PointsShopPage() {
   }, [finalAmountPi, isProcessing, nickname, pointsPreview, refreshPoints, loadHistory, selectedPackage])
 
   const handleWatchAd = () => {
+    // 2026-12-23: Pi Ad Network 승인 전까지 광고 보상 비노출 — 실제 광고(Pi.Ads) 연결 전에는 절대 지급하지 않는다.
+    if (!ENABLE_POINTS_SHOP_AD_REWARD) return
     const ad = AD_REWARDS.find((item) => item.id === selectedAd)
     if (!ad) return
 
@@ -506,8 +519,8 @@ export default function PointsShopPage() {
             )}
           </div>
 
-          {/* 광고 시청 보상 */}
-          {!hideAds && (
+          {/* 광고 시청 보상 — TODO: Pi Ad Network 승인 후 ENABLE_POINTS_SHOP_AD_REWARD = true + 실제 Pi.Ads.showAd('rewarded') 연결 */}
+          {ENABLE_POINTS_SHOP_AD_REWARD && !hideAds && (
             <div className="space-y-3">
               <h2 className="flex items-center gap-2 text-[15px] font-bold" style={{ color: '#f7e7a8' }}>
                 <Play className="h-4 w-4" />
@@ -581,7 +594,7 @@ export default function PointsShopPage() {
       </div>
 
       {/* 광고 선택 모달 */}
-      {showAdReward && !isWatchingAd && (
+      {ENABLE_POINTS_SHOP_AD_REWARD && showAdReward && !isWatchingAd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
           <div
             className="w-full max-w-sm rounded-2xl p-5"
@@ -641,7 +654,7 @@ export default function PointsShopPage() {
       )}
 
       {/* 광고 시청 중 */}
-      {isWatchingAd && (
+      {ENABLE_POINTS_SHOP_AD_REWARD && isWatchingAd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4">
           <div
             className="w-full max-w-sm rounded-2xl p-6 text-center"

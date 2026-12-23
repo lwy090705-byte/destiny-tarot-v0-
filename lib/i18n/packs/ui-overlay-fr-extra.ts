@@ -90,9 +90,9 @@ export const uiOverlayFrExtra: Record<string, string> = {
   'premium.cancel': 'Annuler',
   'premium.payNow': 'Payer',
   'premium.alertComingSoon': 'Paiement Pi bientôt disponible.',
-  'userProfile.bonusWatchAdLine': 'Regardez une publicité et recevez le bonus jusqu’à 3 fois par jour.',
+  'userProfile.bonusWatchAdLine': 'Vous pouvez recevoir un bonus une fois par jour.',
   'userProfile.bonusDailyHint': 'Recevez votre bonus pour recharger vos points.',
   'userProfile.dailyRewardWithMax': 'Récompense du jour ({current}/{max})',
-  'userProfile.dailyRewardCompleteToday': "Terminé aujourd’hui (3/3)",
-  'userProfile.bonusAllClaimedToday': "Vous avez déjà réclamé les 3 bonus d’aujourd’hui.",
+  'userProfile.dailyRewardCompleteToday': "Terminé aujourd'hui (1/1)",
+  'userProfile.bonusAllClaimedToday': "Vous avez déjà réclamé le bonus d'aujourd'hui.",
 }

@@ -438,7 +438,7 @@ export const koTranslations: Record<string, string> = {
     'userProfile.watchAd': '광고 보기',
     'userProfile.watchAdReward': '+10P 적립',
     'userProfile.bonus': '🎁 보너스 받기',
-    'userProfile.onceDaily': '하루 3회',
+    'userProfile.onceDaily': '하루 1회',
     'userProfile.availableTomorrow': '내일 가능',
     'userProfile.achievements': '업적',
     'userProfile.levelSystem': '레벨 시스템',
@@ -679,7 +679,7 @@ export const koTranslations: Record<string, string> = {
     'terms.bodySection6':
       '• 서비스 운영자는 사전 공지 없이 본 약관을 변경할 수 있습니다.\n• 변경된 약관은 웹사이트에 게시되며, 게시일로부터 효력이 발생합니다.\n• 사용자가 변경된 약관에 동의하지 않는 경우 서비스 이용을 중단할 수 있습니다.',
         'terms.bodySection7':
-      '앱 내 재화 안내\n• 본 서비스는 파이(Pi)와 포인트(P) 두 가지 재화로만 운영됩니다.\n• 파이(Pi)는 실제 결제를 통해 충전할 수 있는 프리미엄 재화입니다.\n• 포인트(P)는 출석, 이벤트, 룰렛 등을 통해 무료로 적립되는 재화입니다.\n• 그 외 다른 형태의 재화나 암호화폐는 본 서비스에서 사용되지 않습니다.\n\n포인트 적립 방법\n• 매일 출석 체크: 20P\n• 광고 시청: 10P\n• 친구 추천: 30P\n• 보너스 룰렛 (1일 3회): 10P ~ 50P\n\n파이/포인트 사용처\n• 프리미엄 운세 분석 (상세 해석 포함)\n• 특별 타로 리딩 (프리미엄 카드 덱)\n• 심화 궁합 분석\n\n유효기간 및 소멸\n• 포인트의 유효기간은 적립일로부터 1년입니다.\n• 파이의 유효기간은 충전일로부터 5년입니다.\n• 회원 탈퇴 시 보유 재화는 즉시 소멸되며 복구되지 않습니다.\n• 부정한 방법으로 획득한 재화는 회수될 수 있습니다.',
+      '앱 내 재화 안내\n• 본 서비스는 파이(Pi)와 포인트(P) 두 가지 재화로만 운영됩니다.\n• 파이(Pi)는 실제 결제를 통해 충전할 수 있는 프리미엄 재화입니다.\n• 포인트(P)는 출석, 이벤트, 룰렛 등을 통해 무료로 적립되는 재화입니다.\n• 그 외 다른 형태의 재화나 암호화폐는 본 서비스에서 사용되지 않습니다.\n\n포인트 적립 방법\n• 매일 출석 체크: 20P\n• 광고 시청: 10P\n• 친구 추천: 30P\n• 보너스 룰렛 (1일 1회): 10P ~ 50P\n\n파이/포인트 사용처\n• 프리미엄 운세 분석 (상세 해석 포함)\n• 특별 타로 리딩 (프리미엄 카드 덱)\n• 심화 궁합 분석\n\n유효기간 및 소멸\n• 포인트의 유효기간은 적립일로부터 1년입니다.\n• 파이의 유효기간은 충전일로부터 5년입니다.\n• 회원 탈퇴 시 보유 재화는 즉시 소멸되며 복구되지 않습니다.\n• 부정한 방법으로 획득한 재화는 회수될 수 있습니다.',
     'terms.bodySection8':
       '광고 게재 원칙\n• 본 서비스는 사용자 경험을 해치지 않는 범위 내에서 광고를 게재합니다.\n• 모든 광고는 관련 법령을 준수하며, 허위 또는 과장 광고를 게재하지 않습니다.\n\n금지되는 광고 및 협력 콘텐츠\n• 불법 도박: 온라인 카지노, 불법 스포츠 베팅, 사행성 게임 등\n• 불법 금융: 불법 대출, 유사수신행위, 다단계 사기 등\n• 성인/음란물: 성인 콘텐츠, 음란물 사이트 등\n• 불법 의약품: 무허가 의약품, 마약류 등\n• 허위/사기: 허위 투자 정보, 피싱 사이트 등\n• 혐오/차별: 특정 집단에 대한 혐오 또는 차별 조장 콘텐츠\n\n협력 문의\n• 건전한 광고 및 협력 제안은 lwy090705@gmail.com으로 문의해 주세요.\n• 위 금지 항목에 해당하는 제안은 검토 없이 거절됩니다.',
     'privacy.bodySection1Extra': '• 이메일, 닉네임\n• 서비스 이용 기록, 접속 로그\n• 기기 정보(모델명, OS 정보 등)',
@@ -697,11 +697,11 @@ export const koTranslations: Record<string, string> = {
     'privacy.emailContact': '이메일: lwy090705@gmail.com',
     'userProfile.checkInBonusHeading': '출석체크 · 보너스 받기',
     'userProfile.checkInBonusSub': '매일 포인트를 적립해보세요',
-    'userProfile.bonusWatchAdLine': '광고를 보고 하루 3회 보너스를 받을 수 있습니다.',
+    'userProfile.bonusWatchAdLine': '하루 1회 보너스를 받을 수 있습니다.',
     'userProfile.bonusDailyHint': '보너스를 받아 포인트를 충전해보세요.',
     'userProfile.dailyRewardWithMax': '일일 보상 ({current}/{max})',
-    'userProfile.dailyRewardCompleteToday': '오늘 3회 완료',
-    'userProfile.bonusAllClaimedToday': '오늘 보너스 3회를 모두 받았습니다.',
+    'userProfile.dailyRewardCompleteToday': '오늘 1회 완료',
+    'userProfile.bonusAllClaimedToday': '오늘 보너스를 모두 받았습니다.',
     'userProfile.pickDrawTitle': '뽑기',
     'userProfile.pickDrawSubtitle': '5개의 선물 상자 중 하나를 선택하세요!',
     'common.congrats': '축하합니다!',

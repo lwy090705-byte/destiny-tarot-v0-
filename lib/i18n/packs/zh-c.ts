@@ -13,7 +13,7 @@ export const zhPackC: Record<string, string> = {
   'userProfile.watchAd': '看广告',
   'userProfile.watchAdReward': '+10P',
   'userProfile.bonus': '🎁 领取奖励',
-  'userProfile.onceDaily': '每日3次',
+  'userProfile.onceDaily': '每日一次',
   'userProfile.availableTomorrow': '明天可领',
   'userProfile.achievements': '成就',
   'userProfile.levelSystem': '等级',
