@@ -60,6 +60,7 @@ export const uiOverlayEn: Record<string, string> = {
     'Referral link copied. Paste it in KakaoTalk to share.',
   'share.webShareTitle': 'Destiny & Tarot - Fortune & Tarot',
   'share.webShareText': 'Check out the Destiny & Tarot app.',
+  'share.openAppButton': 'Open Destiny & Tarot',
   'share.socialRecommend': 'I recommend this fortune & tarot app! ',
   'share.myInvitesCount': 'My invites: {count}',
   'share.platform.kakao': 'KakaoTalk',

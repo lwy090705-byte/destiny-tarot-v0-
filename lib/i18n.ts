@@ -635,6 +635,7 @@ export const koTranslations: Record<string, string> = {
       '추천 링크가 복사되었습니다. 카카오톡에 붙여넣어 공유해주세요.',
     'share.webShareTitle': '운명과 타로 - Destiny & Tarot',
     'share.webShareText': '운명과 타로 앱을 확인해보세요.',
+    'share.openAppButton': '운명과 타로 열기',
     'share.socialRecommend': '운세와 타로 앱을 추천합니다! ',
     'share.myInvitesCount': '내 추천: {count}명',
     'premium.titlePage': '프리미엄 구독',

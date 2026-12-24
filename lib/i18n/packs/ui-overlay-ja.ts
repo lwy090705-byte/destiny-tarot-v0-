@@ -56,6 +56,7 @@ export const uiOverlayJa: Record<string, string> = {
     '紹介リンクをコピーしました。カカオトークに貼り付けて共有してください。',
   'share.webShareTitle': '運命とタロット - Destiny & Tarot',
   'share.webShareText': '運命とタロットアプリをチェックしてみてください。',
+  'share.openAppButton': '運命とタロットを開く',
   'share.socialRecommend': 'この運勢＆タロットアプリをおすすめします！ ',
   'share.myInvitesCount': '自分の紹介: {count}人',
   'share.platform.kakao': 'カカオトーク',
