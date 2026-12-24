@@ -51,6 +51,56 @@ export function isKakaoShareConfigured(): boolean {
   return getKakaoJsKey().length > 0
 }
 
+/** Pi Browser 웹뷰인가 — intent://·kakaotalk:// 핸드오프가 조용히 멈추는 환경. */
+export function isPiBrowserUserAgent(): boolean {
+  if (typeof navigator === 'undefined') return false
+  const ua = navigator.userAgent || ''
+  return /PiBrowser|Pi\s*Browser|minepi/i.test(ua)
+}
+
+/** 모바일 기기(Android/iOS)인가. */
+export function isMobileUserAgent(): boolean {
+  if (typeof navigator === 'undefined') return false
+  const ua = navigator.userAgent || ''
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(ua)
+}
+
+/**
+ * 카카오톡 앱 핸드오프가 실제로 일어났는지(timeoutMs 안에 페이지가 숨거나 포커스를 잃음) 관찰한다.
+ * 페이지가 계속 보이고 포커스를 유지하면 false. 리스너·타이머는 항상 정리한다.
+ */
+export function watchAppLaunch(timeoutMs = 1200): Promise<boolean> {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return Promise.resolve(false)
+  }
+  return new Promise<boolean>((resolve) => {
+    let settled = false
+    let timer = 0
+    const cleanup = () => {
+      window.removeEventListener('pagehide', onHide)
+      window.removeEventListener('blur', onHide)
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.clearTimeout(timer)
+    }
+    const settle = (launched: boolean) => {
+      if (settled) return
+      settled = true
+      cleanup()
+      resolve(launched)
+    }
+    const onHide = () => settle(true)
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') settle(true)
+    }
+    window.addEventListener('pagehide', onHide)
+    window.addEventListener('blur', onHide)
+    document.addEventListener('visibilitychange', onVisibility)
+    timer = window.setTimeout(() => {
+      settle(document.visibilityState === 'hidden')
+    }, timeoutMs)
+  })
+}
+
 /**
  * 공유 카드 이미지의 절대 URL.
  * 본진·Play 스토어 빌드는 지금 origin, PiNet 래퍼(*.pinet.com) 안에서는
@@ -88,7 +138,7 @@ function ensureKakaoSdk(): Promise<boolean> {
   if (win.Kakao && initializeKakao(win.Kakao, key)) return Promise.resolve(true)
   if (sdkPromise) return sdkPromise
 
-  sdkPromise = new Promise<boolean>((resolve) => {
+  const promise = new Promise<boolean>((resolve) => {
     const finish = () => {
       const sdk = getKakaoWindow()?.Kakao
       resolve(sdk ? initializeKakao(sdk, key) : false)
@@ -122,8 +172,13 @@ function ensureKakaoSdk(): Promise<boolean> {
     })
     document.head.appendChild(script)
   })
+  sdkPromise = promise
+  // 일시적 CDN·네트워크 실패로 false 가 되면 캐시를 비워 다음 클릭에서 다시 시도할 수 있게 한다.
+  void promise.then((ok) => {
+    if (!ok && sdkPromise === promise) sdkPromise = null
+  })
 
-  return sdkPromise
+  return promise
 }
 
 /** /share 마운트 시 호출 — 탭하기 전에 SDK 를 미리 불러와 초기화해 둔다. */

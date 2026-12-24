@@ -15,7 +15,14 @@ import {
   buildInviteShareUrl,
 } from "@/lib/referral-invite"
 import { getPastLifeTypeById } from "@/lib/past-life"
-import { getKakaoShareImageUrl, preloadKakaoSdk, shareViaKakao } from "@/lib/kakao-share"
+import {
+  getKakaoShareImageUrl,
+  isMobileUserAgent,
+  isPiBrowserUserAgent,
+  preloadKakaoSdk,
+  shareViaKakao,
+  watchAppLaunch,
+} from "@/lib/kakao-share"
 
 const REFERRER_REWARD = 30 // 추천한 사람에게 지급
 
@@ -119,8 +126,22 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
     }
   }
 
+  const showKakaoCopiedBanner = () => {
+    setKakaoCopied(true)
+    setTimeout(() => setKakaoCopied(false), 4000)
+  }
+
   const handleKakaoShare = async () => {
     const inviteUrl = shareUrl || buildInviteShareUrl(referralCode)
+
+    // 1) Pi Browser: intent://·kakaotalk:// 핸드오프가 조용히 멈추므로
+    //    탭 제스처 안에서 바로 링크를 복사하고 안내 문구를 띄운다.
+    if (isPiBrowserUserAgent()) {
+      await copyTextToClipboard(inviteUrl)
+      showKakaoCopiedBanner()
+      return
+    }
+
     const cardTitle = t("share.webShareTitle")
     const cardDescription = t("share.webShareText")
     const openLabel = t("share.openAppButton")
@@ -130,7 +151,7 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
       url: inviteUrl,
     }
 
-    // 1) 카카오톡 SDK(Kakao.Share.sendDefault) — 마법사 피드 카드로 카카오톡을 바로 연다.
+    // 2) 카카오톡 SDK(Kakao.Share.sendDefault) — 마법사 피드 카드로 카카오톡을 바로 연다.
     const kakaoResult = await shareViaKakao({
       title: cardTitle,
       description: cardDescription,
@@ -141,6 +162,15 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
     })
     if (kakaoResult === "kakao") {
       setKakaoCopied(false)
+      // 모바일에서 카카오톡 앱이 실제로 열렸는지 잠시 지켜본다.
+      // 페이지가 그대로 보이면(인식하지 못하는 WebView 등) 링크 복사 + 안내로 폴백한다.
+      if (isMobileUserAgent()) {
+        const launched = await watchAppLaunch(1200)
+        if (!launched) {
+          await copyTextToClipboard(inviteUrl)
+          showKakaoCopiedBanner()
+        }
+      }
       return
     }
 
@@ -157,8 +187,7 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
     }
 
     await copyTextToClipboard(inviteUrl)
-    setKakaoCopied(true)
-    setTimeout(() => setKakaoCopied(false), 4000)
+    showKakaoCopiedBanner()
   }
 
   const socialPlatforms = useMemo(() => {
