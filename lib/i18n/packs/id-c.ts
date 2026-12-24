@@ -13,7 +13,7 @@ export const idPackC: Record<string, string> = {
   'userProfile.watchAd': 'Tonton iklan',
   'userProfile.watchAdReward': '+10P',
   'userProfile.bonus': '🎁 Klaim bonus',
-  'userProfile.onceDaily': '3 kali sehari',
+  'userProfile.onceDaily': '1 kali sehari',
   'userProfile.availableTomorrow': 'Tersedia besok',
   'userProfile.achievements': 'Pencapaian',
   'userProfile.levelSystem': 'Level',

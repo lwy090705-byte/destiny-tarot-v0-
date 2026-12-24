@@ -99,7 +99,7 @@ export const uiOverlayId: Record<string, string> = {
   'terms.bodySection6':
     '• Kami dapat mengubah ketentuan dengan pemberitahuan.\n• Ketentuan terbaru dipublikasikan di situs dan berlaku sejak tanggal diposting.\n• Jika tidak setuju dengan perubahan, Anda dapat berhenti menggunakan layanan.',
   'terms.bodySection7':
-    'Mata uang dalam aplikasi\n• Layanan hanya menggunakan Pi dan poin (P).\n• Pi adalah mata uang premium yang dapat diisi dengan pembayaran nyata.\n• Poin diperoleh gratis melalui kehadiran, acara, roulette, dll.\n• Tidak ada mata uang atau kripto lain di aplikasi.\n\nCara mendapat poin\n• Check-in harian: 20P\n• Tonton iklan: 10P\n• Referensikan teman: 30P\n• Roulette bonus (3x/hari): 10P–50P\n\nPenggunaan Pi/poin\n• Analisis ramalan premium\n• Bacaan tarot khusus\n• Laporan kecocokan mendalam\n\nKedaluwarsa\n• Poin kedaluwarsa 1 tahun setelah diperoleh.\n• Pi kedaluwarsa 5 tahun setelah isi ulang.\n• Saldo hangus saat akun dihapus dan tidak dapat dipulihkan.\n• Saldo yang diperoleh curang dapat dicabut.',
+    'Mata uang dalam aplikasi\n• Layanan hanya menggunakan Pi dan poin (P).\n• Pi adalah mata uang premium yang dapat diisi dengan pembayaran nyata.\n• Poin diperoleh gratis melalui kehadiran, acara, roulette, dll.\n• Tidak ada mata uang atau kripto lain di aplikasi.\n\nCara mendapat poin\n• Check-in harian: 20P\n• Tonton iklan: 10P\n• Referensikan teman: 30P\n• Roulette bonus (1x/hari): 10P–50P\n\nPenggunaan Pi/poin\n• Analisis ramalan premium\n• Bacaan tarot khusus\n• Laporan kecocokan mendalam\n\nKedaluwarsa\n• Poin kedaluwarsa 1 tahun setelah diperoleh.\n• Pi kedaluwarsa 5 tahun setelah isi ulang.\n• Saldo hangus saat akun dihapus dan tidak dapat dipulihkan.\n• Saldo yang diperoleh curang dapat dicabut.',
   'terms.bodySection8':
     'Prinsip iklan\n• Iklan ditampilkan tanpa merusak pengalaman pengguna.\n• Iklan mematuhi hukum yang berlaku; iklan palsu atau menyesatkan tidak diizinkan.\n\nIklan dan mitra terlarang\n• Perjudian ilegal: kasino online, taruhan ilegal, permainan untung-untungan, dll.\n• Keuangan ilegal: pinjaman ilegal, skema piramida, penipuan, dll.\n• Konten dewasa/obscene\n• Narkoba ilegal atau obat tanpa izin\n• Penipuan/phishing\n• Kebencian atau diskriminasi\n\nKemitraan\n• Untuk iklan atau kemitraan sehat, email ke lwy090705@gmail.com.\n• Proposal dalam kategori terlarang ditolak tanpa tinjauan.',
   'privacy.bodySection1Extra': '• Email, nama panggilan\n• Penggunaan layanan dan log akses\n• Info perangkat (model, OS, dll.)',
@@ -119,11 +119,11 @@ export const uiOverlayId: Record<string, string> = {
   'privacy.emailContact': 'Email: lwy090705@gmail.com',
   'userProfile.checkInBonusHeading': 'Check-in & bonus',
   'userProfile.checkInBonusSub': 'Dapatkan poin setiap hari',
-  'userProfile.bonusWatchAdLine': 'Tonton iklan dan klaim bonus hingga 3 kali sehari.',
+  'userProfile.bonusWatchAdLine': 'Anda bisa klaim bonus 1 kali sehari.',
   'userProfile.bonusDailyHint': 'Klaim bonus untuk mengisi poin Anda.',
   'userProfile.dailyRewardWithMax': 'Hadiah harian ({current}/{max})',
-  'userProfile.dailyRewardCompleteToday': 'Selesai hari ini (3/3)',
-  'userProfile.bonusAllClaimedToday': 'Kamu sudah mengambil ketiga bonus hari ini.',
+  'userProfile.dailyRewardCompleteToday': 'Selesai hari ini (1/1)',
+  'userProfile.bonusAllClaimedToday': 'Anda sudah mengklaim bonus hari ini.',
   'userProfile.pickDrawTitle': 'Pilihan keberuntungan',
   'userProfile.pickDrawSubtitle': 'Pilih salah satu dari lima kotak hadiah!',
   'common.congrats': 'Selamat!',

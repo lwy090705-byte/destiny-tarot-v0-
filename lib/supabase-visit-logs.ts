@@ -19,8 +19,13 @@ import {
   VISIT_DAILY_SOURCES,
   type VisitDailyPoint,
 } from '@/lib/visit-daily-series'
+import {
+  VISIT_GEO_WINDOWS,
+  type VisitGeoRow,
+  type VisitGeoStats,
+} from '@/lib/visit-geo'
 
-export type { VisitDailyPoint }
+export type { VisitDailyPoint, VisitGeoRow, VisitGeoStats }
 
 export type VisitLogRow = {
   user_code: string | null
@@ -54,6 +59,12 @@ export type VisitStats = {
    * 일별 시리즈를 모르는 구버전 서버 응답이면 없을 수 있다.
    */
   dailySeries?: VisitDailyPoint[]
+  /**
+   * 국가별(country) · 언어별(lang) 고유 방문자 순위 — 오늘/최근 7일/이번 주/이번 달/전체.
+   * 국가·언어 수집 이전 서버 응답이면 없을 수 있다.
+   */
+  countries?: VisitGeoStats
+  languages?: VisitGeoStats
 }
 
 const EMPTY_STATS: VisitStats = { daily: 0, weekly: 0, monthly: 0, total: 0 }
@@ -97,11 +108,18 @@ export function keepVisitorNumbers(
   const previous = prev ?? { ...EMPTY_STATS }
   if (!next) return previous
   if (next.total > 0) {
-    // 새 응답에 일별 시리즈가 빠져 있으면(구버전·일시 실패) 직전 시리즈로 그래프를 지킨다.
+    const merged: VisitStats = { ...next }
+    // 새 응답에 일별 시리즈·국가·언어가 빠져 있으면(구버전·일시 실패) 직전 값으로 지킨다.
     if (next.dailySeries === undefined && previous.dailySeries !== undefined) {
-      return { ...next, dailySeries: previous.dailySeries }
+      merged.dailySeries = previous.dailySeries
     }
-    return next
+    if (next.countries === undefined && previous.countries !== undefined) {
+      merged.countries = previous.countries
+    }
+    if (next.languages === undefined && previous.languages !== undefined) {
+      merged.languages = previous.languages
+    }
+    return merged
   }
   if (previous.total > 0) return previous
   return next
@@ -180,6 +198,8 @@ export async function recordDailyVisit(params: {
   source?: VisitSource
   /** 2286(정식 메인넷) 방문일 때의 세부 구분 — 팝업 경유(2286_popup) / 직접 진입(2286_direct). */
   detail?: MainnetDetailSource | null
+  /** 방문자가 앱에서 고른 언어 (예: ko / en / zh). 서버가 최대 10자·영문/하이픈만 받는다. */
+  lang?: string | null
 }): Promise<void> {
   const nick = params.nickname.trim()
   const code = params.user_code.trim().toUpperCase()
@@ -215,7 +235,13 @@ export async function recordDailyVisit(params: {
     const res = await fetch('/api/shared/visit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nickname: nick || null, userCode: code || null, source, detail }),
+      body: JSON.stringify({
+        nickname: nick || null,
+        userCode: code || null,
+        source,
+        detail,
+        lang: params.lang?.trim() || null,
+      }),
     })
 
     if (!res.ok) {
@@ -296,6 +322,38 @@ function parseVisitDailySeries(raw: unknown): VisitDailyPoint[] | undefined {
   return Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date))
 }
 
+function parseVisitGeoRow(raw: unknown): VisitGeoRow | null {
+  if (!raw || typeof raw !== 'object') return null
+  const o = raw as Record<string, unknown>
+  const key = typeof o.key === 'string' ? o.key.trim() : ''
+  const name = typeof o.name === 'string' ? o.name.trim() : ''
+  const count = Number(o.count)
+  const pct = Number(o.pct)
+  if (!key || !name) return null
+  if (!Number.isFinite(count) || !Number.isFinite(pct)) return null
+  return {
+    key,
+    name,
+    flag: typeof o.flag === 'string' ? o.flag : '',
+    count: Math.max(0, Math.floor(count)),
+    pct: Math.max(0, Math.round(pct * 10) / 10),
+  }
+}
+
+function parseVisitGeoStats(raw: unknown): VisitGeoStats | undefined {
+  if (!raw || typeof raw !== 'object') return undefined
+  const o = raw as Record<string, unknown>
+  const out = {} as VisitGeoStats
+  for (const window of VISIT_GEO_WINDOWS) {
+    const list = o[window]
+    if (!Array.isArray(list)) return undefined
+    out[window] = list
+      .map(parseVisitGeoRow)
+      .filter((row): row is VisitGeoRow => row !== null)
+  }
+  return out
+}
+
 function parseVisitStatsPayload(raw: unknown): VisitStats | null {
   if (!raw || typeof raw !== 'object') return null
   const o = raw as Record<string, unknown>
@@ -306,6 +364,8 @@ function parseVisitStatsPayload(raw: unknown): VisitStats | null {
   if (![daily, weekly, monthly, total].every((n) => Number.isFinite(n))) return null
   const bySource = parseVisitStatsBySource(o.bySource)
   const dailySeries = parseVisitDailySeries(o.dailySeries)
+  const countries = parseVisitGeoStats(o.countries)
+  const languages = parseVisitGeoStats(o.languages)
   return {
     daily: Math.max(0, Math.floor(daily)),
     weekly: Math.max(0, Math.floor(weekly)),
@@ -313,6 +373,8 @@ function parseVisitStatsPayload(raw: unknown): VisitStats | null {
     total: Math.max(0, Math.floor(total)),
     ...(bySource ? { bySource } : {}),
     ...(dailySeries !== undefined ? { dailySeries } : {}),
+    ...(countries ? { countries } : {}),
+    ...(languages ? { languages } : {}),
   }
 }
 

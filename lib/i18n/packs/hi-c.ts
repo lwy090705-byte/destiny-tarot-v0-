@@ -13,7 +13,7 @@ export const hiPackC: Record<string, string> = {
   'userProfile.watchAd': 'विज्ञापन देखें',
   'userProfile.watchAdReward': '+10P',
   'userProfile.bonus': '🎁 बोनस लें',
-  'userProfile.onceDaily': 'दिन में 3 बार',
+  'userProfile.onceDaily': 'दिन में एक बार',
   'userProfile.availableTomorrow': 'कल उपलब्ध',
   'userProfile.achievements': 'उपलब्धियाँ',
   'userProfile.levelSystem': 'स्तर प्रणाली',

@@ -13,7 +13,7 @@ export const enPackC: Record<string, string> = {
   'userProfile.watchAd': 'Watch ad',
   'userProfile.watchAdReward': '+10P',
   'userProfile.bonus': '🎁 Get bonus',
-  'userProfile.onceDaily': '3 times a day',
+  'userProfile.onceDaily': 'Once per day',
   'userProfile.availableTomorrow': 'Available tomorrow',
   'userProfile.achievements': 'Achievements',
   'userProfile.levelSystem': 'Level system',

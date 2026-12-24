@@ -56,6 +56,7 @@ export const uiOverlayJa: Record<string, string> = {
     '紹介リンクをコピーしました。カカオトークに貼り付けて共有してください。',
   'share.webShareTitle': '運命とタロット - Destiny & Tarot',
   'share.webShareText': '運命とタロットアプリをチェックしてみてください。',
+  'share.openAppButton': '運命とタロットを開く',
   'share.socialRecommend': 'この運勢＆タロットアプリをおすすめします！ ',
   'share.myInvitesCount': '自分の紹介: {count}人',
   'share.platform.kakao': 'カカオトーク',
@@ -105,7 +106,7 @@ export const uiOverlayJa: Record<string, string> = {
   'terms.bodySection6':
     '• 規約は予告なく変更される場合があります。\n• 変更後の規約は掲載日から有効です。\n• 同意できない場合は利用を中止できます。',
   'terms.bodySection7':
-    'アプリ内通貨\n• Piとポイント(P)のみを使用します。\n• Piは実際の決済でチャージできるプレミアム通貨です。\n• ポイントは出席・イベント・ルーレット等で無料獲得できます。\n\nポイント獲得\n• 毎日チェックイン: 20P\n• 広告視聴: 10P\n• 友紹介: 30P\n• ボーナスルーレット(1日3回): 10P〜50P\n\n使用先\n• プレミアム運勢分析\n• 特別タロット\n• 詳細相性分析\n\n有効期限\n• ポイントは獲得から1年\n• Piはチャージから5年\n• 退会時に失効し復元不可\n• 不正取得分は回収される場合があります',
+    'アプリ内通貨\n• Piとポイント(P)のみを使用します。\n• Piは実際の決済でチャージできるプレミアム通貨です。\n• ポイントは出席・イベント・ルーレット等で無料獲得できます。\n\nポイント獲得\n• 毎日チェックイン: 20P\n• 広告視聴: 10P\n• 友紹介: 30P\n• ボーナスルーレット(1日1回): 10P〜50P\n\n使用先\n• プレミアム運勢分析\n• 特別タロット\n• 詳細相性分析\n\n有効期限\n• ポイントは獲得から1年\n• Piはチャージから5年\n• 退会時に失効し復元不可\n• 不正取得分は回収される場合があります',
   'terms.bodySection8':
     '広告の原則\n• 体験を損なわない範囲で掲載します。\n• 法令遵守、虚偽・誇大広告は禁止です。\n\n禁止事項\n• 違法賭博、違法金融、成人・猥褻、違法医薬品、詐欺・フィッシング、ヘイト等\n\n提携\n• 健全な広告・提携は lwy090705@gmail.com へ\n• 禁止分野の提案は審査せずお断りします',
   'privacy.bodySection1Extra': '• メール、ニックネーム\n• 利用記録、アクセスログ\n• 端末情報（機種、OS等）',
@@ -123,11 +124,11 @@ export const uiOverlayJa: Record<string, string> = {
   'privacy.emailContact': 'メール: lwy090705@gmail.com',
   'userProfile.checkInBonusHeading': 'チェックイン・ボーナス',
   'userProfile.checkInBonusSub': '毎日ポイントをためよう',
-  'userProfile.bonusWatchAdLine': '広告を見て1日3回までボーナスを受け取れます。',
+  'userProfile.bonusWatchAdLine': '1日1回ボーナスを受け取れます。',
   'userProfile.bonusDailyHint': 'ボーナスでポイントをチャージしましょう。',
   'userProfile.dailyRewardWithMax': 'デイリーボーナス ({current}/{max})',
-  'userProfile.dailyRewardCompleteToday': '本日3回完了',
-  'userProfile.bonusAllClaimedToday': '本日のボーナスは3回すべて受け取り済みです。',
+  'userProfile.dailyRewardCompleteToday': '本日1回完了',
+  'userProfile.bonusAllClaimedToday': '本日のボーナスは受け取り済みです。',
   'userProfile.pickDrawTitle': '抽選',
   'userProfile.pickDrawSubtitle': '5つのギフトボックスから1つ選んでください！',
   'common.congrats': 'おめでとうございます！',

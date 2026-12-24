@@ -13,7 +13,7 @@ export const thPackC: Record<string, string> = {
   'userProfile.watchAd': 'ดูโฆษณา',
   'userProfile.watchAdReward': '+10P',
   'userProfile.bonus': '🎁 รับโบนัส',
-  'userProfile.onceDaily': 'วันละ 3 ครั้ง',
+  'userProfile.onceDaily': 'วันละครั้ง',
   'userProfile.availableTomorrow': 'พรุ่งนี้ได้อีก',
   'userProfile.achievements': 'ความสำเร็จ',
   'userProfile.levelSystem': 'ระดับ',

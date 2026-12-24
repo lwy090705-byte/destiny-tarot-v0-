@@ -90,9 +90,9 @@ export const uiOverlayThExtra: Record<string, string> = {
   'premium.cancel': 'ยกเลิก',
   'premium.payNow': 'ชำระเงิน',
   'premium.alertComingSoon': 'การชำระ Pi กำลังมาเร็วๆ นี้',
-  'userProfile.bonusWatchAdLine': 'ดูโฆษณาและรับโบนัสได้วันละ 3 ครั้ง',
+  'userProfile.bonusWatchAdLine': 'รับโบนัสได้วันละ 1 ครั้ง',
   'userProfile.bonusDailyHint': 'รับโบนัสเพื่อเติมพอยต์ของคุณ',
   'userProfile.dailyRewardWithMax': 'รางวัลประจำวัน ({current}/{max})',
-  'userProfile.dailyRewardCompleteToday': 'เสร็จสิ้นวันนี้ (3/3)',
-  'userProfile.bonusAllClaimedToday': 'คุณรับโบนัสครบ 3 ครั้งของวันนี้แล้ว',
+  'userProfile.dailyRewardCompleteToday': 'เสร็จสิ้นวันนี้ (1/1)',
+  'userProfile.bonusAllClaimedToday': 'คุณรับโบนัสวันนี้แล้ว',
 }

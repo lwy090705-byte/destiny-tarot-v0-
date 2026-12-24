@@ -13,7 +13,7 @@ export const dePackC: Record<string, string> = {
   'userProfile.watchAd': 'Werbung ansehen',
   'userProfile.watchAdReward': '+10P',
   'userProfile.bonus': '🎁 Bonus holen',
-  'userProfile.onceDaily': '3-mal täglich',
+  'userProfile.onceDaily': '1× täglich',
   'userProfile.availableTomorrow': 'Morgen wieder',
   'userProfile.achievements': 'Erfolge',
   'userProfile.levelSystem': 'Level',

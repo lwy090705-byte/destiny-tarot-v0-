@@ -7,6 +7,7 @@ import {
   sharedJson,
   sharedPreflight,
 } from '@/lib/shared-cors'
+import { langFromAcceptLanguage, normalizeCountry, normalizeLang } from '@/lib/visit-geo'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -22,6 +23,8 @@ type VisitBody = {
   source?: string
   /** 2286(정식 메인넷) 세부 구분 — '2286_popup'(팝업 경유) | '2286_direct'(직접 진입). */
   detail?: string
+  /** 방문자가 앱에서 고른 언어 (최대 10자 영문/하이픈, 예: ko / en / zh-CN). 없으면 accept-language 첫 태그. */
+  lang?: string
 }
 
 type VisitSource = '7161' | '2286' | 'web'
@@ -46,6 +49,45 @@ function visitorIdentityKey(userCode: string, nickname: string): string | null {
 
 let sourceLogUnavailableWarned = false
 let sourceDetailLogUnavailableWarned = false
+
+/** country / lang 컬럼이 아직 없는 DB(42703) · 스키마 캐시 미반영(PGRST204) 판별. */
+function isMissingGeoColumnError(error: { code?: string; message?: string }): boolean {
+  if (error.code === '42703' || error.code === 'PGRST204') return true
+  const message = error.message ?? ''
+  return /column|schema cache/i.test(message) && /country|lang/i.test(message)
+}
+
+type SourceLogInsertRow = {
+  visit_date: string
+  visitor_key: string
+  source: string
+  country: string | null
+  lang: string | null
+}
+
+/**
+ * visit_source_logs 한 행 저장 — country/lang 를 함께 남긴다.
+ * 두 컬럼이 아직 없는 DB에서도 기존 방문 기록이 실패하지 않도록, 컬럼 누락 오류이면
+ * country/lang 없이 한 번 더 시도한다(기존 동작 그대로).
+ */
+async function insertSourceLog(
+  admin: ReturnType<typeof createSupabaseAdmin>,
+  row: SourceLogInsertRow
+): Promise<{ duplicate: boolean; error: { code?: string; message?: string } | null }> {
+  const { error } = await admin.from('visit_source_logs').insert(row)
+  if (!error) return { duplicate: false, error: null }
+  if (error.code === '23505') return { duplicate: true, error: null }
+  if (!isMissingGeoColumnError(error)) return { duplicate: false, error }
+
+  const { error: legacyError } = await admin.from('visit_source_logs').insert({
+    visit_date: row.visit_date,
+    visitor_key: row.visitor_key,
+    source: row.source,
+  })
+  if (!legacyError) return { duplicate: false, error: null }
+  if (legacyError.code === '23505') return { duplicate: true, error: null }
+  return { duplicate: false, error: legacyError }
+}
 
 /**
  * POST /api/shared/visit — record one visit_logs row per visitor per KST day.
@@ -82,6 +124,11 @@ export async function POST(request: NextRequest) {
   const userCode = (body.userCode ?? '').trim().slice(0, 64)
   const source = normalizeSource(body.source)
   const detail = normalizeDetail(body.detail, source)
+  // 국가 — Vercel 이 붙이는 요청 헤더(대문자 2글자 ISO 코드만). 없으면 null.
+  const country = normalizeCountry(request.headers.get('x-vercel-ip-country'))
+  // 언어 — 클라이언트가 보낸 선택 언어(body.lang) 우선, 없으면 accept-language 첫 태그.
+  const lang =
+    normalizeLang(body.lang) ?? langFromAcceptLanguage(request.headers.get('accept-language'))
   if (!nickname && !userCode) {
     return sharedError(400, 'nickname or userCode is required')
   }
@@ -106,12 +153,14 @@ export async function POST(request: NextRequest) {
     const visitorKey = visitorIdentityKey(userCode, nickname)
     if (visitorKey) {
       try {
-        const { error: sourceError } = await admin.from('visit_source_logs').insert({
+        const { error: sourceError } = await insertSourceLog(admin, {
           visit_date: visitDate,
           visitor_key: visitorKey,
           source,
+          country,
+          lang,
         })
-        if (!sourceError || sourceError.code === '23505') {
+        if (!sourceError) {
           sourceRecorded = true
         } else if (!sourceLogUnavailableWarned) {
           sourceLogUnavailableWarned = true
@@ -135,12 +184,14 @@ export async function POST(request: NextRequest) {
     let detailRecorded = false
     if (visitorKey && detail) {
       try {
-        const { error: detailError } = await admin.from('visit_source_logs').insert({
+        const { error: detailError } = await insertSourceLog(admin, {
           visit_date: visitDate,
           visitor_key: visitorKey,
           source: detail,
+          country,
+          lang,
         })
-        if (!detailError || detailError.code === '23505') {
+        if (!detailError) {
           detailRecorded = true
         } else if (!sourceDetailLogUnavailableWarned) {
           sourceDetailLogUnavailableWarned = true
@@ -167,6 +218,8 @@ export async function POST(request: NextRequest) {
       sourceDetail: detail,
       sourceRecorded,
       detailRecorded,
+      country,
+      lang,
     })
   } catch (err) {
     console.error('[shared/visit] error', err instanceof Error ? err.message : 'error')

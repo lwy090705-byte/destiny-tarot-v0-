@@ -15,6 +15,7 @@ import {
   buildInviteShareUrl,
 } from "@/lib/referral-invite"
 import { getPastLifeTypeById } from "@/lib/past-life"
+import { getKakaoShareImageUrl, preloadKakaoSdk, shareViaKakao } from "@/lib/kakao-share"
 
 const REFERRER_REWARD = 30 // 추천한 사람에게 지급
 
@@ -32,6 +33,12 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
   const [copied, setCopied] = useState(false)
   const [linkCopied, setLinkCopied] = useState(false)
   const [kakaoCopied, setKakaoCopied] = useState(false)
+
+  // 카카오 JavaScript SDK 를 /share 마운트 시 미리 불러와 초기화해 둔다.
+  // (탭하는 순간 sendDefault 가 클릭 제스처 안에서 동기 호출되도록)
+  useEffect(() => {
+    preloadKakaoSdk()
+  }, [])
 
   const [inputCode, setInputCode] = useState("")
   const [codeResult, setCodeResult] = useState<
@@ -114,12 +121,30 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
 
   const handleKakaoShare = async () => {
     const inviteUrl = shareUrl || buildInviteShareUrl(referralCode)
+    const cardTitle = t("share.webShareTitle")
+    const cardDescription = t("share.webShareText")
+    const openLabel = t("share.openAppButton")
     const sharePayload = {
-      title: t("share.webShareTitle"),
-      text: t("share.webShareText"),
+      title: cardTitle,
+      text: cardDescription,
       url: inviteUrl,
     }
 
+    // 1) 카카오톡 SDK(Kakao.Share.sendDefault) — 마법사 피드 카드로 카카오톡을 바로 연다.
+    const kakaoResult = await shareViaKakao({
+      title: cardTitle,
+      description: cardDescription,
+      imageUrl: getKakaoShareImageUrl(),
+      linkUrl: inviteUrl,
+      buttonTitle:
+        openLabel && openLabel !== "share.openAppButton" ? openLabel : "운명과 타로 열기",
+    })
+    if (kakaoResult === "kakao") {
+      setKakaoCopied(false)
+      return
+    }
+
+    // 2) 폴백: OS 공유 시트(URL 1회만) → 3) 링크 복사 + 안내
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
         await navigator.share(sharePayload)

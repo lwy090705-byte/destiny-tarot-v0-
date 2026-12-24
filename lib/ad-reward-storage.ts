@@ -1,11 +1,15 @@
 /**
- * 룰렛 보상 광고 시청 한도 — **하루 3회**(2026-12-17 오빠 지시: 1회 → 3회).
+ * 룰렛·뽑기 보상 광고 시청 한도 — **하루 1회**.
+ *
+ * 2026-12-23: Pi Ad Network 승인 전 1회 유지, 승인 후 3회로 확대 예정.
+ * (2026-12-17 임시로 3회로 늘렸으나, 광고가 실제로 노출되기 전 공짜 포인트가
+ *  새는 것을 막기 위해 1회로 되돌림. 승인되면 이 숫자만 3으로 올리면 된다.)
  *
  * 회전할 때마다 Pi Browser 에서는 `Pi.Ads.showAd('rewarded')` 광고가 먼저 뜨고,
  * 광고가 없거나 실패해도 룰렛은 그대로 돌아간다(`lib/pi-ads.ts` 의 안전 폴백).
  * `adRewardWatchCount`(localStorage)는 날짜가 바뀌면 0으로 초기화된다.
  */
-export const DAILY_AD_REWARD_LIMIT = 3
+export const DAILY_AD_REWARD_LIMIT = 1
 
 const KEYS = {
   date: 'adRewardDate',

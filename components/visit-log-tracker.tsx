@@ -2,11 +2,24 @@
 
 import { useEffect, useRef } from 'react'
 import { useUser } from '@/lib/user-context'
+import { useLanguage } from '@/lib/language-context'
 import {
   getOrCreateAnonymousVisitorId,
   recordDailyVisit,
 } from '@/lib/supabase-visit-logs'
 import { detectVisitSource, detectVisitSourceDetail } from '@/lib/visit-source'
+
+/** 지금 고른 앱 언어 — localStorage('language') 우선(언어팩 로드 전에도 정확), 없으면 콘텍스트 값. */
+function selectedLanguage(fallback: string): string {
+  if (typeof window === 'undefined') return fallback
+  try {
+    const saved = localStorage.getItem('language')?.trim()
+    if (saved) return saved
+  } catch {
+    /* 저장소를 못 읽으면 콘텍스트 값 */
+  }
+  return fallback
+}
 
 /**
  * Records at most one visit_logs row per visitor identity per KST calendar day.
@@ -15,6 +28,7 @@ import { detectVisitSource, detectVisitSourceDetail } from '@/lib/visit-source'
  */
 export function VisitLogTracker() {
   const { user, isHydrated } = useUser()
+  const { language } = useLanguage()
   const recordedRef = useRef(false)
 
   useEffect(() => {
@@ -31,8 +45,14 @@ export function VisitLogTracker() {
     // 2286 은 팝업 경유(2286_popup) / 직접 진입(2286_direct) 세부 구분도 함께 남긴다.
     const source = detectVisitSource()
     const detail = detectVisitSourceDetail(source)
-    void recordDailyVisit({ nickname, user_code, source, detail })
-  }, [isHydrated, user?.nickname, user?.referralCode])
+    void recordDailyVisit({
+      nickname,
+      user_code,
+      source,
+      detail,
+      lang: selectedLanguage(language),
+    })
+  }, [isHydrated, user?.nickname, user?.referralCode, language])
 
   return null
 }
