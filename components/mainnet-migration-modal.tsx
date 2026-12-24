@@ -20,10 +20,10 @@ import {
 const HERO_IMAGE_SRC = '/images/mainnet-wizard-bg.jpg'
 
 /**
- * D-day 자물쇠 티저 2칩의 공개일(KST) — 홈 연말 3연타 티저(`components/year-end-teaser.tsx`)와
- * 같은 날짜다. 날짜를 바꿀 때는 두 곳을 함께 고친다.
+ * D-day 자물쇠 티저 칩(행운 부적)의 공개일(KST) — 홈 연말 3연타 티저
+ * (`components/year-end-teaser.tsx`)와 같은 날짜다. 날짜를 바꿀 때는 두 곳을 함께 고친다.
+ * (2탄 전생 리포트는 2026-12-25 00:00 KST 공개와 함께 NEW 새 기능 줄로 승격했다.)
  */
-const PAST_LIFE_REPORT_OPEN = { year: 2026, month: 12, day: 25 }
 const LUCKY_TALISMAN_OPEN = { year: 2026, month: 12, day: 31 }
 
 type StarDot = { x: number; y: number; r: number; fill: string; o: number }
@@ -259,7 +259,6 @@ export function MainnetMigrationModal() {
   /** 버튼 화살표 — 아랍어(오른쪽→왼쪽)는 반대 방향으로 그린다. */
   const arrow = language === 'ar' ? '←' : '→'
 
-  const ddayPastLife = ddayText(PAST_LIFE_REPORT_OPEN, t('mm.open'))
   const ddayTalisman = ddayText(LUCKY_TALISMAN_OPEN, t('mm.open'))
 
   return (
@@ -350,6 +349,13 @@ export function MainnetMigrationModal() {
               <span className="mm8-row-tx">{t('mm.f1')}</span>
               <span className="mm8-new">NEW</span>
             </div>
+            <div className="mm8-row" data-testid="mainnet-migration-feature-pastlife">
+              <span className="mm8-em" aria-hidden="true">
+                📜
+              </span>
+              <span className="mm8-row-tx">{t('mm.dday1')}</span>
+              <span className="mm8-new">NEW</span>
+            </div>
             <div className="mm8-row" data-testid="mainnet-migration-feature-tarot">
               <span className="mm8-em" aria-hidden="true">
                 🔮
@@ -360,11 +366,6 @@ export function MainnetMigrationModal() {
           </div>
 
           <div className="mm8-ddays">
-            <div className="mm8-dday" data-testid="mainnet-migration-dday-pastlife">
-              <LockIcon />
-              <span className="mm8-dday-tx">{t('mm.dday1')}</span>
-              <b>{ddayPastLife}</b>
-            </div>
             <div className="mm8-dday" data-testid="mainnet-migration-dday-talisman">
               <LockIcon />
               <span className="mm8-dday-tx">{t('mm.dday2')}</span>
