@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
+import { SHARE_OG_IMAGE } from '@/lib/seo'
 
 const SITE_URL = 'https://www.destiny-tarot.kr'
 const CONTACT_EMAIL = 'lwy090705@gmail.com'
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
     description:
       '수집 항목, 보유 기간, 광고 쿠키와 맞춤 광고 거부 방법, 이용자 권리, 문의처를 정리한 개인정보처리방침입니다.',
     locale: 'ko_KR',
+    images: [SHARE_OG_IMAGE],
   },
 }
 

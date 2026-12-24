@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { GuideContent } from '@/components/guide-content'
+import { SHARE_OG_IMAGE } from '@/lib/seo'
 
 const SITE_URL = 'https://www.destiny-tarot.kr'
 
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
     description:
       '사주 네 기둥, 천간과 지지, 음양오행의 상생·상극, 오늘의 운세·타로·행운번호·별자리×오행 활용법을 정리한 안내 페이지입니다.',
     locale: 'ko_KR',
+    images: [SHARE_OG_IMAGE],
   },
 }
 

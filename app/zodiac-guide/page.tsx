@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { SHARE_OG_IMAGE } from '@/lib/seo'
 import {
   EDITORIAL_CARD_STYLE as CARD_STYLE,
   EDITORIAL_PAGE_BACKGROUND as PAGE_BACKGROUND,
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
     description:
       '태양·달·상승 별자리(Big 3)의 산출 기준, 오행과의 20가지 조합, 결과 읽는 법과 입력 요령을 정리한 안내 페이지입니다.',
     locale: 'ko_KR',
+    images: [SHARE_OG_IMAGE],
   },
 }
 
