@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { dreamEntries } from '@/lib/dreams/data'
+import { SHARE_OG_IMAGE } from '@/lib/seo'
 import { DREAM_THEME_META, dreamPath } from '@/lib/dreams/guide'
 import { DREAM_THEMES, type DreamTheme } from '@/lib/dreams/dream-types'
 import {
@@ -23,6 +24,7 @@ export const metadata: Metadata = {
     description:
       '동물·재물·자연·사람·상황·장소별 꿈 156편의 상징과 길몽·흉몽 해석을 정리했습니다.',
     locale: 'ko_KR',
+    images: [SHARE_OG_IMAGE],
   },
 }
 

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { TarotGuideContent } from '@/components/tarot-guide-content'
 import { TarotCardDictionary } from '@/components/tarot-card-dictionary'
+import { SHARE_OG_IMAGE } from '@/lib/seo'
 
 const SITE_URL = 'https://www.destiny-tarot.kr'
 
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
     description:
       '타로 78장의 구성과 카드별 상징, 정방향·역방향 해석, 3카드 해석법을 소개합니다.',
     locale: 'ko_KR',
+    images: [SHARE_OG_IMAGE],
   },
 }
 

@@ -16,6 +16,7 @@ import { ADSENSE_HEAD_LOADER } from '@/lib/adsense-policy'
 import { MainnetMigrationModal } from '@/components/mainnet-migration-modal'
 import { MainnetBonusClaimer } from '@/components/mainnet-bonus-claimer'
 import { PiAuthProvider } from '@/lib/pi-auth-context'
+import { SHARE_OG_IMAGE, SHARE_TWITTER_IMAGES } from '@/lib/seo'
 import './globals.css'
 
 const notoSansKR = Noto_Sans_KR({ 
@@ -31,6 +32,20 @@ export const metadata: Metadata = {
   title: '운명과 타로 - Destiny & Tarot',
   description: '타로 카드, 사주팔자, 오늘의 운세를 확인하세요. 당신의 운명을 알아보세요.',
   generator: 'v0.app',
+  openGraph: {
+    type: 'website',
+    locale: 'ko_KR',
+    siteName: '운명과 타로 - Destiny & Tarot',
+    title: '운명과 타로 - Destiny & Tarot',
+    description: '타로 카드, 사주팔자, 궁합, 오늘의 운세·꿈해몽·MBTI를 확인해 보세요.',
+    images: [SHARE_OG_IMAGE],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: '운명과 타로 - Destiny & Tarot',
+    description: '타로 카드, 사주팔자, 궁합, 오늘의 운세·꿈해몽·MBTI를 확인해 보세요.',
+    images: SHARE_TWITTER_IMAGES,
+  },
   icons: {
     icon: [
       {

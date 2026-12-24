@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { SHARE_OG_IMAGE } from '@/lib/seo'
 import {
   TAROT_SUIT_META,
   allTarotGuideCards,
@@ -49,6 +50,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: `${card.nameKo} (${card.nameEn}) 타로 카드 해설`,
       description,
       locale: 'ko_KR',
+      images: [SHARE_OG_IMAGE],
     },
   }
 }

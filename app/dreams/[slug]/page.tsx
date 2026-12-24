@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { SHARE_OG_IMAGE } from '@/lib/seo'
 import { dreamEntries } from '@/lib/dreams/data'
 import { DREAM_THEME_META, DREAM_POLARITY_META, DREAM_POLARITY_BADGE, buildDreamFaq, dreamPath } from '@/lib/dreams/guide'
 import { DREAM_THEMES, type DreamColor, type DreamTheme } from '@/lib/dreams/dream-types'
@@ -57,6 +58,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: `${entry.title} - ${polarity.label} 꿈해몽`,
       description,
       locale: 'ko_KR',
+      images: [SHARE_OG_IMAGE],
     },
   }
 }

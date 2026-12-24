@@ -3,6 +3,7 @@ import { HomeClient } from '@/components/home-client'
 import { HomeEditorialSection } from '@/components/home-editorial-section'
 import { SiteFooterLinks } from '@/components/site-footer-links'
 import { homeEditorialKo } from '@/lib/i18n/editorial/home/ko'
+import { SHARE_OG_IMAGE } from '@/lib/seo'
 
 const SITE_URL = 'https://www.destiny-tarot.kr'
 
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
     description:
       '생년월일로 보는 동양사주와 오늘의 운세, 타로 리딩, 궁합, MBTI 분석, 150여 가지 꿈해몽을 한 곳에서 확인하세요.',
     locale: 'ko_KR',
+    images: [SHARE_OG_IMAGE],
   },
 }
 
