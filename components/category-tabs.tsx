@@ -7,6 +7,12 @@ import { useLanguage } from "@/lib/language-context"
 interface CategoryTabsProps {
   activeCategory: Category
   onCategoryChange: (category: Category) => void
+  /**
+   * 구버전(8위 App Studio · 7161) 셸인가 — 정식 메인넷 신버전 전용 기능
+   * (`전생 리포트` · `별자리 × 오행`)의 히어로 카드에 `🔒 신버전 전용` 배지를 띄운다.
+   * 타로 카드는 잠그지 않는다.
+   */
+  legacyLocked?: boolean
 }
 
 interface CategoryConfig {
@@ -152,10 +158,27 @@ const CATEGORY_CONFIG: CategoryConfig[] = [
   },
 ]
 
-export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsProps) {
+export function CategoryTabs({ activeCategory, onCategoryChange, legacyLocked = false }: CategoryTabsProps) {
   const { t } = useLanguage()
   const featuredActive = activeCategory === FEATURED_CATEGORY.id
   const pastlifeActive = activeCategory === PASTLIFE_CATEGORY.id
+
+  /** 구버전 셸 잠금 배지 — 두 히어로 카드 우상단에 `🔒 신버전 전용` 을 선명하게 보여 준다. */
+  const renderLockBadge = (categoryId: string) => (
+    <span
+      data-legacy-lock-badge={categoryId}
+      className="absolute right-2.5 top-2.5 z-10 inline-flex max-w-[64%] items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-extrabold leading-none"
+      style={{
+        background: 'linear-gradient(180deg, rgba(18,10,44,0.95) 0%, rgba(8,5,22,0.97) 100%)',
+        color: '#ffe9a8',
+        border: '1px solid rgba(246,211,101,0.88)',
+        boxShadow: '0 2px 8px rgba(2,6,24,0.55), 0 0 12px rgba(251,191,36,0.4)',
+      }}
+    >
+      <span aria-hidden>🔒</span>
+      <span className="truncate">{t('legacyLock.badge')}</span>
+    </span>
+  )
 
   return (
     <>
@@ -233,18 +256,22 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
           />
         )}
 
-        {/* 2탄 · 오픈! 배지 */}
-        <span
-          className="absolute right-2.5 top-2.5 z-10 rounded-full px-2 py-0.5 text-[11px] font-extrabold"
-          style={{
-            background: 'linear-gradient(135deg, #fff3c4 0%, #f7d774 45%, #d4af37 100%)',
-            color: '#33230a',
-            border: '1px solid rgba(255,255,255,0.4)',
-            boxShadow: '0 2px 8px rgba(2,6,24,0.45)',
-          }}
-        >
-          {t('teaser.t2.openBadge')}
-        </span>
+        {/* 2탄 · 오픈! 배지 — 구버전(7161) 셸에서는 🔒 신버전 전용 잠금 배지로 바뀐다 */}
+        {legacyLocked ? (
+          renderLockBadge(PASTLIFE_CATEGORY.id)
+        ) : (
+          <span
+            className="absolute right-2.5 top-2.5 z-10 rounded-full px-2 py-0.5 text-[11px] font-extrabold"
+            style={{
+              background: 'linear-gradient(135deg, #fff3c4 0%, #f7d774 45%, #d4af37 100%)',
+              color: '#33230a',
+              border: '1px solid rgba(255,255,255,0.4)',
+              boxShadow: '0 2px 8px rgba(2,6,24,0.45)',
+            }}
+          >
+            {t('teaser.t2.openBadge')}
+          </span>
+        )}
 
         {/* 텍스트 */}
         <div className="absolute inset-y-0 left-0 z-10 flex w-[64%] flex-col justify-center px-4">
@@ -361,20 +388,22 @@ export function CategoryTabs({ activeCategory, onCategoryChange }: CategoryTabsP
           />
         )}
 
-        {/* NEW 배지 */}
-        {FEATURED_CATEGORY.badge && (
-          <span
-            className="absolute right-2.5 top-2.5 z-10 rounded-full px-2 py-0.5 text-[11px] font-extrabold"
-            style={{
-              background: FEATURED_CATEGORY.badge.bg,
-              color: FEATURED_CATEGORY.badge.color,
-              border: '1px solid rgba(255,255,255,0.4)',
-              boxShadow: '0 2px 8px rgba(2,6,24,0.45)',
-            }}
-          >
-            {FEATURED_CATEGORY.badge.text}
-          </span>
-        )}
+        {/* NEW 배지 — 구버전(7161) 셸에서는 🔒 신버전 전용 잠금 배지로 바뀐다 */}
+        {legacyLocked
+          ? renderLockBadge(FEATURED_CATEGORY.id)
+          : FEATURED_CATEGORY.badge && (
+              <span
+                className="absolute right-2.5 top-2.5 z-10 rounded-full px-2 py-0.5 text-[11px] font-extrabold"
+                style={{
+                  background: FEATURED_CATEGORY.badge.bg,
+                  color: FEATURED_CATEGORY.badge.color,
+                  border: '1px solid rgba(255,255,255,0.4)',
+                  boxShadow: '0 2px 8px rgba(2,6,24,0.45)',
+                }}
+              >
+                {FEATURED_CATEGORY.badge.text}
+              </span>
+            )}
 
         {/* 텍스트 */}
         <div className="absolute inset-y-0 left-0 z-10 flex w-[68%] flex-col justify-center px-4">

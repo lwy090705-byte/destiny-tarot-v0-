@@ -27,6 +27,9 @@ import { PointsInsufficientModal } from './points-insufficient-modal'
 import { useResultScroll } from '@/hooks/use-result-scroll'
 import { getBirthHourOptions } from '@/lib/i18n/birth-hour-labels'
 import { ZodiacWheelSvg, CompatRingsSvg } from './zodiac-eastwest-art'
+// 구버전(7161) 셸 잠금 — 별자리 × 오행은 정식 메인넷 신버전 전용이다(타로는 잠그지 않는다).
+import { isLegacyAppStudioShell } from '@/lib/legacy-shell'
+import { LegacyLockCard } from './legacy-lock-card'
 import {
   computeEastWestChart,
   computeCompatibility,
@@ -447,6 +450,11 @@ export function ZodiacEastWestSection({
   calendarType,
   onCalendarTypeChange,
 }: ZodiacEastWestSectionProps) {
+  // 구버전(7161) 셸: 별자리 × 오행은 정식 메인넷 신버전 전용 — 화면 대신 잠금 안내 카드를 보여 준다.
+  const [legacyLocked, setLegacyLocked] = useState(false)
+  useEffect(() => {
+    if (isLegacyAppStudioShell()) setLegacyLocked(true)
+  }, [])
   const { language, t } = useLanguage()
   const { deductPoints, hasEnoughPoints, points } = usePoints()
   const { premium } = usePremium()
@@ -2515,6 +2523,8 @@ export function ZodiacEastWestSection({
       )}
     </div>
   )
+
+  if (legacyLocked) return <LegacyLockCard feature="zodiac" />
 
   return (
     <div dir={textDir} style={{ fontFamily: FONT_SANS }}>

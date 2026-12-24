@@ -5,9 +5,13 @@ import Image from 'next/image'
 import { useLanguage } from '@/lib/language-context'
 import { useUser } from '@/lib/user-context'
 import { usePiAuth } from '@/lib/pi-auth-context'
-import { isPiNetShellPage } from '@/lib/pi-client'
 import { useBackLayer } from '@/lib/back-nav'
 import { daysUntilKst } from '@/lib/year-end-vote'
+import {
+  OPEN_MIGRATION_MODAL_EVENT,
+  consumePendingMigrationModalOpen,
+  isLegacyAppStudioShell,
+} from '@/lib/legacy-shell'
 import {
   MAINNET_MIGRATION_URL,
   markMigrationModalDismissed,
@@ -24,11 +28,14 @@ import {
  */
 const HERO_IMAGE_SRC = '/images/mm9-wizard-hero.jpg'
 
-/** 새 기능 3줄의 아이콘 — 레퍼런스에서 잘라낸 투명 PNG(별·두루마리·수정구). */
+/**
+ * 새 기능 2줄의 아이콘 — 레퍼런스에서 잘라낸 투명 PNG(별·두루마리).
+ * (2026-12-25: 타로는 구버전 셸에서도 그대로 열려 있어 팝업의 새 기능 줄에서 뺐다 —
+ *  팝업은 구버전에서 실제로 잠겨 있는 별자리 × 오행 · 전생 리포트 두 줄만 보여 준다.)
+ */
 const FEATURE_ICONS = {
   zodiac: { src: '/images/mm9-ic-zodiac.png', w: 108, h: 68 },
   pastlife: { src: '/images/mm9-ic-pastlife.png', w: 106, h: 68 },
-  tarot: { src: '/images/mm9-ic-tarot.png', w: 91, h: 72 },
 } as const
 
 /** 카드 아래 좌/우 모서리의 금빛 덩굴 장식 — 레퍼런스 하단 모서리에서 잘라낸 투명 PNG. */
@@ -241,13 +248,17 @@ function ddayText(target: { year: number; month: number; day: number }, openLabe
 }
 
 /**
- * 8위 App Studio 앱 셸(`isPiNetShellPage() === true`)에서만 자동으로 열리는
+ * 구버전 8위 App Studio 앱 셸(`isLegacyAppStudioShell() === true`)에서만 자동으로 열리는
  * **정식 메인넷 신버전 안내 팝업 — v9(레퍼런스 시안)**.
  *
- * - 정식 메인넷(`destinytarot2286.pinet.com`·`www.destiny-tarot.kr`)에서는 절대 뜨지 않는다
- *   (`isPiNetShellPage()` 가 false).
+ * - 정식 메인넷(`destinytarot2286.pinet.com`·`www.destiny-tarot.kr`)과 Play Store 웹에서는
+ *   절대 뜨지 않는다(`isLegacyAppStudioShell()` 이 false).
+ * - iframe 안의 셸(7161 pinet · vusercontent)뿐 아니라, 최상위 창으로 넘어온
+ *   `?from=appstudio` · `?shell=1` 흐름도 구버전 셸로 본다.
  * - `X` 또는 `지금 화면에서 계속 이용하기` 를 누르면 sessionStorage 표식을 남겨
- *   같은 세션에서는 다시 열지 않는다.
+ *   같은 세션에서는 자동으로 다시 열지 않는다.
+ * - 다만 구버전 셸에서 잠긴 카드(`전생 리포트` · `별자리 × 오행`)를 누르면
+ *   `dt:open-migration-modal` 이벤트(`openMigrationModal()`)로 **닫음 표식과 무관하게 다시 열린다**.
  * - 황금 버튼은 이동 의사를 서버에 남기고(beacon/keepalive) 최상위 창을
  *   `https://destinytarot2286.pinet.com/?promo=mainnet100` 으로 넘긴다.
  *   (`?promo=mainnet100` 은 2286 유입을 `2286_popup` 으로 기록하는 표식 — v7 과 동일)
@@ -262,14 +273,27 @@ export function MainnetMigrationModal() {
   const [open, setOpen] = useState(false)
   const [leaving, setLeaving] = useState(false)
 
-  // 셸 안에서만, 세션당 한 번.
+  // 구버전(7161) 셸 안에서만, 세션당 한 번.
   useEffect(() => {
     if (typeof window === 'undefined') return
-    if (!isPiNetShellPage()) return
+    if (!isLegacyAppStudioShell()) return
     if (wasMigrationModalDismissed()) return
     // 첫 페인트 뒤에 띄운다(셸 첫 화면이 팝업 때문에 멈추지 않게).
     const timer = window.setTimeout(() => setOpen(true), 120)
     return () => window.clearTimeout(timer)
+  }, [])
+
+  // 잠긴 카드를 누르면 닫음 표식과 무관하게 mm9 를 다시 연다 — `openMigrationModal()` 신호.
+  useEffect(() => {
+    const onForceOpen = () => {
+      consumePendingMigrationModalOpen()
+      setLeaving(false)
+      setOpen(true)
+    }
+    window.addEventListener(OPEN_MIGRATION_MODAL_EVENT, onForceOpen)
+    // 팝업이 아직 마운트되기 전에 눌린 신호가 있으면 여기서 받는다.
+    if (consumePendingMigrationModalOpen()) setOpen(true)
+    return () => window.removeEventListener(OPEN_MIGRATION_MODAL_EVENT, onForceOpen)
   }, [])
 
   const dismiss = useCallback(() => {
@@ -493,18 +517,6 @@ export function MainnetMigrationModal() {
                 aria-hidden="true"
               />
               <span className="mm8-row-tx">{t('mm.dday1')}</span>
-              <span className="mm8-new">NEW</span>
-            </div>
-            <div className="mm8-row" data-testid="mainnet-migration-feature-tarot">
-              <Image
-                src={FEATURE_ICONS.tarot.src}
-                alt=""
-                width={FEATURE_ICONS.tarot.w}
-                height={FEATURE_ICONS.tarot.h}
-                className="mm8-row-ic"
-                aria-hidden="true"
-              />
-              <span className="mm8-row-tx">{t('mm.f2')}</span>
               <span className="mm8-new">NEW</span>
             </div>
           </div>

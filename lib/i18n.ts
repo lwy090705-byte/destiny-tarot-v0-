@@ -21,6 +21,7 @@ import { getPastLifeMessages, loadPastLifeMessages } from './i18n/past-life'
 import { getZodiacEastWestMessages } from './i18n/zodiac-eastwest'
 import { getZodiacEastWestRichKo, loadZodiacEastWestRichMessages } from './i18n/zodiac-eastwest/rich-load'
 import { getYearEndTeaserMessages } from './i18n/year-end-teaser'
+import { getLegacyLockMessages } from './i18n/legacy-lock-i18n'
 
 export { resolveTranslation } from './i18n/resolve-translation'
 
@@ -782,6 +783,8 @@ function buildLangPack(language: Language, pack: Record<string, string>): Record
     // 정식 메인넷 이동 안내 팝업 — 17개국어. 새 5개 언어(tl·tr·ar·bn·ru)의
     // 문구는 언어팩 청크에 없으므로 이 모듈이 마지막에 덮어써야 화면에 뜬다.
     ...getMainnetMigrationMessages(language),
+    // 구버전(7161) 셸 잠금 배지·안내 문구 — 17개국어 (전생 리포트 · 별자리 × 오행).
+    ...getLegacyLockMessages(language),
     // 📜 전생 리포트 — 17개국어. 나머지 16개 언어는 loadLanguagePack이 같은 시점에 채워 둔다.
     ...getPastLifeMessages(language),
     // 별자리(Big 3) × 오행 — 17개국어 전체를 이 모듈이 직접 담는다.
@@ -812,6 +815,7 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getTarotPeriodMessages('ko'),
     ...getTarotUpgradeMessages('ko'),
     ...getMainnetMigrationMessages('ko'),
+    ...getLegacyLockMessages('ko'),
     ...getPastLifeMessages('ko'),
     ...getZodiacEastWestMessages('ko'),
     ...getZodiacEastWestRichKo(),

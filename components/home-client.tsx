@@ -9,6 +9,9 @@ import dynamic from "next/dynamic"
 import { Header } from "@/components/header"
 import { ProfileManager } from "@/components/profile-manager"
 import { CategoryTabs } from "@/components/category-tabs"
+// 구버전(8위 App Studio · 7161) 셸 전용 잠금 — 전생 리포트 · 별자리 × 오행 (타로는 잠그지 않는다).
+import { LegacyLockCard } from "@/components/legacy-lock-card"
+import { isLegacyAppStudioShell, openMigrationModal } from "@/lib/legacy-shell"
 // 연말 3연타 업데이트 — 홈 자물쇠 티저·다음 업데이트 투표(독립 컴포넌트, 행운번호 버튼 바로 아래).
 import { YearEndTeaser } from "@/components/year-end-teaser"
 import { FortuneViewToggle, type FortuneView } from "@/components/fortune-view-toggle"
@@ -126,6 +129,10 @@ export function HomeClient({ children }: HomeClientProps) {
   const [showAnnouncementsView, setShowAnnouncementsView] = useState(false)
   // '이번 주 행운번호' 화면 — 카테고리 카드 위 배너로 열고, 카테고리를 고르면 닫힌다.
   const [showLucky, setShowLucky] = useState(false)
+  // 구버전(8위 App Studio · 7161) 셸인가 — 클라이언트 마운트 뒤에만 정한다(SSR 불일치 방지).
+  // 이 셸에서는 신버전 전용인 `전생 리포트` · `별자리 × 오행` 두 화면을 열지 않고 잠금 안내 카드를
+  // 보여 주며, 누르면 mm9 안내 팝업을 다시 연다.
+  const [legacyLocked, setLegacyLocked] = useState(false)
 
   const introFinished = useIntroFinished()
   const { language, t, isLanguageReady, hasCompletedLanguageOnboarding } = useLanguage()
@@ -153,6 +160,11 @@ export function HomeClient({ children }: HomeClientProps) {
     setIsHydrated(true)
   }, [])
 
+  // 구버전(7161) 셸 판정 — 마운트 뒤 클라이언트에서만 계산한다.
+  useEffect(() => {
+    setLegacyLocked(isLegacyAppStudioShell())
+  }, [])
+
   // 친구 초대 링크(?pl=PL13, 선택 ?ref=ABCDEF)로 들어오면 전생 리포트를 연다.
   // URL에는 유형 코드와 추천인 코드만 있고 생년월일은 없다.
   useEffect(() => {
@@ -164,6 +176,11 @@ export function HomeClient({ children }: HomeClientProps) {
       setShowLucky(false)
       setActiveCategory('pastlife')
       setHasClickedCategory(true)
+      // 구버전(7161) 셸: 전생 리포트는 신버전 전용 — 기능 화면 대신 잠금 안내를 보여 주고 mm9 를 다시 연다.
+      if (isLegacyAppStudioShell()) {
+        setLegacyLocked(true)
+        openMigrationModal()
+      }
     } catch {
       /* ignore malformed URL */
     }
@@ -181,6 +198,11 @@ export function HomeClient({ children }: HomeClientProps) {
       if (!/^\d{1,2}-\d{1,2}-(\d{1,2}|x)-\d-\d{1,2}$/.test(code)) return
       setActiveCategory('zodiac')
       setHasClickedCategory(true)
+      // 구버전(7161) 셸: 별자리 × 오행은 신버전 전용 — 기능 화면 대신 잠금 안내를 보여 주고 mm9 를 다시 연다.
+      if (isLegacyAppStudioShell()) {
+        setLegacyLocked(true)
+        openMigrationModal()
+      }
     } catch {
       /* ignore malformed URL */
     }
@@ -236,6 +258,17 @@ export function HomeClient({ children }: HomeClientProps) {
   // 카테고리 선택: 상태를 바꾸고, 아래 기본정보/입력 영역으로 이동 요청을 보낸다.
   // (같은 카테고리를 다시 눌러도 이동하도록 카운터로 요청을 구분한다.)
   const handleCategoryChange = useCallback((category: Category) => {
+    // 구버전(7161) 셸: 정식 메인넷 신버전 전용인 `전생 리포트` · `별자리 × 오행` 은 화면을 열지 않는다.
+    // 잠금 안내 카드를 띄우고 mm9 안내 팝업을 다시 연다(닫았어도). 타로는 잠그지 않는다.
+    if ((category === 'pastlife' || category === 'zodiac') && (legacyLocked || isLegacyAppStudioShell())) {
+      if (!legacyLocked) setLegacyLocked(true)
+      setShowLucky(false)
+      setActiveCategory(category)
+      setCategoryScrollCount((count) => count + 1)
+      setHasClickedCategory(true)
+      openMigrationModal()
+      return
+    }
     setShowLucky(false)
     setActiveCategory(category)
     // 카테고리를 직접 고르면 사주·운세 화면은 그 카테고리의 기본 보기로 돌린다.
@@ -262,7 +295,7 @@ export function HomeClient({ children }: HomeClientProps) {
     setCategoryScrollCount((count) => count + 1)
     // 하단 안내글은 사용자가 카테고리를 직접 누른 뒤에만 숨긴다(AdSense 심사용 SSR 노출 유지).
     setHasClickedCategory(true)
-  }, [])
+  }, [legacyLocked])
 
   // 선택된 카테고리의 기본정보/입력 영역이 화면에 자리 잡은 뒤 부드럽게 스크롤한다.
   // 타로·MBTI는 기본정보 영역이 숨어 있고 사주·운세·궁합은 새로 마운트되므로,
@@ -468,6 +501,7 @@ export function HomeClient({ children }: HomeClientProps) {
           <CategoryTabs
             activeCategory={activeCategory}
             onCategoryChange={handleCategoryChange}
+            legacyLocked={legacyLocked}
           />
         </div>
 
@@ -603,34 +637,40 @@ export function HomeClient({ children }: HomeClientProps) {
                 <DreamSection key={language} />
               )}
 
-              {activeCategory === 'pastlife' && (
-                <PastLifeSection
-                  key={language}
-                  profileId={selectedProfile?.id}
-                  userCode={user?.referralCode}
-                  initialYear={fortuneBirth.year}
-                  initialMonth={fortuneBirth.month}
-                  initialDay={fortuneBirth.day}
-                  calendarType={fortuneBirth.calendar}
-                />
-              )}
+              {activeCategory === 'pastlife' &&
+                (legacyLocked ? (
+                  <LegacyLockCard feature="pastlife" />
+                ) : (
+                  <PastLifeSection
+                    key={language}
+                    profileId={selectedProfile?.id}
+                    userCode={user?.referralCode}
+                    initialYear={fortuneBirth.year}
+                    initialMonth={fortuneBirth.month}
+                    initialDay={fortuneBirth.day}
+                    calendarType={fortuneBirth.calendar}
+                  />
+                ))}
 
-              {activeCategory === 'zodiac' && (
-                <ZodiacEastWestSection
-                  key={language}
-                  profileId={selectedProfile?.id}
-                  userCode={user?.referralCode}
-                  nickname={user?.nickname}
-                  initialYear={fortuneBirth.year}
-                  initialMonth={fortuneBirth.month}
-                  initialDay={fortuneBirth.day}
-                  initialHour={fortuneBirth.hour}
-                  initialName={selectedProfile?.name}
-                  initialGender={fortuneBirth.gender}
-                  calendarType={fortuneBirth.calendar}
-                  onCalendarTypeChange={handleCalendarTypeChange}
-                />
-              )}
+              {activeCategory === 'zodiac' &&
+                (legacyLocked ? (
+                  <LegacyLockCard feature="zodiac" />
+                ) : (
+                  <ZodiacEastWestSection
+                    key={language}
+                    profileId={selectedProfile?.id}
+                    userCode={user?.referralCode}
+                    nickname={user?.nickname}
+                    initialYear={fortuneBirth.year}
+                    initialMonth={fortuneBirth.month}
+                    initialDay={fortuneBirth.day}
+                    initialHour={fortuneBirth.hour}
+                    initialName={selectedProfile?.name}
+                    initialGender={fortuneBirth.gender}
+                    calendarType={fortuneBirth.calendar}
+                    onCalendarTypeChange={handleCalendarTypeChange}
+                  />
+                ))}
             </ErrorBoundary>
           </div>
           </>

@@ -26,6 +26,9 @@ import { PointsInsufficientModal } from './points-insufficient-modal'
 import { useResultScroll } from '@/hooks/use-result-scroll'
 import { normalizeShareReferralCode, PENDING_REFERRAL_CODE_KEY, getSharePageBaseUrl } from '@/lib/referral-invite'
 import { isPiBrowserEnvironment } from '@/lib/pi-browser'
+// 구버전(7161) 셸 잠금 — 전생 리포트는 정식 메인넷 신버전 전용이다(타로는 잠그지 않는다).
+import { isLegacyAppStudioShell } from '@/lib/legacy-shell'
+import { LegacyLockCard } from './legacy-lock-card'
 import { PastLifeEmblem } from './past-life-emblem'
 import {
   PAST_LIFE_COST,
@@ -211,6 +214,11 @@ export function PastLifeSection({
   initialDay,
   calendarType,
 }: PastLifeSectionProps) {
+  // 구버전(7161) 셸: 전생 리포트는 정식 메인넷 신버전 전용 — 화면 대신 잠금 안내 카드를 보여 준다.
+  const [legacyLocked, setLegacyLocked] = useState(false)
+  useEffect(() => {
+    if (isLegacyAppStudioShell()) setLegacyLocked(true)
+  }, [])
   const { language, t } = useLanguage()
   const { deductPoints, hasEnoughPoints, points } = usePoints()
   const { premium } = usePremium()
@@ -1836,6 +1844,8 @@ export function PastLifeSection({
       )}
     </div>
   ) : null
+
+  if (legacyLocked) return <LegacyLockCard feature="pastlife" />
 
   return step === 'result' && result ? resultView : formView
 }
