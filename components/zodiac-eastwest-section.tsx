@@ -46,6 +46,7 @@ import {
 } from '@/lib/zodiac-eastwest'
 import { isPiBrowserEnvironment } from '@/lib/pi-browser'
 import { replaceUrlPreservingState, useBackLayer } from '@/lib/back-nav'
+import { getSharePageBaseUrl } from '@/lib/referral-invite'
 
 interface ZodiacEastWestSectionProps {
   profileId?: string
@@ -755,7 +756,8 @@ export function ZodiacEastWestSection({
     const idForInvite = myIdentity ?? ownCompareId
     if (!idForInvite || typeof window === 'undefined') return ''
     const code = encodeIdentityCode(idForInvite)
-    return `${window.location.origin}${window.location.pathname}?ew=${code}`
+    // PiNet 래퍼(*.pinet.com) 안에서는 본진 주소로 공유해야 카카오 미리보기가 마법사 카드로 뜬다.
+    return `${getSharePageBaseUrl()}?ew=${code}`
   }, [myIdentity, ownCompareId])
 
   const handleShareInvite = useCallback(async () => {
@@ -1304,7 +1306,7 @@ export function ZodiacEastWestSection({
   const handleNativeShareCard = useCallback(async () => {
     if (!shareDataUrl) return
     const shareTitle = chart ? `${t('ew.title')} ✦ ${t(`ew.combo.${chart.combo.id}.name`)}` : t('ew.title')
-    const link = inviteUrl || (typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '')
+    const link = inviteUrl || (typeof window !== 'undefined' ? getSharePageBaseUrl() : '')
     const shareText = link ? `${shareTitle}\n${link}` : shareTitle
 
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {

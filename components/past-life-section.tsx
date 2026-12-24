@@ -24,7 +24,7 @@ import { usePremium } from '@/lib/use-premium'
 import { shouldSkipFortunePointCharge } from '@/lib/premium-access'
 import { PointsInsufficientModal } from './points-insufficient-modal'
 import { useResultScroll } from '@/hooks/use-result-scroll'
-import { normalizeShareReferralCode, PENDING_REFERRAL_CODE_KEY } from '@/lib/referral-invite'
+import { normalizeShareReferralCode, PENDING_REFERRAL_CODE_KEY, getSharePageBaseUrl } from '@/lib/referral-invite'
 import { isPiBrowserEnvironment } from '@/lib/pi-browser'
 import { PastLifeEmblem } from './past-life-emblem'
 import {
@@ -862,7 +862,7 @@ export function PastLifeSection({
   const handleNativeShareCard = useCallback(async () => {
     if (!shareDataUrl || !result) return
     const shareTitle = `${t('pl.title')} ✦ ${t(`pl.type.${result.type.id}.title`)}`
-    const link = inviteUrl || (typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '')
+    const link = inviteUrl || (typeof window !== 'undefined' ? getSharePageBaseUrl() : '')
     const shareText = link ? `${shareTitle}\n${link}` : shareTitle
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       let triedFileShare = false

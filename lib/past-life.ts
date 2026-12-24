@@ -154,10 +154,16 @@ export function getPastLifeTypeById(raw: string | null | undefined): PastLifeTyp
  * 생년월일·출생시간·성별·이름·닉네임은 절대 넣지 않는다.
  */
 export function buildPastLifeInviteUrl(referralCode: string | null | undefined, typeId: string): string {
-  const base =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}${window.location.pathname}`
-      : 'https://www.destiny-tarot.kr/'
+  // 본진 주소가 기본. 화면의 origin+pathname 을 쓰되 PiNet 래퍼(*.pinet.com) 안에서는
+  // 링크 미리보기가 Pi 로 덮이므로 본진(마법사 카드) 주소로 공유한다.
+  // Play 스토어 빌드·localhost 는 그대로 둔다.
+  let base = 'https://www.destiny-tarot.kr/'
+  if (typeof window !== 'undefined') {
+    const { hostname, origin, pathname } = window.location
+    if (!/(^|\.)pinet\.com$/i.test(String(hostname ?? '').trim())) {
+      base = `${origin}${pathname || '/'}`
+    }
+  }
   const params = new URLSearchParams()
   const ref = String(referralCode ?? '').trim().toUpperCase()
   if (/^[A-Z0-9]{6}$/.test(ref)) params.set('ref', ref)
