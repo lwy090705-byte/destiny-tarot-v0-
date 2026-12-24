@@ -39,7 +39,7 @@ const base: Record<string, string> = {
   "pl.section.stats": "전생 능력치",
   "pl.newCard": "새 카드",
   "pl.saveCard": "결과 카드 저장 · 공유",
-  "pl.invite": "친구도 무료로 보기 · 초대 링크 보내기",
+  "pl.invite": "친구와 전생 궁합 보기 · 초대 링크 보내기",
   "pl.copied": "초대 링크를 복사했어요",
   "pl.share.title": "전생 카드 저장",
   "pl.share.hint": "이미지를 길게 눌러 사진첩에 저장하세요.",

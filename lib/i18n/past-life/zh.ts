@@ -35,7 +35,7 @@ const base: Record<string, string> = {
   "pl.section.stats": "前世属性",
   "pl.newCard": "新卡片",
   "pl.saveCard": "保存 · 分享结果卡",
-  "pl.invite": "好友免费看 · 发送邀请链接",
+  "pl.invite": "和好友测前世缘分 · 发送邀请链接",
   "pl.copied": "邀请链接已复制",
   "pl.share.title": "保存前世卡",
   "pl.share.hint": "长按图片即可保存到相册。",

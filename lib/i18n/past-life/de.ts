@@ -35,7 +35,7 @@ const base: Record<string, string> = {
   "pl.section.stats": "Eigenschaften des früheren Lebens",
   "pl.newCard": "Neue Karte",
   "pl.saveCard": "Ergebniskarte speichern & teilen",
-  "pl.invite": "Freunde sehen ihre Karte gratis · Einladungslink senden",
+  "pl.invite": "Harmonie der früheren Leben mit einem Freund ansehen · Einladungslink senden",
   "pl.copied": "Einladungslink kopiert",
   "pl.share.title": "Karte aus dem früheren Leben speichern",
   "pl.share.hint": "Halte das Bild lange gedrückt, um es in deinen Fotos zu speichern.",

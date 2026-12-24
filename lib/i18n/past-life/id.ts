@@ -35,7 +35,7 @@ const base: Record<string, string> = {
   "pl.section.stats": "Atribut kehidupan lampau",
   "pl.newCard": "Kartu baru",
   "pl.saveCard": "Simpan & bagikan kartu hasil",
-  "pl.invite": "Teman juga lihat gratis · Kirim tautan undangan",
+  "pl.invite": "Lihat kecocokan kehidupan lampau dengan teman · Kirim tautan undangan",
   "pl.copied": "Tautan undangan disalin",
   "pl.share.title": "Simpan kartu kehidupan lampau",
   "pl.share.hint": "Tekan lama gambar untuk menyimpannya ke galeri.",

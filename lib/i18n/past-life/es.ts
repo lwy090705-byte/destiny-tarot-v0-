@@ -35,7 +35,7 @@ const base: Record<string, string> = {
   "pl.section.stats": "Atributos de vida pasada",
   "pl.newCard": "Nueva carta",
   "pl.saveCard": "Guardar y compartir la carta",
-  "pl.invite": "Que tus amigos la vean gratis · Enviar enlace de invitación",
+  "pl.invite": "Ver compatibilidad de vidas pasadas con un amigo · Enviar enlace de invitación",
   "pl.copied": "Enlace de invitación copiado",
   "pl.share.title": "Guarda tu carta de vida pasada",
   "pl.share.hint": "Mantén pulsada la imagen para guardarla en tus fotos.",

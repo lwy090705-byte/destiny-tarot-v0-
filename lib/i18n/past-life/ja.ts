@@ -35,7 +35,7 @@ const base: Record<string, string> = {
   "pl.section.stats": "前世のステータス",
   "pl.newCard": "新しいカード",
   "pl.saveCard": "結果カードを保存・シェア",
-  "pl.invite": "友達も無料で見る · 招待リンクを送る",
+  "pl.invite": "友達と前世相性を見る · 招待リンクを送る",
   "pl.copied": "招待リンクをコピーしました",
   "pl.share.title": "前世カードを保存",
   "pl.share.hint": "画像を長押しして写真に保存してください。",

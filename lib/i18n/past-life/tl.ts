@@ -35,7 +35,7 @@ const base: Record<string, string> = {
   "pl.section.stats": "Mga katangian ng nakaraang buhay",
   "pl.newCard": "Bagong kard",
   "pl.saveCard": "I-save at i-share ang kard",
-  "pl.invite": "Libre ring makikita ng mga kaibigan · Ipadala ang link ng imbitasyon",
+  "pl.invite": "Tingnan ang pagkakatugma ng nakaraang buhay sa kaibigan · Ipadala ang link ng imbitasyon",
   "pl.copied": "Nakopya ang link ng imbitasyon",
   "pl.share.title": "I-save ang kard ng nakaraang buhay",
   "pl.share.hint": "Pindutin nang matagal ang larawan para i-save sa photos.",

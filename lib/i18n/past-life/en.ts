@@ -39,7 +39,7 @@ const base: Record<string, string> = {
   "pl.section.stats": "Past-life stats",
   "pl.newCard": "New card",
   "pl.saveCard": "Save & share result card",
-  "pl.invite": "Let friends see theirs free · Send invite link",
+  "pl.invite": "Check compatibility with a friend · Send invite link",
   "pl.copied": "Invite link copied",
   "pl.share.title": "Save your past-life card",
   "pl.share.hint": "Long-press the image to save it to your photos.",

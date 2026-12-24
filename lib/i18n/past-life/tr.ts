@@ -35,7 +35,7 @@ const base: Record<string, string> = {
   "pl.section.stats": "Geçmiş yaşam özellikleri",
   "pl.newCard": "Yeni kart",
   "pl.saveCard": "Sonuç kartını kaydet ve paylaş",
-  "pl.invite": "Arkadaşlar da ücretsiz baksın · Davet bağlantısı gönder",
+  "pl.invite": "Bir arkadaşla geçmiş yaşam uyumunu gör · Davet bağlantısı gönder",
   "pl.copied": "Davet bağlantısı kopyalandı",
   "pl.share.title": "Geçmiş yaşam kartını kaydet",
   "pl.share.hint": "Fotoğraflarına kaydetmek için resme uzun bas.",

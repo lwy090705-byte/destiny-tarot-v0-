@@ -35,7 +35,7 @@ const base: Record<string, string> = {
   "pl.section.stats": "Chỉ số tiền kiếp",
   "pl.newCard": "Thẻ mới",
   "pl.saveCard": "Lưu & chia sẻ thẻ kết quả",
-  "pl.invite": "Bạn bè cũng xem miễn phí · Gửi link mời",
+  "pl.invite": "Xem độ hợp tiền kiếp với bạn bè · Gửi link mời",
   "pl.copied": "Đã sao chép link mời",
   "pl.share.title": "Lưu thẻ tiền kiếp",
   "pl.share.hint": "Nhấn giữ hình ảnh để lưu vào thư viện ảnh.",
