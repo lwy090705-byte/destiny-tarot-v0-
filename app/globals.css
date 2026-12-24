@@ -1519,11 +1519,13 @@
 }
 
 /* ────────────────────────────────────────────────────────────────
-   8위 앱 이동 팝업 v8 — B안(깔끔 요약형)
-   시안 원본: /workspace/mockup-popup-v8/b-ko.html · base.css (390×844)
+   8위 앱 이동 팝업 v9 — 사용자 레퍼런스 시안(금빛 덩굴 프레임 + 마법사 히어로)
+   - 그림: `public/images/mm9-wizard-hero.jpg` · `mm9-ic-*.png` · `mm9-corner-bl.png`
+     (레퍼런스에서 글자 없이 잘라낸 것 — 문구는 17개국어 모두 코드가 그린다)
    - 17개국어 모두 코드로 그리는 카드. 긴 언어에서도 넘치지 않게
      글자 크기는 clamp(vw), 문장은 overflow-wrap 으로 받친다.
-   - 해커톤 배너의 반짝임은 위의 v7 `.mm-banner-*` · `.mm-spark-*` 를 그대로 쓴다.
+   - 장식(모서리 그림·월계관·꾸밈선·별가루)은 모두 pointer-events: none —
+     닫기·이동·계속 이용 버튼 클릭을 가로막지 않는다.
    - 버튼 규칙은 `.mm8-card .mm8-*` 로 적는다 — 앱이 넣는 `.lang-xx button
      { font-size: … }` 보다 우선순위가 높아야 버튼 글자 크기가 유지된다.
    ──────────────────────────────────────────────────────────────── */
@@ -1535,14 +1537,16 @@
   align-items: center;
   justify-content: center;
   padding: 12px;
+  padding-top: max(12px, env(safe-area-inset-top, 0px));
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
 }
 .mm8-backdrop {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: rgba(0, 0, 0, 0.75);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  background: rgba(6, 3, 18, 0.86);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
 }
 .mm8-stars {
   position: absolute;
@@ -1568,19 +1572,29 @@
   overscroll-behavior: contain;
   isolation: isolate;
   border-radius: 26px;
-  border: 2px solid rgba(252, 211, 77, 0.8);
-  background: linear-gradient(180deg, #201149 0%, #2a1559 55%, #12082e 100%);
-  box-shadow: 0 0 50px rgba(251, 191, 36, 0.35), 0 24px 60px rgba(0, 0, 0, 0.65);
+  border: 2px solid #eebf52;
+  background:
+    radial-gradient(62% 24% at 8% 100%, rgba(160, 100, 255, 0.55) 0%, rgba(90, 50, 200, 0.22) 48%, transparent 76%),
+    radial-gradient(62% 24% at 92% 100%, rgba(110, 120, 255, 0.5) 0%, rgba(70, 50, 190, 0.2) 48%, transparent 76%),
+    radial-gradient(70% 28% at 50% 104%, rgba(190, 115, 255, 0.3) 0%, transparent 72%),
+    linear-gradient(180deg, #1c1049 0%, #170c3d 30%, #1a0f4a 64%, #130a33 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 232, 160, 0.25),
+    0 0 30px rgba(255, 190, 70, 0.4),
+    0 24px 58px rgba(0, 0, 0, 0.66),
+    inset 0 0 22px rgba(255, 185, 70, 0.12);
   color: #f6f1e3;
   line-height: 1.3;
+  font-family: var(--font-sans), 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
+/* 안쪽 가는 금빛 이중 테두리 */
 .mm8-card::before {
   content: '';
   position: absolute;
-  inset: 5px;
-  border-radius: 20px;
-  border: 1px solid rgba(251, 191, 36, 0.32);
+  inset: 4px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 220, 140, 0.22);
   pointer-events: none;
   z-index: 6;
 }
@@ -1598,22 +1612,68 @@
   border-radius: 50%;
 }
 
+/* 아래 좌/우 모서리 금빛 덩굴 장식 */
+.mm8-corner {
+  position: absolute;
+  bottom: 0;
+  width: 62px;
+  height: 62px;
+  z-index: 3;
+  pointer-events: none;
+  user-select: none;
+  object-fit: fill;
+}
+.mm8-corner-l {
+  left: 0;
+}
+.mm8-corner-r {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+/* ── 상단 마법사 히어로 ── */
+.mm8-hero {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  aspect-ratio: 1090 / 298;
+}
+.mm8-hero-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 24px 24px 0 0;
+}
+.mm8-hero-img {
+  object-fit: cover;
+  object-position: 50% 0%;
+}
+.mm8-hero-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20, 10, 54, 0) 62%, rgba(24, 13, 60, 0.55) 87%, #1c1049 100%);
+}
+
+/* 레퍼런스 그림의 닫기 원(가운데) 위를 정확히 덮는 실제 닫기 버튼 */
 .mm8-card .mm8-close {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 30;
+  top: calc(24.5% - 16px);
+  right: calc(4.95% - 16px);
+  z-index: 40;
   width: 32px;
   height: 32px;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid rgba(251, 191, 36, 0.72);
-  background: rgba(10, 5, 28, 0.78);
-  color: #fbe3a4;
+  border: 2px solid #edbd4c;
+  background: radial-gradient(circle at 35% 28%, #322960 0%, #140f30 55%, #0a0718 100%);
+  color: #ffe08a;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 0 10px rgba(255, 200, 80, 0.55),
+    inset 0 0 6px rgba(255, 220, 140, 0.28),
+    0 2px 8px rgba(0, 0, 0, 0.5);
   cursor: pointer;
 }
 .mm8-close svg {
@@ -1622,153 +1682,195 @@
   display: block;
 }
 
-.mm8-hero {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: 120px;
-  overflow: hidden;
-}
-.mm8-hero-img {
-  object-fit: cover;
-  object-position: 50% 20%;
-}
-.mm8-hero-fade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(22, 10, 52, 0.22) 0%, rgba(27, 14, 63, 0.52) 55%, #201149 100%);
-}
 .mm8-badge {
   position: absolute;
   left: 50%;
-  bottom: 8px;
+  bottom: -13px;
   transform: translateX(-50%);
-  z-index: 4;
-  max-width: calc(100% - 20px);
-  padding: 5px 14px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 92%;
+  padding: 5px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(251, 191, 36, 0.75);
-  background: rgba(18, 8, 44, 0.86);
-  color: #fde9b0;
-  font-size: 10.5px;
+  border: 1.5px solid #f2c455;
+  background: linear-gradient(180deg, #2c206a 0%, #170f3e 55%, #0f0829 100%);
+  color: #ffe9ad;
+  font-size: clamp(9px, 2.75vw, 10.5px);
   font-weight: 800;
-  letter-spacing: 0.035em;
+  letter-spacing: 0.01em;
   line-height: 1.2;
   white-space: nowrap;
+  box-shadow:
+    0 0 14px rgba(255, 196, 70, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 2px 10px rgba(0, 0, 0, 0.5);
+}
+.mm8-badge-tx {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 .mm8-badge-sp {
+  flex: none;
   color: #ffd15c;
-  font-size: 8.5px;
-  vertical-align: 1px;
+  font-size: clamp(7.5px, 2.2vw, 9px);
+  text-shadow: 0 0 6px rgba(255, 200, 70, 0.8);
 }
 
 .mm8-body {
   position: relative;
-  z-index: 1;
-  padding: 9px 14px 14px;
+  z-index: 4;
+  padding: 24px 13px 36px;
 }
 .mm8-head {
+  position: relative;
+  padding: 0 30px;
   text-align: center;
+}
+.mm8-laurel {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 30px;
+  height: 54px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 5px rgba(255, 200, 70, 0.42));
+}
+.mm8-laurel-r {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+.mm8-head-tx {
+  position: relative;
+  z-index: 1;
 }
 .mm8-h1 {
   display: block;
-  font-size: clamp(13px, 4.1vw, 16px);
+  font-size: clamp(14px, 4.1vw, 17px);
   font-weight: 800;
-  color: #fdecc0;
-  line-height: 1.24;
+  color: #fff2d2;
+  line-height: 1.22;
   letter-spacing: -0.01em;
+  text-shadow: 0 1px 6px rgba(8, 4, 26, 0.6);
+  overflow-wrap: anywhere;
 }
 .mm8-h2 {
   display: block;
-  font-size: clamp(13px, 4.1vw, 16px);
+  font-size: clamp(14.5px, 4.35vw, 17.5px);
   font-weight: 800;
-  color: #fdecc0;
-  line-height: 1.2;
+  color: #fff2d2;
+  line-height: 1.18;
   letter-spacing: -0.01em;
+  text-shadow: 0 1px 6px rgba(8, 4, 26, 0.6);
+  overflow-wrap: anywhere;
 }
 .mm8-emph {
-  font-size: clamp(18px, 5.64vw, 22px);
+  font-size: clamp(19px, 5.7vw, 23.5px);
   font-weight: 900;
   letter-spacing: -0.015em;
+  display: inline-block;
 }
 .mm8-gold {
-  background: linear-gradient(180deg, #fff7d6 0%, #ffe08a 28%, #fbbf24 56%, #e08a0b 82%, #b45309 100%);
+  background: linear-gradient(180deg, #fff9dc 0%, #ffe493 30%, #ffc02e 58%, #e58a08 84%, #b45309 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  filter: drop-shadow(0 2px 0 rgba(66, 24, 2, 0.55)) drop-shadow(0 0 14px rgba(251, 191, 36, 0.32));
-}
-.mm8-lead {
-  margin: 5px 0 0;
-  text-align: center;
-  font-size: clamp(10px, 2.87vw, 11.4px);
-  font-weight: 700;
-  color: #ffe3a1;
-  line-height: 1.35;
-  letter-spacing: -0.015em;
-  overflow-wrap: anywhere;
+  filter: drop-shadow(0 2px 0 rgba(66, 24, 2, 0.55)) drop-shadow(0 0 14px rgba(251, 191, 36, 0.4));
 }
 
+.mm8-lead {
+  position: relative;
+  margin: 6px 0 0;
+  padding: 0 34px;
+  text-align: center;
+  font-size: clamp(10.2px, 2.9vw, 11.6px);
+  font-weight: 700;
+  color: #ffe6ad;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 4px rgba(8, 4, 26, 0.6);
+}
+.mm8-lead-orn {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 30px;
+  height: 9px;
+  margin-top: -4.5px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 4px rgba(255, 200, 70, 0.5));
+}
+.mm8-lead-orn-r {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+/* ── 새 기능 3줄 (보라빛 광택 캡슐 + NEW 금빛 배지) ── */
 .mm8-rows {
-  margin-top: 9px;
+  margin-top: 10px;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 .mm8-row {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 7px;
-  min-height: 32px;
-  padding: 4px 10px;
-  border-radius: 12px;
-  border: 1px solid rgba(251, 191, 36, 0.28);
-  background: rgba(255, 255, 255, 0.045);
-  font-size: clamp(10.2px, 3.13vw, 12.2px);
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 8px 4px 6px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(224, 178, 255, 0.72);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.05) 24%, rgba(46, 26, 104, 0.55) 58%, rgba(26, 13, 62, 0.78) 100%);
+  box-shadow:
+    0 0 12px rgba(170, 110, 255, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 6px rgba(90, 40, 180, 0.4);
+  font-size: clamp(10px, 2.95vw, 11.8px);
   font-weight: 800;
-  color: #fdeab8;
-  letter-spacing: -0.012em;
+  color: #ffffff;
+  letter-spacing: -0.01em;
   line-height: 1.22;
+}
+.mm8-row-ic {
+  flex: none;
+  height: 23px;
+  width: auto;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 0 5px rgba(255, 200, 80, 0.45));
 }
 .mm8-row-tx {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-}
-.mm8-em {
-  flex: none;
-  font-size: 13px;
-  line-height: 1;
-}
-.mm8-em-svg {
-  width: 15px;
-  height: 15px;
-  flex: none;
-  display: block;
-  filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.7));
+  text-shadow: 0 1px 3px rgba(6, 3, 22, 0.7);
 }
 .mm8-new {
   margin-left: auto;
   flex: none;
-  padding: 2.5px 6px;
+  padding: 2.5px 5.5px;
   border-radius: 999px;
-  font-size: 8px;
+  font-size: 8.2px;
   font-weight: 900;
-  letter-spacing: 0.06em;
-  line-height: 1.2;
-  color: #2a1502;
-  background: linear-gradient(180deg, #ffe9a3, #f7b733);
-  box-shadow: 0 0 10px rgba(251, 191, 36, 0.45);
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  color: #3a1c00;
+  background: linear-gradient(180deg, #fff3b0 0%, #ffd54a 45%, #e29a10 100%);
+  box-shadow: 0 0 10px rgba(255, 205, 70, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
+/* ── 잠긴 D-day 티저 칩 (호박빛 점선 캡슐) ── */
 .mm8-ddays {
   margin-top: 8px;
   display: flex;
-  gap: 6px;
 }
 .mm8-dday {
   flex: 1 1 0;
@@ -1776,20 +1878,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: 31px;
-  padding: 3px 6px;
+  gap: 6px;
+  min-height: 32px;
+  padding: 3px 8px;
   border-radius: 999px;
-  border: 1px dashed rgba(251, 191, 36, 0.55);
-  background: rgba(8, 4, 24, 0.5);
-  font-size: clamp(9.4px, 2.87vw, 11.2px);
+  border: 1.5px dashed rgba(255, 196, 92, 0.72);
+  background: linear-gradient(180deg, rgba(92, 48, 18, 0.72) 0%, rgba(52, 26, 10, 0.8) 100%);
+  font-size: clamp(9.8px, 2.95vw, 11.6px);
   font-weight: 800;
-  color: #e9dcb8;
+  color: #ffe2b0;
   letter-spacing: -0.01em;
   line-height: 1.15;
   text-align: center;
+  box-shadow: inset 0 0 14px rgba(255, 150, 40, 0.24);
 }
-.mm8-dday svg {
+.mm8-lock {
   width: 10px;
   height: 12px;
   display: block;
@@ -1804,64 +1907,115 @@
   margin-left: 1px;
   color: #ffd15c;
   font-weight: 900;
-  font-size: clamp(9.8px, 2.97vw, 11.6px);
+  font-size: clamp(10.2px, 3.05vw, 12px);
   letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
+/* ── 해커톤 즐겨찾기 배너 (깊은 보라 + 금빛 테두리) ── */
+@keyframes mm9HackPulse {
+  0%,
+  100% {
+    border-color: #e8b23c;
+    box-shadow: 0 0 10px rgba(255, 185, 60, 0.45), inset 0 0 12px rgba(255, 190, 70, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  50% {
+    border-color: #ffe28a;
+    box-shadow: 0 0 18px rgba(255, 210, 90, 0.78), inset 0 0 18px rgba(255, 200, 80, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+}
 .mm8-hack {
   position: relative;
   margin-top: 9px;
-  padding: 7px 10px 8px;
-  border-radius: 12px;
+  padding: 7px 38px 8px;
+  border-radius: 14px;
   overflow: hidden;
   text-align: center;
-  background: linear-gradient(180deg, #fffdf3 0%, #fdf3d0 55%, #f7e4b0 100%);
-  box-shadow: 0 0 18px rgba(255, 201, 60, 0.55), 0 0 34px rgba(255, 150, 0, 0.28);
+  background:
+    radial-gradient(90% 140% at 50% -20%, rgba(150, 100, 255, 0.42) 0%, rgba(90, 50, 200, 0.12) 55%, transparent 75%),
+    linear-gradient(180deg, #3b2283 0%, #271356 52%, #190b3c 100%);
+  border: 2px solid #f0bf4c;
+  box-shadow: 0 0 12px rgba(255, 190, 70, 0.5), inset 0 0 14px rgba(255, 195, 80, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  animation: mm9HackPulse 3.2s ease-in-out infinite;
+}
+.mm8-hack-tr,
+.mm8-hack-st {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  line-height: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgba(255, 200, 70, 0.55));
+}
+.mm8-hack-tr {
+  left: 9px;
+  font-size: clamp(20px, 5.8vw, 24px);
+}
+.mm8-hack-st {
+  right: 9px;
+  font-size: clamp(18px, 5.2vw, 22px);
 }
 .mm8-hack-l1 {
   position: relative;
   z-index: 2;
   display: block;
-  font-size: clamp(10.8px, 3.28vw, 12.8px);
+  font-size: clamp(10.4px, 3.15vw, 12.2px);
   font-weight: 900;
-  color: #241505;
-  line-height: 1.2;
+  color: #fff5d8;
+  line-height: 1.22;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
+  text-shadow: 0 1px 3px rgba(10, 4, 30, 0.85);
 }
 .mm8-hack-l2 {
   position: relative;
   z-index: 2;
   display: block;
   margin-top: 1px;
-  font-size: clamp(11.8px, 3.64vw, 14.2px);
+  font-size: clamp(11.2px, 3.45vw, 13.6px);
   font-weight: 900;
-  color: #b91c1c;
+  color: #ffe27a;
   line-height: 1.22;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
+  text-shadow: 0 1px 3px rgba(10, 4, 30, 0.85), 0 0 10px rgba(255, 190, 60, 0.35);
 }
 
+/* ── 이동 CTA (광택 황금 캡슐 + 선물 상자) ── */
 .mm8-card .mm8-cta {
   width: 100%;
-  margin-top: 11px;
+  margin-top: 10px;
   min-height: 50px;
-  padding: 8px 14px;
+  padding: 6px 9px;
   border-radius: 999px;
-  border: 2px solid rgba(253, 230, 138, 0.9);
-  background: linear-gradient(180deg, #ffe9a3 0%, #f7b733 50%, #d97706 100%);
-  color: #2a1502;
-  font-size: clamp(12.4px, 3.97vw, 15.5px);
+  border: 2px solid #ffe9a8;
+  background: linear-gradient(180deg, #fff0a8 0%, #ffd452 18%, #ffb31f 52%, #f08a08 78%, #d97200 100%);
+  color: #2a1400;
+  font-size: clamp(11.2px, 3.45vw, 14.2px);
   font-weight: 900;
   letter-spacing: -0.015em;
-  line-height: 1.15;
+  line-height: 1.16;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  box-shadow: 0 6px 22px rgba(251, 191, 36, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.6);
+  gap: 5px;
+  box-shadow:
+    0 0 18px rgba(255, 190, 50, 0.65),
+    0 6px 24px rgba(255, 140, 0, 0.45),
+    inset 0 2px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -3px 6px rgba(170, 80, 0, 0.35);
   cursor: pointer;
+}
+.mm8-cta-gift {
+  flex: none;
+  font-size: clamp(18px, 5.2vw, 22px);
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px rgba(120, 50, 0, 0.4));
+  pointer-events: none;
 }
 .mm8-cta-tx {
   min-width: 0;
@@ -1870,56 +2024,74 @@
 }
 .mm8-cta-once {
   margin-left: 1px;
-  font-size: clamp(9.5px, 2.82vw, 11px);
+  font-size: clamp(9px, 2.6vw, 10.5px);
   font-weight: 800;
   white-space: nowrap;
 }
 .mm8-cta-ar {
   flex: none;
-  font-size: clamp(14px, 4.36vw, 17px);
+  font-size: clamp(14px, 4.3vw, 17px);
   font-weight: 900;
   transform: translateY(-0.5px);
+  pointer-events: none;
 }
 
-/* 노란 이동 버튼 바로 아래 — 기존 포인트·기록이 그대로 이어진다는 금빛 한 줄 */
+/* 이동 버튼 아래 — 기존 포인트·기록이 그대로 이어진다는 금빛 한 줄 */
 .mm8-keep {
-  margin: 6px 0 0;
-  padding: 0 8px;
+  margin: 7px 0 0;
+  padding: 0 4px;
   text-align: center;
-  font-size: clamp(11.5px, 3.08vw, 12px);
-  font-weight: 700;
-  color: #f6d98a;
+  font-size: clamp(10.8px, 3vw, 12.2px);
+  font-weight: 800;
+  color: #ffe08a;
   line-height: 1.3;
   letter-spacing: -0.01em;
-  text-shadow: 0 0 10px rgba(251, 191, 36, 0.28);
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.3);
   overflow-wrap: anywhere;
 }
+.mm8-keep::before,
+.mm8-keep::after {
+  content: '✦';
+  margin: 0 5px;
+  color: #ffd15c;
+  font-size: 0.85em;
+  text-shadow: 0 0 8px rgba(255, 200, 60, 0.9);
+}
 
+/* ── 계속 이용하기 (짙은 보라 유리 캡슐) ── */
 .mm8-card .mm8-stay {
   width: 100%;
-  margin-top: 6px;
-  min-height: 39px;
-  padding: 6px 12px;
+  margin-top: 9px;
+  min-height: 40px;
+  padding: 6px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(253, 230, 138, 0.45);
-  background: rgba(14, 6, 36, 0.7);
-  color: #f3e2b3;
-  font-size: clamp(10.5px, 3.03vw, 11.8px);
-  font-weight: 700;
+  border: 1.5px solid rgba(214, 180, 255, 0.58);
+  background: linear-gradient(180deg, rgba(70, 48, 140, 0.55) 0%, rgba(26, 14, 62, 0.82) 100%);
+  color: #f2e8ff;
+  font-size: clamp(10.4px, 3vw, 12px);
+  font-weight: 800;
   line-height: 1.2;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 12px rgba(120, 80, 220, 0.32);
   cursor: pointer;
 }
-.mm8-cal {
-  width: 12px;
-  height: 12px;
+.mm8-mon {
+  width: 15px;
+  height: 15px;
   display: block;
   flex: none;
+  pointer-events: none;
 }
 .mm8-stay-tx {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm8-hack {
+    animation: none !important;
+  }
 }
