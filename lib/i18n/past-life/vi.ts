@@ -65,7 +65,7 @@ const base: Record<string, string> = {
   "pl.gloss.dayBranch": "Địa chi ngày (日支) là năng lượng đất của ngày sinh: mười hai loại, từ 子 đến 亥. Nó định hình tính cách và nhịp sống hằng ngày.",
   "pl.gloss.hanja": "Hán tự (漢字) là hệ chữ dùng khắp Đông Á. Bốn chữ trên thẻ là biểu tượng nén gọn của năng lượng tiền kiếp ấy, kèm lời giải nghĩa dễ hiểu cho mọi người đọc.",
   "pl.gloss.privacy": "Link mời chỉ mang mã kiểu (24 loại) và mã giới thiệu. Ngày sinh tuyệt đối không nằm trong link.",
-  "pl.caption": "Tiền kiếp của tôi là “{title}” — kiểu hiếm top {rarity}%! Bạn cũng rút thẻ tiền kiếp miễn phí nhé 👉 {url}",
+  "pl.caption": "Tiền kiếp của tôi là “{title}” — kiểu hiếm top {rarity}%! Bạn cũng rút thẻ tiền kiếp của mình và xem độ hợp tiền kiếp của hai người nhé 👉 {url}",
 }
 
 const types: Record<string, PastLifeTypeEntry> = {

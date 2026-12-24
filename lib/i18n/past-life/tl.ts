@@ -65,7 +65,7 @@ const base: Record<string, string> = {
   "pl.gloss.dayBranch": "Ang day branch (日支) ay ang earthly energy ng araw ng kapanganakan: labindalawang uri, mula 子 hanggang 亥. Ito ang humuhubog sa iyong ugali at araw-araw na ritmo.",
   "pl.gloss.hanja": "Ang hanja (漢字) ay mga karakter na ginagamit sa buong Silangang Asya. Ang apat na karakter sa iyong kard ay maikling sagisag ng enerhiya ng nakaraang buhay na iyon, at may simpleng paliwanag para sa bawat mambabasa.",
   "pl.gloss.privacy": "Ang link ng imbitasyon ay may lamang code ng uri (24 uri) at referral code. Hindi kailanman isinasama sa link ang petsa ng kapanganakan.",
-  "pl.caption": "Ang nakaraang buhay ko ay “{title}” — bihirang uri sa top {rarity}%! Bumunot ka rin ng libreng kard ng nakaraang buhay 👉 {url}",
+  "pl.caption": "Ang nakaraang buhay ko ay “{title}” — bihirang uri sa top {rarity}%! Bumunot ka rin ng kard ng nakaraang buhay at tingnan ang pagkakatugma ng ating nakaraang buhay 👉 {url}",
 }
 
 const types: Record<string, PastLifeTypeEntry> = {

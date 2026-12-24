@@ -65,7 +65,7 @@ const base: Record<string, string> = {
   "pl.gloss.dayBranch": "O ramo do dia (日支) é a energia terrestre do seu dia de nascimento: doze tipos, de 子 a 亥. Ele molda seu temperamento e seu ritmo cotidiano.",
   "pl.gloss.hanja": "Os hanja (漢字) são os caracteres usados em toda a Ásia Oriental. Os quatro caracteres da sua carta são um emblema condensado daquela energia de vida passada, e cada leitor recebe uma explicação em linguagem simples.",
   "pl.gloss.privacy": "O link de convite leva apenas o código do tipo (24 tipos) e um código de indicação. A data de nascimento nunca entra no link.",
-  "pl.caption": "Minha vida passada é “{title}” — um tipo raro do top {rarity}%! Tire também sua carta de vida passada grátis 👉 {url}",
+  "pl.caption": "Minha vida passada é “{title}” — um tipo raro do top {rarity}%! Tire também sua carta de vida passada e veja nossa harmonia de vidas passadas 👉 {url}",
 }
 
 const types: Record<string, PastLifeTypeEntry> = {

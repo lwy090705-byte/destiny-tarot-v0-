@@ -65,7 +65,7 @@ const base: Record<string, string> = {
   "pl.gloss.dayBranch": "Cabang hari (日支) adalah energi bumi hari lahirmu: dua belas tipe, dari 子 sampai 亥. Ini membentuk tempramen dan irama harianmu.",
   "pl.gloss.hanja": "Hanja (漢字) adalah aksara yang dipakai di seluruh Asia Timur. Empat aksara di kartumu adalah lambang ringkas energi kehidupan lampau itu, disertai penjelasan bahasa sederhana untuk setiap pembaca.",
   "pl.gloss.privacy": "Tautan undangan hanya memuat kode tipe (24 tipe) dan kode rujukan. Tanggal lahir tidak pernah dimasukkan ke tautan.",
-  "pl.caption": "Kehidupan lampauku adalah “{title}” — tipe langka top {rarity}%! Tarik juga kartu kehidupan lampaumu gratis 👉 {url}",
+  "pl.caption": "Kehidupan lampauku adalah “{title}” — tipe langka top {rarity}%! Tarik kartu kehidupan lampaumu dan lihat kecocokan kehidupan lampau kita 👉 {url}",
 }
 
 const types: Record<string, PastLifeTypeEntry> = {

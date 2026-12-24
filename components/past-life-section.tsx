@@ -118,6 +118,17 @@ function fillVars(template: string, vars: Record<string, string | number>): stri
   )
 }
 
+/**
+ * navigator.share 의 text 용 — 캡션 템플릿에서 {url}과 끝의 화살표(👉)를 떼어낸다.
+ * 링크는 Web Share 의 url 필드로 한 번만 전달하므로, text 에도 URL 이 남으면
+ * 카카오톡 등에서 같은 주소가 두 번 찍힌다.
+ */
+function captionWithoutUrl(template: string, vars: Record<string, string | number>): string {
+  return fillVars(template, { ...vars, url: '' })
+    .replace(/[\s\uFE0F👉➡➤→]+$/u, '')
+    .trim()
+}
+
 /** POST /api/share-card 응답 — 서버에 임시 보관된 카드 PNG의 https 주소들 */
 type ShareCardRemote = {
   id: string
@@ -839,6 +850,15 @@ export function PastLifeSection({
     })
   }, [result, inviteUrl, t])
 
+  /** navigator.share 의 text — URL 은 url 필드로 한 번만 가므로 본문에는 넣지 않는다. */
+  const shareCaptionNoUrl = useMemo(() => {
+    if (!result) return ''
+    return captionWithoutUrl(t('pl.caption'), {
+      title: t(`pl.type.${result.type.id}.title`),
+      rarity: result.type.rarity.toFixed(1),
+    })
+  }, [result, t])
+
   const handleNativeShareCard = useCallback(async () => {
     if (!shareDataUrl || !result) return
     const shareTitle = `${t('pl.title')} ✦ ${t(`pl.type.${result.type.id}.title`)}`
@@ -877,7 +897,8 @@ export function PastLifeSection({
     if (!inviteUrl) return
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-        await navigator.share({ title: t('pl.title'), text: shareCaption, url: inviteUrl })
+        // text 에는 URL 이 없고 url 필드에만 한 번 담아 카톡에서 주소가 두 번 찍히지 않게 한다.
+        await navigator.share({ title: t('pl.title'), text: shareCaptionNoUrl, url: inviteUrl })
         return
       }
     } catch {
@@ -890,7 +911,7 @@ export function PastLifeSection({
     } catch {
       setCopiedInvite(true)
     }
-  }, [inviteUrl, shareCaption, t])
+  }, [inviteUrl, shareCaption, shareCaptionNoUrl, t])
 
   const harmony = useMemo(() => {
     if (!result || !friendType) return null

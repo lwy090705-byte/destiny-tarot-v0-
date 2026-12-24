@@ -69,7 +69,7 @@ const base: Record<string, string> = {
   "pl.gloss.dayBranch": "The day branch (日支) is the earthly energy of your birth day: twelve types, from 子 (ja) to 亥 (hae). It shapes your temperament and daily rhythm.",
   "pl.gloss.hanja": "Hanja (漢字) are the character system used across East Asia. The four characters on your card are a compact emblem of that past-life energy, and a plain-language gloss is included for every reader.",
   "pl.gloss.privacy": "An invitation link carries only the 24-type code and a referral code. A birthday is never placed in the link.",
-  "pl.caption": "My past life is “{title}” — a top {rarity}% rare type! Pull your own free Past Life card 👉 {url}",
+  "pl.caption": "My past life is “{title}” — a top {rarity}% rare type! Pull yours and check our compatibility 👉 {url}",
 }
 
 const types: Record<string, PastLifeTypeEntry> = {
