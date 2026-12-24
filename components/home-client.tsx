@@ -61,6 +61,11 @@ const LuckyLottoSection = dynamic(
   () => import("@/components/lucky-lotto-section").then((m) => m.LuckyLottoSection),
   { ssr: false, loading: SectionLoading },
 )
+// 📜 전생 리포트 (Past Life Archive) — 24종 아르카나 카드 (누를 때만 받는다)
+const PastLifeSection = dynamic(
+  () => import("@/components/past-life-section").then((m) => m.PastLifeSection),
+  { ssr: false, loading: SectionLoading },
+)
 // ✨ 별자리(Big 3) × 동양 오행 — East × West Chart (별도 섹션, 누를 때만 받는다)
 const ZodiacEastWestSection = dynamic(
   () => import("@/components/zodiac-eastwest-section").then((m) => m.ZodiacEastWestSection),
@@ -148,6 +153,22 @@ export function HomeClient({ children }: HomeClientProps) {
     setIsHydrated(true)
   }, [])
 
+  // 친구 초대 링크(?pl=PL13, 선택 ?ref=ABCDEF)로 들어오면 전생 리포트를 연다.
+  // URL에는 유형 코드와 추천인 코드만 있고 생년월일은 없다.
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const code = params.get('pl')
+      if (!code || !/^PL(0[1-9]|1[0-9]|2[0-4])$/i.test(code.trim())) return
+      setShowLucky(false)
+      setActiveCategory('pastlife')
+      setHasClickedCategory(true)
+    } catch {
+      /* ignore malformed URL */
+    }
+  }, [])
+
   // 초대 링크(?ew=sun-moon-rising-elem-branch)로 들어오면 별자리×오행 비교 화면을 연다.
   // URL에는 Big 3·오행 코드만 있고 생년월일은 없다.
   useEffect(() => {
@@ -220,14 +241,20 @@ export function HomeClient({ children }: HomeClientProps) {
     // 카테고리를 직접 고르면 사주·운세 화면은 그 카테고리의 기본 보기로 돌린다.
     // ('2027 신년운세' 배너로 열어 둔 상태에서 '오늘의 운세' 카드를 눌러도 신년운세가 남던 문제)
     if (category === 'daily') setFortuneView('today')
-    // 초대 코드(?ew=)로 별자리 화면에 들어온 뒤 다른 카테고리를 고르면 주소의 코드를 지운다.
-    if (category !== 'zodiac' && typeof window !== 'undefined') {
+    // 초대 코드(?pl=·?ew=)로 각 화면에 들어온 뒤 다른 카테고리를 고르면 주소의 코드를 지운다.
+    if (typeof window !== 'undefined') {
       try {
         const url = new URL(window.location.href)
-        if (url.searchParams.has('ew')) {
-          url.searchParams.delete('ew')
-          replaceUrlPreservingState(`${url.pathname}${url.search}${url.hash}`)
+        let changed = false
+        if (category !== 'pastlife' && url.searchParams.has('pl')) {
+          url.searchParams.delete('pl')
+          changed = true
         }
+        if (category !== 'zodiac' && url.searchParams.has('ew')) {
+          url.searchParams.delete('ew')
+          changed = true
+        }
+        if (changed) replaceUrlPreservingState(`${url.pathname}${url.search}${url.hash}`)
       } catch {
         /* ignore */
       }
@@ -409,7 +436,7 @@ export function HomeClient({ children }: HomeClientProps) {
           </span>
         </button>
 
-        {/* 연말 3연타 업데이트 — 2탄·3탄 자물쇠 티저 + 다음 업데이트 투표.
+        {/* 연말 3연타 업데이트 — 다음 업데이트 투표 → 3탄 부적 가로 배너 (2탄 전생 리포트는 카테고리 선택 박스 안 오픈 카드).
             `이번 주 행운번호 3D` 바로 아래, `카테고리 선택` 그리드 위에 독립 섹션으로 둔다. */}
         <YearEndTeaser />
 
@@ -574,6 +601,18 @@ export function HomeClient({ children }: HomeClientProps) {
 
               {activeCategory === 'dream' && (
                 <DreamSection key={language} />
+              )}
+
+              {activeCategory === 'pastlife' && (
+                <PastLifeSection
+                  key={language}
+                  profileId={selectedProfile?.id}
+                  userCode={user?.referralCode}
+                  initialYear={fortuneBirth.year}
+                  initialMonth={fortuneBirth.month}
+                  initialDay={fortuneBirth.day}
+                  calendarType={fortuneBirth.calendar}
+                />
               )}
 
               {activeCategory === 'zodiac' && (

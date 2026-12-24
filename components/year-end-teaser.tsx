@@ -34,6 +34,8 @@ import {
   type YearEndVoteStats,
 } from "@/lib/year-end-vote"
 
+// 2탄(전생 리포트)은 카테고리 선택 박스 안의 오픈 카드로 나갔고,
+// 이 티저 섹션에는 잠금 상태인 3탄(2027 맞춤 행운 부적)만 남는다.
 type TeaserTier = 2 | 3
 
 interface TierConfig {
@@ -49,16 +51,6 @@ interface TierConfig {
 }
 
 const TIER_CONFIG: TierConfig[] = [
-  {
-    tier: 2,
-    titleKey: 'teaser.t2.title',
-    dateKey: 'teaser.t2.date',
-    taglineKey: 'teaser.t2.tagline',
-    dateFullKey: 'teaser.t2.dateFull',
-    descKey: 'teaser.t2.desc',
-    openDate: { year: 2026, month: 12, day: 25 },
-    tone: 'violet',
-  },
   {
     tier: 3,
     titleKey: 'teaser.t3.title',
@@ -297,7 +289,8 @@ export function YearEndTeaser() {
               <span
                 className="rounded-full px-1.5 py-[2px] text-[9.5px] font-black leading-none"
                 style={
-                  n === 1
+                  // 1탄(별자리×오행)·2탄(전생 리포트)은 오픈 완료 — 3탄만 잠금 대기
+                  n <= 2
                     ? {
                         background: 'linear-gradient(135deg, #fff6cf 0%, #f0c23c 100%)',
                         color: '#3a2400',
@@ -318,104 +311,12 @@ export function YearEndTeaser() {
         </span>
       </div>
 
-      {/* ── 자물쇠 티저 카드 2장 ── */}
-      <div className="grid grid-cols-2 gap-2">
-        {TIER_CONFIG.map((cfg) => {
-          const locked = cfg.tier
-          const days = dday[cfg.tier]
-          return (
-            <button
-              key={cfg.tier}
-              type="button"
-              data-teaser-tier={cfg.tier}
-              data-testid={`teaser-card-${cfg.tier}`}
-              aria-haspopup="dialog"
-              aria-label={tf('teaser.cardAria', { title: t(cfg.titleKey) })}
-              onClick={() => setOpenTier(locked)}
-              className="group relative flex min-w-0 flex-col gap-1.5 overflow-hidden rounded-[15px] p-2 text-left transition-all active:scale-[0.97]"
-              style={{
-                background:
-                  cfg.tone === 'violet'
-                    ? 'linear-gradient(160deg, rgba(40,34,104,0.78) 0%, rgba(10,12,44,0.9) 100%)'
-                    : 'linear-gradient(160deg, rgba(68,36,20,0.74) 0%, rgba(16,10,30,0.9) 100%)',
-                border: '1.4px solid rgba(212,175,55,0.5)',
-                boxShadow: '0 6px 18px rgba(2,6,24,0.45), inset 0 1px 0 rgba(255,255,255,0.1)',
-              }}
-            >
-              {/* 상단: n탄 칩 + 날짜 칩 */}
-              <div className="flex w-full items-center gap-1">
-                <span
-                  className="shrink-0 rounded-full px-1.5 py-[2px] text-[10px] font-black leading-none"
-                  style={{
-                    background: 'rgba(8,10,34,0.78)',
-                    color: '#ffe9a8',
-                    border: '1px solid rgba(212,175,55,0.55)',
-                  }}
-                >
-                  {tf('teaser.tierLabel', { n: cfg.tier })}
-                </span>
-                <span
-                  className="ml-auto shrink-0 rounded-full px-1.5 py-[2px] text-[10px] font-extrabold leading-none"
-                  style={{
-                    background: 'rgba(58,36,0,0.45)',
-                    color: '#ffe9a8',
-                    border: '1px solid rgba(212,175,55,0.5)',
-                  }}
-                >
-                  {t(cfg.dateKey)}
-                </span>
-              </div>
-
-              {/* 썸네일 + 제목·한 줄 설명 */}
-              <div className="flex w-full min-w-0 items-center gap-2">
-                <TierArt tier={cfg.tier} tone={cfg.tone} />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span
-                    className="break-words text-[13px] font-extrabold leading-tight"
-                    style={{ color: '#fff7e0', textShadow: '0 1px 6px rgba(2,6,24,0.9)' }}
-                  >
-                    {t(cfg.titleKey)}
-                  </span>
-                  <span
-                    className="mt-0.5 line-clamp-2 break-words text-[10.5px] leading-snug"
-                    style={{ color: '#c9bfe6' }}
-                  >
-                    {t(cfg.taglineKey)}
-                  </span>
-                </span>
-              </div>
-
-              {/* 하단: Coming Soon + D-day */}
-              <div className="flex w-full items-center gap-1">
-                <span
-                  className="text-[10px] font-extrabold leading-none"
-                  style={{ color: '#f6d365', letterSpacing: language === 'ar' ? 0 : '0.08em' }}
-                >
-                  {t('teaser.soon')}
-                </span>
-                {days != null && (
-                  <span
-                    className="ml-auto shrink-0 rounded-full px-1.5 py-[1px] text-[9.5px] font-black leading-none"
-                    style={{ background: 'rgba(251,191,36,0.16)', color: '#ffe9a8', border: '1px solid rgba(251,191,36,0.45)' }}
-                  >
-                    {tf('teaser.dday', { d: days })}
-                  </span>
-                )}
-                <span aria-hidden className="ml-auto shrink-0 text-[13px] font-extrabold leading-none" style={{ color: '#f6d365' }}>
-                  ›
-                </span>
-              </div>
-            </button>
-          )
-        })}
-      </div>
-
       {/* ── 다음 업데이트 투표 ── */}
       <div
         id="year-end-vote"
         ref={voteRef}
         data-testid="year-end-vote"
-        className="mt-2.5 rounded-2xl px-2.5 py-2.5 transition-all"
+        className="mt-0 rounded-2xl px-2.5 py-2.5 transition-all"
         style={{
           background: 'linear-gradient(180deg, rgba(26,22,74,0.62) 0%, rgba(8,10,36,0.8) 100%)',
           border: '1.3px solid rgba(212,175,55,0.4)',
@@ -603,6 +504,114 @@ export function YearEndTeaser() {
           </div>
         ) : null}
       </div>
+      {/* ── 3탄 · 2027 맞춤 행운 부적 — 가로 전체 배너 (12.31 공개 예정 · 잠금) ──
+          카테고리 선택 바로 위. 기존 2칸 작은 카드 대신 가로 전체로 큼직하게 옮기되,
+          부적 예고 아트와 황금 자물쇠 스타일은 그대로 유지한다(오픈된 것처럼 꾸미지 않는다). */}
+      {TIER_CONFIG.map((cfg) => {
+        const days = dday[cfg.tier]
+        return (
+          <button
+            key={cfg.tier}
+            type="button"
+            data-teaser-tier={cfg.tier}
+            data-testid={`teaser-card-${cfg.tier}`}
+            aria-haspopup="dialog"
+            aria-label={tf('teaser.cardAria', { title: t(cfg.titleKey) })}
+            onClick={() => setOpenTier(cfg.tier)}
+            className="group relative mt-2.5 flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-[16px] p-3 text-left transition-all active:scale-[0.98]"
+            style={{
+              background:
+                'linear-gradient(120deg, rgba(68,36,20,0.84) 0%, rgba(40,22,20,0.9) 46%, rgba(16,10,30,0.94) 100%)',
+              border: '1.4px solid rgba(212,175,55,0.5)',
+              boxShadow: '0 8px 22px rgba(2,6,24,0.48), inset 0 1px 0 rgba(255,255,255,0.1)',
+            }}
+          >
+            {/* 왼쪽 주황 기운 + 상단 유리 반사 + 내부 금테 */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0"
+              style={{ background: 'radial-gradient(ellipse at 12% 50%, rgba(251,146,60,0.28) 0%, transparent 58%)' }}
+            />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 h-1/2"
+              style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 100%)' }}
+            />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-[3px] rounded-[13px]"
+              style={{ border: '1px solid rgba(247,231,168,0.16)' }}
+            />
+
+            {/* 부적 예고 아트 + 자물쇠 — 기존 티저 아트 그대로, 배너에 맞게 조금 크게 */}
+            <span aria-hidden className="relative z-10 block shrink-0" style={{ transform: 'scale(1.16)', transformOrigin: 'center' }}>
+              <TierArt tier={cfg.tier} tone={cfg.tone} />
+            </span>
+
+            {/* 텍스트 — 3탄 칩 · 12.31 공개 · D-day · 제목 · 한 줄 설명 · 공개 예정 */}
+            <span className="relative z-10 flex min-w-0 flex-1 flex-col">
+              <span className="flex w-full items-center gap-1">
+                <span
+                  className="shrink-0 rounded-full px-1.5 py-[2px] text-[10px] font-black leading-none"
+                  style={{
+                    background: 'rgba(8,10,34,0.78)',
+                    color: '#ffe9a8',
+                    border: '1px solid rgba(212,175,55,0.55)',
+                  }}
+                >
+                  {tf('teaser.tierLabel', { n: cfg.tier })}
+                </span>
+                <span
+                  className="shrink-0 rounded-full px-1.5 py-[2px] text-[10px] font-extrabold leading-none"
+                  style={{
+                    background: 'rgba(58,36,0,0.45)',
+                    color: '#ffe9a8',
+                    border: '1px solid rgba(212,175,55,0.5)',
+                  }}
+                >
+                  {tf('teaser.openOn', { date: t(cfg.dateKey) })}
+                </span>
+                {days != null && (
+                  <span
+                    className="ml-auto shrink-0 rounded-full px-1.5 py-[1px] text-[9.5px] font-black leading-none"
+                    style={{
+                      background: 'rgba(251,191,36,0.16)',
+                      color: '#ffe9a8',
+                      border: '1px solid rgba(251,191,36,0.45)',
+                    }}
+                  >
+                    {tf('teaser.dday', { d: days })}
+                  </span>
+                )}
+              </span>
+              <span
+                className="mt-1 break-words text-[16px] font-extrabold leading-tight"
+                style={{ color: '#fff7e0', textShadow: '0 1px 6px rgba(2,6,24,0.9)' }}
+              >
+                {t(cfg.titleKey)}
+              </span>
+              <span
+                className="mt-0.5 line-clamp-2 break-words text-[11px] leading-snug"
+                style={{ color: '#c9bfe6' }}
+              >
+                {t(cfg.taglineKey)}
+              </span>
+              <span className="mt-1.5 flex w-full items-center gap-1">
+                <span
+                  className="text-[10.5px] font-extrabold leading-none"
+                  style={{ color: '#f6d365', letterSpacing: language === 'ar' ? 0 : '0.08em' }}
+                >
+                  {t('teaser.soon')}
+                </span>
+                <span aria-hidden className="ml-auto shrink-0 text-[15px] font-extrabold leading-none" style={{ color: '#f6d365' }}>
+                  ›
+                </span>
+              </span>
+            </span>
+          </button>
+        )
+      })}
+
 
       {/* ── 티저 미리보기 모달 ── */}
       {mounted && activeTier && createPortal(

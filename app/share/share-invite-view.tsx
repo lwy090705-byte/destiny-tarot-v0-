@@ -14,6 +14,7 @@ import {
   normalizeShareReferralCode,
   buildInviteShareUrl,
 } from "@/lib/referral-invite"
+import { getPastLifeTypeById } from "@/lib/past-life"
 import {
   getKakaoShareImageUrl,
   isMobileUserAgent,
@@ -62,6 +63,13 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
     const codeParam = normalizeShareReferralCode(searchParams.get("code"))
     return fromPath ?? refParam ?? codeParam ?? null
   }, [pathReferralSegment, searchParams])
+
+  // 📜 친구가 보낸 전생 카드(?pl=PLxx, 생년월일 없음) — 유형 코드만으로 프리뷰를 띄운다.
+  const pastLifeType = useMemo(() => {
+    const raw = searchParams.get("pl")
+    if (!raw || !/^PL(0[1-9]|1[0-9]|2[0-4])$/i.test(raw.trim())) return null
+    return getPastLifeTypeById(raw)
+  }, [searchParams])
 
   useEffect(() => {
     if (!isHydrated) return
@@ -320,6 +328,34 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
       </header>
 
       <main className="max-w-lg mx-auto px-4 py-3 space-y-4">
+        {pastLifeType && (
+          <Link
+            href={`/?pl=${pastLifeType.id}`}
+            data-pl="share-preview"
+            className="block rounded-2xl p-4 shadow-lg border border-amber-300/60"
+            style={{
+              background: 'linear-gradient(160deg, rgba(24,30,92,0.96) 0%, rgba(12,14,52,0.98) 100%)',
+            }}
+          >
+            <div className="text-[10px] font-extrabold tracking-[0.18em] text-amber-200">
+              ✦ {t("pl.friend.label")}
+            </div>
+            <div className="mt-1 flex items-baseline gap-3">
+              <span className="text-2xl font-extrabold text-amber-100" style={{ fontFamily: 'serif', letterSpacing: '0.08em' }}>
+                {pastLifeType.hanja}
+              </span>
+              <span className="text-[11px] font-bold text-amber-200">
+                ★ {t("pl.badge").replace("{rarity}", pastLifeType.rarity.toFixed(1))}
+              </span>
+            </div>
+            <div className="mt-1 text-base font-extrabold text-white">{t(`pl.type.${pastLifeType.id}.title`)}</div>
+            <div className="mt-0.5 text-xs text-violet-200 italic">“{t(`pl.type.${pastLifeType.id}.tagline`)}”</div>
+            <div className="mt-2 text-xs font-bold text-amber-200 underline underline-offset-2">
+              {t("pl.friend.cta")} ›
+            </div>
+          </Link>
+        )}
+
         <div className="bg-gradient-to-r from-amber-400 to-orange-500 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
           <div className="absolute -right-8 -top-8 w-32 h-32 bg-white/20 rounded-full" />
           <div className="absolute -right-4 -bottom-4 w-20 h-20 bg-white/10 rounded-full" />

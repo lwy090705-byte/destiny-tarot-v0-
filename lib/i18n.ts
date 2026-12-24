@@ -17,6 +17,7 @@ import { getDeepReadingMessages } from './i18n/deep-reading-i18n'
 import { getTarotPeriodMessages } from './i18n/tarot-period-i18n'
 import { getTarotUpgradeMessages } from './i18n/tarot-deep-upgrade-i18n'
 import { getMainnetMigrationMessages } from './i18n/mainnet-migration-i18n'
+import { getPastLifeMessages, loadPastLifeMessages } from './i18n/past-life'
 import { getZodiacEastWestMessages } from './i18n/zodiac-eastwest'
 import { getZodiacEastWestRichKo, loadZodiacEastWestRichMessages } from './i18n/zodiac-eastwest/rich-load'
 import { getYearEndTeaserMessages } from './i18n/year-end-teaser'
@@ -781,6 +782,8 @@ function buildLangPack(language: Language, pack: Record<string, string>): Record
     // 정식 메인넷 이동 안내 팝업 — 17개국어. 새 5개 언어(tl·tr·ar·bn·ru)의
     // 문구는 언어팩 청크에 없으므로 이 모듈이 마지막에 덮어써야 화면에 뜬다.
     ...getMainnetMigrationMessages(language),
+    // 📜 전생 리포트 — 17개국어. 나머지 16개 언어는 loadLanguagePack이 같은 시점에 채워 둔다.
+    ...getPastLifeMessages(language),
     // 별자리(Big 3) × 오행 — 17개국어 전체를 이 모듈이 직접 담는다.
     ...getZodiacEastWestMessages(language),
     ...getYearEndTeaserMessages(language),
@@ -809,6 +812,7 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getTarotPeriodMessages('ko'),
     ...getTarotUpgradeMessages('ko'),
     ...getMainnetMigrationMessages('ko'),
+    ...getPastLifeMessages('ko'),
     ...getZodiacEastWestMessages('ko'),
     ...getZodiacEastWestRichKo(),
     ...getYearEndTeaserMessages('ko'),
@@ -864,6 +868,12 @@ export function loadLanguagePack(language: Language): Promise<void> {
         } catch (err) {
           console.error('[i18n] fortune pool load failed', language, err)
         }
+      }
+      // 전생 리포트 문구(24종 유형 카피 포함) — 언어팩과 같은 시점에 받아 둔다.
+      try {
+        await loadPastLifeMessages(language)
+      } catch (err) {
+        console.error('[i18n] past-life messages load failed', language, err)
       }
       // 별자리×오행 · 우주 궁합 심화 리포트 — en·15개 언어는 언어팩과 같은 시점에 동적 import
       // (첫 화면 번들을 키우지 않는다. 실패해도 언어팩은 그대로 쓴다 → 한국어로 폴백).

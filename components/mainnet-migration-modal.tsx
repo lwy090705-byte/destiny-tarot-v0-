@@ -16,14 +16,29 @@ import {
   wasMigrationModalDismissed,
 } from '@/lib/mainnet-bonus'
 
-/** 외국어 카드 상단 히어로 배너(마법사). */
-const HERO_IMAGE_SRC = '/images/mainnet-wizard-bg.jpg'
+/**
+ * v9(사용자 레퍼런스 시안) — 카드 상단 마법사 히어로 아트.
+ * 레퍼런스 이미지의 상단(배지·문구 위)만 잘라낸 것으로 글자는 들어 있지 않다
+ * (17개국어 문구는 모두 아래 코드가 그린다). 상단 금빛 테두리·모서리 장식과
+ * 닫기 원은 그림에 함께 들어 있고, 닫기 버튼은 그 자리 위에 실제 버튼을 덮어 놓는다.
+ */
+const HERO_IMAGE_SRC = '/images/mm9-wizard-hero.jpg'
+
+/** 새 기능 3줄의 아이콘 — 레퍼런스에서 잘라낸 투명 PNG(별·두루마리·수정구). */
+const FEATURE_ICONS = {
+  zodiac: { src: '/images/mm9-ic-zodiac.png', w: 108, h: 68 },
+  pastlife: { src: '/images/mm9-ic-pastlife.png', w: 106, h: 68 },
+  tarot: { src: '/images/mm9-ic-tarot.png', w: 91, h: 72 },
+} as const
+
+/** 카드 아래 좌/우 모서리의 금빛 덩굴 장식 — 레퍼런스 하단 모서리에서 잘라낸 투명 PNG. */
+const CORNER_IMAGE = { src: '/images/mm9-corner-bl.png', w: 198, h: 200 } as const
 
 /**
- * D-day 자물쇠 티저 2칩의 공개일(KST) — 홈 연말 3연타 티저(`components/year-end-teaser.tsx`)와
- * 같은 날짜다. 날짜를 바꿀 때는 두 곳을 함께 고친다.
+ * D-day 자물쇠 티저 칩(행운 부적)의 공개일(KST) — 홈 연말 3연타 티저
+ * (`components/year-end-teaser.tsx`)와 같은 날짜다. 날짜를 바꿀 때는 두 곳을 함께 고친다.
+ * (2탄 전생 리포트는 2026-12-25 00:00 KST 공개와 함께 NEW 새 기능 줄로 승격했다.)
  */
-const PAST_LIFE_REPORT_OPEN = { year: 2026, month: 12, day: 25 }
 const LUCKY_TALISMAN_OPEN = { year: 2026, month: 12, day: 31 }
 
 type StarDot = { x: number; y: number; r: number; fill: string; o: number }
@@ -65,23 +80,23 @@ const BACKDROP_SPARKLES: Sparkle[] = (() => {
       x: +(24 + rnd() * 342).toFixed(1),
       y: +(30 + rnd() * 780).toFixed(1),
       r: +(2.2 + rnd() * 2.4).toFixed(2),
-      o: +(0.35 + rnd() * 0.4).toFixed(2),
+      o: +(0.38 + rnd() * 0.4).toFixed(2),
     })
   }
   return out
 })()
 
-/** 카드 안 별가루 — 카드 아래쪽 66% 영역에 옅게 뿌린다(시안 `.sky`). */
+/** 카드 안 별가루 — 카드 아래쪽 70% 영역에 옅게 뿌린다. */
 const CARD_DUST: StarDot[] = (() => {
   const rnd = mulberry32(777)
   const out: StarDot[] = []
   for (let i = 0; i < 42; i++) {
     out.push({
       x: +(rnd() * 100).toFixed(2),
-      y: +(34 + rnd() * 66).toFixed(2),
-      r: +(0.35 + rnd() * 0.85).toFixed(2),
-      fill: rnd() > 0.65 ? '#ffe9a8' : '#e6e9ff',
-      o: +(0.12 + rnd() * 0.34).toFixed(2),
+      y: +(30 + rnd() * 70).toFixed(2),
+      r: +(0.35 + rnd() * 0.9).toFixed(2),
+      fill: rnd() > 0.65 ? '#ffe9a8' : '#e9e6ff',
+      o: +(0.14 + rnd() * 0.38).toFixed(2),
     })
   }
   return out
@@ -92,44 +107,125 @@ function sparklePath(x: number, y: number, r: number): string {
   return `M${x} ${y - r} L${x + k} ${y - k} L${x + r} ${y} L${x + k} ${y + k} L${x} ${y + r} L${x - k} ${y + k} L${x - r} ${y} L${x - k} ${y - k} Z`
 }
 
-/** 새 기능 1줄의 금빛 스파클 아이콘(시안의 인라인 SVG 그대로). */
-function SparkIcon() {
+/** 제목 좌우의 황금 월계관 가지 — 레퍼런스의 잎사귀 월계관을 코드 SVG 로 그린다. */
+const LAUREL_STEM = 'M31 3 C11 14 4 38 14 56 C19 64 25 69 32 71'
+const LAUREL_POINTS: Array<[number, number]> = [
+  [29.5, 6],
+  [20.5, 12],
+  [14.5, 21],
+  [12.5, 31],
+  [13.5, 42],
+  [17.5, 52],
+  [24, 61],
+  [31, 67],
+]
+const LAUREL_LEAVES = LAUREL_POINTS.map(([x, y], i) => {
+  const prev = LAUREL_POINTS[Math.max(0, i - 1)]
+  const next = LAUREL_POINTS[Math.min(LAUREL_POINTS.length - 1, i + 1)]
+  // 가지 끝(위) 쪽을 향하는 접선 각도
+  const ang = Math.atan2(prev[1] - next[1], prev[0] - next[0]) * (180 / Math.PI)
+  const s = 0.78 + Math.sin((i / (LAUREL_POINTS.length - 1)) * Math.PI) * 0.32
+  return { x, y, a1: ang + 34, a2: ang - 34, s }
+})
+
+function LaurelBranch({ flip = false }: { flip?: boolean }) {
   return (
-    <svg className="mm8-em-svg" viewBox="0 0 24 24" aria-hidden="true">
+    <svg
+      className={`mm8-laurel${flip ? ' mm8-laurel-r' : ''}`}
+      viewBox="0 0 44 76"
+      aria-hidden="true"
+    >
       <defs>
-        <linearGradient id="mm8-spark-gold" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fffbe8" />
-          <stop offset="0.5" stopColor="#ffe066" />
-          <stop offset="1" stopColor="#f59e0b" />
+        <linearGradient id="mm9-laurel-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff6c9" />
+          <stop offset="0.45" stopColor="#ffd65a" />
+          <stop offset="1" stopColor="#d98a12" />
+        </linearGradient>
+        <linearGradient id="mm9-laurel-stem" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff0b0" />
+          <stop offset="1" stopColor="#c57d0c" />
         </linearGradient>
       </defs>
+      <path d={LAUREL_STEM} stroke="url(#mm9-laurel-stem)" strokeWidth="1.7" fill="none" strokeLinecap="round" />
+      {LAUREL_LEAVES.map((l, i) => (
+        <g key={i} transform={`translate(${l.x} ${l.y}) scale(${l.s})`}>
+          {/* 바깥쪽 잎 */}
+          <path
+            d="M0 0 C4.2 -4.6 11.5 -4.2 15.5 0 C11.5 4.2 4.2 4.6 0 0 Z"
+            fill="url(#mm9-laurel-gold)"
+            stroke="#8a5c12"
+            strokeWidth="0.45"
+            transform={`rotate(${l.a1.toFixed(1)})`}
+          />
+          {/* 안쪽 잎 */}
+          <path
+            d="M0 0 C3.6 -3.9 9.8 -3.6 13.2 0 C9.8 3.6 3.6 3.9 0 0 Z"
+            fill="url(#mm9-laurel-gold)"
+            stroke="#8a5c12"
+            strokeWidth="0.45"
+            opacity="0.92"
+            transform={`rotate(${l.a2.toFixed(1)})`}
+          />
+        </g>
+      ))}
+      {/* 끝잎 */}
       <path
-        d="M13.6 0.8 Q15.01 8.19 22.4 9.6 Q15.01 11.01 13.6 18.4 Q12.19 11.01 4.8 9.6 Q12.19 8.19 13.6 0.8 Z"
-        fill="url(#mm8-spark-gold)"
-        stroke="#fff8dc"
-        strokeWidth="0.5"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M5.4 12.8 Q6.23 17.17 10.6 18.0 Q6.23 18.83 5.4 23.2 Q4.57 18.83 0.2 18.0 Q4.57 17.17 5.4 12.8 Z"
-        fill="url(#mm8-spark-gold)"
-      />
-      <path
-        d="M19.8 16.9 Q20.25 19.25 22.6 19.7 Q20.25 20.15 19.8 22.5 Q19.35 20.15 17.0 19.7 Q19.35 19.25 19.8 16.9 Z"
-        fill="#fff3c4"
+        d="M31 5.4 C33.5 1.4 38.5 0.4 42 0.8 C39.6 4.2 36.4 6.4 31 5.4 Z"
+        fill="url(#mm9-laurel-gold)"
+        stroke="#8a5c12"
+        strokeWidth="0.45"
+        transform="translate(-1.5 -0.6)"
       />
     </svg>
   )
 }
 
-/** D-day 티저 칩 앞의 황금 자물쇠(시안의 인라인 SVG 그대로). */
+/** 부제목 좌우의 가는 금빛 덩굴 꾸밈선. */
+function LeadOrnament({ flip = false }: { flip?: boolean }) {
+  return (
+    <svg
+      className={`mm8-lead-orn${flip ? ' mm8-lead-orn-r' : ''}`}
+      viewBox="0 0 46 12"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="mm9-orn-gold" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#ffd65a" stopOpacity="0.15" />
+          <stop offset="0.55" stopColor="#ffe08a" />
+          <stop offset="1" stopColor="#ffd65a" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M2 6 C11 6 16 2.2 21 2.2 C25.4 2.2 25.4 9.6 20.8 9.6 C17.8 9.6 17 6.6 19.6 5.4"
+        fill="none"
+        stroke="url(#mm9-orn-gold)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <path d="M26 6 H43" stroke="url(#mm9-orn-gold)" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="24.4" cy="6" r="1.7" fill="#ffe9a8" />
+    </svg>
+  )
+}
+
+/** D-day 티저 칩 앞의 황금 자물쇠. */
 function LockIcon() {
   return (
-    <svg viewBox="0 0 12 14" fill="none" aria-hidden="true">
+    <svg className="mm8-lock" viewBox="0 0 12 14" fill="none" aria-hidden="true">
       <path d="M3 6V4.4a3 3 0 0 1 6 0V6" stroke="#ffe9a8" strokeWidth="1.5" strokeLinecap="round" />
       <rect x="1.6" y="6" width="8.8" height="6.8" rx="1.8" fill="#f3d67f" stroke="#8a6a22" strokeWidth="0.6" />
       <circle cx="6" cy="9" r="1.1" fill="#5a3f08" />
       <path d="M6 9.7v1.6" stroke="#5a3f08" strokeWidth="1" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+/** 지금 화면에서 계속 이용하기 버튼의 모니터 아이콘. */
+function MonitorIcon() {
+  return (
+    <svg className="mm8-mon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3" y="4.5" width="18" height="12" rx="2.2" stroke="#efe4ff" strokeWidth="1.8" />
+      <path d="M9 20h6M12 16.6V20" stroke="#efe4ff" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   )
 }
@@ -146,18 +242,18 @@ function ddayText(target: { year: number; month: number; day: number }, openLabe
 
 /**
  * 8위 App Studio 앱 셸(`isPiNetShellPage() === true`)에서만 자동으로 열리는
- * **정식 메인넷 신버전 안내 팝업 — v8 B안(깔끔 요약형)**.
+ * **정식 메인넷 신버전 안내 팝업 — v9(레퍼런스 시안)**.
  *
  * - 정식 메인넷(`destinytarot2286.pinet.com`·`www.destiny-tarot.kr`)에서는 절대 뜨지 않는다
  *   (`isPiNetShellPage()` 가 false).
  * - `X` 또는 `지금 화면에서 계속 이용하기` 를 누르면 sessionStorage 표식을 남겨
  *   같은 세션에서는 다시 열지 않는다.
- * - 황금 버튼은 이동 의사를 서버에 남기고(keepalive) 최상위 창을
+ * - 황금 버튼은 이동 의사를 서버에 남기고(beacon/keepalive) 최상위 창을
  *   `https://destinytarot2286.pinet.com/?promo=mainnet100` 으로 넘긴다.
  *   (`?promo=mainnet100` 은 2286 유입을 `2286_popup` 으로 기록하는 표식 — v7 과 동일)
  *
  * 17개국어 모두 같은 카드 레이아웃을 코드로 그린다(한국어도 그림이 아닌 카드).
- * 시안: `mockup-popup-v8/b-ko.html` · `base.css` (390×844).
+ * 그림에는 글자가 없다 — 이미지: `public/images/mm9-*`.
  */
 export function MainnetMigrationModal() {
   const { language, t } = useLanguage()
@@ -259,7 +355,6 @@ export function MainnetMigrationModal() {
   /** 버튼 화살표 — 아랍어(오른쪽→왼쪽)는 반대 방향으로 그린다. */
   const arrow = language === 'ar' ? '←' : '→'
 
-  const ddayPastLife = ddayText(PAST_LIFE_REPORT_OPEN, t('mm.open'))
   const ddayTalisman = ddayText(LUCKY_TALISMAN_OPEN, t('mm.open'))
 
   return (
@@ -302,69 +397,119 @@ export function MainnetMigrationModal() {
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={dismiss}
-          aria-label={labelClose}
-          data-testid="mainnet-migration-card-close"
-          className="mm8-close"
-        >
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-          </svg>
-        </button>
+        {/* 아래 좌/우 모서리 금빛 덩굴 장식 (레퍼런스에서 잘라낸 장식 — 클릭을 가로막지 않는다) */}
+        <Image
+          src={CORNER_IMAGE.src}
+          alt=""
+          width={CORNER_IMAGE.w}
+          height={CORNER_IMAGE.h}
+          className="mm8-corner mm8-corner-l"
+          aria-hidden="true"
+        />
+        <Image
+          src={CORNER_IMAGE.src}
+          alt=""
+          width={CORNER_IMAGE.w}
+          height={CORNER_IMAGE.h}
+          className="mm8-corner mm8-corner-r"
+          aria-hidden="true"
+        />
 
         <div className="mm8-hero">
-          <Image
-            src={HERO_IMAGE_SRC}
-            alt=""
-            fill
-            priority
-            sizes="(max-width: 480px) 366px, 366px"
-            className="mm8-hero-img"
-          />
-          <div className="mm8-hero-fade" aria-hidden="true" />
+          <div className="mm8-hero-clip">
+            <Image
+              src={HERO_IMAGE_SRC}
+              alt=""
+              fill
+              priority
+              sizes="(max-width: 480px) 366px, 366px"
+              className="mm8-hero-img"
+            />
+            <div className="mm8-hero-fade" aria-hidden="true" />
+          </div>
+
           <div className="mm8-badge">
-            <span className="mm8-badge-sp" aria-hidden="true">
+            <span className="mm8-badge-sp mm8-badge-sp-l" aria-hidden="true">
               ✦
-            </span>{' '}
-            {t('mm.badge')}{' '}
-            <span className="mm8-badge-sp" aria-hidden="true">
+            </span>
+            <span className="mm8-badge-tx">{t('mm.badge')}</span>
+            <span className="mm8-badge-sp mm8-badge-sp-r" aria-hidden="true">
               ✦
             </span>
           </div>
+
+          {/* 레퍼런스 그림의 닫기 원 바로 위를 덮는 실제 닫기 버튼 */}
+          <button
+            type="button"
+            onClick={dismiss}
+            aria-label={labelClose}
+            data-testid="mainnet-migration-card-close"
+            className="mm8-close"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
+            </svg>
+          </button>
         </div>
 
         <div className="mm8-body">
-          <div className="mm8-head" role="heading" aria-level={2}>
-            <span className="mm8-h1">{t('mm.title1')}</span>
-            <span className="mm8-h2">
-              {t('mm.title2')} <span className="mm8-emph mm8-gold">{t('mm.titleEmph')}</span>
-            </span>
+          <div className="mm8-head">
+            <LaurelBranch />
+            <LaurelBranch flip />
+            <div className="mm8-head-tx" role="heading" aria-level={2}>
+              <span className="mm8-h1">{t('mm.title1')}</span>
+              <span className="mm8-h2">
+                {t('mm.title2')} <span className="mm8-emph mm8-gold">{t('mm.titleEmph')}</span>
+              </span>
+            </div>
           </div>
-          <p className="mm8-lead">{t('mm.subtitle')}</p>
+
+          <p className="mm8-lead">
+            <LeadOrnament />
+            <span className="mm8-lead-tx">{t('mm.subtitle')}</span>
+            <LeadOrnament flip />
+          </p>
 
           <div className="mm8-rows">
             <div className="mm8-row" data-testid="mainnet-migration-feature-zodiac">
-              <SparkIcon />
+              <Image
+                src={FEATURE_ICONS.zodiac.src}
+                alt=""
+                width={FEATURE_ICONS.zodiac.w}
+                height={FEATURE_ICONS.zodiac.h}
+                className="mm8-row-ic"
+                aria-hidden="true"
+              />
               <span className="mm8-row-tx">{t('mm.f1')}</span>
               <span className="mm8-new">NEW</span>
             </div>
+            <div className="mm8-row" data-testid="mainnet-migration-feature-pastlife">
+              <Image
+                src={FEATURE_ICONS.pastlife.src}
+                alt=""
+                width={FEATURE_ICONS.pastlife.w}
+                height={FEATURE_ICONS.pastlife.h}
+                className="mm8-row-ic"
+                aria-hidden="true"
+              />
+              <span className="mm8-row-tx">{t('mm.dday1')}</span>
+              <span className="mm8-new">NEW</span>
+            </div>
             <div className="mm8-row" data-testid="mainnet-migration-feature-tarot">
-              <span className="mm8-em" aria-hidden="true">
-                🔮
-              </span>
+              <Image
+                src={FEATURE_ICONS.tarot.src}
+                alt=""
+                width={FEATURE_ICONS.tarot.w}
+                height={FEATURE_ICONS.tarot.h}
+                className="mm8-row-ic"
+                aria-hidden="true"
+              />
               <span className="mm8-row-tx">{t('mm.f2')}</span>
               <span className="mm8-new">NEW</span>
             </div>
           </div>
 
           <div className="mm8-ddays">
-            <div className="mm8-dday" data-testid="mainnet-migration-dday-pastlife">
-              <LockIcon />
-              <span className="mm8-dday-tx">{t('mm.dday1')}</span>
-              <b>{ddayPastLife}</b>
-            </div>
             <div className="mm8-dday" data-testid="mainnet-migration-dday-talisman">
               <LockIcon />
               <span className="mm8-dday-tx">{t('mm.dday2')}</span>
@@ -372,21 +517,13 @@ export function MainnetMigrationModal() {
             </div>
           </div>
 
-          {/* v7 크림 골드 해커톤 즐겨찾기 배너 — 반짝임(mm-banner-*)은 기존 스타일을 그대로 쓴다. */}
-          <div className="mm8-hack mm-banner-frame" data-testid="mainnet-migration-hack-banner">
-            <span aria-hidden="true" className="mm-banner-sheen mm-banner-sheen-a" />
-            <span aria-hidden="true" className="mm-banner-sheen mm-banner-sheen-b" />
-            <span aria-hidden="true" className="mm-spark mm-spark-1">
-              ✦
+          {/* 해커톤 즐겨찾기 배너 — 깊은 보라 바탕 + 금빛 테두리, 글자를 가리지 않는 은은한 테두리 맥박 */}
+          <div className="mm8-hack" data-testid="mainnet-migration-hack-banner">
+            <span aria-hidden="true" className="mm8-hack-tr">
+              🏆
             </span>
-            <span aria-hidden="true" className="mm-spark mm-spark-2">
-              ✦
-            </span>
-            <span aria-hidden="true" className="mm-spark mm-spark-3">
-              ✦
-            </span>
-            <span aria-hidden="true" className="mm-spark mm-spark-4">
-              ✦
+            <span aria-hidden="true" className="mm8-hack-st">
+              ⭐
             </span>
             <span className="mm8-hack-l1">{t('mm.b3t')}</span>
             <span className="mm8-hack-l2">{t('mm.b3s')}</span>
@@ -400,6 +537,9 @@ export function MainnetMigrationModal() {
             aria-label={labelCta}
             className="mm8-cta"
           >
+            <span className="mm8-cta-gift" aria-hidden="true">
+              🎁
+            </span>
             <span className="mm8-cta-tx">
               {t('mm.cta')}{' '}
               <span className="mm8-cta-once">{t('mm.ctaOnce')}</span>
@@ -420,11 +560,10 @@ export function MainnetMigrationModal() {
             aria-label={labelStay}
             className="mm8-stay"
           >
-            <svg className="mm8-cal" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <rect x="3.5" y="5" width="17" height="15" rx="3" stroke="#f3d98a" strokeWidth="1.8" />
-              <path d="M3.5 9.5h17M8 3.5v3M16 3.5v3" stroke="#f3d98a" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-            <span className="mm8-stay-tx">{labelStay}</span>
+            <MonitorIcon />
+            <span className="mm8-stay-tx" data-testid="mainnet-migration-stay">
+              {labelStay}
+            </span>
           </button>
         </div>
       </div>
