@@ -49,15 +49,15 @@ export function VisitGeoStatsCard({ countries, languages }: VisitGeoStatsProps) 
 
   return (
     <div
-      className="bg-white rounded-xl p-3 shadow-lg space-y-2"
+      className="lg-glass p-3 space-y-2"
       data-testid="visit-geo-stats"
     >
       <div className="flex items-center justify-between gap-2 px-1">
-        <h3 className="min-w-0 truncate text-xs font-bold text-gray-700">
+        <h3 className="min-w-0 truncate text-xs font-bold lg-txt-soft">
           <span aria-hidden="true">🌍</span> 국가별 유입
         </h3>
         <div
-          className="inline-flex shrink-0 rounded-full bg-gray-100 p-0.5"
+          className="inline-flex shrink-0 rounded-full lg-seg p-0.5"
           role="group"
           aria-label="국가별 유입 기간"
         >
@@ -69,7 +69,7 @@ export function VisitGeoStatsCard({ countries, languages }: VisitGeoStatsProps) 
               aria-pressed={period === opt.key}
               onClick={() => setPeriod(opt.key)}
               className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold transition-colors ${
-                period === opt.key ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500'
+                period === opt.key ? 'lg-seg-on' : 'lg-seg-off'
               }`}
             >
               {opt.label}
@@ -80,7 +80,7 @@ export function VisitGeoStatsCard({ countries, languages }: VisitGeoStatsProps) 
 
       {!hasAny ? (
         <div
-          className="rounded-lg border border-dashed border-gray-200 bg-gray-50 px-3 py-4 text-center text-[10.5px] text-gray-400"
+          className="rounded-xl lg-empty px-3 py-4 text-center text-[10.5px] lg-txt-mut"
           data-testid="visit-geo-empty"
         >
           {period === 'total'
@@ -97,25 +97,26 @@ export function VisitGeoStatsCard({ countries, languages }: VisitGeoStatsProps) 
                 data-testid={`visit-geo-country-${row.key}`}
                 className="flex items-center gap-1.5"
               >
-                <span className="flex w-[96px] shrink-0 items-center gap-1 text-[10px] font-semibold text-gray-700">
+                <span className="flex w-[96px] shrink-0 items-center gap-1 text-[10px] font-semibold lg-txt-soft">
                   <span className="w-4 shrink-0 text-center text-[12px] leading-none" aria-hidden="true">
                     {rowIcon(row)}
                   </span>
                   <span className="truncate">{row.name}</span>
                   {isRealCode(row) && (
-                    <span className="shrink-0 text-[9px] font-normal text-gray-400">{row.key}</span>
+                    <span className="shrink-0 text-[9px] font-normal lg-txt-mut">{row.key}</span>
                   )}
                 </span>
-                <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-gray-200/80">
+                <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full lg-track">
                   <div
-                    className={`h-full rounded-full transition-all duration-500 ${
-                      row.key === 'UNKNOWN' ? 'bg-gray-400' : 'bg-indigo-500'
-                    }`}
-                    style={{ width: `${row.count > 0 ? Math.max(row.pct, 1.5) : 0}%` }}
+                    className="h-full rounded-full transition-all duration-500"
+                    style={{
+                      width: `${row.count > 0 ? Math.max(row.pct, 1.5) : 0}%`,
+                      background: row.key === 'UNKNOWN' ? 'linear-gradient(90deg,#7b6aa3,#a997cc)' : 'linear-gradient(90deg,#8b5cf6,#f5d06f)',
+                    }}
                   />
                 </div>
-                <span className="w-[84px] shrink-0 whitespace-nowrap text-right text-[10px] tabular-nums text-gray-500">
-                  <span className="font-bold text-gray-800" suppressHydrationWarning>
+                <span className="w-[84px] shrink-0 whitespace-nowrap text-right text-[10px] tabular-nums lg-txt-mut">
+                  <span className="font-bold lg-txt" suppressHydrationWarning>
                     {row.count.toLocaleString()}
                   </span>
                   명 · {formatPct(row.pct, row.count)}%
@@ -124,24 +125,24 @@ export function VisitGeoStatsCard({ countries, languages }: VisitGeoStatsProps) 
             ))}
           </div>
 
-          <p className="px-1 text-[9.5px] leading-snug text-gray-400">
+          <p className="px-1 text-[9.5px] leading-snug lg-txt-mut">
             출처 3경로 합산 · {period === 'daily' ? '오늘' : period === 'last7' ? '최근 7일' : '전체'} 고유 방문자(UV)
             · 국가는 2026-12-24부터 수집
           </p>
 
           {/* 언어별 — 앱에서 고른 언어(lang) 기준 */}
-          <div className="space-y-1 rounded-lg border border-gray-100 bg-gray-50/80 px-2 py-1.5">
+          <div className="space-y-1 rounded-xl lg-glass-soft px-2 py-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-bold text-gray-700">
+              <span className="text-[10px] font-bold lg-txt-soft">
                 <span aria-hidden="true">🗣️</span> 언어별 유입
               </span>
-              <span className="text-[9.5px] text-gray-400">
+              <span className="text-[9.5px] lg-txt-mut">
                 {period === 'daily' ? '오늘' : period === 'last7' ? '최근 7일' : '전체'} · 고유 방문자
               </span>
             </div>
             {langRows.length === 0 ? (
               <div
-                className="rounded-md border border-dashed border-gray-200 bg-white px-3 py-2 text-center text-[10px] text-gray-400"
+                className="rounded-lg lg-empty px-3 py-2 text-center text-[10px] lg-txt-mut"
                 data-testid="visit-geo-lang-empty"
               >
                 언어별 유입 데이터가 아직 없습니다
@@ -155,16 +156,17 @@ export function VisitGeoStatsCard({ countries, languages }: VisitGeoStatsProps) 
                   <div
                     key={row.key}
                     data-testid={`visit-geo-lang-${row.key}`}
-                    className="flex min-w-0 items-center justify-between gap-1 rounded-md bg-white px-1.5 py-0.5 text-[10px] ring-1 ring-gray-100"
+                    className="flex min-w-0 items-center justify-between gap-1 rounded-md px-1.5 py-0.5 text-[10px]"
+                    style={{ background: 'rgba(14,7,32,0.72)', border: '1px solid rgba(212,175,55,0.18)' }}
                   >
-                    <span className="min-w-0 truncate font-semibold text-gray-700">
+                    <span className="min-w-0 truncate font-semibold lg-txt-soft">
                       {row.name}
                       {isRealCode(row) && (
-                        <span className="ml-1 text-[9px] font-normal text-gray-400">{row.key}</span>
+                        <span className="ml-1 text-[9px] font-normal lg-txt-mut">{row.key}</span>
                       )}
                     </span>
-                    <span className="shrink-0 whitespace-nowrap tabular-nums text-gray-500">
-                      <span className="font-bold text-gray-800" suppressHydrationWarning>
+                    <span className="shrink-0 whitespace-nowrap tabular-nums lg-txt-mut">
+                      <span className="font-bold lg-txt" suppressHydrationWarning>
                         {row.count.toLocaleString()}
                       </span>
                       {' · '}

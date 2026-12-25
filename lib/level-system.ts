@@ -39,7 +39,7 @@ export const LEVEL_TIERS: LevelTierDefinition[] = [
     titleKey: 'level.1',
     descKey: 'level.1.desc',
     minPoints: 10000,
-    imagePath: '/levels/emblems/master.svg',
+    imagePath: '/levels/emblems/master.webp',
     theme: {
       gradient: 'from-amber-50 via-yellow-50 to-amber-100/80',
       badgeBg: 'bg-gradient-to-br from-amber-400 to-yellow-600',
@@ -55,7 +55,7 @@ export const LEVEL_TIERS: LevelTierDefinition[] = [
     titleKey: 'level.2',
     descKey: 'level.2.desc',
     minPoints: 5000,
-    imagePath: '/levels/emblems/sage.svg',
+    imagePath: '/levels/emblems/sage.webp',
     theme: {
       gradient: 'from-blue-50 via-sky-50 to-blue-100/80',
       badgeBg: 'bg-gradient-to-br from-blue-500 to-indigo-600',
@@ -71,7 +71,7 @@ export const LEVEL_TIERS: LevelTierDefinition[] = [
     titleKey: 'level.3',
     descKey: 'level.3.desc',
     minPoints: 2000,
-    imagePath: '/levels/emblems/reader.svg',
+    imagePath: '/levels/emblems/reader.webp',
     theme: {
       gradient: 'from-orange-50 via-amber-50 to-orange-100/80',
       badgeBg: 'bg-gradient-to-br from-amber-700 to-orange-800',
@@ -87,7 +87,7 @@ export const LEVEL_TIERS: LevelTierDefinition[] = [
     titleKey: 'level.4',
     descKey: 'level.4.desc',
     minPoints: 1000,
-    imagePath: '/levels/emblems/explorer.svg',
+    imagePath: '/levels/emblems/explorer.webp',
     theme: {
       gradient: 'from-purple-50 via-violet-50 to-purple-100/80',
       badgeBg: 'bg-gradient-to-br from-purple-500 to-violet-600',
@@ -103,7 +103,7 @@ export const LEVEL_TIERS: LevelTierDefinition[] = [
     titleKey: 'level.5',
     descKey: 'level.5.desc',
     minPoints: 500,
-    imagePath: '/levels/emblems/trainee.svg',
+    imagePath: '/levels/emblems/trainee.webp',
     theme: {
       gradient: 'from-fuchsia-50 via-purple-50 to-pink-100/80',
       badgeBg: 'bg-gradient-to-br from-fuchsia-500 to-purple-500',
@@ -119,7 +119,7 @@ export const LEVEL_TIERS: LevelTierDefinition[] = [
     titleKey: 'level.6',
     descKey: 'level.6.desc',
     minPoints: 0,
-    imagePath: '/levels/emblems/beginner.svg',
+    imagePath: '/levels/emblems/beginner.webp',
     theme: {
       gradient: 'from-sky-50 via-cyan-50 to-sky-100/80',
       badgeBg: 'bg-gradient-to-br from-sky-400 to-cyan-500',

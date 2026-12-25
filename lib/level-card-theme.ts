@@ -1,173 +1,152 @@
 import type { LevelTierKey } from '@/lib/level-system'
 
-/** Clean RPG tier card themes — gold / silver / bronze */
+/**
+ * v4 dark-purple & gold luxury tier card themes.
+ * Every value is a ready-to-use CSS string / hex so the card can be painted
+ * with inline styles (no Tailwind class scanning needed).
+ */
 export type LevelCardTheme = {
-  cardGradient: string
-  cardShine: string
-  cardBorder: string
-  cardBorderGlow: string
-  cardShadow: string
-  cardShadowHover: string
-  outerGlow: string
-  activeBorder: string
-  radialCenter: string
-  emblemAura: string
-  lvBoxBg: string
-  lvBoxBorder: string
-  lvLabel: string
-  lvNumber: string
-  title: string
-  pointValue: string
-  pointGlow: string
-  crownFill: string
-  crownGlow: string
+  /** card body gradient */
+  cardBg: string
+  /** resting hairline border colour */
+  border: string
+  /** border colour of the current tier (bright gold) */
+  borderActive: string
+  /** rgb triple used for glows / auras */
+  glowRgb: string
+  /** tier title colour */
+  titleColor: string
+  /** points value colour */
+  pointColor: string
+  /** divider between title and points */
   divider: string
+  /** circular LV medal face gradient */
+  medalHi: string
+  medalMid: string
+  medalLo: string
+  medalBorder: string
+  medalText: string
+  /** small crown chip */
+  crownColor: string
+  chipBg: string
+  chipBorder: string
+  chipText: string
 }
 
 export const LEVEL_CARD_THEMES: Record<LevelTierKey, LevelCardTheme> = {
+  // LV.1 마스터 — 태양 · 버건디 & 골드
   master: {
-    cardGradient: 'from-[#fffbeb]/99 via-white to-[#fef9c7]/98',
-    cardShine: 'from-amber-300/35 via-white/60 to-transparent',
-    cardBorder: 'border-amber-300/70',
-    cardBorderGlow: 'shadow-[inset_0_0_24px_rgba(251,191,36,0.12),inset_0_2px_0_rgba(255,255,255,0.95)]',
-    cardShadow:
-      'shadow-[0_10px_36px_rgba(217,119,6,0.22),0_4px_14px_rgba(0,0,0,0.06),inset_0_2px_5px_rgba(255,255,255,1)]',
-    cardShadowHover:
-      'group-hover:shadow-[0_16px_48px_rgba(217,119,6,0.32),0_0_40px_rgba(251,191,36,0.28),inset_0_2px_6px_rgba(255,255,255,1)]',
-    outerGlow: 'bg-amber-400/45 group-hover:bg-amber-400/60',
-    activeBorder: 'ring-2 ring-amber-400/90 border-amber-400',
-    radialCenter: 'bg-[radial-gradient(circle_at_38%_32%,rgba(251,191,36,0.4)_0%,transparent_55%)]',
-    emblemAura: 'bg-[radial-gradient(circle,rgba(251,191,36,0.45)_0%,transparent_65%)]',
-    lvBoxBg: 'bg-gradient-to-br from-amber-100/95 via-yellow-50 to-amber-200/80',
-    lvBoxBorder: 'border border-amber-300/50 shadow-[inset_0_2px_8px_rgba(255,255,255,0.95),inset_0_-2px_6px_rgba(217,119,6,0.1)]',
-    lvLabel: 'text-amber-700',
-    lvNumber: 'text-amber-600',
-    title: 'text-amber-600',
-    pointValue: 'text-amber-600',
-    pointGlow: '[text-shadow:0_0_14px_rgba(251,191,36,0.5)]',
-    crownFill: 'text-amber-500',
-    crownGlow: 'drop-shadow-[0_0_8px_rgba(251,191,36,0.7)]',
-    divider: 'border-amber-200/80',
+    cardBg: 'linear-gradient(135deg, #4a1526 0%, #30102f 46%, #1d0a26 100%)',
+    border: 'rgba(245,208,111,0.58)',
+    borderActive: 'rgba(255,226,140,0.98)',
+    glowRgb: '251,191,36',
+    titleColor: '#f9dc8a',
+    pointColor: '#fde7a8',
+    divider: 'rgba(245,208,111,0.30)',
+    medalHi: '#ffe9a8',
+    medalMid: '#e8b64a',
+    medalLo: '#8a5a14',
+    medalBorder: 'rgba(255,238,178,0.9)',
+    medalText: '#2a1804',
+    crownColor: '#ffe6a0',
+    chipBg: 'linear-gradient(180deg, rgba(120,74,14,0.55), rgba(60,32,8,0.6))',
+    chipBorder: 'rgba(245,208,111,0.55)',
+    chipText: '#fbe3a0',
   },
+  // LV.2 현자 — 달+수정구 · 문라이트 인디고 & 실버
   sage: {
-    cardGradient: 'from-slate-50/99 via-white to-slate-100/98',
-    cardShine: 'from-slate-300/30 via-white/60 to-transparent',
-    cardBorder: 'border-slate-300/70',
-    cardBorderGlow: 'shadow-[inset_0_0_24px_rgba(148,163,184,0.14),inset_0_2px_0_rgba(255,255,255,0.95)]',
-    cardShadow:
-      'shadow-[0_10px_36px_rgba(100,116,139,0.18),0_4px_14px_rgba(0,0,0,0.06),inset_0_2px_5px_rgba(255,255,255,1)]',
-    cardShadowHover:
-      'group-hover:shadow-[0_16px_48px_rgba(100,116,139,0.26),0_0_40px_rgba(203,213,225,0.3),inset_0_2px_6px_rgba(255,255,255,1)]',
-    outerGlow: 'bg-slate-300/40 group-hover:bg-slate-300/55',
-    activeBorder: 'ring-2 ring-slate-400/90 border-slate-400',
-    radialCenter: 'bg-[radial-gradient(circle_at_38%_32%,rgba(203,213,225,0.45)_0%,transparent_55%)]',
-    emblemAura: 'bg-[radial-gradient(circle,rgba(203,213,225,0.5)_0%,transparent_65%)]',
-    lvBoxBg: 'bg-gradient-to-br from-slate-100/95 via-slate-50 to-slate-200/80',
-    lvBoxBorder: 'border border-slate-300/50 shadow-[inset_0_2px_8px_rgba(255,255,255,0.95),inset_0_-2px_6px_rgba(100,116,139,0.08)]',
-    lvLabel: 'text-slate-600',
-    lvNumber: 'text-slate-600',
-    title: 'text-slate-700',
-    pointValue: 'text-slate-700',
-    pointGlow: '[text-shadow:0_0_14px_rgba(203,213,225,0.55)]',
-    crownFill: 'text-slate-500',
-    crownGlow: 'drop-shadow-[0_0_8px_rgba(203,213,225,0.65)]',
-    divider: 'border-slate-200/80',
+    cardBg: 'linear-gradient(135deg, #1b2f62 0%, #161c46 48%, #110e34 100%)',
+    border: 'rgba(203,213,255,0.48)',
+    borderActive: 'rgba(235,242,255,0.98)',
+    glowRgb: '191,219,254',
+    titleColor: '#e8eeff',
+    pointColor: '#f1f5ff',
+    divider: 'rgba(203,213,255,0.26)',
+    medalHi: '#f6f8ff',
+    medalMid: '#b9c4e6',
+    medalLo: '#56618c',
+    medalBorder: 'rgba(236,242,255,0.9)',
+    medalText: '#141a38',
+    crownColor: '#e6ecff',
+    chipBg: 'linear-gradient(180deg, rgba(70,84,140,0.55), rgba(28,36,80,0.62))',
+    chipBorder: 'rgba(203,213,255,0.5)',
+    chipText: '#e8eeff',
   },
+  // LV.3 해석자 — 타로+눈 · 로얄 바이올렛 & 골드
   reader: {
-    cardGradient: 'from-[#fff7ed]/99 via-white to-[#ffedd5]/98',
-    cardShine: 'from-orange-400/30 via-white/60 to-transparent',
-    cardBorder: 'border-orange-300/70',
-    cardBorderGlow: 'shadow-[inset_0_0_24px_rgba(234,88,12,0.1),inset_0_2px_0_rgba(255,255,255,0.95)]',
-    cardShadow:
-      'shadow-[0_10px_36px_rgba(194,65,12,0.2),0_4px_14px_rgba(0,0,0,0.06),inset_0_2px_5px_rgba(255,255,255,1)]',
-    cardShadowHover:
-      'group-hover:shadow-[0_16px_48px_rgba(194,65,12,0.28),0_0_40px_rgba(249,115,22,0.24),inset_0_2px_6px_rgba(255,255,255,1)]',
-    outerGlow: 'bg-orange-500/40 group-hover:bg-orange-500/55',
-    activeBorder: 'ring-2 ring-orange-400/90 border-orange-500',
-    radialCenter: 'bg-[radial-gradient(circle_at_38%_32%,rgba(234,88,12,0.32)_0%,transparent_55%)]',
-    emblemAura: 'bg-[radial-gradient(circle,rgba(249,115,22,0.48)_0%,transparent_68%)]',
-    lvBoxBg: 'bg-gradient-to-br from-orange-100/95 via-amber-50 to-orange-200/80',
-    lvBoxBorder: 'border border-orange-300/50 shadow-[inset_0_2px_8px_rgba(255,255,255,0.95),inset_0_-2px_6px_rgba(194,65,12,0.08)]',
-    lvLabel: 'text-orange-800',
-    lvNumber: 'text-orange-800',
-    title: 'text-orange-800',
-    pointValue: 'text-orange-800',
-    pointGlow: '[text-shadow:0_0_14px_rgba(234,88,12,0.42)]',
-    crownFill: 'text-orange-700',
-    crownGlow: 'drop-shadow-[0_0_8px_rgba(234,88,12,0.6)]',
-    divider: 'border-orange-200/80',
+    cardBg: 'linear-gradient(135deg, #3a2274 0%, #28145a 48%, #180c3e 100%)',
+    border: 'rgba(245,208,111,0.55)',
+    borderActive: 'rgba(255,226,140,0.98)',
+    glowRgb: '196,150,255',
+    titleColor: '#f9dc8a',
+    pointColor: '#fde7a8',
+    divider: 'rgba(245,208,111,0.28)',
+    medalHi: '#ffe9a8',
+    medalMid: '#e0b24c',
+    medalLo: '#7e5214',
+    medalBorder: 'rgba(255,238,178,0.9)',
+    medalText: '#2a1804',
+    crownColor: '#ffe6a0',
+    chipBg: 'linear-gradient(180deg, rgba(96,54,170,0.6), rgba(46,22,96,0.66))',
+    chipBorder: 'rgba(245,208,111,0.55)',
+    chipText: '#fbe3a0',
   },
+  // LV.4 탐구자 — 나침반 · 앰버 브론즈 & 골드
   explorer: {
-    cardGradient: 'from-[#fffbeb]/99 via-white to-[#fef3c7]/98',
-    cardShine: 'from-amber-300/32 via-white/60 to-transparent',
-    cardBorder: 'border-amber-300/70',
-    cardBorderGlow: 'shadow-[inset_0_0_20px_rgba(251,191,36,0.1),inset_0_2px_0_rgba(255,255,255,0.9)]',
-    cardShadow:
-      'shadow-[0_8px_32px_rgba(217,119,6,0.24),0_2px_8px_rgba(0,0,0,0.1),inset_0_2px_4px_rgba(255,255,255,1)]',
-    cardShadowHover:
-      'group-hover:shadow-[0_14px_44px_rgba(217,119,6,0.34),0_0_36px_rgba(251,191,36,0.28),inset_0_2px_6px_rgba(255,255,255,1)]',
-    outerGlow: 'bg-amber-400/40 group-hover:bg-amber-400/55',
-    activeBorder: 'ring-2 ring-amber-400/90 border-amber-400',
-    radialCenter: 'bg-[radial-gradient(circle_at_38%_32%,rgba(251,191,36,0.35)_0%,transparent_55%)]',
-    emblemAura: 'bg-[radial-gradient(circle,rgba(251,191,36,0.42)_0%,transparent_65%)]',
-    lvBoxBg: 'bg-gradient-to-br from-amber-100/95 via-yellow-50 to-amber-200/80',
-    lvBoxBorder: 'border border-amber-300/50 shadow-[inset_0_2px_8px_rgba(255,255,255,0.95),inset_0_-2px_6px_rgba(217,119,6,0.08)]',
-    lvLabel: 'text-amber-700',
-    lvNumber: 'text-amber-600',
-    title: 'text-amber-600',
-    pointValue: 'text-amber-600',
-    pointGlow: '[text-shadow:0_0_14px_rgba(251,191,36,0.45)]',
-    crownFill: 'text-amber-500',
-    crownGlow: 'drop-shadow-[0_0_8px_rgba(251,191,36,0.65)]',
-    divider: 'border-amber-200/80',
+    cardBg: 'linear-gradient(135deg, #4b2c10 0%, #311c1b 48%, #1e1122 100%)',
+    border: 'rgba(245,190,110,0.55)',
+    borderActive: 'rgba(255,222,150,0.98)',
+    glowRgb: '245,170,60',
+    titleColor: '#fbd590',
+    pointColor: '#fde0a4',
+    divider: 'rgba(245,190,110,0.28)',
+    medalHi: '#ffe2ac',
+    medalMid: '#dd9a48',
+    medalLo: '#7c4714',
+    medalBorder: 'rgba(255,228,176,0.9)',
+    medalText: '#2a1604',
+    crownColor: '#ffdfa0',
+    chipBg: 'linear-gradient(180deg, rgba(130,76,26,0.58), rgba(60,32,14,0.64))',
+    chipBorder: 'rgba(245,190,110,0.55)',
+    chipText: '#fde0a4',
   },
+  // LV.5 수련생 — 마법책 · 딥 사파이어 & 실버
   trainee: {
-    cardGradient: 'from-violet-50/99 via-white to-slate-50/98',
-    cardShine: 'from-violet-300/28 via-white/60 to-transparent',
-    cardBorder: 'border-violet-200/70',
-    cardBorderGlow: 'shadow-[inset_0_0_24px_rgba(167,139,250,0.12),inset_0_2px_0_rgba(255,255,255,0.95)]',
-    cardShadow:
-      'shadow-[0_10px_36px_rgba(100,116,139,0.18),0_4px_14px_rgba(0,0,0,0.06),inset_0_2px_5px_rgba(255,255,255,1)]',
-    cardShadowHover:
-      'group-hover:shadow-[0_16px_48px_rgba(139,92,246,0.22),0_0_40px_rgba(196,181,253,0.28),inset_0_2px_6px_rgba(255,255,255,1)]',
-    outerGlow: 'bg-violet-300/35 group-hover:bg-violet-300/50',
-    activeBorder: 'ring-2 ring-violet-400/85 border-violet-300',
-    radialCenter: 'bg-[radial-gradient(circle_at_38%_32%,rgba(196,181,253,0.38)_0%,transparent_55%)]',
-    emblemAura: 'bg-[radial-gradient(circle,rgba(167,139,250,0.42)_0%,transparent_68%)]',
-    lvBoxBg: 'bg-gradient-to-br from-slate-100/95 via-slate-50 to-slate-200/80',
-    lvBoxBorder: 'border border-slate-300/50 shadow-[inset_0_2px_8px_rgba(255,255,255,0.95),inset_0_-2px_6px_rgba(100,116,139,0.08)]',
-    lvLabel: 'text-slate-600',
-    lvNumber: 'text-slate-600',
-    title: 'text-slate-700',
-    pointValue: 'text-slate-700',
-    pointGlow: '[text-shadow:0_0_14px_rgba(203,213,225,0.5)]',
-    crownFill: 'text-slate-500',
-    crownGlow: 'drop-shadow-[0_0_8px_rgba(203,213,225,0.6)]',
-    divider: 'border-slate-200/80',
+    cardBg: 'linear-gradient(135deg, #122e5e 0%, #111e4a 48%, #0d1134 100%)',
+    border: 'rgba(170,200,255,0.46)',
+    borderActive: 'rgba(228,240,255,0.98)',
+    glowRgb: '125,180,255',
+    titleColor: '#e2ecff',
+    pointColor: '#eef4ff',
+    divider: 'rgba(170,200,255,0.26)',
+    medalHi: '#f4f8ff',
+    medalMid: '#b7c5e8',
+    medalLo: '#4f5d8c',
+    medalBorder: 'rgba(232,240,255,0.9)',
+    medalText: '#121a3a',
+    crownColor: '#e2ecff',
+    chipBg: 'linear-gradient(180deg, rgba(56,88,158,0.58), rgba(22,36,86,0.64))',
+    chipBorder: 'rgba(170,200,255,0.5)',
+    chipText: '#e6efff',
   },
+  // LV.6 입문자 — 보라 수정 · 미스틱 퍼플 & 크리스탈
   beginner: {
-    cardGradient: 'from-[#fff7ed]/99 via-white to-[#ffedd5]/98',
-    cardShine: 'from-orange-300/28 via-white/60 to-transparent',
-    cardBorder: 'border-orange-300/65',
-    cardBorderGlow: 'shadow-[inset_0_0_20px_rgba(234,88,12,0.07),inset_0_2px_0_rgba(255,255,255,0.9)]',
-    cardShadow:
-      'shadow-[0_8px_32px_rgba(194,65,12,0.22),0_2px_8px_rgba(0,0,0,0.1),inset_0_2px_4px_rgba(255,255,255,1)]',
-    cardShadowHover:
-      'group-hover:shadow-[0_14px_44px_rgba(194,65,12,0.32),0_0_36px_rgba(234,88,12,0.22),inset_0_2px_6px_rgba(255,255,255,1)]',
-    outerGlow: 'bg-orange-500/38 group-hover:bg-orange-500/52',
-    activeBorder: 'ring-2 ring-orange-400/85 border-orange-400',
-    radialCenter: 'bg-[radial-gradient(circle_at_38%_32%,rgba(234,88,12,0.28)_0%,transparent_55%)]',
-    emblemAura: 'bg-[radial-gradient(circle,rgba(234,88,12,0.38)_0%,transparent_65%)]',
-    lvBoxBg: 'bg-gradient-to-br from-orange-100/90 via-amber-50 to-orange-200/75',
-    lvBoxBorder: 'border border-orange-300/45 shadow-[inset_0_2px_8px_rgba(255,255,255,0.95),inset_0_-2px_6px_rgba(194,65,12,0.07)]',
-    lvLabel: 'text-orange-800/90',
-    lvNumber: 'text-orange-800',
-    title: 'text-orange-800',
-    pointValue: 'text-orange-800',
-    pointGlow: '[text-shadow:0_0_14px_rgba(234,88,12,0.38)]',
-    crownFill: 'text-orange-700',
-    crownGlow: 'drop-shadow-[0_0_8px_rgba(234,88,12,0.55)]',
-    divider: 'border-orange-200/75',
+    cardBg: 'linear-gradient(135deg, #331c66 0%, #24114a 48%, #170b32 100%)',
+    border: 'rgba(206,160,255,0.46)',
+    borderActive: 'rgba(236,214,255,0.98)',
+    glowRgb: '206,150,255',
+    titleColor: '#f3e6ff',
+    pointColor: '#fde7a8',
+    divider: 'rgba(206,160,255,0.26)',
+    medalHi: '#f1e2ff',
+    medalMid: '#b48be8',
+    medalLo: '#5a3392',
+    medalBorder: 'rgba(238,222,255,0.9)',
+    medalText: '#1c0c3a',
+    crownColor: '#fbe3a0',
+    chipBg: 'linear-gradient(180deg, rgba(92,54,160,0.58), rgba(44,22,88,0.64))',
+    chipBorder: 'rgba(206,160,255,0.5)',
+    chipText: '#fbe3a0',
   },
 }
 

@@ -2095,3 +2095,196 @@
     animation: none !important;
   }
 }
+
+/* ════════════════════════════════════════════════════════════════
+   v4.0 다크 퍼플 & 골드 럭셔리 리뉴얼
+   (레벨 엠블럼 · 내 프로필/내 업적 · 커뮤니티 · 추천 · 후원)
+   Additive only — 기존 토큰/클래스는 건드리지 않는다.
+   ════════════════════════════════════════════════════════════════ */
+:root {
+  --lg-bg-deep: #120826;
+  --lg-bg-mid: #1c0d38;
+  --lg-bg-low: #160b2e;
+  --lg-gold: #f5d06f;
+  --lg-gold-soft: #f7e2a0;
+  --lg-gold-deep: #d4af37;
+  --lg-ivory: #f7f0ff;
+  --lg-lav: #c7b6e6;
+  --lg-dim: #a997cc;
+}
+
+/* 딥 미드나잇 퍼플 페이지 배경 + 성운 글로우 + 미세 별빛 */
+.lg-page {
+  position: relative;
+  color: var(--lg-ivory);
+  background-color: #120826;
+  background-image:
+    radial-gradient(1.4px 1.4px at 18% 12%, rgba(255, 244, 214, 0.85) 0%, transparent 100%),
+    radial-gradient(1px 1px at 72% 8%, rgba(255, 244, 214, 0.6) 0%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 38% 28%, rgba(214, 196, 255, 0.55) 0%, transparent 100%),
+    radial-gradient(1px 1px at 88% 34%, rgba(255, 244, 214, 0.5) 0%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 8% 46%, rgba(255, 244, 214, 0.55) 0%, transparent 100%),
+    radial-gradient(1px 1px at 56% 58%, rgba(214, 196, 255, 0.45) 0%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 26% 76%, rgba(255, 244, 214, 0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 82% 84%, rgba(214, 196, 255, 0.45) 0%, transparent 100%),
+    radial-gradient(120% 52% at 50% -6%, rgba(124, 58, 237, 0.42) 0%, transparent 62%),
+    radial-gradient(64% 30% at 94% 6%, rgba(212, 175, 55, 0.18) 0%, transparent 72%),
+    radial-gradient(58% 30% at 0% 42%, rgba(92, 42, 184, 0.3) 0%, transparent 74%),
+    radial-gradient(70% 36% at 50% 108%, rgba(212, 175, 55, 0.12) 0%, transparent 72%),
+    linear-gradient(165deg, #120826 0%, #1c0d38 46%, #160b2e 100%);
+  background-repeat: repeat, repeat, repeat, repeat, repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-size: 220px 260px, 180px 240px, 260px 300px, 200px 280px, 240px 320px, 190px 250px, 230px 280px, 210px 290px, auto, auto, auto, auto, auto;
+}
+
+/* 반투명 딥 퍼플 글래스 카드 + 앤틱 골드 보더 */
+.lg-glass {
+  position: relative;
+  border-radius: 20px;
+  border: 1px solid rgba(212, 175, 55, 0.44);
+  background: linear-gradient(157deg, rgba(58, 30, 104, 0.88) 0%, rgba(40, 20, 76, 0.9) 44%, rgba(28, 13, 56, 0.93) 100%);
+  box-shadow:
+    0 14px 34px rgba(6, 2, 20, 0.55),
+    0 0 24px rgba(124, 58, 237, 0.14),
+    inset 0 1px 0 rgba(255, 236, 180, 0.16),
+    inset 0 -22px 40px rgba(8, 3, 22, 0.42);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  backdrop-filter: blur(10px) saturate(120%);
+}
+.lg-glass-soft {
+  border-radius: 14px;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  background: linear-gradient(160deg, rgba(26, 12, 52, 0.72) 0%, rgba(16, 7, 34, 0.8) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 170, 0.08);
+}
+.lg-gold-text {
+  background: linear-gradient(180deg, #fff8dc 0%, #f7e2a0 30%, #f0c965 58%, #d4af37 78%, #a57c22 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.lg-gold-rule {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent 0%, rgba(245, 208, 111, 0.75) 50%, transparent 100%);
+}
+.lg-header {
+  background: linear-gradient(180deg, rgba(26, 11, 54, 0.9) 0%, rgba(18, 8, 38, 0.74) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  backdrop-filter: blur(14px) saturate(120%);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.36);
+  box-shadow: 0 8px 26px rgba(4, 1, 16, 0.5), inset 0 -1px 0 rgba(255, 236, 180, 0.08);
+}
+.lg-overlay {
+  background: rgba(6, 2, 16, 0.74);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.lg-sheet {
+  background: linear-gradient(175deg, #241144 0%, #190a35 52%, #120625 100%);
+  border-top: 1px solid rgba(245, 208, 111, 0.5);
+  box-shadow: 0 -14px 44px rgba(2, 0, 10, 0.7), inset 0 1px 0 rgba(255, 236, 180, 0.14);
+}
+.lg-modal-card {
+  background: linear-gradient(165deg, #2a144f 0%, #1b0b38 56%, #100521 100%);
+  border: 1px solid rgba(245, 208, 111, 0.5);
+  box-shadow: 0 24px 60px rgba(2, 0, 10, 0.72), inset 0 1px 0 rgba(255, 236, 180, 0.16), 0 0 40px rgba(124, 58, 237, 0.2);
+}
+.lg-btn-gold {
+  color: #2a1a04;
+  font-weight: 800;
+  background: linear-gradient(180deg, #fff3c4 0%, #f4d074 36%, #ddab45 70%, #b58220 100%);
+  border: 1px solid rgba(255, 240, 190, 0.8);
+  box-shadow: 0 8px 20px rgba(212, 175, 55, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -2px 0 rgba(110, 70, 6, 0.35);
+}
+.lg-btn-gold:active { transform: scale(0.985); }
+.lg-btn-purple {
+  color: #f7f0ff;
+  font-weight: 800;
+  background: linear-gradient(180deg, #7c4ddb 0%, #5b2fb8 55%, #3f1f8a 100%);
+  border: 1px solid rgba(196, 160, 255, 0.55);
+  box-shadow: 0 8px 20px rgba(76, 29, 149, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.lg-btn-purple:active { transform: scale(0.985); }
+.lg-input {
+  background: rgba(12, 5, 28, 0.72);
+  border: 1.5px solid rgba(212, 175, 55, 0.3);
+  color: #f7f0ff;
+  border-radius: 12px;
+}
+.lg-input::placeholder { color: #a997cc; }
+.lg-input:focus {
+  outline: none;
+  border-color: rgba(245, 208, 111, 0.85);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18);
+}
+.lg-input:disabled { opacity: 0.55; }
+select.lg-input option {
+  background: #1c0d38;
+  color: #f7f0ff;
+}
+.lg-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: #fbe3a0;
+  background: rgba(70, 38, 128, 0.6);
+  border: 1px solid rgba(245, 208, 111, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.18);
+}
+.lg-chip-rose {
+  color: #ffd9c8;
+  background: rgba(120, 40, 60, 0.55);
+  border-color: rgba(255, 180, 150, 0.5);
+}
+.lg-chip-emerald {
+  color: #c8f7dc;
+  background: rgba(18, 84, 62, 0.55);
+  border-color: rgba(120, 230, 180, 0.45);
+}
+.lg-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #c7b6e6;
+  background: rgba(20, 9, 42, 0.62);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  transition: all 0.2s ease;
+}
+.lg-tab-on-gold {
+  color: #2a1a04;
+  background: linear-gradient(180deg, #fff0bd 0%, #e9bf62 55%, #c8932b 100%);
+  border-color: rgba(255, 236, 170, 0.9);
+  box-shadow: 0 0 16px rgba(212, 175, 55, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.lg-tab-on-purple {
+  color: #f7f0ff;
+  background: linear-gradient(180deg, #7d4ddb 0%, #4c259f 100%);
+  border-color: rgba(206, 170, 255, 0.7);
+  box-shadow: 0 0 16px rgba(124, 58, 237, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* v4.0 럭셔리 공용 유틸리티 — 차트/통계 카드 내부용 (visit-source-charts · visit-geo-stats) */
+.lg-txt { color: #f7f0ff; }
+.lg-txt-soft { color: #e9defc; }
+.lg-txt-mut { color: #a997cc; }
+.lg-txt-gold { color: #f7e2a0; }
+.lg-txt-em { color: #8ff0bd; }
+.lg-txt-accent { color: #c4b5fd; }
+.lg-seg { background: rgba(12, 5, 28, 0.72); box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.28); }
+.lg-seg-on { background: linear-gradient(180deg, #7d4ddb 0%, #4c259f 100%); color: #f7f0ff; box-shadow: 0 0 8px rgba(124, 58, 237, 0.4); }
+.lg-seg-gold-on { background: linear-gradient(180deg, #fff0bd 0%, #d9a63f 100%); color: #2a1a04; box-shadow: 0 0 8px rgba(212, 175, 55, 0.4); }
+.lg-seg-off { color: #a997cc; }
+.lg-track { background: rgba(10, 4, 26, 0.72); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5); }
+.lg-track-em { background: rgba(8, 40, 32, 0.6); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5); }
+.lg-panel-em { border: 1px solid rgba(110, 231, 183, 0.28); background: rgba(14, 52, 44, 0.42); }
+.lg-empty { border: 1px dashed rgba(212, 175, 55, 0.3); background: rgba(12, 5, 28, 0.5); }
+.lg-panel-warm { border: 1px solid rgba(245, 208, 111, 0.32); background: rgba(94, 60, 18, 0.38); }

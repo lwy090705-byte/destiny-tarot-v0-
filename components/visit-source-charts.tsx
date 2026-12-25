@@ -224,13 +224,13 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
     <div className="space-y-2" data-testid="visit-source-charts">
       {/* a. 앱별 비중 가로 막대 (오늘 | 누적) */}
       <div
-        className="space-y-1.5 rounded-lg border border-gray-100 bg-gray-50/80 px-3 py-2"
+        className="space-y-1.5 rounded-xl lg-glass-soft px-3 py-2"
         data-testid="visit-share-bars"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] font-bold text-gray-700">앱별 비중</span>
+          <span className="text-[10px] font-bold lg-txt-soft">앱별 비중</span>
           <div
-            className="inline-flex rounded-full bg-white p-0.5 ring-1 ring-gray-200"
+            className="inline-flex rounded-full lg-seg p-0.5"
             role="group"
             aria-label="비중 기준 (오늘/누적)"
           >
@@ -240,7 +240,7 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
               aria-pressed={scope === 'today'}
               onClick={() => setScope('today')}
               className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold transition-colors ${
-                scope === 'today' ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-500'
+                scope === 'today' ? 'lg-seg-on' : 'lg-seg-off'
               }`}
             >
               오늘
@@ -251,7 +251,7 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
               aria-pressed={scope === 'total'}
               onClick={() => setScope('total')}
               className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold transition-colors ${
-                scope === 'total' ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-500'
+                scope === 'total' ? 'lg-seg-on' : 'lg-seg-off'
               }`}
             >
               누적
@@ -260,7 +260,7 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
         </div>
 
         <div
-          className="flex h-2.5 w-full overflow-hidden rounded-full bg-gray-200"
+          className="flex h-2.5 w-full overflow-hidden rounded-full lg-track"
           data-testid="visit-share-stacked"
           aria-hidden="true"
         >
@@ -287,14 +287,14 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
                 data-testid={`visit-share-row-${row.key}`}
                 className="flex items-center gap-2"
               >
-                <span className="flex w-[84px] shrink-0 items-center gap-1 text-[10px] font-semibold text-gray-700">
+                <span className="flex w-[84px] shrink-0 items-center gap-1 text-[10px] font-semibold lg-txt-soft">
                   <span
                     className="h-2 w-2 shrink-0 rounded-full"
                     style={{ backgroundColor: row.color }}
                   />
                   <span className="truncate">{row.label}</span>
                 </span>
-                <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-gray-200/80">
+                <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full lg-track">
                   <div
                     className="h-full rounded-full transition-all duration-500"
                     style={{
@@ -303,8 +303,8 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
                     }}
                   />
                 </div>
-                <span className="w-[88px] shrink-0 whitespace-nowrap text-right text-[10px] tabular-nums text-gray-500">
-                  <span className="font-bold text-gray-800" suppressHydrationWarning>
+                <span className="w-[88px] shrink-0 whitespace-nowrap text-right text-[10px] tabular-nums lg-txt-mut">
+                  <span className="font-bold lg-txt" suppressHydrationWarning>
                     {row.count.toLocaleString()}
                   </span>
                   명 · {formatSharePct(pct)}%
@@ -313,20 +313,20 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
             )
           })}
         </div>
-        <p className="text-[9.5px] leading-snug text-gray-400">
+        <p className="text-[9.5px] leading-snug lg-txt-mut">
           세 경로 합계 기준 · {scope === 'today' ? '오늘' : '누적'} 고유 방문자(UV)
         </p>
 
         {/* b. 신버전(2286) 세부 비중 — 팝업 경유 vs 직접 진입 (같은 오늘|누적 토글) */}
         <div
-          className="space-y-1 rounded-lg border border-emerald-100 bg-emerald-50/60 px-2.5 py-1.5"
+          className="space-y-1 rounded-xl lg-panel-em px-2.5 py-1.5"
           data-testid="visit-share-2286-detail"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700">
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold lg-txt-em">
               <span aria-hidden="true">↳</span> 신버전 세부 비중
             </span>
-            <span className="text-[9.5px] text-gray-400">
+            <span className="text-[9.5px] lg-txt-mut">
               {scope === 'today' ? '오늘' : '누적'} · 팝업 vs 직접
             </span>
           </div>
@@ -338,14 +338,14 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
                 data-testid={`visit-share-2286-${row.key}`}
                 className="flex items-center gap-2"
               >
-                <span className="flex w-[56px] shrink-0 items-center gap-1 text-[10px] font-semibold text-gray-700">
+                <span className="flex w-[56px] shrink-0 items-center gap-1 text-[10px] font-semibold lg-txt-soft">
                   <span
                     className="h-2 w-2 shrink-0 rounded-full"
                     style={{ backgroundColor: row.color }}
                   />
                   <span className="truncate">{row.label}</span>
                 </span>
-                <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-emerald-100">
+                <div className="h-2 min-w-0 flex-1 overflow-hidden rounded-full lg-track-em">
                   <div
                     className="h-full rounded-full transition-all duration-500"
                     style={{
@@ -354,8 +354,8 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
                     }}
                   />
                 </div>
-                <span className="w-[88px] shrink-0 whitespace-nowrap text-right text-[10px] tabular-nums text-gray-500">
-                  <span className="font-bold text-gray-800" suppressHydrationWarning>
+                <span className="w-[88px] shrink-0 whitespace-nowrap text-right text-[10px] tabular-nums lg-txt-mut">
+                  <span className="font-bold lg-txt" suppressHydrationWarning>
                     {row.count.toLocaleString()}
                   </span>
                   명 · {formatSharePct(pct)}%
@@ -363,7 +363,7 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
               </div>
             )
           })}
-          <p className="text-[9.5px] leading-snug text-gray-400">
+          <p className="text-[9.5px] leading-snug lg-txt-mut">
             세부 구분은 2026-12-19부터 집계
           </p>
         </div>
@@ -371,13 +371,13 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
 
       {/* c. 일별 추이 — 꺾은선 그래프 */}
       <div
-        className="space-y-1.5 rounded-lg border border-gray-100 bg-white px-1.5 py-2"
+        className="space-y-1.5 rounded-xl lg-glass-soft px-1.5 py-2"
         data-testid="visit-trend-section"
       >
         <div className="flex items-center justify-between gap-2 px-1">
-          <h4 className="text-[11px] font-bold text-gray-700">일별 추이</h4>
+          <h4 className="text-[11px] font-bold lg-txt-soft">일별 추이</h4>
           <div
-            className="inline-flex rounded-full bg-gray-100 p-0.5"
+            className="inline-flex rounded-full lg-seg p-0.5"
             role="group"
             aria-label="일별 추이 기간"
           >
@@ -396,8 +396,8 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
                 onClick={() => setPickedRange(opt.key)}
                 className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold transition-colors ${
                   effectiveRange === opt.key
-                    ? 'bg-white text-indigo-600 shadow-sm'
-                    : 'text-gray-500'
+                    ? 'lg-seg-on'
+                    : 'lg-seg-off'
                 }`}
               >
                 {opt.label}
@@ -408,25 +408,25 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
 
         {!hasData ? (
           <div
-            className="rounded-lg border border-dashed border-gray-200 bg-gray-50 px-3 py-4 text-center text-[10.5px] text-gray-400"
+            className="rounded-xl lg-empty px-3 py-4 text-center text-[10.5px] lg-txt-mut"
             data-testid="visit-trend-empty"
           >
             일별 추이 데이터가 아직 없습니다
           </div>
         ) : (
           <>
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-1 text-[10px] text-gray-500">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-1 text-[10px] lg-txt-mut">
               {LINE_SERIES.map((s) => (
                 <span key={s.key} className="inline-flex items-center gap-1">
                   <span
                     className="inline-block h-2 w-2 rounded-full"
                     style={{ backgroundColor: s.color }}
                   />
-                  <span className="font-semibold text-gray-600">{s.label}</span>
+                  <span className="font-semibold lg-txt-soft">{s.label}</span>
                 </span>
               ))}
               {scrollMode && (
-                <span className="ml-auto text-[9px] font-semibold text-indigo-500" data-testid="visit-trend-scroll-hint">
+                <span className="ml-auto text-[9px] font-semibold lg-txt-accent" data-testid="visit-trend-scroll-hint">
                   ← 옆으로 밀어 보기 →
                 </span>
               )}
@@ -447,7 +447,7 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
                     y={tick.y + 3}
                     textAnchor="end"
                     fontSize="8.5"
-                    fill="#9ca3af"
+                    fill="#a997cc"
                   >
                     {tick.value.toLocaleString()}
                   </text>
@@ -477,7 +477,7 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
                       x2={svgWidth}
                       y1={tick.y}
                       y2={tick.y}
-                      stroke={idx === 2 ? '#d1d5db' : '#e5e7eb'}
+                      stroke={idx === 2 ? 'rgba(212,175,55,0.38)' : 'rgba(212,175,55,0.16)'}
                       strokeWidth={1}
                       strokeDasharray={idx === 1 ? '2 3' : undefined}
                     />
@@ -494,8 +494,8 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
                         width={half * 2}
                         height={PLOT_HEIGHT}
                         rx={4}
-                        fill="#6366f1"
-                        fillOpacity={0.07}
+                        fill="#8b5cf6"
+                        fillOpacity={0.16}
                         data-testid="visit-trend-today-band"
                       />
                     )
@@ -508,7 +508,7 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
                       x2={xAt(selectedIndex)}
                       y1={CHART_TOP}
                       y2={PLOT_BOTTOM}
-                      stroke="#64748b"
+                      stroke="#f5d06f"
                       strokeWidth={1}
                       strokeDasharray="3 3"
                       strokeOpacity={0.55}
@@ -556,7 +556,7 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
                             cy={yAt(point[s.key])}
                             r={isSelected ? 4 : slice.length <= 7 ? 3 : 2.5}
                             fill={s.color}
-                            stroke="#ffffff"
+                            stroke="#1a0c36"
                             strokeWidth={isSelected ? 1.4 : 0.9}
                           />
                         ))}
@@ -577,7 +577,7 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
                           textAnchor="middle"
                           fontSize="8.5"
                           fontWeight={isToday ? 700 : 400}
-                          fill={isToday ? '#4f46e5' : '#9ca3af'}
+                          fill={isToday ? '#f5d06f' : '#a997cc'}
                         >
                           {formatMonthDay(point.date)}
                         </text>
@@ -588,7 +588,7 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
                             textAnchor="middle"
                             fontSize="7.5"
                             fontWeight={700}
-                            fill="#4f46e5"
+                            fill="#f5d06f"
                           >
                             오늘
                           </text>
@@ -623,7 +623,7 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
             {/* 선택한 날짜 한 줄 요약 */}
             {selected && (
               <div
-                className="rounded-lg bg-indigo-50 px-3 py-1.5 text-[10.5px] leading-relaxed text-indigo-800 break-words"
+                className="rounded-xl px-3 py-1.5 text-[10.5px] leading-relaxed lg-txt-soft break-words lg-panel-em"
                 data-testid="visit-trend-selected"
                 suppressHydrationWarning
               >
@@ -632,7 +632,7 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
                 </span>
                 {' · '}7161 <span className="font-bold">{selected['7161'].toLocaleString()}</span>명
                 {' · '}2286 <span className="font-bold">{selected['2286'].toLocaleString()}</span>명{' '}
-                <span className="text-[9.5px] text-indigo-500">
+                <span className="text-[9.5px] lg-txt-accent">
                   (팝업 {selected['2286_popup'].toLocaleString()} · 직접{' '}
                   {selected['2286_direct'].toLocaleString()})
                 </span>
