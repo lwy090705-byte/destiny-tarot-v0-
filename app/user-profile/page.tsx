@@ -515,14 +515,14 @@ export default function UserProfilePage() {
           <div
             aria-hidden
             className="pointer-events-none absolute -left-10 -bottom-16 w-44 h-44 rounded-full"
-            style={{ background: 'radial-gradient(circle, rgba(124,58,237,0.30) 0%, transparent 72%)' }}
+            style={{ background: 'radial-gradient(circle, rgba(74,96,220,0.30) 0%, transparent 72%)' }}
           />
           <div className="relative z-10">
             <div className="flex items-center gap-4 mb-6">
               <ProfileLevelAvatar variant={profileEmblemVariant} levelName={displayLevelName} />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-xl font-extrabold truncate max-w-full" style={{ color: '#f7f0ff', textShadow: '0 1px 0 rgba(0,0,0,0.4)' }}>{user?.nickname || t('userProfile.user')}</h2>
+                  <h2 className="text-xl font-extrabold truncate max-w-full" style={{ color: '#f3f5ff', textShadow: '0 1px 0 rgba(0,0,0,0.4)' }}>{user?.nickname || t('userProfile.user')}</h2>
                   <ProfileLevelDisplay
                     level={stats.level}
                     levelName={displayLevelName}
@@ -532,13 +532,13 @@ export default function UserProfilePage() {
                   {premium.isActive && <PremiumBadge />}
                 </div>
                 <p className="text-sm font-bold" style={{ color: '#f7e2a0' }}>{displayLevelName}</p>
-                <p className="text-xs" style={{ color: '#a997cc' }}>{t('userProfile.memberSince')}: {stats.memberSince}</p>
+                <p className="text-xs" style={{ color: '#98a0cb' }}>{t('userProfile.memberSince')}: {stats.memberSince}</p>
               </div>
             </div>
 
             {/* 레벨 진행바 */}
             <div className="mb-2">
-              <div className="flex justify-between text-xs mb-1.5" style={{ color: '#c7b6e6' }}>
+              <div className="flex justify-between text-xs mb-1.5" style={{ color: '#c6cdf0' }}>
                 <ProfileLevelDisplay
                   level={stats.level}
                   levelName={displayLevelName}
@@ -549,11 +549,11 @@ export default function UserProfilePage() {
               </div>
               <div
                 className="h-3 rounded-full overflow-hidden"
-                style={{ background: 'rgba(10,4,26,0.72)', boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.55), 0 0 0 1px rgba(212,175,55,0.25)' }}
+                style={{ background: 'rgba(4,8,30,0.72)', boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.55), 0 0 0 1px rgba(212,175,55,0.25)' }}
               >
                 <div
                   className="h-full rounded-full transition-all duration-500"
-                  style={{ width: `${levelProgress}%`, background: 'linear-gradient(90deg, #8b5cf6 0%, #c084fc 45%, #f5d06f 100%)', boxShadow: '0 0 12px rgba(245,208,111,0.55)' }}
+                  style={{ width: `${levelProgress}%`, background: 'linear-gradient(90deg, #5b7bf0 0%, #8ea6ff 45%, #f5d06f 100%)', boxShadow: '0 0 12px rgba(245,208,111,0.55)' }}
                 />
               </div>
             </div>
@@ -565,7 +565,7 @@ export default function UserProfilePage() {
           {showMasterUi ? (
             <>
               <div className="lg-glass col-span-4 flex items-center justify-between px-3 py-2">
-                <span className="text-[11px]" style={{ color: '#c7b6e6' }}>고유 방문자 · Asia/Seoul</span>
+                <span className="text-[11px]" style={{ color: '#c6cdf0' }}>고유 방문자 · Asia/Seoul</span>
                 <button
                   type="button"
                   className="inline-flex items-center gap-1 text-[11px] font-semibold disabled:opacity-50"
@@ -581,50 +581,50 @@ export default function UserProfilePage() {
               <div className="lg-glass-soft rounded-xl p-2 text-center">
                 <div
                   className="w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1"
-                  style={{ background: 'rgba(10,4,26,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
+                  style={{ background: 'rgba(4,8,30,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
                 >
                   <Coins className="h-4 w-4" style={{ color: '#f5d06f' }} />
                 </div>
-                <div className="text-sm font-bold tabular-nums" style={{ color: '#f7f0ff' }} suppressHydrationWarning>
+                <div className="text-sm font-bold tabular-nums" style={{ color: '#f3f5ff' }} suppressHydrationWarning>
                   {visitStats.daily.toLocaleString()}
                 </div>
-                <div className="text-xs" style={{ color: '#a997cc' }}>일간 고유</div>
+                <div className="text-xs" style={{ color: '#98a0cb' }}>일간 고유</div>
               </div>
               <div className="lg-glass-soft rounded-xl p-2 text-center">
                 <div
                   className="w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1"
-                  style={{ background: 'rgba(10,4,26,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
+                  style={{ background: 'rgba(4,8,30,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
                 >
-                  <CalendarCheck className="h-4 w-4" style={{ color: '#c4b5fd' }} />
+                  <CalendarCheck className="h-4 w-4" style={{ color: '#aeb9ff' }} />
                 </div>
-                <div className="text-sm font-bold tabular-nums" style={{ color: '#f7f0ff' }} suppressHydrationWarning>
+                <div className="text-sm font-bold tabular-nums" style={{ color: '#f3f5ff' }} suppressHydrationWarning>
                   {visitStats.weekly.toLocaleString()}
                 </div>
-                <div className="text-xs" style={{ color: '#a997cc' }}>주간 고유</div>
+                <div className="text-xs" style={{ color: '#98a0cb' }}>주간 고유</div>
               </div>
               <div className="lg-glass-soft rounded-xl p-2 text-center">
                 <div
                   className="w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1"
-                  style={{ background: 'rgba(10,4,26,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
+                  style={{ background: 'rgba(4,8,30,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
                 >
                   <Flame className="h-4 w-4" style={{ color: '#f0a35e' }} />
                 </div>
-                <div className="text-sm font-bold tabular-nums" style={{ color: '#f7f0ff' }} suppressHydrationWarning>
+                <div className="text-sm font-bold tabular-nums" style={{ color: '#f3f5ff' }} suppressHydrationWarning>
                   {visitStats.monthly.toLocaleString()}
                 </div>
-                <div className="text-xs" style={{ color: '#a997cc' }}>월간 고유</div>
+                <div className="text-xs" style={{ color: '#98a0cb' }}>월간 고유</div>
               </div>
               <div className="lg-glass-soft rounded-xl p-2 text-center">
                 <div
                   className="w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1"
-                  style={{ background: 'rgba(10,4,26,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
+                  style={{ background: 'rgba(4,8,30,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
                 >
-                  <Sparkles className="h-4 w-4" style={{ color: '#d8b4fe' }} />
+                  <Sparkles className="h-4 w-4" style={{ color: '#b7a8ff' }} />
                 </div>
-                <div className="text-sm font-bold tabular-nums" style={{ color: '#f7f0ff' }} suppressHydrationWarning>
+                <div className="text-sm font-bold tabular-nums" style={{ color: '#f3f5ff' }} suppressHydrationWarning>
                   {visitStats.total.toLocaleString()}
                 </div>
-                <div className="text-xs" style={{ color: '#a997cc' }}>총 고유</div>
+                <div className="text-xs" style={{ color: '#98a0cb' }}>총 고유</div>
               </div>
             </>
           ) : (
@@ -632,45 +632,45 @@ export default function UserProfilePage() {
               <div className="lg-glass-soft rounded-xl p-2 text-center">
                 <div
                   className="w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1"
-                  style={{ background: 'rgba(10,4,26,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
+                  style={{ background: 'rgba(4,8,30,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
                 >
                   <Coins className="h-4 w-4" style={{ color: '#f5d06f' }} />
                 </div>
-                <div className="text-sm font-bold tabular-nums" style={{ color: '#f7f0ff' }} suppressHydrationWarning>{pointsDisplay}</div>
-                <div className="text-xs" style={{ color: '#a997cc' }}>{t('userProfile.points')}</div>
+                <div className="text-sm font-bold tabular-nums" style={{ color: '#f3f5ff' }} suppressHydrationWarning>{pointsDisplay}</div>
+                <div className="text-xs" style={{ color: '#98a0cb' }}>{t('userProfile.points')}</div>
               </div>
               <div className="lg-glass-soft rounded-xl p-2 text-center">
                 <div
                   className="w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1"
-                  style={{ background: 'rgba(10,4,26,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
+                  style={{ background: 'rgba(4,8,30,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
                 >
-                  <CalendarCheck className="h-4 w-4" style={{ color: '#c4b5fd' }} />
+                  <CalendarCheck className="h-4 w-4" style={{ color: '#aeb9ff' }} />
                 </div>
-                <div className="text-sm font-bold tabular-nums" style={{ color: '#f7f0ff' }} suppressHydrationWarning>{stats.visitCount}</div>
-                <div className="text-xs" style={{ color: '#a997cc' }}>{t('userProfile.visits')}</div>
+                <div className="text-sm font-bold tabular-nums" style={{ color: '#f3f5ff' }} suppressHydrationWarning>{stats.visitCount}</div>
+                <div className="text-xs" style={{ color: '#98a0cb' }}>{t('userProfile.visits')}</div>
               </div>
               <div className="lg-glass-soft rounded-xl p-2 text-center">
                 <div
                   className="w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1"
-                  style={{ background: 'rgba(10,4,26,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
+                  style={{ background: 'rgba(4,8,30,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
                 >
                   <Flame className="h-4 w-4" style={{ color: '#f0a35e' }} />
                 </div>
-                <div className="text-sm font-bold tabular-nums" style={{ color: '#f7f0ff' }} suppressHydrationWarning>
+                <div className="text-sm font-bold tabular-nums" style={{ color: '#f3f5ff' }} suppressHydrationWarning>
                   {stats.consecutiveDays}
                   {t('userProfile.day')}
                 </div>
-                <div className="text-xs" style={{ color: '#a997cc' }}>{t('userProfile.consecutive')}</div>
+                <div className="text-xs" style={{ color: '#98a0cb' }}>{t('userProfile.consecutive')}</div>
               </div>
               <div className="lg-glass-soft rounded-xl p-2 text-center">
                 <div
                   className="w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1"
-                  style={{ background: 'rgba(10,4,26,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
+                  style={{ background: 'rgba(4,8,30,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
                 >
-                  <Sparkles className="h-4 w-4" style={{ color: '#d8b4fe' }} />
+                  <Sparkles className="h-4 w-4" style={{ color: '#b7a8ff' }} />
                 </div>
-                <div className="text-sm font-bold tabular-nums" style={{ color: '#f7f0ff' }} suppressHydrationWarning>{stats.totalReadings}</div>
-                <div className="text-xs" style={{ color: '#a997cc' }}>{t('userProfile.fortunes')}</div>
+                <div className="text-sm font-bold tabular-nums" style={{ color: '#f3f5ff' }} suppressHydrationWarning>{stats.totalReadings}</div>
+                <div className="text-xs" style={{ color: '#98a0cb' }}>{t('userProfile.fortunes')}</div>
               </div>
             </>
           )}
@@ -684,11 +684,11 @@ export default function UserProfilePage() {
           >
             <div className="flex items-center justify-between px-1">
               <h3 className="text-xs font-bold" style={{ color: '#f7e2a0' }}>앱별 유입 현황 (7161 vs 2286)</h3>
-              <span className="text-[10px]" style={{ color: '#a997cc' }}>오늘 / 누적 · Asia/Seoul</span>
+              <span className="text-[10px]" style={{ color: '#98a0cb' }}>오늘 / 누적 · Asia/Seoul</span>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {[
-                { key: '7161', label: '8위 앱 (7161)', chipColor: '#e9d5ff', chipBorder: 'rgba(192,132,252,0.55)', chipBg: 'rgba(88,40,160,0.55)', stats: sourceStats['7161'] },
+                { key: '7161', label: '8위 앱 (7161)', chipColor: '#cfd6ff', chipBorder: 'rgba(130,150,255,0.55)', chipBg: 'rgba(30,44,116,0.55)', stats: sourceStats['7161'] },
                 { key: '2286', label: '신버전 (2286)', chipColor: '#c8f7dc', chipBorder: 'rgba(110,231,183,0.5)', chipBg: 'rgba(18,84,62,0.5)', stats: sourceStats['2286'] },
                 { key: 'web', label: '일반 웹 (www)', chipColor: '#bfe3ff', chipBorder: 'rgba(125,211,252,0.5)', chipBg: 'rgba(16,62,96,0.5)', stats: sourceStats.web },
               ].map((row) => (
@@ -703,11 +703,11 @@ export default function UserProfilePage() {
                   >
                     {row.label}
                   </span>
-                  <div className="mt-1.5 text-[11px]" style={{ color: '#a997cc' }}>
-                    오늘 <span className="font-bold" style={{ color: '#f7f0ff' }} suppressHydrationWarning>{row.stats.daily.toLocaleString()}</span>
+                  <div className="mt-1.5 text-[11px]" style={{ color: '#98a0cb' }}>
+                    오늘 <span className="font-bold" style={{ color: '#f3f5ff' }} suppressHydrationWarning>{row.stats.daily.toLocaleString()}</span>
                   </div>
-                  <div className="text-[11px]" style={{ color: '#a997cc' }}>
-                    누적 <span className="font-bold" style={{ color: '#f7f0ff' }} suppressHydrationWarning>{row.stats.total.toLocaleString()}</span>
+                  <div className="text-[11px]" style={{ color: '#98a0cb' }}>
+                    누적 <span className="font-bold" style={{ color: '#f3f5ff' }} suppressHydrationWarning>{row.stats.total.toLocaleString()}</span>
                   </div>
                 </div>
               ))}
@@ -727,7 +727,7 @@ export default function UserProfilePage() {
                 <span className="inline-flex items-center gap-1 text-[10px] font-bold" style={{ color: '#8ff0bd' }}>
                   <span aria-hidden="true">↳</span> 신버전 (2286) 세부
                 </span>
-                <span className="whitespace-nowrap text-[10px]" style={{ color: '#a997cc' }}>오늘 · 누적</span>
+                <span className="whitespace-nowrap text-[10px]" style={{ color: '#98a0cb' }}>오늘 · 누적</span>
               </div>
               {[
                 { key: 'popup', label: '팝업 경유', hint: '8위 앱 안내 팝업', stats: sourceStats.popup },
@@ -738,23 +738,23 @@ export default function UserProfilePage() {
                   data-testid={`visit-source-2286-${row.key}`}
                   className="flex items-center justify-between gap-2 text-[11px]"
                 >
-                  <span className="min-w-0 truncate font-semibold" style={{ color: '#e9defc' }}>
+                  <span className="min-w-0 truncate font-semibold" style={{ color: '#e2e7fb' }}>
                     {row.label}
-                    <span className="ml-1 text-[10px] font-normal" style={{ color: '#a997cc' }}>{row.hint}</span>
+                    <span className="ml-1 text-[10px] font-normal" style={{ color: '#98a0cb' }}>{row.hint}</span>
                   </span>
-                  <span className="shrink-0 whitespace-nowrap" style={{ color: '#c7b6e6' }}>
-                    오늘 <span className="font-bold" style={{ color: '#f7f0ff' }} suppressHydrationWarning>{row.stats.daily.toLocaleString()}</span>
-                    {' · '}누적 <span className="font-bold" style={{ color: '#f7f0ff' }} suppressHydrationWarning>{row.stats.total.toLocaleString()}</span>
+                  <span className="shrink-0 whitespace-nowrap" style={{ color: '#c6cdf0' }}>
+                    오늘 <span className="font-bold" style={{ color: '#f3f5ff' }} suppressHydrationWarning>{row.stats.daily.toLocaleString()}</span>
+                    {' · '}누적 <span className="font-bold" style={{ color: '#f3f5ff' }} suppressHydrationWarning>{row.stats.total.toLocaleString()}</span>
                   </span>
                 </div>
               ))}
-              <p className="text-[10px] leading-snug break-words" style={{ color: '#a997cc' }}>
+              <p className="text-[10px] leading-snug break-words" style={{ color: '#98a0cb' }}>
                 세부 구분은 2026-12-19부터 집계 (이전 2286 누적은 합산)
               </p>
             </div>
             <div
               className="flex items-center justify-between rounded-lg px-3 py-1.5 text-[11px]"
-              style={{ background: 'rgba(76,29,149,0.45)', border: '1px solid rgba(167,139,250,0.3)', color: '#e9d5ff' }}
+              style={{ background: 'rgba(24,34,92,0.45)', border: '1px solid rgba(150,170,255,0.3)', color: '#cfd6ff' }}
             >
               <span className="font-semibold">8위 → 신버전 전환율</span>
               <span className="font-bold" data-testid="visit-source-conversion" suppressHydrationWarning>
@@ -797,7 +797,7 @@ export default function UserProfilePage() {
                 [
                   { key: 'palm', label: '손금', chipColor: '#fbe3a0', chipBorder: 'rgba(245,208,111,0.5)', chipBg: 'rgba(120,80,20,0.5)' },
                   { key: 'calendar', label: '길일', chipColor: '#c8f7dc', chipBorder: 'rgba(110,231,183,0.5)', chipBg: 'rgba(18,84,62,0.5)' },
-                  { key: 'gwan', label: '관상', chipColor: '#e9d5ff', chipBorder: 'rgba(192,132,252,0.55)', chipBg: 'rgba(88,40,160,0.55)' },
+                  { key: 'gwan', label: '관상', chipColor: '#cfd6ff', chipBorder: 'rgba(130,150,255,0.55)', chipBg: 'rgba(30,44,116,0.55)' },
                 ] as const
               ).map((row) => {
                 const count = voteStats?.counts[row.key] ?? 0
@@ -815,11 +815,11 @@ export default function UserProfilePage() {
                     >
                       {row.label}
                     </span>
-                    <div className="mt-1.5 text-sm font-bold" style={{ color: '#f7f0ff' }} suppressHydrationWarning>
+                    <div className="mt-1.5 text-sm font-bold" style={{ color: '#f3f5ff' }} suppressHydrationWarning>
                       {voteStats ? count.toLocaleString() : '—'}
-                      <span className="ml-0.5 text-[10px] font-semibold" style={{ color: '#a997cc' }}>표</span>
+                      <span className="ml-0.5 text-[10px] font-semibold" style={{ color: '#98a0cb' }}>표</span>
                     </div>
-                    <div className="text-[10px]" style={{ color: '#a997cc' }} suppressHydrationWarning>
+                    <div className="text-[10px]" style={{ color: '#98a0cb' }} suppressHydrationWarning>
                       {voteStats ? `${pct}%` : '—'}
                     </div>
                   </div>
@@ -838,7 +838,7 @@ export default function UserProfilePage() {
             <p
               data-testid="year-end-vote-updated"
               className="px-1 text-[10px] leading-snug break-words"
-              style={{ color: '#a997cc' }}
+              style={{ color: '#98a0cb' }}
               suppressHydrationWarning
             >
               {voteStatsFailed && !voteStats
@@ -974,9 +974,9 @@ export default function UserProfilePage() {
             className="w-full text-white transition-all active:scale-[0.98]"
             style={{
               borderRadius: 20,
-            background: 'linear-gradient(135deg, #251360 0%, #3a1e8c 38%, #4c259f 68%, #22104e 100%)',
+            background: 'linear-gradient(135deg, #111c52 0%, #1c3480 40%, #1f3a8e 68%, #0b1240 100%)',
             border: '1px solid rgba(245,208,111,0.5)',
-            boxShadow: '0 10px 32px rgba(20,8,60,0.55), 0 0 26px rgba(212,175,55,0.14), inset 0 1px 0 rgba(255,240,200,0.2)',
+            boxShadow: '0 10px 32px rgba(8,14,48,0.55), 0 0 26px rgba(212,175,55,0.14), inset 0 1px 0 rgba(255,240,200,0.2)',
             padding: '18px 16px 16px',
             position: 'relative',
             overflow: 'hidden',
@@ -1215,7 +1215,7 @@ export default function UserProfilePage() {
               <Trophy className="h-4 w-4" style={{ color: '#f5d06f', filter: 'drop-shadow(0 0 6px rgba(251,191,36,0.7))' }} />
               {t('userProfile.achievements')}
             </h3>
-            <span className="text-xs font-semibold tabular-nums" style={{ color: '#c7b6e6' }}>
+            <span className="text-xs font-semibold tabular-nums" style={{ color: '#c6cdf0' }}>
               {achievements.filter(a => a.completed).length}/{achievements.length}
             </span>
           </div>
@@ -1245,15 +1245,15 @@ export default function UserProfilePage() {
                 >
                   {achievement.icon}
                 </span>
-                <p className="text-xs font-semibold mt-1 truncate" style={{ color: achievement.completed ? '#fdeac0' : '#dcd0f5' }}>{achievement.title}</p>
+                <p className="text-xs font-semibold mt-1 truncate" style={{ color: achievement.completed ? '#fdeac0' : '#d3d9f7' }}>{achievement.title}</p>
                 {!achievement.completed && (
-                  <div className="mt-1.5 h-1 rounded-full overflow-hidden" style={{ background: 'rgba(10,4,26,0.75)' }}>
+                  <div className="mt-1.5 h-1 rounded-full overflow-hidden" style={{ background: 'rgba(4,8,30,0.75)' }}>
                     <div
                       className="h-full rounded-full"
                       style={{
                         width: `${(achievement.progress / achievement.maxProgress) * 100}%`,
-                        background: 'linear-gradient(90deg, #8b5cf6 0%, #c084fc 50%, #f5d06f 100%)',
-                        boxShadow: '0 0 6px rgba(192,132,252,0.6)',
+                        background: 'linear-gradient(90deg, #5b7bf0 0%, #8ea6ff 50%, #f5d06f 100%)',
+                        boxShadow: '0 0 6px rgba(130,150,255,0.6)',
                       }}
                     />
                   </div>
@@ -1305,9 +1305,9 @@ export default function UserProfilePage() {
               >
                 <div className="flex items-center gap-3">
                   <Icon className="h-5 w-5" style={{ color: '#f5d06f' }} />
-                  <span className="font-semibold" style={{ color: '#f7f0ff' }}>{item.label}</span>
+                  <span className="font-semibold" style={{ color: '#f3f5ff' }}>{item.label}</span>
                 </div>
-                <ChevronRight className="h-5 w-5" style={{ color: '#a997cc' }} />
+                <ChevronRight className="h-5 w-5" style={{ color: '#98a0cb' }} />
               </Link>
             )
           })}
@@ -1321,21 +1321,21 @@ export default function UserProfilePage() {
             <button
               onClick={() => { setShowPickDraw(false); setDrawResult(null); }}
               className="absolute top-3 right-3"
-              style={{ color: '#c7b6e6' }}
+              style={{ color: '#c6cdf0' }}
               aria-label={t('common.close')}
             >
               <X className="h-6 w-6" />
             </button>
 
             <h3 className="text-2xl font-extrabold text-center lg-gold-text mb-2">{t('userProfile.pickDrawTitle')}</h3>
-            <p className="text-center text-sm mb-6" style={{ color: '#c7b6e6' }}>{t('userProfile.pickDrawSubtitle')}</p>
+            <p className="text-center text-sm mb-6" style={{ color: '#c6cdf0' }}>{t('userProfile.pickDrawSubtitle')}</p>
 
             {drawResult ? (
               <div className="text-center">
                 <div className="mb-4 text-6xl animate-bounce">🎁</div>
-                <p className="mb-1 text-sm" style={{ color: '#c7b6e6' }}>{t('common.congrats')}</p>
+                <p className="mb-1 text-sm" style={{ color: '#c6cdf0' }}>{t('common.congrats')}</p>
                 <p className="text-3xl font-black lg-gold-text inline-block">{drawResult}P</p>
-                <p className="text-xs mt-2" style={{ color: '#c7b6e6' }}>{t('userProfile.rewardReceived')}</p>
+                <p className="text-xs mt-2" style={{ color: '#c6cdf0' }}>{t('userProfile.rewardReceived')}</p>
                 <Button
                   onClick={() => { setShowPickDraw(false); setDrawResult(null); }}
                   className="lg-btn-gold mt-4 font-bold"
@@ -1357,7 +1357,7 @@ export default function UserProfilePage() {
                       <div className="text-6xl transform hover:scale-125 transition-transform">
                         {isDrawing ? '📦' : '🎁'}
                       </div>
-                      <div className="text-xs mt-2" style={{ color: '#c7b6e6' }}>{t('userProfile.giftBoxNumber').replace('{n}', String(i + 1))}</div>
+                      <div className="text-xs mt-2" style={{ color: '#c6cdf0' }}>{t('userProfile.giftBoxNumber').replace('{n}', String(i + 1))}</div>
                     </button>
                   ))}
                 </div>
@@ -1374,7 +1374,7 @@ export default function UserProfilePage() {
                       <div className="text-6xl transform hover:scale-125 transition-transform">
                         {isDrawing ? '📦' : '🎁'}
                       </div>
-                      <div className="text-xs mt-2" style={{ color: '#c7b6e6' }}>{t('userProfile.giftBoxNumber').replace('{n}', String(i + 1))}</div>
+                      <div className="text-xs mt-2" style={{ color: '#c6cdf0' }}>{t('userProfile.giftBoxNumber').replace('{n}', String(i + 1))}</div>
                     </button>
                   ))}
                 </div>
@@ -1463,14 +1463,14 @@ export default function UserProfilePage() {
             <button
               onClick={() => setShowAttendance(false)}
               className="absolute top-3 right-3"
-              style={{ color: '#c7b6e6' }}
+              style={{ color: '#c6cdf0' }}
               aria-label={t('common.close')}
             >
               <X className="h-6 w-6" />
             </button>
 
             <h3 className="text-xl font-extrabold text-center lg-gold-text mb-2">{t('attendance.title')}</h3>
-            <p className="text-center text-sm mb-4" style={{ color: '#c7b6e6' }}>{t('attendance.description')}</p>
+            <p className="text-center text-sm mb-4" style={{ color: '#c6cdf0' }}>{t('attendance.description')}</p>
 
             {/* 주간 출석 현황 */}
             <div className="grid grid-cols-7 gap-2 mb-6">
@@ -1478,7 +1478,7 @@ export default function UserProfilePage() {
                 <div key={i} className="text-center">
                   <div
                     className={`text-xs mb-1 ${day.isToday ? 'font-bold' : ''}`}
-                    style={{ color: day.isToday ? '#f7e2a0' : '#a997cc' }}
+                    style={{ color: day.isToday ? '#f7e2a0' : '#98a0cb' }}
                   >
                     {day.dayName}
                   </div>
@@ -1488,8 +1488,8 @@ export default function UserProfilePage() {
                       day.isChecked
                         ? { background: 'linear-gradient(180deg,#fff0bd,#d9a63f)', color: '#2a1a04', boxShadow: '0 0 12px rgba(212,175,55,0.5)', border: '1px solid rgba(255,240,190,0.85)' }
                         : day.isToday
-                          ? { background: 'rgba(88,40,160,0.55)', color: '#f7f0ff', border: '1.5px solid rgba(245,208,111,0.75)', boxShadow: '0 0 10px rgba(212,175,55,0.3)' }
-                          : { background: 'rgba(14,7,32,0.7)', color: '#8f7bb5', border: '1px solid rgba(212,175,55,0.18)' }
+                          ? { background: 'rgba(30,44,116,0.55)', color: '#f3f5ff', border: '1.5px solid rgba(245,208,111,0.75)', boxShadow: '0 0 10px rgba(212,175,55,0.3)' }
+                          : { background: 'rgba(5,9,34,0.7)', color: '#8f9ac8', border: '1px solid rgba(212,175,55,0.18)' }
                     }
                   >
                     {day.isChecked ? <Check className="h-5 w-5" /> : day.dayNum}
@@ -1501,7 +1501,7 @@ export default function UserProfilePage() {
             {/* 출석 통계 */}
             <div className="lg-glass-soft rounded-xl p-3 mb-4">
               <div className="flex justify-between text-sm">
-                <span style={{ color: '#c7b6e6' }}>{t('attendance.weekly')}</span>
+                <span style={{ color: '#c6cdf0' }}>{t('attendance.weekly')}</span>
                 <span className="font-bold" style={{ color: '#f7e2a0' }}>{getWeekDays().filter(d => d.isChecked).length}/7{t('userProfile.day')}</span>
               </div>
             </div>
@@ -1511,7 +1511,7 @@ export default function UserProfilePage() {
               onClick={() => { handleAttendanceCheck(); }}
               disabled={todayChecked}
               className={`w-full py-3 font-bold ${todayChecked ? 'opacity-60 cursor-not-allowed' : 'lg-btn-gold'}`}
-              style={todayChecked ? { background: 'rgba(60,40,100,0.5)', color: '#c7b6e6', border: '1px solid rgba(212,175,55,0.2)' } : undefined}
+              style={todayChecked ? { background: 'rgba(24,34,92,0.5)', color: '#c6cdf0', border: '1px solid rgba(212,175,55,0.2)' } : undefined}
             >
               {todayChecked ? t('attendance.checkedButton') : t('attendance.checkButton')}
             </Button>
@@ -1552,7 +1552,7 @@ export default function UserProfilePage() {
 
         /* ── 보너스 룰렛 모달 ── */
         .roulette-overlay {
-          background: radial-gradient(circle at 50% 28%, rgba(76, 29, 149, 0.5), rgba(2, 0, 8, 0.93) 64%);
+          background: radial-gradient(circle at 50% 28%, rgba(24,34,92, 0.5), rgba(2,4,16, 0.93) 64%);
           -webkit-backdrop-filter: blur(6px);
           backdrop-filter: blur(6px);
           animation: rouletteOverlayIn 0.22s ease-out;
@@ -1563,13 +1563,13 @@ export default function UserProfilePage() {
           padding: 20px 16px 18px;
           overflow: hidden;
           background:
-            radial-gradient(140% 70% at 50% -10%, rgba(139, 92, 246, 0.42), transparent 62%),
+            radial-gradient(140% 70% at 50% -10%, rgba(80,100,224, 0.42), transparent 62%),
             linear-gradient(165deg, #2a1149 0%, #1b0a33 46%, #0c0419 100%);
           border: 1px solid rgba(226, 189, 106, 0.42);
           box-shadow:
             0 28px 64px rgba(0, 0, 0, 0.7),
             inset 0 0 0 1px rgba(255, 240, 189, 0.06),
-            0 0 46px rgba(124, 58, 237, 0.22);
+            0 0 46px rgba(74,96,220, 0.22);
           animation: rouletteModalIn 0.28s cubic-bezier(0.2, 1.2, 0.4, 1);
         }
 
@@ -1589,7 +1589,7 @@ export default function UserProfilePage() {
           width: 130%;
           height: 76%;
           transform: translateX(-50%);
-          background: radial-gradient(circle, rgba(168, 85, 247, 0.32), transparent 66%);
+          background: radial-gradient(circle, rgba(90,110,230, 0.32), transparent 66%);
           filter: blur(22px);
           pointer-events: none;
         }
@@ -1711,7 +1711,7 @@ export default function UserProfilePage() {
           margin-top: 10px;
           text-align: center;
           font-size: 11px;
-          color: rgba(228, 214, 255, 0.6);
+          color: rgba(200,212,255, 0.6);
         }
 
         .roulette-result {
@@ -1749,7 +1749,7 @@ export default function UserProfilePage() {
         .roulette-result-note {
           margin-top: 2px;
           font-size: 11.5px;
-          color: rgba(232, 220, 255, 0.72);
+          color: rgba(208,218,255, 0.72);
         }
 
         .roulette-result .roulette-cta {

@@ -36,7 +36,7 @@ export type LevelCardTheme = {
 export const LEVEL_CARD_THEMES: Record<LevelTierKey, LevelCardTheme> = {
   // LV.1 마스터 — 태양 · 버건디 & 골드
   master: {
-    cardBg: 'linear-gradient(135deg, #4a1526 0%, #30102f 46%, #1d0a26 100%)',
+    cardBg: 'linear-gradient(135deg, #2e1a44 0%, #1c1546 46%, #0d1136 100%)',
     border: 'rgba(245,208,111,0.58)',
     borderActive: 'rgba(255,226,140,0.98)',
     glowRgb: '251,191,36',
@@ -55,7 +55,7 @@ export const LEVEL_CARD_THEMES: Record<LevelTierKey, LevelCardTheme> = {
   },
   // LV.2 현자 — 달+수정구 · 문라이트 인디고 & 실버
   sage: {
-    cardBg: 'linear-gradient(135deg, #1b2f62 0%, #161c46 48%, #110e34 100%)',
+    cardBg: 'linear-gradient(135deg, #1b2f62 0%, #141d4a 48%, #0b1138 100%)',
     border: 'rgba(203,213,255,0.48)',
     borderActive: 'rgba(235,242,255,0.98)',
     glowRgb: '191,219,254',
@@ -74,7 +74,7 @@ export const LEVEL_CARD_THEMES: Record<LevelTierKey, LevelCardTheme> = {
   },
   // LV.3 해석자 — 타로+눈 · 로얄 바이올렛 & 골드
   reader: {
-    cardBg: 'linear-gradient(135deg, #3a2274 0%, #28145a 48%, #180c3e 100%)',
+    cardBg: 'linear-gradient(135deg, #1e2b6c 0%, #141c56 48%, #0a1038 100%)',
     border: 'rgba(245,208,111,0.55)',
     borderActive: 'rgba(255,226,140,0.98)',
     glowRgb: '196,150,255',
@@ -87,13 +87,13 @@ export const LEVEL_CARD_THEMES: Record<LevelTierKey, LevelCardTheme> = {
     medalBorder: 'rgba(255,238,178,0.9)',
     medalText: '#2a1804',
     crownColor: '#ffe6a0',
-    chipBg: 'linear-gradient(180deg, rgba(96,54,170,0.6), rgba(46,22,96,0.66))',
+    chipBg: 'linear-gradient(180deg, rgba(40,54,140,0.6), rgba(14,22,64,0.66))',
     chipBorder: 'rgba(245,208,111,0.55)',
     chipText: '#fbe3a0',
   },
   // LV.4 탐구자 — 나침반 · 앰버 브론즈 & 골드
   explorer: {
-    cardBg: 'linear-gradient(135deg, #4b2c10 0%, #311c1b 48%, #1e1122 100%)',
+    cardBg: 'linear-gradient(135deg, #3a2718 0%, #221b3c 48%, #0e1236 100%)',
     border: 'rgba(245,190,110,0.55)',
     borderActive: 'rgba(255,222,150,0.98)',
     glowRgb: '245,170,60',
@@ -112,7 +112,7 @@ export const LEVEL_CARD_THEMES: Record<LevelTierKey, LevelCardTheme> = {
   },
   // LV.5 수련생 — 마법책 · 딥 사파이어 & 실버
   trainee: {
-    cardBg: 'linear-gradient(135deg, #122e5e 0%, #111e4a 48%, #0d1134 100%)',
+    cardBg: 'linear-gradient(135deg, #122e5e 0%, #111e4a 48%, #0b1138 100%)',
     border: 'rgba(170,200,255,0.46)',
     borderActive: 'rgba(228,240,255,0.98)',
     glowRgb: '125,180,255',
@@ -131,7 +131,7 @@ export const LEVEL_CARD_THEMES: Record<LevelTierKey, LevelCardTheme> = {
   },
   // LV.6 입문자 — 보라 수정 · 미스틱 퍼플 & 크리스탈
   beginner: {
-    cardBg: 'linear-gradient(135deg, #331c66 0%, #24114a 48%, #170b32 100%)',
+    cardBg: 'linear-gradient(135deg, #1a2568 0%, #121a52 48%, #0a1038 100%)',
     border: 'rgba(206,160,255,0.46)',
     borderActive: 'rgba(236,214,255,0.98)',
     glowRgb: '206,150,255',
@@ -144,7 +144,7 @@ export const LEVEL_CARD_THEMES: Record<LevelTierKey, LevelCardTheme> = {
     medalBorder: 'rgba(238,222,255,0.9)',
     medalText: '#1c0c3a',
     crownColor: '#fbe3a0',
-    chipBg: 'linear-gradient(180deg, rgba(92,54,160,0.58), rgba(44,22,88,0.64))',
+    chipBg: 'linear-gradient(180deg, rgba(40,52,136,0.58), rgba(12,20,60,0.64))',
     chipBorder: 'rgba(206,160,255,0.5)',
     chipText: '#fbe3a0',
   },

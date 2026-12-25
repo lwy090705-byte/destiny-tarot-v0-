@@ -46,11 +46,11 @@ export function CommunityAuthorMeta({
       <span className={`${titleClass} font-bold shrink-0`} style={{ color: '#f7e2a0' }}>
         {displayTitle}
       </span>
-      <span className={`${nickClass} font-semibold truncate`} style={{ color: '#f7f0ff' }}>
+      <span className={`${nickClass} font-semibold truncate`} style={{ color: '#f3f5ff' }}>
         {nick}
       </span>
       {date != null && date !== '' && (
-        <span className={`${titleClass} shrink-0`} style={{ color: '#a997cc' }}>
+        <span className={`${titleClass} shrink-0`} style={{ color: '#98a0cb' }}>
           {date}
         </span>
       )}

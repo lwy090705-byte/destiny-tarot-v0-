@@ -33,6 +33,9 @@ interface PiPaymentModalProps {
   mode?: PaymentMode
   /** 8위 App Studio 앱에서 넘어왔으면 결제 완료 화면에 '앱으로 돌아가기'를 둔다. */
   appStudioReturn?: boolean
+  /** 후원 화면 카드에서 고른 금액 — 모달을 열 때 그 금액으로 미리 선택해 둔다. */
+  initialAmount?: number | null
+  initialCustomAmount?: string
 }
 
 export function PiPaymentModal({
@@ -42,6 +45,8 @@ export function PiPaymentModal({
   title,
   mode = 'donation',
   appStudioReturn = false,
+  initialAmount,
+  initialCustomAmount,
 }: PiPaymentModalProps) {
   const { t } = useLanguage()
   const { user } = useUser()
@@ -66,6 +71,22 @@ export function PiPaymentModal({
   useEffect(() => {
     setPinetShell(isPiNetShellPage())
   }, [])
+
+  // 후원 화면 카드에서 고른 금액을 그대로 이어 받는다 (모달이 열릴 때만).
+  useEffect(() => {
+    if (!isOpen) return
+    if (initialAmount === undefined && initialCustomAmount === undefined) return
+    if (initialCustomAmount) {
+      setCustomAmount(initialCustomAmount)
+      setSelectedAmount(null)
+    } else {
+      setCustomAmount('')
+      setSelectedAmount(initialAmount ?? null)
+    }
+    setErrorKey(null)
+    setErrorDetail(null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen])
 
   const piOptions = [1, 5, 10, 20]
 
@@ -188,7 +209,7 @@ export function PiPaymentModal({
           onClick={handleClose}
           disabled={isProcessing}
           className="absolute top-4 right-4 transition disabled:opacity-40"
-          style={{ color: '#c7b6e6' }}
+          style={{ color: '#c6cdf0' }}
           type="button"
           aria-label={t('common.close')}
         >
@@ -210,7 +231,7 @@ export function PiPaymentModal({
         </div>
 
         {/* 설명 문구 */}
-        <p className="text-sm mb-5" style={{ color: '#c7b6e6' }}>
+        <p className="text-sm mb-5" style={{ color: '#c6cdf0' }}>
           {t('support.piModalIntro')}
         </p>
 
@@ -235,14 +256,14 @@ export function PiPaymentModal({
                       }
                     : {
                         borderColor: 'rgba(212,175,55,0.32)',
-                        background: 'linear-gradient(160deg, rgba(34,17,66,0.82) 0%, rgba(20,10,44,0.88) 100%)',
-                        color: '#f7f0ff',
+                        background: 'linear-gradient(160deg, rgba(12,18,58,0.82) 0%, rgba(7,12,42,0.88) 100%)',
+                        color: '#f3f5ff',
                         boxShadow: 'inset 0 1px 0 rgba(255,236,180,0.1)',
                       }
                 }
               >
                 <div className="text-lg">{amount} Pi</div>
-                <div className="text-xs mt-1" style={{ color: active ? '#f7e2a0' : '#a997cc' }}>{amount}π</div>
+                <div className="text-xs mt-1" style={{ color: active ? '#f7e2a0' : '#98a0cb' }}>{amount}π</div>
               </button>
             )
           })}
@@ -250,7 +271,7 @@ export function PiPaymentModal({
 
         {/* 직접 입력 */}
         <div className="mb-5">
-          <label className="text-sm font-medium block mb-2" style={{ color: '#e6d9ff' }}>
+          <label className="text-sm font-medium block mb-2" style={{ color: '#dde3fb' }}>
             {t('support.piModalCustomLabel')}
           </label>
           <div className="flex gap-2 items-center">
@@ -265,7 +286,7 @@ export function PiPaymentModal({
             />
             <span className="font-bold" style={{ color: '#f7e2a0' }}>π</span>
           </div>
-          <p className="text-xs mt-2" style={{ color: '#a997cc' }}>
+          <p className="text-xs mt-2" style={{ color: '#98a0cb' }}>
             {t('support.piModalDecimalHint')}
           </p>
         </div>
@@ -274,27 +295,27 @@ export function PiPaymentModal({
         <div
           className="rounded-2xl p-4 mb-5"
           style={{
-            background: 'linear-gradient(160deg, rgba(60,33,114,0.72) 0%, rgba(28,13,56,0.85) 100%)',
+            background: 'linear-gradient(160deg, rgba(20,30,86,0.72) 0%, rgba(8,13,46,0.85) 100%)',
             border: '1px solid rgba(245,208,111,0.38)',
             boxShadow: 'inset 0 1px 0 rgba(255,236,180,0.14)',
           }}
         >
           <div className="mb-3">
-            <p className="text-xs mb-1" style={{ color: '#c7b6e6' }}>{t('support.piModalSelectedLabel')}</p>
+            <p className="text-xs mb-1" style={{ color: '#c6cdf0' }}>{t('support.piModalSelectedLabel')}</p>
             <p className="text-2xl font-black" style={{ color: '#f9dc8a', textShadow: '0 0 14px rgba(251,191,36,0.4)' }}>
               {finalAmount ? `${finalAmount} Pi` : "0 Pi"}
             </p>
           </div>
           <div className="pt-3" style={{ borderTop: '1px solid rgba(212,175,55,0.24)' }}>
-            <p className="text-xs mb-1" style={{ color: '#c7b6e6' }}>{t('support.piModalDueLabel')}</p>
+            <p className="text-xs mb-1" style={{ color: '#c6cdf0' }}>{t('support.piModalDueLabel')}</p>
             <p className="text-lg font-bold" style={{ color: '#f9dc8a' }}>
               {finalAmount ? `${finalAmount} Pi` : "0 Pi"}
             </p>
           </div>
           {mode === 'points' && pointsPreview > 0 && (
             <div className="pt-3 mt-3" style={{ borderTop: '1px solid rgba(212,175,55,0.24)' }}>
-              <p className="text-xs mb-1" style={{ color: '#c7b6e6' }}>{t('pointsShop.totalPoints')}</p>
-              <p className="text-lg font-bold" style={{ color: '#d8b4fe' }}>{pointsPreview}P</p>
+              <p className="text-xs mb-1" style={{ color: '#c6cdf0' }}>{t('pointsShop.totalPoints')}</p>
+              <p className="text-lg font-bold" style={{ color: '#b7a8ff' }}>{pointsPreview}P</p>
             </div>
           )}
         </div>
@@ -376,7 +397,7 @@ export function PiPaymentModal({
             <div>
               <p className="text-xs leading-relaxed" style={{ color: '#fbe3a0' }}>{t(errorKey)}</p>
               {errorDetail && (
-                <p className="mt-1 break-words font-mono text-[10px] leading-relaxed" style={{ color: '#e6d9ff' }}>
+                <p className="mt-1 break-words font-mono text-[10px] leading-relaxed" style={{ color: '#dde3fb' }}>
                   {errorDetail}
                 </p>
               )}
@@ -387,9 +408,9 @@ export function PiPaymentModal({
         {/* 안내 문구 */}
         <div
           className="mt-4 p-3 rounded-xl"
-          style={{ background: 'rgba(40,32,96,0.45)', border: '1px solid rgba(167,139,250,0.3)' }}
+          style={{ background: 'rgba(16,24,70,0.45)', border: '1px solid rgba(150,170,255,0.3)' }}
         >
-          <p className="text-xs leading-relaxed whitespace-pre-line" style={{ color: '#d8cdf5' }}>
+          <p className="text-xs leading-relaxed whitespace-pre-line" style={{ color: '#d3d9f7' }}>
             💡 {t('support.piModalFooterHint')}
           </p>
         </div>

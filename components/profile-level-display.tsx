@@ -83,7 +83,7 @@ export function ProfileLevelDisplay({
         className="px-2 py-[3px] text-[11px] font-black rounded-full leading-none tabular-nums"
         style={{
           color: '#fbe3a0',
-          background: 'linear-gradient(180deg, rgba(96,60,178,0.75) 0%, rgba(48,24,98,0.85) 100%)',
+          background: 'linear-gradient(180deg, rgba(40,56,140,0.75) 0%, rgba(14,22,64,0.85) 100%)',
           border: '1px solid rgba(245,208,111,0.6)',
           boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.25), 0 0 10px rgba(212,175,55,0.28)',
         }}

@@ -111,7 +111,7 @@ export function VisitGeoStatsCard({ countries, languages }: VisitGeoStatsProps) 
                     className="h-full rounded-full transition-all duration-500"
                     style={{
                       width: `${row.count > 0 ? Math.max(row.pct, 1.5) : 0}%`,
-                      background: row.key === 'UNKNOWN' ? 'linear-gradient(90deg,#7b6aa3,#a997cc)' : 'linear-gradient(90deg,#8b5cf6,#f5d06f)',
+                      background: row.key === 'UNKNOWN' ? 'linear-gradient(90deg,#7b6aa3,#98a0cb)' : 'linear-gradient(90deg,#5b7bf0,#f5d06f)',
                     }}
                   />
                 </div>
@@ -157,7 +157,7 @@ export function VisitGeoStatsCard({ countries, languages }: VisitGeoStatsProps) 
                     key={row.key}
                     data-testid={`visit-geo-lang-${row.key}`}
                     className="flex min-w-0 items-center justify-between gap-1 rounded-md px-1.5 py-0.5 text-[10px]"
-                    style={{ background: 'rgba(14,7,32,0.72)', border: '1px solid rgba(212,175,55,0.18)' }}
+                    style={{ background: 'rgba(5,9,34,0.72)', border: '1px solid rgba(212,175,55,0.18)' }}
                   >
                     <span className="min-w-0 truncate font-semibold lg-txt-soft">
                       {row.name}

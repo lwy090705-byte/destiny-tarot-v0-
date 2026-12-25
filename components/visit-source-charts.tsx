@@ -34,7 +34,7 @@ type Scope = 'today' | 'total'
 type TrendRange = '7' | '14' | 'all'
 
 const COLORS = {
-  '7161': '#7c3aed',
+  '7161': '#3f5fd8',
   '2286': '#059669',
   web: '#0284c7',
   popup: '#059669',
@@ -447,7 +447,7 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
                     y={tick.y + 3}
                     textAnchor="end"
                     fontSize="8.5"
-                    fill="#a997cc"
+                    fill="#98a0cb"
                   >
                     {tick.value.toLocaleString()}
                   </text>
@@ -494,7 +494,7 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
                         width={half * 2}
                         height={PLOT_HEIGHT}
                         rx={4}
-                        fill="#8b5cf6"
+                        fill="#5b7bf0"
                         fillOpacity={0.16}
                         data-testid="visit-trend-today-band"
                       />
@@ -577,7 +577,7 @@ export function VisitSourceCharts({ sourceStats, dailySeries }: VisitSourceChart
                           textAnchor="middle"
                           fontSize="8.5"
                           fontWeight={isToday ? 700 : 400}
-                          fill={isToday ? '#f5d06f' : '#a997cc'}
+                          fill={isToday ? '#f5d06f' : '#98a0cb'}
                         >
                           {formatMonthDay(point.date)}
                         </text>
