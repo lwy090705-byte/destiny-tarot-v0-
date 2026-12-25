@@ -43,10 +43,16 @@ export function CommunityAuthorMeta({
   return (
     <div className={`flex items-center gap-1.5 sm:gap-2 flex-wrap min-w-0 ${className}`}>
       <LevelTierEmblemBadge variant={meta.tierVariant} size={emblemSize} className="self-center" />
-      <span className={`${titleClass} font-medium text-gray-600 shrink-0`}>{displayTitle}</span>
-      <span className={`${nickClass} font-medium text-gray-800 truncate`}>{nick}</span>
+      <span className={`${titleClass} font-bold shrink-0`} style={{ color: '#f7e2a0' }}>
+        {displayTitle}
+      </span>
+      <span className={`${nickClass} font-semibold truncate`} style={{ color: '#f7f0ff' }}>
+        {nick}
+      </span>
       {date != null && date !== '' && (
-        <span className={`${titleClass} text-gray-400 shrink-0`}>{date}</span>
+        <span className={`${titleClass} shrink-0`} style={{ color: '#a997cc' }}>
+          {date}
+        </span>
       )}
       {trailing}
     </div>

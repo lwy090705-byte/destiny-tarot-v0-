@@ -450,29 +450,38 @@ export default function UserProfilePage() {
   ], [language, t])
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-indigo-900 to-purple-800 pb-12">
+    <div className="lg-page min-h-screen pb-12">
       {/* 헤더 */}
-      <header className="sticky top-0 bg-white/10 backdrop-blur-md border-b border-white/20 z-40">
+      <header className="lg-header sticky top-0 z-40">
         <div className="max-w-lg mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Link href={APP_ROUTES.home} prefetch={false} translate="no" className="notranslate text-white hover:text-purple-200 transition">
+            <Link href={APP_ROUTES.home} prefetch={false} translate="no" className="notranslate text-white hover:text-[#f7e2a0] transition">
               <ArrowLeft className="h-6 w-6" />
             </Link>
-            <h1 className="text-xl font-bold text-white">{t('userProfile.title')}</h1>
+            <h1 className="text-xl font-extrabold lg-gold-text">{t('userProfile.title')}</h1>
           </div>
         </div>
       </header>
 
       <main className="max-w-lg mx-auto px-4 py-3 space-y-4">
         {/* 프로필 카드 */}
-        <div className="bg-white rounded-2xl p-6 shadow-lg relative overflow-hidden">
-          <div className="absolute -right-12 -top-12 w-40 h-40 bg-purple-100 rounded-full opacity-50" />
+        <div className="lg-glass p-6 relative overflow-hidden">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-12 -top-14 w-48 h-48 rounded-full"
+            style={{ background: 'radial-gradient(circle, rgba(212,175,55,0.24) 0%, transparent 70%)' }}
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -left-10 -bottom-16 w-44 h-44 rounded-full"
+            style={{ background: 'radial-gradient(circle, rgba(124,58,237,0.30) 0%, transparent 72%)' }}
+          />
           <div className="relative z-10">
             <div className="flex items-center gap-4 mb-6">
               <ProfileLevelAvatar variant={profileEmblemVariant} levelName={displayLevelName} />
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-xl font-bold text-gray-800">{user?.nickname || t('userProfile.user')}</h2>
+                  <h2 className="text-xl font-extrabold truncate max-w-full" style={{ color: '#f7f0ff', textShadow: '0 1px 0 rgba(0,0,0,0.4)' }}>{user?.nickname || t('userProfile.user')}</h2>
                   <ProfileLevelDisplay
                     level={stats.level}
                     levelName={displayLevelName}
@@ -481,26 +490,29 @@ export default function UserProfilePage() {
                   />
                   {premium.isActive && <PremiumBadge />}
                 </div>
-                <p className="text-gray-500 text-sm">{displayLevelName}</p>
-                <p className="text-gray-400 text-xs">{t('userProfile.memberSince')}: {stats.memberSince}</p>
+                <p className="text-sm font-bold" style={{ color: '#f7e2a0' }}>{displayLevelName}</p>
+                <p className="text-xs" style={{ color: '#a997cc' }}>{t('userProfile.memberSince')}: {stats.memberSince}</p>
               </div>
             </div>
 
             {/* 레벨 진행바 */}
             <div className="mb-2">
-              <div className="flex justify-between text-xs text-gray-500 mb-1">
+              <div className="flex justify-between text-xs mb-1.5" style={{ color: '#c7b6e6' }}>
                 <ProfileLevelDisplay
                   level={stats.level}
                   levelName={displayLevelName}
                   isOperator={showMasterUi}
                   mode="label"
                 />
-                <span>{pointsProgressLabel}</span>
+                <span className="font-semibold tabular-nums" style={{ color: '#f7e2a0' }}>{pointsProgressLabel}</span>
               </div>
-              <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
-                <div 
-                  className="h-full bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full transition-all duration-500"
-                  style={{ width: `${levelProgress}%` }}
+              <div
+                className="h-3 rounded-full overflow-hidden"
+                style={{ background: 'rgba(10,4,26,0.72)', boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.55), 0 0 0 1px rgba(212,175,55,0.25)' }}
+              >
+                <div
+                  className="h-full rounded-full transition-all duration-500"
+                  style={{ width: `${levelProgress}%`, background: 'linear-gradient(90deg, #8b5cf6 0%, #c084fc 45%, #f5d06f 100%)', boxShadow: '0 0 12px rgba(245,208,111,0.55)' }}
                 />
               </div>
             </div>
@@ -511,11 +523,12 @@ export default function UserProfilePage() {
         <div className="grid grid-cols-4 gap-2">
           {showMasterUi ? (
             <>
-              <div className="bg-white rounded-xl p-2 shadow-lg text-center col-span-4 flex items-center justify-between px-3 py-1.5 mb-0">
-                <span className="text-[11px] text-gray-500">고유 방문자 · Asia/Seoul</span>
+              <div className="lg-glass col-span-4 flex items-center justify-between px-3 py-2">
+                <span className="text-[11px]" style={{ color: '#c7b6e6' }}>고유 방문자 · Asia/Seoul</span>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1 text-[11px] text-indigo-600 disabled:opacity-50"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold disabled:opacity-50"
+                  style={{ color: '#f7e2a0' }}
                   disabled={visitStatsLoading}
                   onClick={() => void loadVisitStats(true)}
                   aria-label="방문자 통계 새로고침"
@@ -524,75 +537,99 @@ export default function UserProfilePage() {
                   새로고침
                 </button>
               </div>
-              <div className="bg-white rounded-xl p-2 shadow-lg text-center">
-                <div className="w-8 h-8 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-1">
-                  <Coins className="h-4 w-4 text-amber-600" />
+              <div className="lg-glass-soft rounded-xl p-2 text-center">
+                <div
+                  className="w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1"
+                  style={{ background: 'rgba(10,4,26,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
+                >
+                  <Coins className="h-4 w-4" style={{ color: '#f5d06f' }} />
                 </div>
-                <div className="text-sm font-bold text-gray-800" suppressHydrationWarning>
+                <div className="text-sm font-bold tabular-nums" style={{ color: '#f7f0ff' }} suppressHydrationWarning>
                   {visitStats.daily.toLocaleString()}
                 </div>
-                <div className="text-xs text-gray-500">일간 고유</div>
+                <div className="text-xs" style={{ color: '#a997cc' }}>일간 고유</div>
               </div>
-              <div className="bg-white rounded-xl p-2 shadow-lg text-center">
-                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-1">
-                  <CalendarCheck className="h-4 w-4 text-blue-600" />
+              <div className="lg-glass-soft rounded-xl p-2 text-center">
+                <div
+                  className="w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1"
+                  style={{ background: 'rgba(10,4,26,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
+                >
+                  <CalendarCheck className="h-4 w-4" style={{ color: '#c4b5fd' }} />
                 </div>
-                <div className="text-sm font-bold text-gray-800" suppressHydrationWarning>
+                <div className="text-sm font-bold tabular-nums" style={{ color: '#f7f0ff' }} suppressHydrationWarning>
                   {visitStats.weekly.toLocaleString()}
                 </div>
-                <div className="text-xs text-gray-500">주간 고유</div>
+                <div className="text-xs" style={{ color: '#a997cc' }}>주간 고유</div>
               </div>
-              <div className="bg-white rounded-xl p-2 shadow-lg text-center">
-                <div className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-1">
-                  <Flame className="h-4 w-4 text-orange-600" />
+              <div className="lg-glass-soft rounded-xl p-2 text-center">
+                <div
+                  className="w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1"
+                  style={{ background: 'rgba(10,4,26,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
+                >
+                  <Flame className="h-4 w-4" style={{ color: '#f0a35e' }} />
                 </div>
-                <div className="text-sm font-bold text-gray-800" suppressHydrationWarning>
+                <div className="text-sm font-bold tabular-nums" style={{ color: '#f7f0ff' }} suppressHydrationWarning>
                   {visitStats.monthly.toLocaleString()}
                 </div>
-                <div className="text-xs text-gray-500">월간 고유</div>
+                <div className="text-xs" style={{ color: '#a997cc' }}>월간 고유</div>
               </div>
-              <div className="bg-white rounded-xl p-2 shadow-lg text-center">
-                <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-1">
-                  <Sparkles className="h-4 w-4 text-purple-600" />
+              <div className="lg-glass-soft rounded-xl p-2 text-center">
+                <div
+                  className="w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1"
+                  style={{ background: 'rgba(10,4,26,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
+                >
+                  <Sparkles className="h-4 w-4" style={{ color: '#d8b4fe' }} />
                 </div>
-                <div className="text-sm font-bold text-gray-800" suppressHydrationWarning>
+                <div className="text-sm font-bold tabular-nums" style={{ color: '#f7f0ff' }} suppressHydrationWarning>
                   {visitStats.total.toLocaleString()}
                 </div>
-                <div className="text-xs text-gray-500">총 고유</div>
+                <div className="text-xs" style={{ color: '#a997cc' }}>총 고유</div>
               </div>
             </>
           ) : (
             <>
-              <div className="bg-white rounded-xl p-2 shadow-lg text-center">
-                <div className="w-8 h-8 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-1">
-                  <Coins className="h-4 w-4 text-amber-600" />
+              <div className="lg-glass-soft rounded-xl p-2 text-center">
+                <div
+                  className="w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1"
+                  style={{ background: 'rgba(10,4,26,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
+                >
+                  <Coins className="h-4 w-4" style={{ color: '#f5d06f' }} />
                 </div>
-                <div className="text-sm font-bold text-gray-800" suppressHydrationWarning>{pointsDisplay}</div>
-                <div className="text-xs text-gray-500">{t('userProfile.points')}</div>
+                <div className="text-sm font-bold tabular-nums" style={{ color: '#f7f0ff' }} suppressHydrationWarning>{pointsDisplay}</div>
+                <div className="text-xs" style={{ color: '#a997cc' }}>{t('userProfile.points')}</div>
               </div>
-              <div className="bg-white rounded-xl p-2 shadow-lg text-center">
-                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-1">
-                  <CalendarCheck className="h-4 w-4 text-blue-600" />
+              <div className="lg-glass-soft rounded-xl p-2 text-center">
+                <div
+                  className="w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1"
+                  style={{ background: 'rgba(10,4,26,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
+                >
+                  <CalendarCheck className="h-4 w-4" style={{ color: '#c4b5fd' }} />
                 </div>
-                <div className="text-sm font-bold text-gray-800" suppressHydrationWarning>{stats.visitCount}</div>
-                <div className="text-xs text-gray-500">{t('userProfile.visits')}</div>
+                <div className="text-sm font-bold tabular-nums" style={{ color: '#f7f0ff' }} suppressHydrationWarning>{stats.visitCount}</div>
+                <div className="text-xs" style={{ color: '#a997cc' }}>{t('userProfile.visits')}</div>
               </div>
-              <div className="bg-white rounded-xl p-2 shadow-lg text-center">
-                <div className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-1">
-                  <Flame className="h-4 w-4 text-orange-600" />
+              <div className="lg-glass-soft rounded-xl p-2 text-center">
+                <div
+                  className="w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1"
+                  style={{ background: 'rgba(10,4,26,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
+                >
+                  <Flame className="h-4 w-4" style={{ color: '#f0a35e' }} />
                 </div>
-                <div className="text-sm font-bold text-gray-800" suppressHydrationWarning>
+                <div className="text-sm font-bold tabular-nums" style={{ color: '#f7f0ff' }} suppressHydrationWarning>
                   {stats.consecutiveDays}
                   {t('userProfile.day')}
                 </div>
-                <div className="text-xs text-gray-500">{t('userProfile.consecutive')}</div>
+                <div className="text-xs" style={{ color: '#a997cc' }}>{t('userProfile.consecutive')}</div>
               </div>
-              <div className="bg-white rounded-xl p-2 shadow-lg text-center">
-                <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-1">
-                  <Sparkles className="h-4 w-4 text-purple-600" />
+              <div className="lg-glass-soft rounded-xl p-2 text-center">
+                <div
+                  className="w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1"
+                  style={{ background: 'rgba(10,4,26,0.6)', border: '1px solid rgba(245,208,111,0.35)', boxShadow: 'inset 0 1px 0 rgba(255,240,200,0.15)' }}
+                >
+                  <Sparkles className="h-4 w-4" style={{ color: '#d8b4fe' }} />
                 </div>
-                <div className="text-sm font-bold text-gray-800" suppressHydrationWarning>{stats.totalReadings}</div>
-                <div className="text-xs text-gray-500">{t('userProfile.fortunes')}</div>
+                <div className="text-sm font-bold tabular-nums" style={{ color: '#f7f0ff' }} suppressHydrationWarning>{stats.totalReadings}</div>
+                <div className="text-xs" style={{ color: '#a997cc' }}>{t('userProfile.fortunes')}</div>
               </div>
             </>
           )}
@@ -709,8 +746,8 @@ export default function UserProfilePage() {
           {/* 섹션 헤더 */}
           <div className="text-center px-4">
             <h3
-              className="font-extrabold text-white mb-1"
-              style={{ fontSize: 18, textShadow: '0 0 16px rgba(167,139,250,0.6)' }}
+              className="font-extrabold mb-1"
+              style={{ fontSize: 18, color: '#f7e2a0', textShadow: '0 0 16px rgba(245,208,111,0.45)' }}
             >
               ✦ {t('userProfile.checkInBonusHeading')} ✦
             </h3>
@@ -723,8 +760,9 @@ export default function UserProfilePage() {
             className="w-full text-white transition-all active:scale-[0.98]"
             style={{
               borderRadius: 20,
-            background: 'linear-gradient(135deg, #1e3a8a 0%, #3730a3 35%, #5b21b6 65%, #7c3aed 100%)',
-            boxShadow: '0 8px 32px rgba(91,33,182,0.45), 0 0 0 1px rgba(167,139,250,0.25), inset 0 1px 0 rgba(255,255,255,0.15)',
+            background: 'linear-gradient(135deg, #251360 0%, #3a1e8c 38%, #4c259f 68%, #22104e 100%)',
+            border: '1px solid rgba(245,208,111,0.5)',
+            boxShadow: '0 10px 32px rgba(20,8,60,0.55), 0 0 26px rgba(212,175,55,0.14), inset 0 1px 0 rgba(255,240,200,0.2)',
             padding: '18px 16px 16px',
             position: 'relative',
             overflow: 'hidden',
@@ -744,7 +782,7 @@ export default function UserProfilePage() {
                 width: 72, height: 72,
                 borderRadius: 16,
                 overflow: 'hidden',
-                boxShadow: '0 4px 16px rgba(91,33,182,0.5), 0 0 0 2px rgba(167,139,250,0.3)',
+                boxShadow: '0 4px 16px rgba(10,4,30,0.55), 0 0 0 2px rgba(245,208,111,0.55)',
               }}
             >
               <img
@@ -776,15 +814,15 @@ export default function UserProfilePage() {
                 style={{
                   width: 44, height: 44, borderRadius: '50%',
                   background: todayChecked
-                    ? 'linear-gradient(135deg, #7c3aed, #a855f7)'
-                    : 'rgba(255,255,255,0.15)',
+                    ? 'linear-gradient(135deg, #fff0bd, #d9a63f)'
+                    : 'rgba(255,255,255,0.10)',
                   boxShadow: todayChecked
-                    ? '0 0 16px rgba(167,139,250,0.7), 0 0 0 2px rgba(255,255,255,0.3)'
-                    : '0 0 0 2px rgba(255,255,255,0.2)',
+                    ? '0 0 16px rgba(245,208,111,0.65), 0 0 0 2px rgba(255,240,190,0.55)'
+                    : '0 0 0 2px rgba(245,208,111,0.3)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}
               >
-                <Check className="h-5 w-5 text-white" />
+                <Check className="h-5 w-5" style={{ color: todayChecked ? '#2a1a04' : '#f7e2a0' }} />
               </div>
               <ChevronRight className="h-4 w-4" style={{ opacity: 0.6 }} />
             </div>
@@ -822,8 +860,8 @@ export default function UserProfilePage() {
                     startOfWeek.setHours(0, 0, 0, 0)
                     return dDate >= startOfWeek
                   }).length / 7) * 100}%`,
-                  background: 'linear-gradient(90deg, #a78bfa, #ffffff)',
-                  boxShadow: '0 0 8px rgba(167,139,250,0.8)',
+                  background: 'linear-gradient(90deg, #a78bfa, #f5d06f)',
+                  boxShadow: '0 0 8px rgba(245,208,111,0.7)',
                 }}
               />
             </div>
@@ -839,11 +877,12 @@ export default function UserProfilePage() {
             style={{
               borderRadius: 20,
             background: canClaimReward()
-              ? 'linear-gradient(135deg, #7c2d12 0%, #b45309 18%, #ea580c 42%, #f59e0b 70%, #fbbf24 88%, #f472b6 100%)'
-              : 'linear-gradient(135deg, #4b5563, #9ca3af)',
+              ? 'linear-gradient(135deg, #4a2508 0%, #7a3f0c 28%, #b06a14 56%, #e2a33a 82%, #f7d67a 100%)'
+              : 'linear-gradient(135deg, #2b1b4a, #1a1030)',
+            border: canClaimReward() ? '1px solid rgba(255,232,170,0.6)' : '1px solid rgba(212,175,55,0.2)',
             boxShadow: canClaimReward()
-              ? '0 10px 34px rgba(180,83,9,0.45), 0 0 0 1px rgba(253,224,138,0.45), inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -18px 32px rgba(124,45,18,0.35)'
-              : '0 4px 16px rgba(0,0,0,0.2)',
+              ? '0 10px 34px rgba(120,60,8,0.5), 0 0 26px rgba(245,208,111,0.22), inset 0 1px 0 rgba(255,246,214,0.32), inset 0 -18px 32px rgba(60,28,6,0.4)'
+              : '0 4px 16px rgba(0,0,0,0.25)',
             padding: '18px 16px 16px',
             position: 'relative',
             overflow: 'hidden',
@@ -945,7 +984,7 @@ export default function UserProfilePage() {
                 className="h-full rounded-full transition-all duration-500"
                 style={{
                   width: `${(dailyRewardCount / DAILY_AD_REWARD_LIMIT) * 100}%`,
-                  background: 'linear-gradient(90deg, #fbbf24, #ffffff)',
+                  background: 'linear-gradient(90deg, #f5d06f, #fff6d6)',
                   boxShadow: '0 0 10px rgba(251,191,36,0.8)',
                 }}
               />
@@ -956,38 +995,62 @@ export default function UserProfilePage() {
         </div>{/* end flex-col gap-4 wrapper */}
 
         {/* 업적 시스템 */}
-        <div className="bg-white rounded-2xl p-4 shadow-lg">
+        <div className="lg-glass p-4">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-bold text-gray-800 flex items-center gap-1.5">
-              <Trophy className="h-4 w-4 text-amber-500" />
+            <h3 className="text-sm font-bold flex items-center gap-1.5" style={{ color: '#f7e2a0' }}>
+              <Trophy className="h-4 w-4" style={{ color: '#f5d06f', filter: 'drop-shadow(0 0 6px rgba(251,191,36,0.7))' }} />
               {t('userProfile.achievements')}
             </h3>
-            <span className="text-xs text-gray-500">
+            <span className="text-xs font-semibold tabular-nums" style={{ color: '#c7b6e6' }}>
               {achievements.filter(a => a.completed).length}/{achievements.length}
             </span>
           </div>
           <div className="grid grid-cols-3 gap-2">
             {achievements.map((achievement) => (
-              <div 
+              <div
                 key={achievement.id}
-                className={`p-2 rounded-lg border text-center transition-all ${
-                  achievement.completed 
-                    ? 'border-amber-300 bg-amber-50' 
-                    : 'border-gray-200 bg-gray-50'
-                }`}
+                data-achieved={achievement.completed ? 'true' : 'false'}
+                className="p-2 rounded-xl text-center transition-all"
+                style={
+                  achievement.completed
+                    ? {
+                        border: '1px solid rgba(245,208,111,0.72)',
+                        background: 'linear-gradient(160deg, rgba(120,80,20,0.62) 0%, rgba(60,34,10,0.72) 100%)',
+                        boxShadow: '0 0 16px rgba(212,175,55,0.22), inset 0 1px 0 rgba(255,236,180,0.28)',
+                      }
+                    : {
+                        border: '1px solid rgba(212,175,55,0.2)',
+                        background: 'linear-gradient(160deg, rgba(24,11,48,0.74) 0%, rgba(15,7,32,0.82) 100%)',
+                        boxShadow: 'inset 0 1px 0 rgba(255,236,180,0.06)',
+                      }
+                }
               >
-                <span className="text-lg">{achievement.icon}</span>
-                <p className="text-xs font-medium text-gray-700 mt-1 truncate">{achievement.title}</p>
+                <span
+                  className="text-lg"
+                  style={{ filter: achievement.completed ? 'drop-shadow(0 0 8px rgba(251,191,36,0.75))' : 'saturate(0.7) opacity(0.85)' }}
+                >
+                  {achievement.icon}
+                </span>
+                <p className="text-xs font-semibold mt-1 truncate" style={{ color: achievement.completed ? '#fdeac0' : '#dcd0f5' }}>{achievement.title}</p>
                 {!achievement.completed && (
-                  <div className="mt-1 h-1 bg-gray-200 rounded-full overflow-hidden">
-                    <div 
-                      className="h-full bg-purple-400 rounded-full"
-                      style={{ width: `${(achievement.progress / achievement.maxProgress) * 100}%` }}
+                  <div className="mt-1.5 h-1 rounded-full overflow-hidden" style={{ background: 'rgba(10,4,26,0.75)' }}>
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${(achievement.progress / achievement.maxProgress) * 100}%`,
+                        background: 'linear-gradient(90deg, #8b5cf6 0%, #c084fc 50%, #f5d06f 100%)',
+                        boxShadow: '0 0 6px rgba(192,132,252,0.6)',
+                      }}
                     />
                   </div>
                 )}
                 {achievement.completed && (
-                  <span className="text-xs text-amber-600">{achievement.reward}</span>
+                  <span
+                    className="inline-block mt-1 text-[11px] font-black px-1.5 py-px rounded-full"
+                    style={{ color: '#2a1a04', background: 'linear-gradient(180deg,#fff0bd,#e0ab45)', boxShadow: '0 0 8px rgba(212,175,55,0.45)' }}
+                  >
+                    {achievement.reward}
+                  </span>
                 )}
               </div>
             ))}
@@ -995,11 +1058,15 @@ export default function UserProfilePage() {
         </div>
 
         {/* 레벨 안내 */}
-        <div className="rounded-2xl p-4 sm:p-6 shadow-xl bg-gradient-to-br from-[#1a1040] via-[#2d1b69] to-[#1e1145] border border-white/10">
-          <h3 className="font-bold text-white flex items-center gap-2 mb-4">
-            <Crown className="h-5 w-5 text-purple-300 drop-shadow-[0_0_10px_rgba(168,85,247,0.75)]" />
-            {t('userProfile.levelSystem')}
-          </h3>
+        <div className="lg-glass rounded-3xl p-4 sm:p-6 overflow-hidden">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <h3 className="font-extrabold flex items-center gap-2 text-lg" style={{ color: '#f7e2a0' }}>
+              <Crown className="h-5 w-5" style={{ color: '#f5d06f', filter: 'drop-shadow(0 0 8px rgba(251,191,36,0.8))' }} />
+              <span className="lg-gold-text">{t('userProfile.levelSystem')}</span>
+            </h3>
+            <span className="text-[14px] leading-none" style={{ color: '#f7e2a0', opacity: 0.8 }} aria-hidden>✦</span>
+          </div>
+          <div className="lg-gold-rule mb-4" aria-hidden />
           <LevelSystemCards
             currentLevel={
               showMasterUi ? OPERATOR_LEVEL : computeLevelFromPoints(contextPoints).level
@@ -1010,22 +1077,23 @@ export default function UserProfilePage() {
         </div>
 
         {/* 메뉴 */}
-        <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
+        <div className="lg-glass overflow-hidden">
           {menuItems.map((item, idx) => {
             const Icon = item.icon
             return (
-              <Link 
+              <Link
                 key={idx}
                 href={item.href}
                 prefetch={false}
                 translate="no"
-                className="notranslate flex items-center justify-between p-4 hover:bg-gray-50 transition border-b border-gray-100 last:border-b-0"
+                className="notranslate flex items-center justify-between p-4 transition-colors hover:bg-white/[0.04]"
+                style={{ borderBottom: idx < menuItems.length - 1 ? '1px solid rgba(212,175,55,0.2)' : 'none' }}
               >
                 <div className="flex items-center gap-3">
-                  <Icon className="h-5 w-5 text-gray-500" />
-                  <span className="font-medium text-gray-700">{item.label}</span>
+                  <Icon className="h-5 w-5" style={{ color: '#f5d06f' }} />
+                  <span className="font-semibold" style={{ color: '#f7f0ff' }}>{item.label}</span>
                 </div>
-                <ChevronRight className="h-5 w-5 text-gray-400" />
+                <ChevronRight className="h-5 w-5" style={{ color: '#a997cc' }} />
               </Link>
             )
           })}
@@ -1034,27 +1102,29 @@ export default function UserProfilePage() {
 
       {/* Pick Draw 모달 */}
       {showPickDraw && (
-        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
-          <div className="bg-gradient-to-br from-green-900 to-emerald-900 rounded-2xl p-6 max-w-md w-full relative">
-            <button 
+        <div className="lg-overlay fixed inset-0 flex items-center justify-center z-50 p-4">
+          <div className="lg-modal-card rounded-3xl p-6 max-w-md w-full relative">
+            <button
               onClick={() => { setShowPickDraw(false); setDrawResult(null); }}
-              className="absolute top-3 right-3 text-white/70 hover:text-white"
+              className="absolute top-3 right-3"
+              style={{ color: '#c7b6e6' }}
+              aria-label={t('common.close')}
             >
               <X className="h-6 w-6" />
             </button>
 
-            <h3 className="text-2xl font-bold text-center text-emerald-300 mb-2">{t('userProfile.pickDrawTitle')}</h3>
-            <p className="text-center text-green-200 text-sm mb-6">{t('userProfile.pickDrawSubtitle')}</p>
+            <h3 className="text-2xl font-extrabold text-center lg-gold-text mb-2">{t('userProfile.pickDrawTitle')}</h3>
+            <p className="text-center text-sm mb-6" style={{ color: '#c7b6e6' }}>{t('userProfile.pickDrawSubtitle')}</p>
 
             {drawResult ? (
               <div className="text-center">
                 <div className="mb-4 text-6xl animate-bounce">🎁</div>
-                <p className="text-green-200 mb-1 text-sm">{t('common.congrats')}</p>
-                <p className="text-3xl font-bold text-emerald-300">{drawResult}P</p>
-                <p className="text-green-200 text-xs mt-2">{t('userProfile.rewardReceived')}</p>
+                <p className="mb-1 text-sm" style={{ color: '#c7b6e6' }}>{t('common.congrats')}</p>
+                <p className="text-3xl font-black lg-gold-text inline-block">{drawResult}P</p>
+                <p className="text-xs mt-2" style={{ color: '#c7b6e6' }}>{t('userProfile.rewardReceived')}</p>
                 <Button
                   onClick={() => { setShowPickDraw(false); setDrawResult(null); }}
-                  className="mt-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold"
+                  className="lg-btn-gold mt-4 font-bold"
                 >
                   {t('common.close')}
                 </Button>
@@ -1073,7 +1143,7 @@ export default function UserProfilePage() {
                       <div className="text-6xl transform hover:scale-125 transition-transform">
                         {isDrawing ? '📦' : '🎁'}
                       </div>
-                      <div className="text-xs text-green-200 mt-2">{t('userProfile.giftBoxNumber').replace('{n}', String(i + 1))}</div>
+                      <div className="text-xs mt-2" style={{ color: '#c7b6e6' }}>{t('userProfile.giftBoxNumber').replace('{n}', String(i + 1))}</div>
                     </button>
                   ))}
                 </div>
@@ -1090,7 +1160,7 @@ export default function UserProfilePage() {
                       <div className="text-6xl transform hover:scale-125 transition-transform">
                         {isDrawing ? '📦' : '🎁'}
                       </div>
-                      <div className="text-xs text-green-200 mt-2">{t('userProfile.giftBoxNumber').replace('{n}', String(i + 1))}</div>
+                      <div className="text-xs mt-2" style={{ color: '#c7b6e6' }}>{t('userProfile.giftBoxNumber').replace('{n}', String(i + 1))}</div>
                     </button>
                   ))}
                 </div>
@@ -1184,33 +1254,39 @@ export default function UserProfilePage() {
 
       {/* 출석부 모달 */}
       {showAttendance && (
-        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-sm w-full relative">
-            <button 
+        <div className="lg-overlay fixed inset-0 flex items-center justify-center z-50 p-4">
+          <div className="lg-modal-card rounded-3xl p-6 max-w-sm w-full relative">
+            <button
               onClick={() => setShowAttendance(false)}
-              className="absolute top-3 right-3 text-gray-400 hover:text-gray-600"
+              className="absolute top-3 right-3"
+              style={{ color: '#c7b6e6' }}
+              aria-label={t('common.close')}
             >
               <X className="h-6 w-6" />
             </button>
 
-            <h3 className="text-xl font-bold text-center text-gray-800 mb-2">{t('attendance.title')}</h3>
-            <p className="text-center text-gray-500 text-sm mb-4">{t('attendance.description')}</p>
+            <h3 className="text-xl font-extrabold text-center lg-gold-text mb-2">{t('attendance.title')}</h3>
+            <p className="text-center text-sm mb-4" style={{ color: '#c7b6e6' }}>{t('attendance.description')}</p>
 
             {/* 주간 출석 현황 */}
             <div className="grid grid-cols-7 gap-2 mb-6">
               {getWeekDays().map((day, i) => (
                 <div key={i} className="text-center">
-                  <div className={`text-xs mb-1 ${day.isToday ? 'font-bold text-blue-600' : 'text-gray-500'}`}>
+                  <div
+                    className={`text-xs mb-1 ${day.isToday ? 'font-bold' : ''}`}
+                    style={{ color: day.isToday ? '#f7e2a0' : '#a997cc' }}
+                  >
                     {day.dayName}
                   </div>
-                  <div 
-                    className={`w-10 h-10 mx-auto rounded-full flex items-center justify-center text-sm font-medium ${
-                      day.isChecked 
-                        ? 'bg-green-500 text-white' 
-                        : day.isToday 
-                          ? 'bg-blue-100 text-blue-600 border-2 border-blue-500'
-                          : 'bg-gray-100 text-gray-400'
-                    }`}
+                  <div
+                    className="w-10 h-10 mx-auto rounded-full flex items-center justify-center text-sm font-semibold"
+                    style={
+                      day.isChecked
+                        ? { background: 'linear-gradient(180deg,#fff0bd,#d9a63f)', color: '#2a1a04', boxShadow: '0 0 12px rgba(212,175,55,0.5)', border: '1px solid rgba(255,240,190,0.85)' }
+                        : day.isToday
+                          ? { background: 'rgba(88,40,160,0.55)', color: '#f7f0ff', border: '1.5px solid rgba(245,208,111,0.75)', boxShadow: '0 0 10px rgba(212,175,55,0.3)' }
+                          : { background: 'rgba(14,7,32,0.7)', color: '#8f7bb5', border: '1px solid rgba(212,175,55,0.18)' }
+                    }
                   >
                     {day.isChecked ? <Check className="h-5 w-5" /> : day.dayNum}
                   </div>
@@ -1219,10 +1295,10 @@ export default function UserProfilePage() {
             </div>
 
             {/* 출석 통계 */}
-            <div className="bg-gray-50 rounded-xl p-3 mb-4">
+            <div className="lg-glass-soft rounded-xl p-3 mb-4">
               <div className="flex justify-between text-sm">
-                <span className="text-gray-600">{t('attendance.weekly')}</span>
-                <span className="font-bold text-blue-600">{getWeekDays().filter(d => d.isChecked).length}/7{t('userProfile.day')}</span>
+                <span style={{ color: '#c7b6e6' }}>{t('attendance.weekly')}</span>
+                <span className="font-bold" style={{ color: '#f7e2a0' }}>{getWeekDays().filter(d => d.isChecked).length}/7{t('userProfile.day')}</span>
               </div>
             </div>
 
@@ -1230,11 +1306,8 @@ export default function UserProfilePage() {
             <Button
               onClick={() => { handleAttendanceCheck(); }}
               disabled={todayChecked}
-              className={`w-full py-3 font-bold ${
-                todayChecked 
-                  ? 'bg-gray-300 cursor-not-allowed' 
-                  : 'bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700'
-              }`}
+              className={`w-full py-3 font-bold ${todayChecked ? 'opacity-60 cursor-not-allowed' : 'lg-btn-gold'}`}
+              style={todayChecked ? { background: 'rgba(60,40,100,0.5)', color: '#c7b6e6', border: '1px solid rgba(212,175,55,0.2)' } : undefined}
             >
               {todayChecked ? t('attendance.checkedButton') : t('attendance.checkButton')}
             </Button>

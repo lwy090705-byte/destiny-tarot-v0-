@@ -62,48 +62,48 @@ export function MasterPointGrantPanel({ grantedBy }: MasterPointGrantPanelProps)
   }
 
   return (
-    <div className="bg-white rounded-2xl p-4 shadow-lg border border-amber-200/80 space-y-3">
+    <div className="lg-glass p-4 space-y-3" data-testid="master-point-grant-panel">
       <div className="flex items-center gap-2">
-        <span className="text-lg">👑</span>
-        <h3 className="text-sm font-bold text-gray-800">마스터 포인트 지급</h3>
+        <span className="text-lg" aria-hidden="true">👑</span>
+        <h3 className="text-sm font-bold" style={{ color: '#f7e2a0' }}>마스터 포인트 지급</h3>
       </div>
       <div className="space-y-2">
-        <label className="text-xs font-medium text-gray-600 block">대상 닉네임</label>
+        <label className="text-xs font-medium block" style={{ color: '#c7b6e6' }}>대상 닉네임</label>
         <input
           type="text"
           value={targetNickname}
           onChange={(e) => setTargetNickname(e.target.value)}
           placeholder="닉네임 입력"
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-amber-400"
+          className="lg-input w-full px-3 py-2 text-sm"
         />
       </div>
       <div className="space-y-2">
-        <label className="text-xs font-medium text-gray-600 block">지급 포인트</label>
+        <label className="text-xs font-medium block" style={{ color: '#c7b6e6' }}>지급 포인트</label>
         <input
           type="number"
           min={1}
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
           placeholder="예: 100"
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-amber-400"
+          className="lg-input w-full px-3 py-2 text-sm"
         />
       </div>
       <div className="space-y-2">
-        <label className="text-xs font-medium text-gray-600 block">지급 사유</label>
+        <label className="text-xs font-medium block" style={{ color: '#c7b6e6' }}>지급 사유</label>
         <input
           type="text"
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           placeholder="마스터 포인트 지급"
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-amber-400"
+          className="lg-input w-full px-3 py-2 text-sm"
         />
       </div>
-      {message && <p className="text-xs text-gray-600">{message}</p>}
+      {message && <p className="text-xs" style={{ color: '#e6d9ff' }}>{message}</p>}
       <Button
         type="button"
         disabled={submitting}
         onClick={() => void handleGrant()}
-        className="w-full bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold"
+        className="lg-btn-gold w-full text-sm font-semibold"
       >
         {submitting ? '지급 중…' : '포인트 지급'}
       </Button>

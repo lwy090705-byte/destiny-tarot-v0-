@@ -194,12 +194,12 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
     () => ({
       success: {
         text: t("share.referralCodeApplied").replace("{points}", String(REFEREE_REWARD_POINTS)),
-        color: "text-green-600",
+        color: "#8ff0bd",
       },
-      already_used: { text: t("share.referralCodeUsed"), color: "text-amber-600" },
-      duplicate: { text: t("share.referralCodeUsed"), color: "text-amber-600" },
-      self: { text: t("share.referralCodeSelf"), color: "text-red-500" },
-      invalid: { text: t("share.referralCodeInvalid"), color: "text-red-500" },
+      already_used: { text: t("share.referralCodeUsed"), color: "#f7e2a0" },
+      duplicate: { text: t("share.referralCodeUsed"), color: "#f7e2a0" },
+      self: { text: t("share.referralCodeSelf"), color: "#ff9e9e" },
+      invalid: { text: t("share.referralCodeInvalid"), color: "#ff9e9e" },
     }),
     [t]
   )
@@ -263,86 +263,115 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
   const nextRewardRemaining = getNextReferralTierRemaining(currentReferrals)
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-indigo-900 to-purple-800 pb-12">
-      <header className="sticky top-0 bg-white/10 backdrop-blur-md border-b border-white/20 z-40">
+    <div className="lg-page min-h-screen pb-12">
+      <header className="lg-header sticky top-0 z-40">
         <div className="max-w-lg mx-auto px-4 py-4 flex items-center gap-3">
-          <Link href="/" className="text-white hover:text-purple-200 transition">
+          <Link href="/" className="text-white hover:text-[#f7e2a0] transition">
             <ArrowLeft className="h-6 w-6" />
           </Link>
-          <h1 className="text-xl font-bold text-white">{t("share.title")}</h1>
+          <h1 className="text-xl font-extrabold lg-gold-text">{t("share.title")}</h1>
         </div>
       </header>
 
-      <main className="max-w-lg mx-auto px-4 py-3 space-y-4">
+      <main className="max-w-lg mx-auto px-4 py-4 space-y-4">
         {pastLifeType && (
           <Link
             href={`/?pl=${pastLifeType.id}`}
             data-pl="share-preview"
-            className="block rounded-2xl p-4 shadow-lg border border-amber-300/60"
-            style={{
-              background: 'linear-gradient(160deg, rgba(24,30,92,0.96) 0%, rgba(12,14,52,0.98) 100%)',
-            }}
+            className="block rounded-2xl p-4 lg-glass"
+            style={{ borderColor: 'rgba(245,208,111,0.55)' }}
           >
-            <div className="text-[10px] font-extrabold tracking-[0.18em] text-amber-200">
+            <div className="text-[10px] font-extrabold tracking-[0.18em]" style={{ color: '#f7e2a0' }}>
               ✦ {t("pl.friend.label")}
             </div>
             <div className="mt-1 flex items-baseline gap-3">
-              <span className="text-2xl font-extrabold text-amber-100" style={{ fontFamily: 'serif', letterSpacing: '0.08em' }}>
+              <span className="text-2xl font-extrabold lg-gold-text" style={{ fontFamily: 'serif', letterSpacing: '0.08em' }}>
                 {pastLifeType.hanja}
               </span>
-              <span className="text-[11px] font-bold text-amber-200">
+              <span className="text-[11px] font-bold" style={{ color: '#f7e2a0' }}>
                 ★ {t("pl.badge").replace("{rarity}", pastLifeType.rarity.toFixed(1))}
               </span>
             </div>
-            <div className="mt-1 text-base font-extrabold text-white">{t(`pl.type.${pastLifeType.id}.title`)}</div>
-            <div className="mt-0.5 text-xs text-violet-200 italic">“{t(`pl.type.${pastLifeType.id}.tagline`)}”</div>
-            <div className="mt-2 text-xs font-bold text-amber-200 underline underline-offset-2">
+            <div className="mt-1 text-base font-extrabold" style={{ color: '#f7f0ff' }}>{t(`pl.type.${pastLifeType.id}.title`)}</div>
+            <div className="mt-0.5 text-xs italic" style={{ color: '#c7b6e6' }}>“{t(`pl.type.${pastLifeType.id}.tagline`)}”</div>
+            <div className="mt-2 text-xs font-bold underline underline-offset-2" style={{ color: '#f7e2a0' }}>
               {t("pl.friend.cta")} ›
             </div>
           </Link>
         )}
 
-        <div className="bg-gradient-to-r from-amber-400 to-orange-500 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
-          <div className="absolute -right-8 -top-8 w-32 h-32 bg-white/20 rounded-full" />
-          <div className="absolute -right-4 -bottom-4 w-20 h-20 bg-white/10 rounded-full" />
+        <div
+          className="relative overflow-hidden rounded-[22px] p-6"
+          style={{
+            background:
+              'linear-gradient(135deg, rgba(94,56,160,0.92) 0%, rgba(52,26,96,0.94) 46%, rgba(78,46,20,0.88) 100%)',
+            border: '1px solid rgba(245,208,111,0.65)',
+            boxShadow:
+              '0 16px 40px rgba(4,1,16,0.6), 0 0 34px rgba(212,175,55,0.2), inset 0 1px 0 rgba(255,236,180,0.25)',
+          }}
+        >
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-10 -top-12 w-44 h-44 rounded-full"
+            style={{ background: 'radial-gradient(circle, rgba(251,191,36,0.35) 0%, transparent 70%)' }}
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -left-8 -bottom-10 w-36 h-36 rounded-full"
+            style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.35) 0%, transparent 70%)' }}
+          />
           <div className="relative z-10">
-            <div className="flex items-center gap-2 mb-2">
-              <Gift className="h-6 w-6" />
-              <span className="font-bold text-lg">{t("share.inviteFriends")}</span>
+            <div className="flex items-center gap-2 mb-2" style={{ color: '#f9dc8a' }}>
+              <Gift className="h-6 w-6" style={{ filter: 'drop-shadow(0 0 8px rgba(251,191,36,0.8))' }} />
+              <span className="font-extrabold text-lg">{t("share.inviteFriends")}</span>
             </div>
-            <p className="text-amber-100 text-sm mb-4">{t("share.inviteDescription")}</p>
-            <div className="flex items-center gap-6">
+            <p className="text-sm mb-4" style={{ color: '#e6d9ff' }}>{t("share.inviteDescription")}</p>
+            <div className="flex items-center gap-6" style={{ color: '#f7f0ff' }}>
               <div className="flex items-center gap-1">
-                <UserCircle2 className="h-4 w-4" />
+                <UserCircle2 className="h-4 w-4" style={{ color: '#f7e2a0' }} />
                 <span className="text-sm">
                   {t("share.myInvitesCount").replace("{count}", String(currentReferrals))}
                 </span>
               </div>
               <div className="flex items-center gap-1">
-                <Coins className="h-4 w-4" />
+                <Coins className="h-4 w-4" style={{ color: '#f7e2a0' }} />
                 <span className="text-sm">
-                  {t("share.earned")}: {earnedPoints}P
+                  {t("share.earned")}: <span style={{ color: '#f9dc8a', fontWeight: 800 }}>{earnedPoints}P</span>
                 </span>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-6 shadow-lg space-y-3">
-          <h3 className="font-bold text-gray-800">{t("share.yourCode")}</h3>
+        <div className="lg-glass p-6 space-y-3">
+          <h3 className="font-bold" style={{ color: '#f7e2a0' }}>{t("share.yourCode")}</h3>
 
           <div className="flex items-center gap-2">
-            <div className="flex-1 bg-violet-50 border-2 border-violet-200 rounded-xl px-4 py-3 font-mono text-xl font-bold text-violet-700 text-center tracking-widest">
-              {isHydrated ? referralCode : "------"}
+            <div
+              className="flex-1 rounded-xl px-4 py-3 text-center flex items-center justify-center"
+              style={{
+                background: 'radial-gradient(circle at 50% 0%, rgba(124,58,237,0.35) 0%, rgba(18,8,40,0.9) 70%)',
+                border: '1.5px dashed rgba(245,208,111,0.65)',
+                boxShadow: 'inset 0 0 18px rgba(124,58,237,0.28), 0 0 18px rgba(212,175,55,0.16)',
+              }}
+            >
+              <span
+                className="font-mono text-xl font-black tracking-[0.28em] lg-gold-text"
+                style={{ filter: 'drop-shadow(0 0 10px rgba(251,191,36,0.55))', paddingLeft: '0.28em' }}
+              >
+                {isHydrated ? referralCode : "------"}
+              </span>
             </div>
             <Button
               onClick={handleCopyCode}
               variant="outline"
-              className={`px-4 py-3 h-full rounded-xl border-2 transition-all ${
+              aria-label={t("share.yourCode")}
+              className="px-4 py-3 h-full rounded-xl border-2 transition-all hover:brightness-110"
+              style={
                 copied
-                  ? "border-green-500 text-green-600 bg-green-50"
-                  : "border-violet-300 text-violet-600 hover:bg-violet-50"
-              }`}
+                  ? { borderColor: 'rgba(110,231,183,0.8)', color: '#8ff0bd', background: 'rgba(16,64,48,0.5)' }
+                  : { borderColor: 'rgba(245,208,111,0.55)', color: '#f7e2a0', background: 'rgba(245,208,111,0.08)' }
+              }
             >
               {copied ? <Check className="h-5 w-5" /> : <Copy className="h-5 w-5" />}
             </Button>
@@ -350,23 +379,24 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
 
           <button
             onClick={handleCopyLink}
-            className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 hover:bg-gray-100 transition-colors text-sm text-gray-600"
+            className="w-full flex items-center justify-between px-4 py-3 rounded-xl lg-glass-soft hover:brightness-125 transition-all text-sm"
+            style={{ color: '#c7b6e6' }}
           >
             <span className="truncate">{isHydrated ? shareUrl || buildInviteShareUrl(referralCode) : ""}</span>
             {linkCopied ? (
-              <Check className="h-4 w-4 text-green-500 shrink-0 ml-2" />
+              <Check className="h-4 w-4 shrink-0 ml-2" style={{ color: '#8ff0bd' }} />
             ) : (
-              <Copy className="h-4 w-4 shrink-0 ml-2" />
+              <Copy className="h-4 w-4 shrink-0 ml-2" style={{ color: '#f7e2a0' }} />
             )}
           </button>
 
-          <p className="text-xs text-gray-400 text-center">
+          <p className="text-xs text-center" style={{ color: '#a997cc' }}>
             {t("share.footerCopy").replace("{referrer}", String(REFERRER_REWARD))}
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl p-6 shadow-lg">
-          <h3 className="font-bold text-gray-800 mb-4">{t("share.shareVia")}</h3>
+        <div className="lg-glass p-6">
+          <h3 className="font-bold mb-4" style={{ color: '#f7e2a0' }}>{t("share.shareVia")}</h3>
           <div className="grid grid-cols-3 gap-3">
             {socialPlatforms.map((platform) => (
               <button
@@ -387,18 +417,18 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
             ))}
           </div>
           {kakaoCopied && (
-            <p className="mt-3 text-sm text-center text-green-600 font-medium break-words">
+            <p className="mt-3 text-sm text-center font-medium break-words" style={{ color: '#8ff0bd' }}>
               {t("share.kakaoLinkCopied")}
             </p>
           )}
         </div>
 
-        <div className="bg-white rounded-2xl p-6 shadow-lg space-y-3">
+        <div className="lg-glass p-6 space-y-3">
           <div className="flex items-center gap-2 mb-1">
-            <Ticket className="h-5 w-5 text-violet-500" />
-            <h3 className="font-bold text-gray-800">{t("share.enterReferralCodeTitle")}</h3>
+            <Ticket className="h-5 w-5" style={{ color: '#f5d06f', filter: 'drop-shadow(0 0 6px rgba(251,191,36,0.7))' }} />
+            <h3 className="font-bold" style={{ color: '#f7e2a0' }}>{t("share.enterReferralCodeTitle")}</h3>
           </div>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs" style={{ color: '#c7b6e6' }}>
             {t("share.enterReferralHint").replace("{referee}", String(REFEREE_REWARD_POINTS))}
           </p>
 
@@ -414,26 +444,26 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
                   : t("share.sixDigitPlaceholder")
               }
               maxLength={6}
-              className="flex-1 px-4 py-3 rounded-xl border-2 border-violet-200 focus:border-violet-500 focus:outline-none font-mono text-center tracking-widest text-gray-800 placeholder-gray-400 disabled:bg-gray-50 disabled:text-gray-400 transition-colors"
+              className="lg-input flex-1 px-4 py-3 font-mono text-center tracking-widest transition-colors"
             />
             <Button
               onClick={handleApplyCode}
               disabled={!!user?.referredBy || inputCode.length < 6}
-              className="px-5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl disabled:opacity-50"
+              className="lg-btn-purple px-5 rounded-xl disabled:opacity-50"
             >
               <ChevronRight className="h-5 w-5" />
             </Button>
           </div>
 
           {codeResult && codeResultMessages[codeResult] && (
-            <p className={`text-sm font-medium ${codeResultMessages[codeResult].color}`}>
+            <p className="text-sm font-medium" style={{ color: codeResultMessages[codeResult].color }}>
               {codeResultMessages[codeResult].text}
             </p>
           )}
         </div>
 
-        <div className="bg-white rounded-2xl p-6 shadow-lg">
-          <h3 className="font-bold text-gray-800 mb-4">{t("share.rewards")}</h3>
+        <div className="lg-glass p-6">
+          <h3 className="font-bold mb-4" style={{ color: '#f7e2a0' }}>{t("share.rewards")}</h3>
           <div className="space-y-3">
             {rewards.map((item, idx) => {
               const isCompleted = currentReferrals >= item.required
@@ -441,21 +471,30 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
               return (
                 <div
                   key={idx}
-                  className={`p-4 rounded-xl border-2 transition-all ${
+                  className="p-4 rounded-xl border transition-all"
+                  style={
                     isCompleted
-                      ? "border-green-400 bg-green-50"
-                      : "border-gray-200 bg-gradient-to-r from-purple-50 to-indigo-50"
-                  }`}
+                      ? {
+                          borderColor: 'rgba(110,231,183,0.6)',
+                          background: 'linear-gradient(135deg, rgba(20,72,54,0.78) 0%, rgba(14,44,38,0.86) 100%)',
+                          boxShadow: '0 0 18px rgba(52,211,153,0.18), inset 0 1px 0 rgba(255,255,255,0.1)',
+                        }
+                      : {
+                          borderColor: 'rgba(212,175,55,0.36)',
+                          background: 'linear-gradient(135deg, rgba(60,33,114,0.72) 0%, rgba(30,14,62,0.82) 100%)',
+                          boxShadow: 'inset 0 1px 0 rgba(255,236,180,0.1)',
+                        }
+                  }
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className="font-medium text-gray-700">{item.label}</span>
-                    <span className={`font-bold ${isCompleted ? "text-green-600" : "text-violet-600"}`}>
+                    <span className="font-semibold" style={{ color: '#f7f0ff' }}>{item.label}</span>
+                    <span className="font-bold" style={{ color: isCompleted ? '#8ff0bd' : '#f7e2a0' }}>
                       {isCompleted ? t("share.completed") : item.reward}
                     </span>
                   </div>
                   {!isCompleted && (
                     <div className="mt-2">
-                      <div className="flex justify-between text-xs text-gray-400 mb-1">
+                      <div className="flex justify-between text-xs mb-1" style={{ color: '#a997cc' }}>
                         <span>
                           {t("share.progressRatio")
                             .replace("{current}", String(currentReferrals))
@@ -463,10 +502,17 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
                         </span>
                         <span>{Math.round(progress)}%</span>
                       </div>
-                      <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                      <div
+                        className="h-1.5 rounded-full overflow-hidden"
+                        style={{ background: 'rgba(10,4,26,0.72)', boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.5)' }}
+                      >
                         <div
-                          className="h-full bg-gradient-to-r from-violet-500 to-fuchsia-500 rounded-full transition-all"
-                          style={{ width: `${progress}%` }}
+                          className="h-full rounded-full transition-all"
+                          style={{
+                            width: `${progress}%`,
+                            background: 'linear-gradient(90deg, #b98cff 0%, #f5d06f 100%)',
+                            boxShadow: '0 0 8px rgba(245,208,111,0.6)',
+                          }}
                         />
                       </div>
                     </div>
@@ -477,22 +523,28 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-6 shadow-lg">
-          <h3 className="font-bold text-gray-800 mb-4">{t("share.status")}</h3>
+        <div className="lg-glass p-6">
+          <h3 className="font-bold mb-4" style={{ color: '#f7e2a0' }}>{t("share.status")}</h3>
           <div className="flex items-center justify-center gap-8">
             <div className="text-center">
-              <div className="text-3xl font-bold text-violet-600">{currentReferrals}</div>
-              <div className="text-sm text-gray-500">{t("share.totalInvited")}</div>
+              <div className="text-3xl font-black tabular-nums" style={{ color: '#f7e2a0', textShadow: '0 0 14px rgba(251,191,36,0.4)' }}>{currentReferrals}</div>
+              <div className="text-sm" style={{ color: '#c7b6e6' }}>{t("share.totalInvited")}</div>
             </div>
-            <div className="w-px h-12 bg-gray-200" />
+            <div
+              className="w-px h-12"
+              style={{ background: 'linear-gradient(180deg, transparent, rgba(245,208,111,0.55), transparent)' }}
+            />
             <div className="text-center">
-              <div className="text-3xl font-bold text-amber-500">{earnedPoints}</div>
-              <div className="text-sm text-gray-500">{t("share.totalEarned")}</div>
+              <div className="text-3xl font-black tabular-nums" style={{ color: '#f9dc8a', textShadow: '0 0 14px rgba(251,191,36,0.4)' }}>{earnedPoints}</div>
+              <div className="text-sm" style={{ color: '#c7b6e6' }}>{t("share.totalEarned")}</div>
             </div>
-            <div className="w-px h-12 bg-gray-200" />
+            <div
+              className="w-px h-12"
+              style={{ background: 'linear-gradient(180deg, transparent, rgba(245,208,111,0.55), transparent)' }}
+            />
             <div className="text-center">
-              <div className="text-3xl font-bold text-green-500">{nextRewardRemaining}</div>
-              <div className="text-sm text-gray-500">{t("share.nextReward")}</div>
+              <div className="text-3xl font-black tabular-nums" style={{ color: '#8ff0bd', textShadow: '0 0 14px rgba(110,231,183,0.35)' }}>{nextRewardRemaining}</div>
+              <div className="text-sm" style={{ color: '#c7b6e6' }}>{t("share.nextReward")}</div>
             </div>
           </div>
         </div>
@@ -503,7 +555,7 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
 
 export function ShareInviteView(props: ShareInviteViewProps) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-gradient-to-br from-purple-900 via-indigo-900 to-purple-800" />}>
+    <Suspense fallback={<div className="lg-page min-h-screen" />}>
       <ShareInviteViewInner {...props} />
     </Suspense>
   )
