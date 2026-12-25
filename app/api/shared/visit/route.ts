@@ -25,6 +25,11 @@ type VisitBody = {
   detail?: string
   /** 방문자가 앱에서 고른 언어 (최대 10자 영문/하이픈, 예: ko / en / zh-CN). 없으면 accept-language 첫 태그. */
   lang?: string
+  /**
+   * true 면, 오늘 같은 방문자·같은 출처 행이 이미 있을 때 새 행을 넣지 않고
+   * 그 자기 행의 lang 컬럼만 바꿔 단다(온보딩에서 언어를 고른 뒤 1회 갱신).
+   */
+  updateLang?: boolean
 }
 
 type VisitSource = '7161' | '2286' | 'web'
@@ -49,6 +54,7 @@ function visitorIdentityKey(userCode: string, nickname: string): string | null {
 
 let sourceLogUnavailableWarned = false
 let sourceDetailLogUnavailableWarned = false
+let langUpdateUnavailableWarned = false
 
 /** country / lang 컬럼이 아직 없는 DB(42703) · 스키마 캐시 미반영(PGRST204) 판별. */
 function isMissingGeoColumnError(error: { code?: string; message?: string }): boolean {
@@ -90,6 +96,30 @@ async function insertSourceLog(
 }
 
 /**
+ * 같은 날 · 같은 방문자 · 같은 출처의 '자기 행' 하나에서 lang 컬럼만 바꾼다.
+ * 새 행을 넣지 않으므로 행 수·고유 방문자 수는 그대로다(중복 집계 없음).
+ * 조건에 visitor_key(호출한 방문자의 키)가 들어가 있어 다른 사람 행은 건드리지 않는다.
+ * 권한·컬럼 문제로 실패해도 기존 기록에는 영향이 없다(다음 줄에서 경고 1회).
+ */
+async function updateSourceLogLang(
+  admin: ReturnType<typeof createSupabaseAdmin>,
+  params: { visitDate: string; visitorKey: string; source: string; lang: string }
+): Promise<boolean> {
+  const { error } = await admin
+    .from('visit_source_logs')
+    .update({ lang: params.lang })
+    .eq('visit_date', params.visitDate)
+    .eq('visitor_key', params.visitorKey)
+    .eq('source', params.source)
+  if (!error) return true
+  if (!langUpdateUnavailableWarned) {
+    langUpdateUnavailableWarned = true
+    console.warn('[shared/visit] lang update skipped', error.code ?? error.message)
+  }
+  return false
+}
+
+/**
  * POST /api/shared/visit — record one visit_logs row per visitor per KST day.
  * These are the same rows www.destiny-tarot.kr uses for its visitor statistics.
  *
@@ -104,6 +134,9 @@ async function insertSourceLog(
  * `2286` row, so the overall 2286 count stays intact while the master screen
  * can split it. This detail insert is best-effort too: until the CHECK
  * constraint includes the new values, the plain 2286 row still lands.
+ *
+ * `updateLang: true` (언어 온보딩·언어 변경 뒤 1회) — 오늘 같은 방문자·같은 출처 행이
+ * 이미 있으면 새 행을 넣지 않고(중복 집계 없음) 그 자기 행의 lang 컬럼만 바꿔 단다.
  */
 export async function POST(request: NextRequest) {
   if (!hasSupabaseServiceRole()) {
@@ -124,6 +157,7 @@ export async function POST(request: NextRequest) {
   const userCode = (body.userCode ?? '').trim().slice(0, 64)
   const source = normalizeSource(body.source)
   const detail = normalizeDetail(body.detail, source)
+  const updateLang = body.updateLang === true
   // 국가 — Vercel 이 붙이는 요청 헤더(대문자 2글자 ISO 코드만). 없으면 null.
   const country = normalizeCountry(request.headers.get('x-vercel-ip-country'))
   // 언어 — 클라이언트가 보낸 선택 언어(body.lang) 우선, 없으면 accept-language 첫 태그.
@@ -150,10 +184,11 @@ export async function POST(request: NextRequest) {
     // 출처별 기록 — 같은 방문자라도 7161·2286·web 각각 하루 1회까지 남는다.
     // 방문자 키 — 기존 방문자 통계(visit_logs)와 같은 기준(code 우선, 없으면 nickname).
     let sourceRecorded = false
+    let langUpdated = false
     const visitorKey = visitorIdentityKey(userCode, nickname)
     if (visitorKey) {
       try {
-        const { error: sourceError } = await insertSourceLog(admin, {
+        const { duplicate: sourceDuplicate, error: sourceError } = await insertSourceLog(admin, {
           visit_date: visitDate,
           visitor_key: visitorKey,
           source,
@@ -162,6 +197,15 @@ export async function POST(request: NextRequest) {
         })
         if (!sourceError) {
           sourceRecorded = true
+          // 오늘 행이 이미 있고 클라이언트가 언어 변경을 알려 왔으면 lang 만 갱신한다.
+          if (sourceDuplicate && updateLang && lang) {
+            langUpdated = await updateSourceLogLang(admin, {
+              visitDate,
+              visitorKey,
+              source,
+              lang,
+            })
+          }
         } else if (!sourceLogUnavailableWarned) {
           sourceLogUnavailableWarned = true
           console.warn(
@@ -184,7 +228,7 @@ export async function POST(request: NextRequest) {
     let detailRecorded = false
     if (visitorKey && detail) {
       try {
-        const { error: detailError } = await insertSourceLog(admin, {
+        const { duplicate: detailDuplicate, error: detailError } = await insertSourceLog(admin, {
           visit_date: visitDate,
           visitor_key: visitorKey,
           source: detail,
@@ -193,6 +237,15 @@ export async function POST(request: NextRequest) {
         })
         if (!detailError) {
           detailRecorded = true
+          if (detailDuplicate && updateLang && lang) {
+            const detailUpdated = await updateSourceLogLang(admin, {
+              visitDate,
+              visitorKey,
+              source: detail,
+              lang,
+            })
+            langUpdated = langUpdated || detailUpdated
+          }
         } else if (!sourceDetailLogUnavailableWarned) {
           sourceDetailLogUnavailableWarned = true
           console.warn(
@@ -218,6 +271,7 @@ export async function POST(request: NextRequest) {
       sourceDetail: detail,
       sourceRecorded,
       detailRecorded,
+      langUpdated,
       country,
       lang,
     })

@@ -178,6 +178,45 @@ function visitLogCacheKey(params: { user_code: string; nickname: string; visit_d
   return `fortune-visit-log:${id}:${params.visit_date}:${params.source}`
 }
 
+/**
+ * 오늘 기록을 보낼 때 함께 남긴 언어 — 지금 저장하는 값은 `{"lang":"zh"|"ko"|null}` JSON.
+ * 예전 버전이 남긴 '1' 은 "기록은 있으나 보낸 언어는 모름"(lang: null)으로 읽는다.
+ */
+type VisitLogCache = { lang: string | null }
+
+function readVisitLogCache(cacheKey: string): VisitLogCache | null {
+  if (typeof window === 'undefined') return null
+  let raw: string | null = null
+  try {
+    raw = localStorage.getItem(cacheKey)
+  } catch {
+    return null
+  }
+  if (!raw) return null
+  if (raw === '1') return { lang: null }
+  try {
+    const parsed = JSON.parse(raw) as { lang?: unknown }
+    return { lang: typeof parsed.lang === 'string' && parsed.lang ? parsed.lang : null }
+  } catch {
+    return { lang: null }
+  }
+}
+
+function writeVisitLogCache(cacheKey: string, lang: string | null): void {
+  if (typeof window === 'undefined') return
+  try {
+    localStorage.setItem(cacheKey, JSON.stringify({ lang }))
+  } catch {
+    /* 저장소를 못 쓰면 다음 방문에 다시 시도한다(서버 중복 방지가 최종 방어) */
+  }
+}
+
+/** 'zh-CN' 과 'zh' 는 같은 언어로 본다 — 불필요한 갱신 요청을 막는다. */
+function sameVisitLang(a: string | null, b: string | null): boolean {
+  if (!a || !b) return a === b
+  return a.trim().toLowerCase().split('-')[0] === b.trim().toLowerCase().split('-')[0]
+}
+
 function visitStatsCacheKey(todayKst: string = getKstDateString()): string {
   return `visit-stats:${todayKst}`
 }
@@ -191,6 +230,13 @@ export function invalidateTodayVisitStatsCache(): void {
  * Record one visit per KST calendar day per user_code (or nickname if no code).
  * Table: visit_logs — see supabase/visit_logs.sql
  * Relies on unique indexes for dedupe (no SELECT — RLS may block table reads).
+ *
+ * `lang` 은 방문자가 실제로 고른 언어가 있을 때만 보낸다. 없으면 null 로 보내
+ * 서버가 브라우저 Accept-Language 로 판별한다(첫 방문을 'ko' 로 고정하지 않는다).
+ *
+ * `updateLang: true` — 오늘 기록이 이미 있는데 온보딩·언어 변경으로 언어가 바뀐 경우.
+ * 새 행을 넣지 않고 서버가 오늘 자기 행의 lang 컬럼만 바꿔 달라고 요청한다
+ * (행 수·고유 방문자 수는 그대로 — 중복 집계 없음).
  */
 export async function recordDailyVisit(params: {
   nickname: string
@@ -200,6 +246,8 @@ export async function recordDailyVisit(params: {
   detail?: MainnetDetailSource | null
   /** 방문자가 앱에서 고른 언어 (예: ko / en / zh). 서버가 최대 10자·영문/하이픈만 받는다. */
   lang?: string | null
+  /** 오늘 이미 기록했으면 새 행 대신 오늘 행의 lang 만 갱신해 달라는 표시. */
+  updateLang?: boolean
 }): Promise<void> {
   const nick = params.nickname.trim()
   const code = params.user_code.trim().toUpperCase()
@@ -210,6 +258,7 @@ export async function recordDailyVisit(params: {
     source === '2286' && params.detail != null && MAINNET_DETAIL_SOURCES.includes(params.detail)
       ? params.detail
       : null
+  const lang = params.lang?.trim() || null
 
   if (!code && !nick) {
     if (isDev) console.log('[visit_logs] skip record — no user_code or nickname')
@@ -218,18 +267,9 @@ export async function recordDailyVisit(params: {
 
   // 출처별로 따로 캐시한다 — 같은 날 7161 로 들어왔다가 2286 으로 넘어가면 둘 다 기록해야 한다.
   const cacheKey = visitLogCacheKey({ user_code: code, nickname: nick, visit_date, source })
-  if (typeof window !== 'undefined' && localStorage.getItem(cacheKey)) {
-    if (isDev) {
-      console.log('[visit_logs] already recorded today (cache)', {
-        visit_date,
-        timezone: KST_TIMEZONE,
-        source,
-      })
-    }
-    return
-  }
+  const cached = readVisitLogCache(cacheKey)
 
-  try {
+  const sendVisit = async (updateLang: boolean): Promise<boolean> => {
     // `visit_logs` is locked for anon writes (see supabase/all_tables_rls_lock.sql),
     // so the row is written by POST /api/shared/visit with the service role.
     const res = await fetch('/api/shared/visit', {
@@ -240,16 +280,44 @@ export async function recordDailyVisit(params: {
         userCode: code || null,
         source,
         detail,
-        lang: params.lang?.trim() || null,
+        lang,
+        updateLang,
       }),
     })
 
     if (!res.ok) {
       logVisitStatsError('insert API failed', res.status)
+      return false
+    }
+    return true
+  }
+
+  if (cached) {
+    // 오늘 기록은 이미 있다. 언어가 바뀐 경우에만 오늘 행의 lang 만 갱신한다.
+    if (!params.updateLang || !lang || sameVisitLang(cached.lang, lang)) {
+      if (isDev) {
+        console.log('[visit_logs] already recorded today (cache)', {
+          visit_date,
+          timezone: KST_TIMEZONE,
+          source,
+        })
+      }
       return
     }
+    try {
+      if (!(await sendVisit(true))) return
+      writeVisitLogCache(cacheKey, lang)
+      invalidateTodayVisitStatsCache()
+    } catch (err) {
+      logVisitStatsError('lang update error', err)
+    }
+    return
+  }
 
-    if (typeof window !== 'undefined') localStorage.setItem(cacheKey, '1')
+  try {
+    if (!(await sendVisit(params.updateLang === true))) return
+
+    writeVisitLogCache(cacheKey, lang)
     invalidateTodayVisitStatsCache()
     if (isDev) {
       console.log('[visit_logs] insert success (api)', {

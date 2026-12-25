@@ -3,22 +3,39 @@
 import { useEffect, useRef } from 'react'
 import { useUser } from '@/lib/user-context'
 import { useLanguage } from '@/lib/language-context'
+import { ALL_LANGUAGES } from '@/lib/i18n'
 import {
   getOrCreateAnonymousVisitorId,
   recordDailyVisit,
 } from '@/lib/supabase-visit-logs'
 import { detectVisitSource, detectVisitSourceDetail } from '@/lib/visit-source'
 
-/** 지금 고른 앱 언어 — localStorage('language') 우선(언어팩 로드 전에도 정확), 없으면 콘텍스트 값. */
-function selectedLanguage(fallback: string): string {
-  if (typeof window === 'undefined') return fallback
+/**
+ * 방문자가 실제로 고른 언어 — 저장된 선택(localStorage)이나 주소의 ?lang= 이 있을 때만.
+ * 첫 방문·언어 선택 전에는 null 을 돌려주어 서버가 브라우저 Accept-Language 로 판별하게 한다.
+ * (여기서 콘텍스트 기본값 'ko' 를 보내면 모든 첫 방문이 한국어로 집계된다 — 2026-12-25 수정)
+ */
+function explicitSelectedLanguage(): string | null {
+  if (typeof window === 'undefined') return null
+  const supported = ALL_LANGUAGES as readonly string[]
   try {
     const saved = localStorage.getItem('language')?.trim()
-    if (saved) return saved
+    if (saved && supported.includes(saved)) return saved
   } catch {
-    /* 저장소를 못 읽으면 콘텍스트 값 */
+    /* 저장소를 못 읽으면 아래 ?lang= 확인 */
   }
-  return fallback
+  try {
+    const raw = new URLSearchParams(window.location.search)
+      .get('lang')
+      ?.trim()
+      .toLowerCase()
+      .replace('_', '-')
+    const base = raw?.split('-')[0] ?? ''
+    if (base && supported.includes(base)) return base
+  } catch {
+    /* 잘못된 주소는 무시 */
+  }
+  return null
 }
 
 /**
@@ -28,11 +45,12 @@ function selectedLanguage(fallback: string): string {
  */
 export function VisitLogTracker() {
   const { user, isHydrated } = useUser()
-  const { language } = useLanguage()
+  const { language, hasCompletedLanguageOnboarding } = useLanguage()
   const recordedRef = useRef(false)
+  const lastLangRef = useRef<string | null>(null)
 
   useEffect(() => {
-    if (!isHydrated || recordedRef.current) return
+    if (!isHydrated) return
 
     const nickname = user?.nickname?.trim() ?? ''
     const referral = user?.referralCode?.trim() ?? ''
@@ -40,19 +58,45 @@ export function VisitLogTracker() {
 
     if (!nickname && !user_code) return
 
-    recordedRef.current = true
     // 7161(8위 앱) / 2286(정식 메인넷) / web(일반 웹) 유입을 함께 기록한다.
     // 2286 은 팝업 경유(2286_popup) / 직접 진입(2286_direct) 세부 구분도 함께 남긴다.
     const source = detectVisitSource()
     const detail = detectVisitSourceDetail(source)
-    void recordDailyVisit({
-      nickname,
-      user_code,
-      source,
-      detail,
-      lang: selectedLanguage(language),
-    })
-  }, [isHydrated, user?.nickname, user?.referralCode, language])
+    const lang = explicitSelectedLanguage()
+
+    if (!recordedRef.current) {
+      recordedRef.current = true
+      lastLangRef.current = lang
+      void recordDailyVisit({
+        nickname,
+        user_code,
+        source,
+        detail,
+        lang,
+      })
+      return
+    }
+
+    // 언어 온보딩을 마쳤거나 언어를 바꿨으면, 오늘 기록의 lang 만 1회 갱신한다
+    // (새 행·중복 집계 없음).
+    if (lang && lang !== lastLangRef.current) {
+      lastLangRef.current = lang
+      void recordDailyVisit({
+        nickname,
+        user_code,
+        source,
+        detail,
+        lang,
+        updateLang: true,
+      })
+    }
+  }, [
+    isHydrated,
+    user?.nickname,
+    user?.referralCode,
+    language,
+    hasCompletedLanguageOnboarding,
+  ])
 
   return null
 }
