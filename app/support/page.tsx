@@ -174,7 +174,7 @@ export default function SupportPage() {
               <Heart className="h-5 w-5" style={{ color: '#f5d06f', filter: 'drop-shadow(0 0 6px rgba(251,191,36,0.7))' }} />
               {t('support.title')}
             </h3>
-            <p className="text-sm leading-relaxed" style={{ color: '#e9defc' }}>
+            <p className="text-sm leading-relaxed" style={{ color: '#e2e7fb' }}>
               {t('playstore.supportUnavailable')}
             </p>
             <p className="mt-3 text-sm font-semibold" style={{ color: '#f7e2a0' }}>
@@ -202,7 +202,7 @@ export default function SupportPage() {
 
           {/* 안내 문구 */}
           <div className="lg-glass-soft mt-4 p-3">
-            <p className="text-xs leading-relaxed whitespace-pre-line" style={{ color: '#c7b6e6' }}>
+            <p className="text-xs leading-relaxed whitespace-pre-line" style={{ color: '#c6cdf0' }}>
               {t('support.helperLines')}
             </p>
           </div>
@@ -219,7 +219,7 @@ export default function SupportPage() {
                 style={{ color: '#8ff0bd', filter: 'drop-shadow(0 0 12px rgba(110,231,183,0.65))' }}
               />
               <h3 className="text-xl font-extrabold lg-gold-text mb-2">{t('support.successTitle')}</h3>
-              <p style={{ color: '#e6d9ff' }}>{successMessage || t('support.successMessage')}</p>
+              <p style={{ color: '#dde3fb' }}>{successMessage || t('support.successMessage')}</p>
               {fromAppStudio && (
                 <button
                   type="button"
@@ -276,13 +276,13 @@ export default function SupportPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-sm truncate" style={{ color: '#f7f0ff' }}>{supporter.name}</span>
+                      <span className="font-semibold text-sm truncate" style={{ color: '#f3f5ff' }}>{supporter.name}</span>
                       <span className="font-bold text-sm shrink-0" style={{ color: '#f7e2a0' }}>{supporter.amount}</span>
                     </div>
                     {supporter.message && (
-                      <p className="text-xs mt-0.5" style={{ color: '#c7b6e6' }}>&quot;{supporter.message}&quot;</p>
+                      <p className="text-xs mt-0.5" style={{ color: '#c6cdf0' }}>&quot;{supporter.message}&quot;</p>
                     )}
-                    <p className="text-xs" style={{ color: '#a997cc' }}>{supporter.date}</p>
+                    <p className="text-xs" style={{ color: '#98a0cb' }}>{supporter.date}</p>
                   </div>
                 </div>
               )
@@ -303,19 +303,19 @@ export default function SupportPage() {
           <div className="space-y-3 text-sm">
             <div className="flex items-start gap-3">
               <CheckCircle className="h-5 w-5 flex-shrink-0 mt-0.5" style={{ color: '#f5d06f' }} />
-              <p style={{ color: '#e9defc' }}>{t('support.badge')}</p>
+              <p style={{ color: '#e2e7fb' }}>{t('support.badge')}</p>
             </div>
             <div className="flex items-start gap-3">
               <CheckCircle className="h-5 w-5 flex-shrink-0 mt-0.5" style={{ color: '#f5d06f' }} />
-              <p style={{ color: '#e9defc' }}>{t('support.earlyAccess')}</p>
+              <p style={{ color: '#e2e7fb' }}>{t('support.earlyAccess')}</p>
             </div>
             <div className="flex items-start gap-3">
               <CheckCircle className="h-5 w-5 flex-shrink-0 mt-0.5" style={{ color: '#f5d06f' }} />
-              <p style={{ color: '#e9defc' }}>{t('support.listing')}</p>
+              <p style={{ color: '#e2e7fb' }}>{t('support.listing')}</p>
             </div>
             <div className="flex items-start gap-3">
               <CheckCircle className="h-5 w-5 flex-shrink-0 mt-0.5" style={{ color: '#f5d06f' }} />
-              <p style={{ color: '#e9defc' }}>{t('support.feedback')}</p>
+              <p style={{ color: '#e2e7fb' }}>{t('support.feedback')}</p>
             </div>
           </div>
         </div>

@@ -102,10 +102,10 @@ function LevelTierEmblemInner({
         className={`relative z-10 object-contain select-none ${EMBLEM_SIZES[size]}`}
         style={{
           filter: isBadge
-            ? `drop-shadow(0 1px 2px rgba(8,2,24,0.65)) drop-shadow(0 0 4px rgba(${spec.aura},0.6))`
+            ? `drop-shadow(0 1px 2px rgba(2,5,20,0.65)) drop-shadow(0 0 4px rgba(${spec.aura},0.6))`
             : size === 'avatar'
-              ? `drop-shadow(0 5px 8px rgba(6,2,20,0.55)) drop-shadow(0 0 12px rgba(${spec.aura},0.55))`
-              : `drop-shadow(0 6px 10px rgba(6,2,20,0.55)) drop-shadow(0 0 14px rgba(${spec.aura},0.5))`,
+              ? `drop-shadow(0 5px 8px rgba(3,6,24,0.55)) drop-shadow(0 0 12px rgba(${spec.aura},0.55))`
+              : `drop-shadow(0 6px 10px rgba(3,6,24,0.55)) drop-shadow(0 0 14px rgba(${spec.aura},0.5))`,
         }}
       />
       {variant === 'operator' && !isBadge && (

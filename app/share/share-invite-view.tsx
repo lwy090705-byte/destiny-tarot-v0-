@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect, useRef, Suspense } from "react"
 import { Button } from "@/components/ui/button"
-import { ArrowLeft, Copy, Check, Gift, UserCircle2, Coins, Ticket, ChevronRight } from "lucide-react"
+import { ArrowLeft, Copy, Check, Gift, UserCircle2, Coins, Ticket, ChevronRight, Share2 } from "lucide-react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { useLanguage } from "@/lib/language-context"
@@ -17,6 +17,65 @@ import {
 import { getPastLifeTypeById } from "@/lib/past-life"
 
 const REFERRER_REWARD = 30 // 추천한 사람에게 지급
+
+/** 시안 1000041926의 3×2 SNS 공유 타일 색상 (시안에서 직접 샘플링) */
+const SNS_TILE: Record<string, { bg: string; text: string }> = {
+  kakao: { bg: '#fdd204', text: '#2a1c00' },
+  twitter: { bg: '#050505', text: '#ffffff' },
+  telegram: { bg: '#129afe', text: '#ffffff' },
+  facebook: { bg: '#0a5bff', text: '#ffffff' },
+  line: { bg: '#09c345', text: '#ffffff' },
+  whatsapp: { bg: '#16bc42', text: '#ffffff' },
+}
+
+/** 시안과 같은 공식 컬러 아이콘 6종 (이모지 대신 SVG) */
+function SnsIcon({ id }: { id: string }) {
+  if (id === 'kakao') {
+    return (
+      <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3C6.5 3 2 6.46 2 10.69c0 2.55 1.73 4.79 4.34 6.13-.18 1.28-.66 2.86-.7 2.96-.06.16.06.31.23.24.34-.14 3.91-2.54 4.6-3.02.5.07 1.01.11 1.53.11 5.52 0 10-3.46 10-7.69S17.52 3 12 3z" fill="#ffffff" />
+        <circle cx="7.7" cy="10.7" r="1.25" fill="#fdd204" />
+        <circle cx="12" cy="10.7" r="1.25" fill="#fdd204" />
+        <circle cx="16.3" cy="10.7" r="1.25" fill="#fdd204" />
+      </svg>
+    )
+  }
+  if (id === 'twitter') {
+    return (
+      <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" fill="#ffffff">
+        <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
+      </svg>
+    )
+  }
+  if (id === 'telegram') {
+    return (
+      <svg width="27" height="27" viewBox="0 0 24 24" aria-hidden="true" fill="#ffffff">
+        <path d="M23.91 3.79L20.3 20.84c-.25 1.21-.98 1.5-2 .94l-5.5-4.07-2.66 2.57c-.3.3-.55.56-1.1.56-.72 0-.6-.27-.84-.95L6.3 13.7l-5.45-1.7c-1.18-.35-1.19-1.16.26-1.75l21.26-8.2c.97-.43 1.9.24 1.54 1.74z" />
+      </svg>
+    )
+  }
+  if (id === 'facebook') {
+    return (
+      <svg width="26" height="26" viewBox="0 0 320 512" aria-hidden="true" fill="#ffffff">
+        <path d="M279.14 288l14.22-92.66h-88.91v-60.13c0-25.35 12.42-50.06 52.24-50.06h40.42V6.26S260.43 0 225.36 0c-73.22 0-121.08 44.38-121.08 124.72v70.62H22.89V288h81.39v224h100.17V288z" />
+      </svg>
+    )
+  }
+  if (id === 'line') {
+    return (
+      <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M24 10.304c0-5.369-5.383-9.738-12-9.738-6.616 0-12 4.369-12 9.738 0 4.814 4.269 8.846 10.036 9.608.391.084.922.258 1.057.592.121.303.079.778.039 1.082l-.17 1.036c-.052.31-.238 1.224 1.072.667 1.311-.557 7.059-4.166 9.625-7.136 1.771-1.972 2.571-3.939 2.571-5.849z" fill="#ffffff" />
+        <text x="12" y="13.4" textAnchor="middle" fontSize="6.2" fontWeight="900" fill="#09c345" fontFamily="Arial, Helvetica, sans-serif">LINE</text>
+      </svg>
+    )
+  }
+  return (
+    <svg width="27" height="27" viewBox="0 0 24 24" aria-hidden="true" fill="#ffffff">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+    </svg>
+  )
+}
+
 
 export type ShareInviteViewProps = {
   /** From `/share/[code]` dynamic segment (decoded). */
@@ -273,7 +332,35 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
         </div>
       </header>
 
-      <main className="max-w-lg mx-auto px-4 py-4 space-y-4">
+      {/* 시안 1000041926 상단 히어로 — 선물 상자 든 마법사 + 밤하늘 성운 (원본 픽셀 그대로) */}
+      <section className="lg-hero max-w-lg mx-auto" style={{ minHeight: 244 }}>
+        <img
+          src="/v4-hero/share-hero.webp"
+          alt=""
+          aria-hidden="true"
+          className="lg-hero-img"
+          draggable={false}
+        />
+        <div
+          className="relative z-10 flex items-center px-5"
+          style={{ minHeight: 244, paddingTop: 26, paddingBottom: 40 }}
+        >
+          <div className="max-w-[58%]">
+            <h2 className="lg-gold-text lg-hero-title text-[23px] font-extrabold leading-[1.22] tracking-[-0.01em]">
+              {t("share.inviteFriends")}
+            </h2>
+            <p
+              className="mt-2.5 text-[12.5px] font-medium leading-[1.45] text-white/95"
+              style={{ textShadow: '0 1px 4px rgba(3,6,26,0.85)' }}
+            >
+              {t("share.inviteDescription")}
+            </p>
+          </div>
+        </div>
+        <div className="lg-hero-fade" aria-hidden="true" />
+      </section>
+
+      <main className="max-w-lg mx-auto px-4 pt-3 space-y-4">
         {pastLifeType && (
           <Link
             href={`/?pl=${pastLifeType.id}`}
@@ -292,72 +379,33 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
                 ★ {t("pl.badge").replace("{rarity}", pastLifeType.rarity.toFixed(1))}
               </span>
             </div>
-            <div className="mt-1 text-base font-extrabold" style={{ color: '#f7f0ff' }}>{t(`pl.type.${pastLifeType.id}.title`)}</div>
-            <div className="mt-0.5 text-xs italic" style={{ color: '#c7b6e6' }}>“{t(`pl.type.${pastLifeType.id}.tagline`)}”</div>
+            <div className="mt-1 text-base font-extrabold" style={{ color: '#f3f5ff' }}>{t(`pl.type.${pastLifeType.id}.title`)}</div>
+            <div className="mt-0.5 text-xs italic" style={{ color: '#c6cdf0' }}>“{t(`pl.type.${pastLifeType.id}.tagline`)}”</div>
             <div className="mt-2 text-xs font-bold underline underline-offset-2" style={{ color: '#f7e2a0' }}>
               {t("pl.friend.cta")} ›
             </div>
           </Link>
         )}
 
-        <div
-          className="relative overflow-hidden rounded-[22px] p-6"
-          style={{
-            background:
-              'linear-gradient(135deg, rgba(94,56,160,0.92) 0%, rgba(52,26,96,0.94) 46%, rgba(78,46,20,0.88) 100%)',
-            border: '1px solid rgba(245,208,111,0.65)',
-            boxShadow:
-              '0 16px 40px rgba(4,1,16,0.6), 0 0 34px rgba(212,175,55,0.2), inset 0 1px 0 rgba(255,236,180,0.25)',
-          }}
-        >
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-10 -top-12 w-44 h-44 rounded-full"
-            style={{ background: 'radial-gradient(circle, rgba(251,191,36,0.35) 0%, transparent 70%)' }}
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -left-8 -bottom-10 w-36 h-36 rounded-full"
-            style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.35) 0%, transparent 70%)' }}
-          />
-          <div className="relative z-10">
-            <div className="flex items-center gap-2 mb-2" style={{ color: '#f9dc8a' }}>
-              <Gift className="h-6 w-6" style={{ filter: 'drop-shadow(0 0 8px rgba(251,191,36,0.8))' }} />
-              <span className="font-extrabold text-lg">{t("share.inviteFriends")}</span>
-            </div>
-            <p className="text-sm mb-4" style={{ color: '#e6d9ff' }}>{t("share.inviteDescription")}</p>
-            <div className="flex items-center gap-6" style={{ color: '#f7f0ff' }}>
-              <div className="flex items-center gap-1">
-                <UserCircle2 className="h-4 w-4" style={{ color: '#f7e2a0' }} />
-                <span className="text-sm">
-                  {t("share.myInvitesCount").replace("{count}", String(currentReferrals))}
-                </span>
-              </div>
-              <div className="flex items-center gap-1">
-                <Coins className="h-4 w-4" style={{ color: '#f7e2a0' }} />
-                <span className="text-sm">
-                  {t("share.earned")}: <span style={{ color: '#f9dc8a', fontWeight: 800 }}>{earnedPoints}P</span>
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
+        {/* 내 추천 코드 — 시안과 같은 딥 네이비 카드 + 골드 실선 테두리 */}
+        <div className="lg-glass p-5 space-y-3.5">
+          <h3 className="flex items-center gap-2 text-[19px] font-extrabold" style={{ color: '#f7e2a0' }}>
+            <Gift className="h-[22px] w-[22px]" style={{ color: '#f6d879', filter: 'drop-shadow(0 0 6px rgba(251,191,36,0.7))' }} />
+            {t("share.yourCode")}
+          </h3>
 
-        <div className="lg-glass p-6 space-y-3">
-          <h3 className="font-bold" style={{ color: '#f7e2a0' }}>{t("share.yourCode")}</h3>
-
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <div
-              className="flex-1 rounded-xl px-4 py-3 text-center flex items-center justify-center"
+              className="flex-1 rounded-2xl px-4 py-3 text-center flex items-center justify-center"
               style={{
-                background: 'radial-gradient(circle at 50% 0%, rgba(124,58,237,0.35) 0%, rgba(18,8,40,0.9) 70%)',
-                border: '1.5px dashed rgba(245,208,111,0.65)',
-                boxShadow: 'inset 0 0 18px rgba(124,58,237,0.28), 0 0 18px rgba(212,175,55,0.16)',
+                background: 'radial-gradient(circle at 50% 0%, rgba(58,48,168,0.55) 0%, rgba(22,16,86,0.92) 60%, rgba(12,10,58,0.96) 100%)',
+                border: '1.5px solid rgba(245,208,111,0.62)',
+                boxShadow: 'inset 0 0 22px rgba(74,96,220,0.28), 0 0 18px rgba(212,175,55,0.18)',
               }}
             >
               <span
-                className="font-mono text-xl font-black tracking-[0.28em] lg-gold-text"
-                style={{ filter: 'drop-shadow(0 0 10px rgba(251,191,36,0.55))', paddingLeft: '0.28em' }}
+                className="text-[22px] font-black tracking-[0.24em] text-white"
+                style={{ paddingLeft: '0.24em', textShadow: '0 0 14px rgba(150,160,255,0.45)' }}
               >
                 {isHydrated ? referralCode : "------"}
               </span>
@@ -366,11 +414,11 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
               onClick={handleCopyCode}
               variant="outline"
               aria-label={t("share.yourCode")}
-              className="px-4 py-3 h-full rounded-xl border-2 transition-all hover:brightness-110"
+              className="h-[54px] w-[54px] px-0 rounded-2xl border-[1.5px] transition-all hover:brightness-110"
               style={
                 copied
                   ? { borderColor: 'rgba(110,231,183,0.8)', color: '#8ff0bd', background: 'rgba(16,64,48,0.5)' }
-                  : { borderColor: 'rgba(245,208,111,0.55)', color: '#f7e2a0', background: 'rgba(245,208,111,0.08)' }
+                  : { borderColor: 'rgba(245,208,111,0.62)', color: '#f7e2a0', background: 'rgba(20,22,74,0.85)' }
               }
             >
               {copied ? <Check className="h-5 w-5" /> : <Copy className="h-5 w-5" />}
@@ -379,42 +427,50 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
 
           <button
             onClick={handleCopyLink}
-            className="w-full flex items-center justify-between px-4 py-3 rounded-xl lg-glass-soft hover:brightness-125 transition-all text-sm"
-            style={{ color: '#c7b6e6' }}
+            className="w-full flex items-center justify-between gap-2 px-4 py-3 rounded-2xl transition-all hover:brightness-125"
+            style={{ background: 'rgba(8,12,46,0.86)', border: '1px solid rgba(226,190,120,0.42)', color: '#c6cdf0' }}
           >
-            <span className="truncate">{isHydrated ? shareUrl || buildInviteShareUrl(referralCode) : ""}</span>
+            <span className="truncate text-[13px]">{isHydrated ? shareUrl || buildInviteShareUrl(referralCode) : ""}</span>
             {linkCopied ? (
-              <Check className="h-4 w-4 shrink-0 ml-2" style={{ color: '#8ff0bd' }} />
+              <Check className="h-5 w-5 shrink-0" style={{ color: '#8ff0bd' }} />
             ) : (
-              <Copy className="h-4 w-4 shrink-0 ml-2" style={{ color: '#f7e2a0' }} />
+              <Copy className="h-5 w-5 shrink-0" style={{ color: '#f7e2a0' }} />
             )}
           </button>
 
-          <p className="text-xs text-center" style={{ color: '#a997cc' }}>
+          <p className="text-[11px] text-center leading-relaxed" style={{ color: '#c6cdf0' }}>
             {t("share.footerCopy").replace("{referrer}", String(REFERRER_REWARD))}
           </p>
         </div>
 
-        <div className="lg-glass p-6">
-          <h3 className="font-bold mb-4" style={{ color: '#f7e2a0' }}>{t("share.shareVia")}</h3>
-          <div className="grid grid-cols-3 gap-3">
-            {socialPlatforms.map((platform) => (
-              <button
-                key={platform.id}
-                type="button"
-                onClick={() => {
-                  if (platform.id === "kakao") {
-                    void handleKakaoShare()
-                  } else {
-                    window.open(platform.shareUrl, "_blank", "width=600,height=400")
-                  }
-                }}
-                className={`${platform.color} ${platform.textColor} rounded-xl p-4 flex flex-col items-center gap-2 transition-all transform hover:scale-105 shadow-md`}
-              >
-                <span className="text-2xl">{platform.fallbackIcon}</span>
-                <span className="text-xs font-medium">{platform.name}</span>
-              </button>
-            ))}
+        {/* SNS로 공유하기 — 시안과 같은 3×2 컬러 타일 그리드 */}
+        <div className="lg-glass p-5">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-[19px] font-extrabold text-white">{t("share.shareVia")}</h3>
+            <Share2 className="h-5 w-5" style={{ color: '#98a0cb' }} />
+          </div>
+          <div className="grid grid-cols-3 gap-2.5">
+            {socialPlatforms.map((platform) => {
+              const tile = SNS_TILE[platform.id] ?? { bg: '#2a3a86', text: '#ffffff' }
+              return (
+                <button
+                  key={platform.id}
+                  type="button"
+                  onClick={() => {
+                    if (platform.id === "kakao") {
+                      void handleKakaoShare()
+                    } else {
+                      window.open(platform.shareUrl, "_blank", "width=600,height=400")
+                    }
+                  }}
+                  className="lg-sns-tile"
+                  style={{ background: tile.bg, color: tile.text }}
+                >
+                  <SnsIcon id={platform.id} />
+                  <span className="text-[11.5px] font-bold leading-none">{platform.name}</span>
+                </button>
+              )
+            })}
           </div>
           {kakaoCopied && (
             <p className="mt-3 text-sm text-center font-medium break-words" style={{ color: '#8ff0bd' }}>
@@ -423,12 +479,22 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
           )}
         </div>
 
+        {/* 시안 하단 장식 — 나침반 · 보라 구름 (글자 없음) */}
+        <div className="pointer-events-none select-none pt-1" aria-hidden="true">
+          <img
+            src="/v4-hero/share-footer-compass.webp"
+            alt=""
+            className="w-full h-auto"
+            draggable={false}
+          />
+        </div>
+
         <div className="lg-glass p-6 space-y-3">
           <div className="flex items-center gap-2 mb-1">
             <Ticket className="h-5 w-5" style={{ color: '#f5d06f', filter: 'drop-shadow(0 0 6px rgba(251,191,36,0.7))' }} />
             <h3 className="font-bold" style={{ color: '#f7e2a0' }}>{t("share.enterReferralCodeTitle")}</h3>
           </div>
-          <p className="text-xs" style={{ color: '#c7b6e6' }}>
+          <p className="text-xs" style={{ color: '#c6cdf0' }}>
             {t("share.enterReferralHint").replace("{referee}", String(REFEREE_REWARD_POINTS))}
           </p>
 
@@ -481,20 +547,20 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
                         }
                       : {
                           borderColor: 'rgba(212,175,55,0.36)',
-                          background: 'linear-gradient(135deg, rgba(60,33,114,0.72) 0%, rgba(30,14,62,0.82) 100%)',
+                          background: 'linear-gradient(135deg, rgba(20,30,86,0.72) 0%, rgba(8,14,48,0.82) 100%)',
                           boxShadow: 'inset 0 1px 0 rgba(255,236,180,0.1)',
                         }
                   }
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className="font-semibold" style={{ color: '#f7f0ff' }}>{item.label}</span>
+                    <span className="font-semibold" style={{ color: '#f3f5ff' }}>{item.label}</span>
                     <span className="font-bold" style={{ color: isCompleted ? '#8ff0bd' : '#f7e2a0' }}>
                       {isCompleted ? t("share.completed") : item.reward}
                     </span>
                   </div>
                   {!isCompleted && (
                     <div className="mt-2">
-                      <div className="flex justify-between text-xs mb-1" style={{ color: '#a997cc' }}>
+                      <div className="flex justify-between text-xs mb-1" style={{ color: '#98a0cb' }}>
                         <span>
                           {t("share.progressRatio")
                             .replace("{current}", String(currentReferrals))
@@ -504,13 +570,13 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
                       </div>
                       <div
                         className="h-1.5 rounded-full overflow-hidden"
-                        style={{ background: 'rgba(10,4,26,0.72)', boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.5)' }}
+                        style={{ background: 'rgba(4,8,30,0.72)', boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.5)' }}
                       >
                         <div
                           className="h-full rounded-full transition-all"
                           style={{
                             width: `${progress}%`,
-                            background: 'linear-gradient(90deg, #b98cff 0%, #f5d06f 100%)',
+                            background: 'linear-gradient(90deg, #9a86ff 0%, #f5d06f 100%)',
                             boxShadow: '0 0 8px rgba(245,208,111,0.6)',
                           }}
                         />
@@ -528,7 +594,7 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
           <div className="flex items-center justify-center gap-8">
             <div className="text-center">
               <div className="text-3xl font-black tabular-nums" style={{ color: '#f7e2a0', textShadow: '0 0 14px rgba(251,191,36,0.4)' }}>{currentReferrals}</div>
-              <div className="text-sm" style={{ color: '#c7b6e6' }}>{t("share.totalInvited")}</div>
+              <div className="text-sm" style={{ color: '#c6cdf0' }}>{t("share.totalInvited")}</div>
             </div>
             <div
               className="w-px h-12"
@@ -536,7 +602,7 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
             />
             <div className="text-center">
               <div className="text-3xl font-black tabular-nums" style={{ color: '#f9dc8a', textShadow: '0 0 14px rgba(251,191,36,0.4)' }}>{earnedPoints}</div>
-              <div className="text-sm" style={{ color: '#c7b6e6' }}>{t("share.totalEarned")}</div>
+              <div className="text-sm" style={{ color: '#c6cdf0' }}>{t("share.totalEarned")}</div>
             </div>
             <div
               className="w-px h-12"
@@ -544,7 +610,7 @@ function ShareInviteViewInner({ pathReferralSegment }: ShareInviteViewProps) {
             />
             <div className="text-center">
               <div className="text-3xl font-black tabular-nums" style={{ color: '#8ff0bd', textShadow: '0 0 14px rgba(110,231,183,0.35)' }}>{nextRewardRemaining}</div>
-              <div className="text-sm" style={{ color: '#c7b6e6' }}>{t("share.nextReward")}</div>
+              <div className="text-sm" style={{ color: '#c6cdf0' }}>{t("share.nextReward")}</div>
             </div>
           </div>
         </div>

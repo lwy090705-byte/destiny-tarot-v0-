@@ -68,7 +68,7 @@ export function MasterPointGrantPanel({ grantedBy }: MasterPointGrantPanelProps)
         <h3 className="text-sm font-bold" style={{ color: '#f7e2a0' }}>마스터 포인트 지급</h3>
       </div>
       <div className="space-y-2">
-        <label className="text-xs font-medium block" style={{ color: '#c7b6e6' }}>대상 닉네임</label>
+        <label className="text-xs font-medium block" style={{ color: '#c6cdf0' }}>대상 닉네임</label>
         <input
           type="text"
           value={targetNickname}
@@ -78,7 +78,7 @@ export function MasterPointGrantPanel({ grantedBy }: MasterPointGrantPanelProps)
         />
       </div>
       <div className="space-y-2">
-        <label className="text-xs font-medium block" style={{ color: '#c7b6e6' }}>지급 포인트</label>
+        <label className="text-xs font-medium block" style={{ color: '#c6cdf0' }}>지급 포인트</label>
         <input
           type="number"
           min={1}
@@ -89,7 +89,7 @@ export function MasterPointGrantPanel({ grantedBy }: MasterPointGrantPanelProps)
         />
       </div>
       <div className="space-y-2">
-        <label className="text-xs font-medium block" style={{ color: '#c7b6e6' }}>지급 사유</label>
+        <label className="text-xs font-medium block" style={{ color: '#c6cdf0' }}>지급 사유</label>
         <input
           type="text"
           value={reason}
@@ -98,7 +98,7 @@ export function MasterPointGrantPanel({ grantedBy }: MasterPointGrantPanelProps)
           className="lg-input w-full px-3 py-2 text-sm"
         />
       </div>
-      {message && <p className="text-xs" style={{ color: '#e6d9ff' }}>{message}</p>}
+      {message && <p className="text-xs" style={{ color: '#dde3fb' }}>{message}</p>}
       <Button
         type="button"
         disabled={submitting}

@@ -78,6 +78,31 @@ const REPORT_REASONS: CommunityReportReason[] = [
   'privacy',
 ]
 
+/**
+ * 시안 1000041926 상단 히어로 문구 — 17개국어.
+ * (기존 i18n 키는 그대로 두고, 이 화면의 히어로 문구만 이 파일에서 관리한다.)
+ */
+const HERO_COPY: Record<string, { title: string; sub: string }> = {
+  ko: { title: '운세·일상·소통', sub: '운세 이야기부터 일상 수다까지 자유롭게 나눠요!' },
+  en: { title: 'Fortune · Daily · Talk', sub: 'From fortune talk to everyday chat, share freely!' },
+  ja: { title: '運勢・日常・交流', sub: '運勢の話から日常のおしゃべりまで自由に共有しましょう！' },
+  zh: { title: '运势·日常·交流', sub: '从运势话题到日常闲聊，自由分享吧！' },
+  es: { title: 'Fortuna · Vida · Charla', sub: '¡Comparte libremente desde temas de fortuna hasta charlas cotidianas!' },
+  fr: { title: 'Fortune · Quotidien · Échanges', sub: 'Partagez librement, des sujets de fortune aux discussions du quotidien !' },
+  de: { title: 'Glück · Alltag · Austausch', sub: 'Teile dich frei aus – von Glücksthemen bis zum Alltagsgeplauder!' },
+  pt: { title: 'Fortuna · Dia a dia · Conversa', sub: 'Compartilhe livremente, de assuntos de fortuna a papos do cotidiano!' },
+  hi: { title: 'भाग्य · रोज़मर्रा · संवाद', sub: 'भाग्य की बातों से लेकर रोज़मर्रा की चर्चा तक, खुलकर साझा करें!' },
+  vi: { title: 'Vận mệnh · Đời thường · Trò chuyện', sub: 'Từ chuyện vận mệnh đến tán gẫu hằng ngày, hãy chia sẻ thoải mái!' },
+  th: { title: 'โชคชะตา · ชีวิตประจำวัน · สนทนา', sub: 'แชร์ได้อย่างอิสระ ตั้งแต่เรื่องโชคชะตาจนถึงเรื่องราวในชีวิตประจำวัน!' },
+  id: { title: 'Ramalan · Sehari-hari · Obrolan', sub: 'Berbagi bebas, dari cerita ramalan sampai obrolan sehari-hari!' },
+  tl: { title: 'Kapalaran · Araw-araw · Usapan', sub: 'Malayang magbahagi, mula sa usapan ng kapalaran hanggang pang-araw-araw!' },
+  tr: { title: 'Fal · Günlük · Sohbet', sub: 'Fal sohbetlerinden günlük muhabbete kadar özgürce paylaşın!' },
+  ar: { title: 'الحظ · اليوميات · الحوار', sub: 'شارك بحرية، من أحاديث الحظ إلى دردشة الحياة اليومية!' },
+  bn: { title: 'ভাগ্য · দৈনন্দিন · আড্ডা', sub: 'ভাগ্যের গল্প থেকে দৈনন্দিন আড্ডা—নির্বিঘ্নে শেয়ার করুন!' },
+  ru: { title: 'Судьба · Будни · Общение', sub: 'Делитесь свободно — от разговоров о судьбе до повседневных бесед!' },
+}
+
+
 type Post = {
   id: string
   title: string
@@ -195,7 +220,7 @@ function ContentActionsMenu({
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className="p-1 -m-1 rounded-full active:scale-95"
-        style={{ color: '#c7b6e6' }}
+        style={{ color: '#c6cdf0' }}
       >
         <MoreVertical className="h-4 w-4" />
       </button>
@@ -213,7 +238,7 @@ function ContentActionsMenu({
             className={`absolute top-6 z-30 w-40 overflow-hidden rounded-xl ${
               align === 'right' ? 'right-0' : 'left-0'
             }`}
-            style={{ background: 'linear-gradient(165deg,#2a144f 0%,#1b0b38 60%,#120625 100%)', border: '1px solid rgba(245,208,111,0.45)', boxShadow: '0 14px 34px rgba(2,0,10,0.7)' }}
+            style={{ background: 'linear-gradient(165deg,#141e58 0%,#0b1244 60%,#070b30 100%)', border: '1px solid rgba(245,208,111,0.45)', boxShadow: '0 14px 34px rgba(2,0,10,0.7)' }}
           >
             <button
               type="button"
@@ -223,7 +248,7 @@ function ContentActionsMenu({
                 onReport()
               }}
               className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-xs hover:bg-white/[0.06]"
-              style={{ color: '#e9defc' }}
+              style={{ color: '#e2e7fb' }}
             >
               <Flag className="h-3.5 w-3.5" style={{ color: '#f5d06f' }} />
               {labelReport}
@@ -236,7 +261,7 @@ function ContentActionsMenu({
                 onBlock()
               }}
               className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-xs hover:bg-white/[0.06]"
-              style={{ color: '#e9defc', borderTop: '1px solid rgba(212,175,55,0.16)' }}
+              style={{ color: '#e2e7fb', borderTop: '1px solid rgba(212,175,55,0.16)' }}
             >
               <Ban className="h-3.5 w-3.5" style={{ color: '#ff9e9e' }} />
               {labelBlock}
@@ -296,7 +321,7 @@ function PostCard({
               </>
             }
           />
-          <h3 className="font-bold text-sm leading-snug line-clamp-2" style={{ color: '#f7f0ff' }}>{post.title}</h3>
+          <h3 className="font-bold text-[15.5px] leading-snug line-clamp-2 mb-1" style={{ color: '#f3f5ff' }}>{post.title}</h3>
         </div>
         <ContentActionsMenu
           labelMore={t('community.more')}
@@ -306,7 +331,7 @@ function PostCard({
           onBlock={() => onBlock(post)}
         />
       </div>
-      <p className="text-xs line-clamp-2 mb-3" style={{ color: '#c7b6e6' }}>{post.preview}</p>
+      <p className="text-[12.5px] leading-snug line-clamp-2 mb-2.5" style={{ color: '#c6cdf0' }}>{post.preview}</p>
       <div className="flex items-center justify-end">
         <div className="flex items-center gap-3">
           <button
@@ -320,7 +345,7 @@ function PostCard({
             <Heart className={`h-3.5 w-3.5 ${isUserLiked ? 'fill-current' : ''}`} />
             <span className="text-xs font-semibold">{post.likes}</span>
           </button>
-          <div className="flex items-center gap-1" style={{ color: '#c4b5fd' }}>
+          <div className="flex items-center gap-1" style={{ color: '#aeb9ff' }}>
             <MessageCircle className="h-3.5 w-3.5" />
             <span className="text-xs">{post.comments}</span>
           </div>
@@ -337,6 +362,7 @@ function getPostAuthorName(nickname: string | undefined, anonymousLabel: string)
 
 export default function CommunityPage() {
   const { t, language } = useLanguage()
+  const heroCopy = HERO_COPY[language] ?? HERO_COPY.ko
   const { user } = useUser()
   const { isMaster, isLoading: masterLoading } = useMasterAccess()
   const [mutateNotice, setMutateNotice] = useState<string | null>(null)
@@ -1083,22 +1109,52 @@ export default function CommunityPage() {
             <Link href={APP_ROUTES.home} prefetch={false} translate="no" className="notranslate">
               <ArrowLeft className="h-6 w-6" style={{ color: '#f7e2a0' }} />
             </Link>
-            <h1 className="text-lg font-extrabold lg-gold-text">{t('community.title')}</h1>
+            <h1 className="text-xl font-extrabold lg-gold-text">{t('community.title')}</h1>
           </div>
-          <Button size="sm" onClick={() => setShowWriteModal(true)} className="lg-btn-gold text-xs gap-1 px-3 rounded-xl">
+          <Button size="sm" onClick={() => setShowWriteModal(true)} className="lg-btn-gold text-[13px] font-extrabold gap-1 px-4 h-8 rounded-full">
             <Plus className="h-3.5 w-3.5" />
             {t('community.writePost')}
           </Button>
         </div>
       </div>
 
-      <div className="max-w-lg mx-auto px-4 pt-4 space-y-4">
+      {/* 시안 1000041926 상단 히어로 — 타로 카드·수정구·초 (원본 픽셀 그대로) + HTML 문구 */}
+      <section className="lg-hero max-w-lg mx-auto" style={{ minHeight: 218 }}>
+        <img
+          src="/v4-hero/community-hero.webp"
+          alt=""
+          aria-hidden="true"
+          className="lg-hero-img"
+          draggable={false}
+        />
+        <div
+          className="relative z-10 flex items-center px-5"
+          style={{ minHeight: 218, paddingTop: 22, paddingBottom: 38 }}
+        >
+          <div className="max-w-[62%]">
+            <h2 className="lg-gold-text lg-hero-title text-[23px] font-extrabold leading-[1.2] tracking-[-0.01em]">
+              {heroCopy.title}
+              <br />
+              {t('community.title')}
+            </h2>
+            <p
+              className="mt-2 text-[12px] font-medium leading-[1.4] text-white/95"
+              style={{ textShadow: '0 1px 4px rgba(3,6,26,0.85)' }}
+            >
+              {heroCopy.sub}
+            </p>
+          </div>
+        </div>
+        <div className="lg-hero-fade" aria-hidden="true" />
+      </section>
+
+      <div className="max-w-lg mx-auto px-4 pt-3 space-y-3.5">
         {/* Play 스토어 빌드: 커뮤니티 상단 AdMob 배너 자리 */}
         <AdSlot placement="community_list" className="!px-0" />
 
         {/* 안내 */}
         <div className="space-y-1.5 px-1">
-          <p className="text-xs leading-relaxed" style={{ color: '#c7b6e6' }}>
+          <p className="text-xs leading-relaxed" style={{ color: '#c6cdf0' }}>
             {t("community.guidelineWarning")}
           </p>
           <div className="flex justify-end">
@@ -1107,14 +1163,14 @@ export default function CommunityPage() {
               onClick={() => setShowBlockedModal(true)}
               data-testid="blocked-users-open"
               className="flex items-center gap-1 text-[11px] font-semibold"
-              style={{ color: '#c7b6e6' }}
+              style={{ color: '#c6cdf0' }}
             >
               <UserX className="h-3.5 w-3.5" />
               {t('community.blockedTitle')}
               {blockedAuthors.length > 0 && (
                 <span
                   className="rounded-full px-1.5 text-[10px] font-bold"
-                  style={{ background: 'rgba(88,40,160,0.6)', color: '#e9d5ff', border: '1px solid rgba(192,132,252,0.45)' }}
+                  style={{ background: 'rgba(30,44,116,0.6)', color: '#cfd6ff', border: '1px solid rgba(130,150,255,0.45)' }}
                 >
                   {blockedAuthors.length}
                 </span>
@@ -1136,20 +1192,20 @@ export default function CommunityPage() {
         {/* 검색 */}
         <div className="flex gap-2 items-stretch">
           <div className="relative flex-1 min-w-0">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none" style={{ color: '#a997cc' }} />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none" style={{ color: '#c6cdf0' }} />
             <input
               type="text"
               placeholder={t("community.searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="lg-input w-full pl-9 pr-3 py-2.5 text-sm"
+              className="lg-input w-full rounded-full pl-10 pr-4 py-3 text-[13.5px]"
             />
           </div>
           <select
             value={searchField}
             onChange={(e) => setSearchField(e.target.value as SearchField)}
             aria-label={t("community.search")}
-            className="lg-input shrink-0 w-[5.5rem] sm:w-[6.5rem] px-2 py-2.5 text-sm"
+            className="lg-input rounded-full shrink-0 w-[5.5rem] sm:w-[6.5rem] px-3 py-3 text-[13.5px] font-semibold text-center"
           >
             <option value="title">{t("community.searchByTitle")}</option>
             <option value="author">{t("community.searchByAuthor")}</option>
@@ -1164,16 +1220,16 @@ export default function CommunityPage() {
         <div className="flex gap-2">
           <button
             onClick={() => setActiveTab('latest')}
-            className={`lg-tab ${activeTab === 'latest' ? 'lg-tab-on-purple' : ''}`}
+            className={`lg-tab flex-1 justify-center py-2.5 text-[13.5px] ${activeTab === 'latest' ? 'lg-tab-on-purple' : ''}`}
           >
-            <Flame className="h-3.5 w-3.5" />
+            <Flame className="h-4 w-4" />
             {t('community.latest')}
           </button>
           <button
             onClick={() => setActiveTab('recommended')}
-            className={`lg-tab ${activeTab === 'recommended' ? 'lg-tab-on-gold' : ''}`}
+            className={`lg-tab flex-1 justify-center py-2.5 text-[13.5px] ${activeTab === 'recommended' ? 'lg-tab-on-purple' : ''}`}
           >
-            <ThumbsUp className="h-3.5 w-3.5" />
+            <ThumbsUp className="h-4 w-4" />
             {t('community.recommended')}
           </button>
         </div>
@@ -1210,7 +1266,7 @@ export default function CommunityPage() {
               />
             ))
           ) : !postsLoading ? (
-            <div className="text-center py-12" style={{ color: '#a997cc' }}>
+            <div className="text-center py-12" style={{ color: '#98a0cb' }}>
               <MessageCircle className="h-10 w-10 mx-auto mb-2 opacity-40" />
               <p className="text-sm">{t('community.empty')}</p>
             </div>
@@ -1219,10 +1275,10 @@ export default function CommunityPage() {
           {/* 무한 스크롤 센티널 */}
           <div ref={loaderRef} className="h-6 flex items-center justify-center">
             {hasMore && (
-              <div className="flex items-center gap-2 text-xs py-2" style={{ color: '#a997cc' }}>
-                <div className="w-1.5 h-1.5 rounded-full animate-bounce" style={{ background: '#b98cff', animationDelay: '0ms' }} />
-                <div className="w-1.5 h-1.5 rounded-full animate-bounce" style={{ background: '#b98cff', animationDelay: '150ms' }} />
-                <div className="w-1.5 h-1.5 rounded-full animate-bounce" style={{ background: '#b98cff', animationDelay: '300ms' }} />
+              <div className="flex items-center gap-2 text-xs py-2" style={{ color: '#98a0cb' }}>
+                <div className="w-1.5 h-1.5 rounded-full animate-bounce" style={{ background: '#9a86ff', animationDelay: '0ms' }} />
+                <div className="w-1.5 h-1.5 rounded-full animate-bounce" style={{ background: '#9a86ff', animationDelay: '150ms' }} />
+                <div className="w-1.5 h-1.5 rounded-full animate-bounce" style={{ background: '#9a86ff', animationDelay: '300ms' }} />
               </div>
             )}
           </div>
@@ -1243,14 +1299,14 @@ export default function CommunityPage() {
                 }}
                 disabled={isSubmittingPost}
                 className="disabled:opacity-40"
-                style={{ color: '#a997cc' }}
+                style={{ color: '#98a0cb' }}
               >
                 <X className="h-6 w-6" />
               </button>
             </div>
             <div className="space-y-3">
               <div>
-                <label className="text-sm font-medium block mb-1" style={{ color: '#e6d9ff' }}>{t('community.labelTitle')}</label>
+                <label className="text-sm font-medium block mb-1" style={{ color: '#dde3fb' }}>{t('community.labelTitle')}</label>
                 <input
                   type="text"
                   value={newPostTitle}
@@ -1262,7 +1318,7 @@ export default function CommunityPage() {
                 />
               </div>
               <div>
-                <label className="text-sm font-medium block mb-1" style={{ color: '#e6d9ff' }}>{t('community.labelContent')}</label>
+                <label className="text-sm font-medium block mb-1" style={{ color: '#dde3fb' }}>{t('community.labelContent')}</label>
                 <textarea
                   value={newPostContent}
                   onChange={(e) => setNewPostContent(e.target.value)}
@@ -1291,7 +1347,7 @@ export default function CommunityPage() {
         <div className="lg-overlay fixed inset-0 flex items-end z-50">
           <div className="lg-sheet w-full rounded-t-3xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between gap-2">
-              <button onClick={() => { setSelectedPost(null); setComments([]); setCommentText(''); setMutateNotice(null); }} className="shrink-0" style={{ color: '#a997cc' }}>
+              <button onClick={() => { setSelectedPost(null); setComments([]); setCommentText(''); setMutateNotice(null); }} className="shrink-0" style={{ color: '#98a0cb' }}>
                 <X className="h-6 w-6" />
               </button>
               <div className="flex items-center gap-2 shrink-0">
@@ -1310,7 +1366,7 @@ export default function CommunityPage() {
                   onBlock={() => blockAuthor(selectedPost.author)}
                 />
                 {masterLoading && (
-                  <span className="text-[10px]" style={{ color: '#a997cc' }}>권한 확인 중…</span>
+                  <span className="text-[10px]" style={{ color: '#98a0cb' }}>권한 확인 중…</span>
                 )}
                 {!masterLoading && isMaster && (
                   selectedPost.isHidden ? (
@@ -1370,9 +1426,9 @@ export default function CommunityPage() {
                   ) : null
                 }
               />
-              <h2 className="text-xl font-bold mb-3" style={{ color: '#f7f0ff' }}>{selectedPost.title}</h2>
-              <p className="mb-6 leading-relaxed" style={{ color: '#e6d9ff' }}>{selectedPost.content}</p>
-              <div className="flex items-center gap-4 mb-6 text-sm" style={{ color: '#c7b6e6' }}>
+              <h2 className="text-xl font-bold mb-3" style={{ color: '#f3f5ff' }}>{selectedPost.title}</h2>
+              <p className="mb-6 leading-relaxed" style={{ color: '#dde3fb' }}>{selectedPost.content}</p>
+              <div className="flex items-center gap-4 mb-6 text-sm" style={{ color: '#c6cdf0' }}>
                 <button
                   onClick={(e) => {
                     e.stopPropagation()
@@ -1393,7 +1449,7 @@ export default function CommunityPage() {
               className="space-y-2 pt-4"
               style={{ borderTop: '1px solid rgba(212,175,55,0.22)' }}
             >
-              <label className="text-sm font-medium block" style={{ color: '#e6d9ff' }}>{t('community.labelComment')}</label>
+              <label className="text-sm font-medium block" style={{ color: '#dde3fb' }}>{t('community.labelComment')}</label>
               <div className="flex gap-2">
                 <input
                   type="text"
@@ -1424,7 +1480,7 @@ export default function CommunityPage() {
                     style={
                       comment.isHidden
                         ? { background: 'rgba(90,60,20,0.5)', border: '1px solid rgba(245,208,111,0.45)' }
-                        : { background: 'rgba(16,7,34,0.68)', border: '1px solid rgba(212,175,55,0.18)' }
+                        : { background: 'rgba(6,11,38,0.68)', border: '1px solid rgba(212,175,55,0.18)' }
                     }
                   >
                     <div className="flex items-center justify-between mb-1 gap-2">
@@ -1482,7 +1538,7 @@ export default function CommunityPage() {
                         )}
                       </div>
                     </div>
-                    <p className="text-sm" style={{ color: '#e9defc' }}>{comment.text}</p>
+                    <p className="text-sm" style={{ color: '#e2e7fb' }}>{comment.text}</p>
                   </div>
                 ))}
               </div>
@@ -1505,12 +1561,12 @@ export default function CommunityPage() {
                 onClick={closeReport}
                 disabled={reportSubmitting}
                 className="disabled:opacity-40"
-                style={{ color: '#a997cc' }}
+                style={{ color: '#98a0cb' }}
               >
                 <X className="h-6 w-6" />
               </button>
             </div>
-            <p className="text-xs" style={{ color: '#c7b6e6' }}>{t('community.reportReasonLabel')}</p>
+            <p className="text-xs" style={{ color: '#c6cdf0' }}>{t('community.reportReasonLabel')}</p>
             <div className="space-y-2">
               {REPORT_REASONS.map((reason) => (
                 <label
@@ -1519,7 +1575,7 @@ export default function CommunityPage() {
                   style={
                     reportReason === reason
                       ? { borderColor: 'rgba(245,208,111,0.85)', background: 'rgba(120,80,20,0.5)', color: '#fde7a8', boxShadow: '0 0 12px rgba(212,175,55,0.25)' }
-                      : { borderColor: 'rgba(212,175,55,0.28)', color: '#e9defc', background: 'rgba(16,7,34,0.55)' }
+                      : { borderColor: 'rgba(212,175,55,0.28)', color: '#e2e7fb', background: 'rgba(6,11,38,0.55)' }
                   }
                 >
                   <input
@@ -1547,7 +1603,7 @@ export default function CommunityPage() {
               onClick={closeReport}
               disabled={reportSubmitting}
               className="w-full text-sm disabled:opacity-40"
-              style={{ color: '#c7b6e6' }}
+              style={{ color: '#c6cdf0' }}
             >
               {t('community.cancel')}
             </button>
@@ -1567,22 +1623,22 @@ export default function CommunityPage() {
               <button
                 type="button"
                 onClick={() => setShowBlockedModal(false)}
-                style={{ color: '#a997cc' }}
+                style={{ color: '#98a0cb' }}
               >
                 <X className="h-6 w-6" />
               </button>
             </div>
             {blockedAuthors.length === 0 ? (
-              <p className="py-6 text-center text-sm" style={{ color: '#a997cc' }}>{t('community.blockedEmpty')}</p>
+              <p className="py-6 text-center text-sm" style={{ color: '#98a0cb' }}>{t('community.blockedEmpty')}</p>
             ) : (
               <div className="max-h-[50vh] space-y-2 overflow-y-auto">
                 {blockedAuthors.map((author) => (
                   <div
                     key={author}
                     className="flex items-center justify-between gap-2 rounded-xl px-3 py-2"
-                    style={{ background: 'rgba(16,7,34,0.68)', border: '1px solid rgba(212,175,55,0.18)' }}
+                    style={{ background: 'rgba(6,11,38,0.68)', border: '1px solid rgba(212,175,55,0.18)' }}
                   >
-                    <span className="truncate text-sm" style={{ color: '#e9defc' }}>{author}</span>
+                    <span className="truncate text-sm" style={{ color: '#e2e7fb' }}>{author}</span>
                     <button
                       type="button"
                       onClick={() => unblockAuthor(author)}
