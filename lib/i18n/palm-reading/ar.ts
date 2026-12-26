@@ -216,6 +216,7 @@ export const ar: Record<string, string> = {
   'palm.photo.errImageBody': 'اختر صورة أخرى أو اختر خطوطك بدون صورة.',
   'palm.photo.retry': 'أعد المحاولة بهذه الصورة',
   'palm.photo.otherPhoto': 'اختر صورة أخرى',
+  'palm.photo.retake': 'إعادة التصوير',
   'palm.photo.toManual': 'المتابعة بدون صورة',
   'palm.photo.linesTitle': 'خطوط الكف التي وُجدت في الصورة (تقدير تلقائي)',
   'palm.photo.lineMissed': 'غير موجود',
