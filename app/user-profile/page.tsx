@@ -997,20 +997,20 @@ export default function UserProfilePage() {
         {/* 업적 시스템 */}
         <div className="lg-glass p-4">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-bold flex items-center gap-1.5" style={{ color: '#f7e2a0' }}>
-              <Trophy className="h-4 w-4" style={{ color: '#f5d06f', filter: 'drop-shadow(0 0 6px rgba(251,191,36,0.7))' }} />
+            <h3 className="text-base font-bold flex items-center gap-1.5" style={{ color: '#f7e2a0', fontSize: 'clamp(17.5px, 2.7vw, 22px)' }}>
+              <Trophy className="h-[18px] w-[18px]" style={{ color: '#f5d06f', filter: 'drop-shadow(0 0 6px rgba(251,191,36,0.7))' }} />
               {t('userProfile.achievements')}
             </h3>
-            <span className="text-xs font-semibold tabular-nums" style={{ color: '#c6cdf0' }}>
+            <span className="text-sm font-semibold tabular-nums" style={{ color: '#c6cdf0' }}>
               {achievements.filter(a => a.completed).length}/{achievements.length}
             </span>
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 auto-rows-fr gap-2">
             {achievements.map((achievement) => (
               <div
                 key={achievement.id}
                 data-achieved={achievement.completed ? 'true' : 'false'}
-                className="p-2 rounded-xl text-center transition-all"
+                className="flex flex-col items-center px-2 py-2.5 rounded-xl text-center transition-all overflow-hidden"
                 style={
                   achievement.completed
                     ? {
@@ -1026,32 +1026,33 @@ export default function UserProfilePage() {
                 }
               >
                 <span
-                  className="text-lg"
+                  className="text-xl leading-none"
                   style={{ filter: achievement.completed ? 'drop-shadow(0 0 8px rgba(251,191,36,0.75))' : 'saturate(0.7) opacity(0.85)' }}
                 >
                   {achievement.icon}
                 </span>
-                <p className="text-xs font-semibold mt-1 truncate" style={{ color: achievement.completed ? '#fdeac0' : '#d3d9f7' }}>{achievement.title}</p>
-                {!achievement.completed && (
-                  <div className="mt-1.5 h-1 rounded-full overflow-hidden" style={{ background: 'rgba(4,8,30,0.75)' }}>
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${(achievement.progress / achievement.maxProgress) * 100}%`,
-                        background: 'linear-gradient(90deg, #5b7bf0 0%, #8ea6ff 50%, #f5d06f 100%)',
-                        boxShadow: '0 0 6px rgba(130,150,255,0.6)',
-                      }}
-                    />
-                  </div>
-                )}
-                {achievement.completed && (
-                  <span
-                    className="inline-block mt-1 text-[11px] font-black px-1.5 py-px rounded-full"
-                    style={{ color: '#2a1a04', background: 'linear-gradient(180deg,#fff0bd,#e0ab45)', boxShadow: '0 0 8px rgba(212,175,55,0.45)' }}
-                  >
-                    {achievement.reward}
-                  </span>
-                )}
+                <p className="text-[14px] font-bold leading-tight mt-1.5 break-words w-full" style={{ color: achievement.completed ? '#fdeac0' : '#d3d9f7' }}>{achievement.title}</p>
+                <div className="mt-auto pt-1.5 w-full flex justify-center">
+                  {!achievement.completed ? (
+                    <div className="h-1 w-full rounded-full overflow-hidden" style={{ background: 'rgba(4,8,30,0.75)' }}>
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${(achievement.progress / achievement.maxProgress) * 100}%`,
+                          background: 'linear-gradient(90deg, #5b7bf0 0%, #8ea6ff 50%, #f5d06f 100%)',
+                          boxShadow: '0 0 6px rgba(130,150,255,0.6)',
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <span
+                      className="inline-block text-[12px] font-black px-1.5 py-px rounded-full leading-none"
+                      style={{ color: '#2a1a04', background: 'linear-gradient(180deg,#fff0bd,#e0ab45)', boxShadow: '0 0 8px rgba(212,175,55,0.45)' }}
+                    >
+                      {achievement.reward}
+                    </span>
+                  )}
+                </div>
               </div>
             ))}
           </div>
