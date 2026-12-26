@@ -69,9 +69,24 @@ const PastLifeSection = dynamic(
   () => import("@/components/past-life-section").then((m) => m.PastLifeSection),
   { ssr: false, loading: SectionLoading },
 )
+// 3탄 · 2027 맞춤 행운 부적 — 카테고리 6카드 아래 독립 입구로 연다.
+const TalismanSection = dynamic(
+  () => import("@/components/talisman-section").then((m) => m.TalismanSection),
+  { ssr: false, loading: SectionLoading },
+)
 // ✨ 별자리(Big 3) × 동양 오행 — East × West Chart (별도 섹션, 누를 때만 받는다)
 const ZodiacEastWestSection = dynamic(
   () => import("@/components/zodiac-eastwest-section").then((m) => m.ZodiacEastWestSection),
+  { ssr: false, loading: SectionLoading },
+)
+// ✋ 손금 v4 — 기기 내 MediaPipe 21관절 + 흑백 보정 + 4대선 참고 그림 + 3단계 터치 (무료)
+const PalmReadingSection = dynamic(
+  () => import("@/components/palm-reading-section").then((m) => m.PalmReadingSection),
+  { ssr: false, loading: SectionLoading },
+)
+// 📅 길일(택일) 캘린더 — 테스트 버전 (누를 때만 받는다)
+const AuspiciousCalendarSection = dynamic(
+  () => import("@/components/auspicious-calendar-section").then((m) => m.AuspiciousCalendarSection),
   { ssr: false, loading: SectionLoading },
 )
 import { BottomNav } from "@/components/bottom-nav"
@@ -186,6 +201,26 @@ export function HomeClient({ children }: HomeClientProps) {
     }
   }, [])
 
+  // 테스트 바로가기(?cal=1) — 길일 캘린더 화면을 바로 연다 (PR Preview 체험용).
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    try {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('cal') === '1') {
+        setShowLucky(false)
+        setActiveCategory('calendar')
+        setHasClickedCategory(true)
+        // 구버전(7161) 셸: 길일 캘린더도 신버전 전용 — 잠금 안내를 보여 주고 mm9 를 다시 연다.
+        if (isLegacyAppStudioShell()) {
+          setLegacyLocked(true)
+          openMigrationModal()
+        }
+      }
+    } catch {
+      /* ignore malformed URL */
+    }
+  }, [])
+
   // 초대 링크(?ew=sun-moon-rising-elem-branch)로 들어오면 별자리×오행 비교 화면을 연다.
   // URL에는 Big 3·오행 코드만 있고 생년월일은 없다.
   useEffect(() => {
@@ -202,6 +237,25 @@ export function HomeClient({ children }: HomeClientProps) {
       if (isLegacyAppStudioShell()) {
         setLegacyLocked(true)
         openMigrationModal()
+      }
+    } catch {
+      /* ignore malformed URL */
+    }
+  }, [])
+
+  // 테스트용 바로가기 ?palm=1 — 손금 풀이 화면을 처음부터 열어 둔다.
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    try {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('palm') === '1') {
+        setActiveCategory('palm')
+        setHasClickedCategory(true)
+        // 구버전(7161) 셸: 손금도 신버전 전용 — 잠금 안내를 보여 주고 mm9 를 다시 연다.
+        if (isLegacyAppStudioShell()) {
+          setLegacyLocked(true)
+          openMigrationModal()
+        }
       }
     } catch {
       /* ignore malformed URL */
@@ -258,9 +312,13 @@ export function HomeClient({ children }: HomeClientProps) {
   // 카테고리 선택: 상태를 바꾸고, 아래 기본정보/입력 영역으로 이동 요청을 보낸다.
   // (같은 카테고리를 다시 눌러도 이동하도록 카운터로 요청을 구분한다.)
   const handleCategoryChange = useCallback((category: Category) => {
-    // 구버전(7161) 셸: 정식 메인넷 신버전 전용인 `전생 리포트` · `별자리 × 오행` 은 화면을 열지 않는다.
-    // 잠금 안내 카드를 띄우고 mm9 안내 팝업을 다시 연다(닫았어도). 타로는 잠그지 않는다.
-    if ((category === 'pastlife' || category === 'zodiac') && (legacyLocked || isLegacyAppStudioShell())) {
+    // 구버전(7161) 셸: 정식 메인넷 신버전 전용인 v4.0 기능(전생 리포트 · 별자리 × 오행 · 2027 맞춤 행운 부적 ·
+    // 손금 풀이 · 길일 캘린더 · AI 관상)은 화면을 열지 않는다. 잠금 안내 카드를 띄우고 mm9 안내 팝업을
+    // 다시 연다(닫았어도). 타로·사주 등 기존 기능은 잠그지 않는다.
+    if (
+      (category === 'pastlife' || category === 'zodiac' || category === 'talisman' || category === 'palm' || category === 'calendar') &&
+      (legacyLocked || isLegacyAppStudioShell())
+    ) {
       if (!legacyLocked) setLegacyLocked(true)
       setShowLucky(false)
       setActiveCategory(category)
@@ -288,6 +346,24 @@ export function HomeClient({ children }: HomeClientProps) {
           changed = true
         }
         if (changed) replaceUrlPreservingState(`${url.pathname}${url.search}${url.hash}`)
+      } catch {
+        /* ignore */
+      }
+    }
+    // 테스트 바로가기(?palm=1 · ?cal=1)도 다른 카테고리를 고르면 주소에서 지운다.
+    if (typeof window !== 'undefined') {
+      try {
+        const url = new URL(window.location.href)
+        let changed = false
+        if (category !== 'palm' && url.searchParams.has('palm')) {
+          url.searchParams.delete('palm')
+          changed = true
+        }
+        if (category !== 'calendar' && url.searchParams.has('cal')) {
+          url.searchParams.delete('cal')
+          changed = true
+        }
+        if (changed) window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`)
       } catch {
         /* ignore */
       }
@@ -369,6 +445,21 @@ export function HomeClient({ children }: HomeClientProps) {
     gender: draftProfile?.gender ?? selectedProfile?.gender,
     calendar: draftProfile?.calendarType ?? calendarType,
   }
+
+  // 부적 화면에는 저장된 프로필 또는 입력 중인 생년월일 초안을 그대로 넘긴다.
+  const talismanProfile: UserProfile | null =
+    fortuneBirth.year && fortuneBirth.month && fortuneBirth.day
+      ? {
+          id: selectedProfile?.id ?? 'talisman-draft',
+          name: selectedProfile?.name ?? '',
+          birthYear: fortuneBirth.year,
+          birthMonth: fortuneBirth.month,
+          birthDay: fortuneBirth.day,
+          birthHour: fortuneBirth.hour,
+          calendarType: fortuneBirth.calendar,
+          gender: fortuneBirth.gender,
+        }
+      : selectedProfile
 
   return (
     <>
@@ -547,8 +638,8 @@ export function HomeClient({ children }: HomeClientProps) {
             </div>
           )}
 
-          {/* 기본정보 + 결과 영역 - 타로/MBTI/별자리×오행은 자체 입력 폼을 쓴다 */}
-          {(activeCategory === 'myungli' || activeCategory === 'daily' || activeCategory === 'compatibility') && (
+          {/* 기본정보 + 결과 영역 - 타로/MBTI/별자리×오행은 자체 입력 폼을 쓴다. 부적은 생년월일 저장 영역을 쓴다. */}
+          {(activeCategory === 'myungli' || activeCategory === 'daily' || activeCategory === 'compatibility' || activeCategory === 'talisman') && (
             <div className="mb-4">
               <ProfileManager
                 profiles={profiles}
@@ -637,6 +728,25 @@ export function HomeClient({ children }: HomeClientProps) {
                 <DreamSection key={language} />
               )}
 
+              {activeCategory === 'talisman' &&
+                (legacyLocked ? (
+                  <LegacyLockCard feature="talisman" />
+                ) : (
+                  <TalismanSection
+                    key={language}
+                    selectedProfile={talismanProfile}
+                    nickname={selectedProfile?.name || user?.nickname}
+                  />
+                ))}
+
+              {activeCategory === 'palm' &&
+                (legacyLocked ? (
+                  <LegacyLockCard feature="palm" />
+                ) : (
+                  <PalmReadingSection key={language} />
+                ))}
+
+
               {activeCategory === 'pastlife' &&
                 (legacyLocked ? (
                   <LegacyLockCard feature="pastlife" />
@@ -671,6 +781,21 @@ export function HomeClient({ children }: HomeClientProps) {
                     onCalendarTypeChange={handleCalendarTypeChange}
                   />
                 ))}
+
+              {activeCategory === 'calendar' &&
+                (legacyLocked ? (
+                  <LegacyLockCard feature="calendar" />
+                ) : (
+                  <AuspiciousCalendarSection
+                    key={language}
+                    profileId={selectedProfile?.id}
+                    initialYear={fortuneBirth.year}
+                    initialMonth={fortuneBirth.month}
+                    initialDay={fortuneBirth.day}
+                    calendarType={fortuneBirth.calendar}
+                    onCalendarTypeChange={handleCalendarTypeChange}
+                  />
+                ))}
             </ErrorBoundary>
           </div>
           </>
@@ -687,9 +812,10 @@ export function HomeClient({ children }: HomeClientProps) {
         사용자가 카테고리 카드를 직접 누르기 전까지는 항상 그대로 노출된다. */}
     {children && !hasClickedCategory ? children : null}
 
-    {/* 숨김 상태에서도 안내글을 다시 볼 수 있는 작은 토글 */}
+    {/* 숨김 상태에서도 안내글을 다시 볼 수 있는 작은 토글
+        — 하단 고정 내비(BottomNav)에 가려지지 않도록 내비 높이+여유만큼 아래 여백을 둔다 */}
     {children && hasClickedCategory ? (
-      <div className="relative z-10 max-w-lg mx-auto px-4 pb-6 text-center">
+      <div className="relative z-10 max-w-lg mx-auto px-4 pb-[calc(env(safe-area-inset-bottom,0px)+96px)] text-center">
         <button
           type="button"
           onClick={() => setHasClickedCategory(false)}

@@ -74,7 +74,7 @@ const KO: BuiltinAnnouncement[] = [
 
 4. 새 기능 안내
 • 별자리(Big3)×오행: 서양의 태양·달·상승 별자리와 동양의 오행을 함께 풀어 보는 교차 분석입니다. 홈의 별자리 카드에서 바로 이용할 수 있으며, 카드 저장·친구 궁합 비교를 지원합니다.
-• 다음 업데이트 투표: 홈의 ‘연말 3연타 업데이트’에서 다음에 먼저 열릴 기능(선택형 손금 · 길일(택일) 캘린더 · AI 관상)을 직접 투표할 수 있습니다. 투표는 1인 1회이며 이 기기에만 저장됩니다.
+• 다음 업데이트 투표: 홈의 ‘연말 3연타 업데이트’에서 다음에 먼저 열릴 기능(손금 풀이 · 길일(택일) 캘린더 · AI 관상)을 직접 투표할 수 있습니다. 투표는 1인 1회이며 이 기기에만 저장됩니다.
 • 별자리×오행 카테고리 카드가 딥 청록(틸) & 골드 테마로 바뀌었습니다.
 
 자세한 내용은 이용약관(/terms), 개인정보처리방침(/privacy), 이용 가이드(/guide), 별자리 가이드(/zodiac-guide)에서 확인해 주세요.
@@ -136,7 +136,7 @@ Contact: lwy090705@gmail.com (weekdays 10:00–18:00 KST)`,
 
 4. New features
 • Zodiac (Big 3) × Five Elements: a cross chart of the Western Sun, Moon and Rising signs with the Eastern five elements, available from the home zodiac card, with card saving and friend comparison.
-• Next-update vote: in the home “Year-End Triple Update” card, vote for the feature to open first (Pick-based Palm Reading, Auspicious Day Calendar, AI Face Reading). One vote per device.
+• Next-update vote: in the home “Year-End Triple Update” card, vote for the feature to open first (Palm Reading, Auspicious Day Calendar, AI Face Reading). One vote per device.
 • The Zodiac category card now uses a deep teal & gold theme.
 
 See Terms (/terms), Privacy Policy (/privacy), the guide (/guide) and the Zodiac guide (/zodiac-guide) for details.

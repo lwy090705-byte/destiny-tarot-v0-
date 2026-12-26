@@ -1,8 +1,11 @@
 "use client"
 
 import Image from "next/image"
+import Link from "next/link"
 import type { Category } from "@/lib/types"
 import { useLanguage } from "@/lib/language-context"
+import { PALM_ART } from "@/lib/palm-reading"
+import { openMigrationModal } from "@/lib/legacy-shell"
 
 interface CategoryTabsProps {
   activeCategory: Category
@@ -180,7 +183,11 @@ export function CategoryTabs({ activeCategory, onCategoryChange, legacyLocked = 
     </span>
   )
 
+  const talismanActive = activeCategory === 'talisman'
+  const palmActive = activeCategory === 'palm'
+
   return (
+    <div>
     <>
       {/* ★ 전생 리포트 — 2×3 그리드 위의 전체 너비 히어로 카드 (별자리×오행 카드와 같은 높이·라운드·패딩) */}
       <button
@@ -453,6 +460,284 @@ export function CategoryTabs({ activeCategory, onCategoryChange, legacyLocked = 
         />
       </button>
 
+      {/* ✋ 손금 풀이 — 사진 분석(기기 내 MediaPipe) + 3단계 터치 보정, 무료. 누르면 바로 풀이 화면이 열린다. */}
+      <button
+        type="button"
+        data-category="palm"
+        onClick={() => onCategoryChange('palm')}
+        aria-pressed={palmActive}
+        className="group relative mb-3 flex w-full items-center gap-3 overflow-hidden rounded-[20px] px-3.5 py-3 text-left transition-all duration-300 active:scale-[0.98]"
+        style={{
+          background:
+            'linear-gradient(120deg, rgba(57,26,96,0.96) 0%, rgba(20,14,58,0.97) 52%, rgba(74,46,8,0.94) 100%)',
+          border: palmActive ? '2px solid rgba(253,214,110,0.98)' : '1.5px solid rgba(212,175,55,0.6)',
+          boxShadow: palmActive
+            ? '0 0 0 1px rgba(250,204,21,0.5), 0 12px 32px rgba(250,204,72,0.28), 0 0 24px rgba(212,175,55,0.32), inset 0 1px 0 rgba(255,255,255,0.22)'
+            : '0 10px 26px rgba(4,1,16,0.5), inset 0 1px 0 rgba(255,255,255,0.12), 0 0 18px rgba(212,175,55,0.16)',
+          transform: palmActive ? 'scale(1.012)' : 'scale(1)',
+        }}
+      >
+        {legacyLocked && renderLockBadge('palm')}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -left-6 top-0 h-full w-24 opacity-70"
+          style={{
+            background:
+              'radial-gradient(circle at 40% 50%, rgba(244,114,182,0.28) 0%, rgba(244,114,182,0) 70%)',
+          }}
+        />
+        <span
+          aria-hidden
+          className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+          style={{
+            background: 'linear-gradient(150deg, rgba(74,38,132,0.95) 0%, rgba(22,10,52,0.95) 100%)',
+            border: '1.5px solid rgba(246,211,101,0.75)',
+            boxShadow: '0 0 14px rgba(251,191,36,0.4), inset 0 1px 0 rgba(255,255,255,0.22)',
+          }}
+        >
+          <svg viewBox="0 0 48 48" width="27" height="27" style={{ display: 'block' }}>
+            <path
+              d={PALM_ART.miniHand}
+              fill="rgba(124,58,237,0.28)"
+              stroke="rgba(247,231,168,0.75)"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+            <path d="M37 26 L17 25" fill="none" stroke="#f472b6" strokeWidth="2.2" strokeLinecap="round" />
+            <path d="M18 30 L37 33" fill="none" stroke="#a78bfa" strokeWidth="2.1" strokeLinecap="round" />
+            <path d="M17 29 C14 33 15 38 21 43" fill="none" stroke="#fbbf24" strokeWidth="2.4" strokeLinecap="round" />
+          </svg>
+        </span>
+        <span className="relative min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-1.5">
+            <span
+              className="block text-[15px] font-black tracking-tight"
+              style={{ color: '#ffe9a8', textShadow: '0 1px 8px rgba(120,60,0,0.6)' }}
+            >
+              {t('category.palm')}
+            </span>
+            <span
+              className="shrink-0 rounded-full px-1.5 py-[1px] text-[8.5px] font-black"
+              style={{ background: 'linear-gradient(135deg, #f7e7a8 0%, #d4af37 100%)', color: '#3a2400' }}
+            >
+              {t('palm.free')}
+            </span>
+            <span
+              className="shrink-0 rounded-full px-1.5 py-[1px] text-[8.5px] font-black"
+              style={{ background: 'rgba(8,12,38,0.72)', border: '1px solid rgba(251,191,36,0.65)', color: '#ffe9a8' }}
+            >
+              TEST
+            </span>
+          </span>
+          <span className="mt-0.5 block text-[10.5px] leading-snug text-[#d9c9a3]">
+            {t('category.desc.palm')}
+          </span>
+        </span>
+        <span aria-hidden className="relative shrink-0 text-[18px] leading-none text-[#f6d365]">
+          ›
+        </span>
+      </button>
+
+      {/* 📅 길일 캘린더 — 테스트 버전(PR Preview) 진입용 전체 너비 히어로 카드.
+          다크 보라·골드 럭셔리 톤(시안 calendar-pastlife-mockup)과 같은 계열. */}
+      <button
+        type="button"
+        data-category="calendar"
+        onClick={() => onCategoryChange('calendar')}
+        aria-pressed={activeCategory === 'calendar'}
+        className="group relative mb-3 block w-full overflow-hidden rounded-[20px] text-left transition-all duration-300 active:scale-[0.98]"
+        style={{
+          aspectRatio: '2.55 / 1',
+          background:
+            'linear-gradient(120deg, rgba(44,20,96,0.97) 0%, rgba(24,14,66,0.96) 48%, rgba(66,42,10,0.94) 100%)',
+          border:
+            activeCategory === 'calendar'
+              ? '2px solid rgba(253,214,110,0.98)'
+              : '1.8px solid rgba(250,204,72,0.9)',
+          boxShadow:
+            activeCategory === 'calendar'
+              ? '0 0 0 1px rgba(250,204,21,0.55), 0 12px 34px rgba(250,204,72,0.3), 0 0 26px rgba(168,85,247,0.5), inset 0 1px 0 rgba(255,255,255,0.24)'
+              : '0 0 0 1px rgba(250,204,21,0.32), 0 12px 30px rgba(2,6,24,0.55), 0 0 22px rgba(168,85,247,0.32), inset 0 1px 0 rgba(255,255,255,0.18)',
+          transform: activeCategory === 'calendar' ? 'scale(1.012)' : 'scale(1)',
+          backdropFilter: 'blur(10px) saturate(120%)',
+        }}
+      >
+        {/* 오른쪽 달력 엠블럼 — 투표 B안 미니 엠블럼(emblem-calendar.webp) 재사용 */}
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-0 w-[46%]">
+          <Image
+            src="/images/vote/emblem-calendar.webp"
+            alt=""
+            fill
+            sizes="(max-width: 768px) 42vw, 300px"
+            className="object-contain object-right"
+            style={{
+              opacity: activeCategory === 'calendar' ? 1 : 0.92,
+              filter: 'drop-shadow(0 4px 18px rgba(251,191,36,0.45))',
+              right: 6,
+            }}
+          />
+        </div>
+        {/* 왼쪽 가독성 스크림 */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(20,10,58,0.96) 0%, rgba(22,12,62,0.84) 46%, rgba(22,12,56,0.10) 76%, rgba(22,10,50,0.28) 100%)',
+          }}
+        />
+        {/* 상단 유리 반사 */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-1/3"
+          style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.10) 0%, transparent 100%)' }}
+        />
+        {/* 내부 테두리 */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-[3px] rounded-[17px]"
+          style={{ border: '1px solid rgba(176,156,255,0.3)' }}
+        />
+        {activeCategory === 'calendar' && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{ background: 'radial-gradient(ellipse at 20% 0%, rgba(168,85,247,0.28) 0%, transparent 60%)' }}
+          />
+        )}
+        {/* TEST 배지 — 구버전(7161) 셸에서는 🔒 신버전 전용 잠금 배지로 바뀐다 */}
+        {legacyLocked ? (
+          renderLockBadge('calendar')
+        ) : (
+          <span
+            className="absolute right-2.5 top-2.5 z-10 rounded-full px-2 py-0.5 text-[10px] font-extrabold"
+            style={{
+              background: 'linear-gradient(135deg, #fff3c4 0%, #f7d774 45%, #d4af37 100%)',
+              color: '#33230a',
+              border: '1px solid rgba(255,255,255,0.4)',
+              boxShadow: '0 2px 8px rgba(2,6,24,0.45)',
+            }}
+          >
+            {t('category.badge.calendar')}
+          </span>
+        )}
+        {/* 텍스트 */}
+        <div className="absolute inset-y-0 left-0 z-10 flex w-[64%] flex-col justify-center px-4">
+          <span
+            className="text-[10px] font-extrabold tracking-[0.2em]"
+            style={{ color: '#f7d774', textShadow: '0 1px 6px rgba(2,6,24,0.9)' }}
+          >
+            ✦ AUSPICIOUS DAY
+          </span>
+          <h3
+            dir="auto"
+            className="mt-1 text-[19px] font-extrabold leading-tight tracking-tight"
+            style={{
+              background: 'linear-gradient(180deg, #fff8dc 0%, #f7e7a8 40%, #e8c86a 70%, #d4af37 100%)',
+              WebkitBackgroundClip: 'text',
+              backgroundClip: 'text',
+              color: 'transparent',
+              filter: 'drop-shadow(0 2px 6px rgba(2,6,24,0.85))',
+            }}
+          >
+            {t('category.calendar')}
+          </h3>
+          <p
+            dir="auto"
+            className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug"
+            style={{
+              color: activeCategory === 'calendar' ? '#ffe9a8' : '#e9d9a3',
+              textShadow: '0 1px 6px rgba(2,6,24,0.9)',
+            }}
+          >
+            {t('category.desc.calendar')}
+          </p>
+          <span
+            className="mt-2 inline-flex w-fit items-center gap-1 rounded-full px-2 py-[2px] text-[10px] font-extrabold"
+            style={{
+              background: 'rgba(8,12,38,0.72)',
+              border: '1px solid rgba(251,191,36,0.65)',
+              color: '#ffe9a8',
+            }}
+          >
+            {t('category.meta.calendar')}
+          </span>
+        </div>
+      </button>
+
+      {/* 🔮 AI 관상 — 얼굴형·오행상 (별도 화면 /face-reading 으로 이동, 무료).
+          구버전(7161) 셸에서는 🔒 잠금 배지를 띄우고 mm9 안내 팝업을 다시 연다. */}
+      <Link
+        href="/face-reading"
+        data-category="face"
+        onClick={(e) => {
+          if (legacyLocked) {
+            e.preventDefault()
+            openMigrationModal()
+          }
+        }}
+        aria-disabled={legacyLocked}
+        className="group relative mb-3 flex w-full items-center gap-3 overflow-hidden rounded-[20px] px-3.5 py-3 text-left transition-all duration-300 active:scale-[0.98]"
+        style={{
+          background:
+            'linear-gradient(120deg, rgba(57,26,96,0.96) 0%, rgba(20,14,58,0.97) 52%, rgba(74,46,8,0.94) 100%)',
+          border: '1.5px solid rgba(212,175,55,0.6)',
+          boxShadow:
+            '0 10px 26px rgba(4,1,16,0.5), inset 0 1px 0 rgba(255,255,255,0.12), 0 0 18px rgba(212,175,55,0.16)',
+        }}
+      >
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -left-6 top-0 h-full w-24 opacity-70"
+          style={{
+            background:
+              'radial-gradient(circle at 40% 50%, rgba(244,114,182,0.28) 0%, rgba(244,114,182,0) 70%)',
+          }}
+        />
+        <span
+          aria-hidden
+          className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[22px] leading-none"
+          style={{
+            background: 'linear-gradient(150deg, rgba(74,38,132,0.95) 0%, rgba(22,10,52,0.95) 100%)',
+            border: '1.5px solid rgba(246,211,101,0.75)',
+            boxShadow: '0 0 14px rgba(251,191,36,0.4), inset 0 1px 0 rgba(255,255,255,0.22)',
+          }}
+        >
+          🔮
+        </span>
+        <span className="relative min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-1.5">
+            <span
+              className="block text-[15px] font-black leading-tight tracking-tight line-clamp-2"
+              style={{ color: '#ffe9a8', textShadow: '0 1px 8px rgba(120,60,0,0.6)' }}
+            >
+              {t('category.face')}
+            </span>
+            <span
+              className="shrink-0 rounded-full px-1.5 py-[1px] text-[8.5px] font-black"
+              style={{ background: 'linear-gradient(135deg, #f7e7a8 0%, #d4af37 100%)', color: '#3a2400' }}
+            >
+              {t('category.free.face')}
+            </span>
+            {!legacyLocked && (
+              <span
+                className="shrink-0 rounded-full px-1.5 py-[1px] text-[8.5px] font-black"
+                style={{ background: 'rgba(8,12,38,0.72)', border: '1px solid rgba(251,191,36,0.65)', color: '#ffe9a8' }}
+              >
+                {t('face.card.badge')}
+              </span>
+            )}
+          </span>
+          <span className="mt-0.5 block text-[10.5px] leading-snug text-[#d9c9a3] line-clamp-2">
+            {t('category.desc.face')}
+          </span>
+        </span>
+        <span aria-hidden className="relative shrink-0 text-[18px] leading-none text-[#f6d365]">
+          ›
+        </span>
+        {legacyLocked && renderLockBadge('face')}
+      </Link>
+
       <div className="grid auto-rows-fr grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
       {CATEGORY_CONFIG.map((cat) => {
         const isActive = activeCategory === cat.id
@@ -581,5 +866,70 @@ export function CategoryTabs({ activeCategory, onCategoryChange, legacyLocked = 
       })}
     </div>
     </>
+
+    {/* 2027 맞춤 행운 부적 — 기존 6카드 2×3 그리드는 그대로 두고,
+        아래 전체 너비 입구로 독립 연결한다. */}
+    <button
+      type="button"
+      data-category="talisman"
+      onClick={() => onCategoryChange('talisman')}
+      aria-pressed={talismanActive}
+      className="relative mt-3 flex min-h-[84px] w-full items-center gap-3.5 overflow-hidden rounded-[22px] px-4 py-[15px] text-left transition-all duration-300 active:scale-[0.985]"
+      style={{
+        background: talismanActive
+          ? 'linear-gradient(120deg, rgba(92,52,140,0.96) 0%, rgba(40,18,78,0.98) 48%, rgba(108,70,12,0.96) 100%)'
+          : 'linear-gradient(120deg, rgba(56,28,104,0.92) 0%, rgba(24,14,58,0.96) 52%, rgba(82,48,10,0.92) 100%)',
+        border: talismanActive
+          ? '2px solid rgba(251,191,36,0.98)'
+          : '1.5px solid rgba(212,175,55,0.62)',
+        boxShadow: talismanActive
+          ? '0 0 0 1px rgba(251,191,36,0.55), 0 12px 32px rgba(251,191,36,0.28), inset 0 1px 0 rgba(255,255,255,0.2)'
+          : '0 10px 26px rgba(4,1,16,0.5), inset 0 1px 0 rgba(255,255,255,0.12), 0 0 18px rgba(212,175,55,0.16)',
+      }}
+    >
+      {legacyLocked && renderLockBadge('talisman')}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -left-6 top-0 h-full w-28 opacity-70"
+        style={{
+          background:
+            'radial-gradient(circle at 40% 50%, rgba(251,191,36,0.35) 0%, rgba(251,191,36,0) 70%)',
+        }}
+      />
+      <span
+        aria-hidden
+        className="relative flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full text-[26px]"
+        style={{
+          background: 'linear-gradient(150deg, rgba(88,44,146,0.98) 0%, rgba(24,10,56,0.98) 100%)',
+          border: '1.5px solid rgba(246,211,101,0.78)',
+          boxShadow: '0 0 14px rgba(251,191,36,0.4), inset 0 1px 0 rgba(255,255,255,0.22)',
+        }}
+      >
+        🧿
+      </span>
+      <span className="relative min-w-0 flex-1">
+        <span className="flex items-center gap-1.5">
+          <span
+            className="block text-[17.5px] font-black leading-tight tracking-tight line-clamp-2"
+            style={{ color: '#ffe9a8', textShadow: '0 1px 8px rgba(120,60,0,0.6)' }}
+          >
+            {t('talisman.title')}
+          </span>
+          <span
+            className="shrink-0 rounded-full px-2 py-[2px] text-[9.5px] font-black"
+            style={{ background: 'linear-gradient(135deg, #f7e7a8 0%, #d4af37 100%)', color: '#3a2400' }}
+          >
+            {t('talisman.entryBadge')}
+          </span>
+        </span>
+        <span className="mt-1 block text-[11.5px] leading-snug text-[#d9c9a3] line-clamp-2">
+          {t('talisman.entrySubtitle')}
+        </span>
+      </span>
+      <span aria-hidden className="relative shrink-0 text-[21px] leading-none text-[#f6d365]">
+        ›
+      </span>
+    </button>
+    </div>
   )
 }
