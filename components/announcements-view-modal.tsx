@@ -121,7 +121,7 @@ export function AnnouncementsViewModal({ isOpen, onClose }: AnnouncementsViewMod
             )}
           </div>
 
-          {/* 2026.12.20 업데이트 배너 */}
+          {/* 2027.01.01 v4.0 업데이트 배너 */}
           <div
             className="flex items-center justify-center gap-1.5 mb-2.5 py-1 rounded-full"
             style={{
@@ -129,7 +129,7 @@ export function AnnouncementsViewModal({ isOpen, onClose }: AnnouncementsViewMod
               boxShadow: '0 4px 14px rgba(108,43,217,0.28)',
             }}
           >
-            <span className="text-[11px] font-black tracking-widest text-white">2026.12.20</span>
+            <span className="text-[11px] font-black tracking-widest text-white">2027.01.01</span>
             <span className="text-[10px] font-bold text-white/90">UPDATE</span>
           </div>
 

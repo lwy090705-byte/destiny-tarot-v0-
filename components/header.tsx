@@ -105,7 +105,7 @@ export function Header() {
       style={{ position: "relative", isolation: "isolate", transform: "translateZ(0)" }}
     >
       <div className="mx-auto w-full max-w-lg">
-      {/* 1행: 로고 · 왕관 타이틀 · v3.5 배지 */}
+      {/* 1행: 로고 · 왕관 타이틀 · v4.0 배지 */}
       <div className="flex items-center gap-2.5">
         {/* Logo image — 금테 + 은은한 후광 */}
         <div
@@ -177,7 +177,7 @@ export function Header() {
           )}
         </div>
 
-        {/* v3.5 배지 — 빛나는 밝은 골드 */}
+        {/* v4.0 배지 — 빛나는 밝은 골드 */}
         <div
           className="lux-badge-glow shrink-0 font-black px-2.5 py-1 rounded-full flex items-center gap-1 whitespace-nowrap"
           style={{
@@ -191,7 +191,7 @@ export function Header() {
             backdropFilter: "blur(6px)",
           }}
         >
-          <span style={{ fontSize: 10, color: "#ffe9a8" }}>✦</span> v3.5
+          <span style={{ fontSize: 10, color: "#ffe9a8" }}>✦</span> v4.0
         </div>
       </div>
 

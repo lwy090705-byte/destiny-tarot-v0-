@@ -1,9 +1,9 @@
 /**
- * 홈 '이용 방법'(how-to-use) 섹션 9~12단계 — 실제 구현된 신규 기능 4종, 17개국어.
+ * 홈 '이용 방법'(how-to-use) 섹션 9~12단계 — 실제 구현된 신규 기능 4종(v4.0 새 기능 포함), 17개국어.
  *  · 타로 심화 리딩(스프레드·고민 한 줄)  → /guide#tarot-reading
  *  · 이번 주 행운번호 3D                    → /guide#lucky-numbers
  *  · 별자리(Big3)×오행                      → /zodiac-guide
- *  · 다음 업데이트 투표                     → /guide#update-vote
+ *  · v4.0 새 기능(전생·부적·손금·길일·관상)   → /guide#v4-features
  *
  * 기존 home/ko·en·… 의 howTo.steps(5단계)는 그대로 두고 이 모듈이 뒤에 이어 붙인다.
  */
@@ -38,10 +38,10 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "별자리 가이드 보기",
     },
     {
-      title: "다음 업데이트 투표",
-      body: "홈의 ‘연말 3연타 업데이트’에서 다음에 먼저 열릴 기능(선택형 손금·길일(택일) 캘린더·AI 관상)에 투표합니다. 1인 1회, 선택은 이 기기에만 저장됩니다.",
-      href: "/guide#update-vote",
-      linkLabel: "업데이트 투표 안내 보기",
+      title: "v4.0 새 기능 (전생·부적·손금·길일·관상)",
+      body: "홈의 ‘프리미엄’ 카드에서 전생 리포트(10P), 2027 맞춤 행운 부적 12종(Pi Browser 5 Pi·10 Pi / 일반 웹 50P·100P), 손금 분석·길일 캘린더·AI 관상을 무료로 바로 열 수 있습니다. 손금·관상 사진은 기기 안에서만 분석합니다.",
+      href: "/guide#v4-features",
+      linkLabel: "v4.0 새 기능 안내 보기",
     },
   ],
   en: [
@@ -64,10 +64,10 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "Open the zodiac guide",
     },
     {
-      title: "Next-update vote",
-      body: "In the “Year-End Triple Update” card on the home screen, vote for the feature to open first: Pick-based Palm Reading, Auspicious Day Calendar or AI Face Reading. One vote per person, stored on this device only.",
-      href: "/guide#update-vote",
-      linkLabel: "How the update vote works",
+      title: "v4.0 features (Past Life · Talisman · Palm · Calendar · Face)",
+      body: "From the “Premium” card on the home screen, open the Past Life Report (10P), 12 personalized 2027 Lucky Talismans (5 Pi / 10 Pi in Pi Browser · 50P / 100P on the web), and Palm Reading, Auspicious Day Calendar and AI Face Reading for free. Palm and face photos are analysed on your device only.",
+      href: "/guide#v4-features",
+      linkLabel: "See how the v4.0 features work",
     },
   ],
   ja: [
@@ -90,10 +90,10 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "星座ガイドを見る",
     },
     {
-      title: "次のアップデート投票",
-      body: "ホームの「年末3連打アップデート」で、次に先に公開してほしい機能（選択式手相・吉日カレンダー・AI人相）に投票します。1人1回で、選択はこの端末にのみ保存されます。",
-      href: "/guide#update-vote",
-      linkLabel: "アップデート投票の案内を見る",
+      title: "v4.0の新機能（前世・お守り・手相・吉日・観相）",
+      body: "ホームの「プレミアム」カードから、前世レポート（10P）、2027年専用開運お守り12種（Pi Browser 5 Pi・10 Pi／通常ウェブ 50P・100P）、手相占い・吉日カレンダー・AI観相を無料ですぐに開けます。手相・観相の写真は端末内だけで分析します。",
+      href: "/guide#v4-features",
+      linkLabel: "v4.0の新機能の使い方を見る",
     },
   ],
   zh: [
@@ -116,10 +116,10 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "查看星座指南",
     },
     {
-      title: "下次更新投票",
-      body: "在首页的“年末三连击更新”中，为下一个优先开放的功能（选择式手相、吉日日历、AI 面相）投票。每人一次，选择仅保存在本机。",
-      href: "/guide#update-vote",
-      linkLabel: "查看更新投票说明",
+      title: "v4.0 新功能（前世·开运符·手相·吉日·面相）",
+      body: "在首页的“尊享版”卡片中可直接打开前世报告（10P）、2027专属开运符12款（Pi Browser 5 Pi·10 Pi／普通网页 50P·100P），以及免费的手相解读、吉日日历和AI面相。手相与面相照片只在本机分析。",
+      href: "/guide#v4-features",
+      linkLabel: "查看 v4.0 新功能说明",
     },
   ],
   es: [
@@ -142,10 +142,10 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "Abrir la guía de zodíaco",
     },
     {
-      title: "Votación de la próxima actualización",
-      body: "En la tarjeta «Actualización triple de fin de año» del inicio vota por la función que quieres que se abra primero: Quiromancia por selección, Calendario de días auspiciosos o Lectura de rostro con IA. Un voto por persona, guardado solo en este dispositivo.",
-      href: "/guide#update-vote",
-      linkLabel: "Ver cómo funciona la votación",
+      title: "Funciones v4.0 (vidas pasadas · talismán · mano · días · rostro)",
+      body: "Desde la tarjeta «Premium» del inicio abre el Informe de vidas pasadas (10P), los 12 talismanes de suerte 2027 (5 Pi / 10 Pi en Pi Browser · 50P / 100P en la web) y, gratis, la lectura de la mano, el calendario de días auspiciosos y la lectura de rostro con IA. Las fotos de mano y rostro se analizan solo en tu dispositivo.",
+      href: "/guide#v4-features",
+      linkLabel: "Ver cómo funcionan las funciones v4.0",
     },
   ],
   fr: [
@@ -168,10 +168,10 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "Ouvrir le guide du zodiaque",
     },
     {
-      title: "Vote pour la prochaine mise à jour",
-      body: "Dans la carte « Triple mise à jour de fin d’année » de l’accueil, votez pour la fonction à ouvrir en premier : Chiromancie par choix, Calendrier des jours fastes ou Lecture du visage par IA. Un vote par personne, enregistré uniquement sur cet appareil.",
-      href: "/guide#update-vote",
-      linkLabel: "Voir comment fonctionne le vote",
+      title: "Fonctions v4.0 (vie antérieure · talisman · main · jours · visage)",
+      body: "Depuis la carte « Premium » de l’accueil, ouvrez le rapport de vie antérieure (10P), les 12 talismans de chance 2027 (5 Pi / 10 Pi dans Pi Browser · 50P / 100P sur le web) et, gratuitement, la lecture de la main, le calendrier des jours fastes et la lecture du visage par IA. Les photos de main et de visage sont analysées uniquement sur l’appareil.",
+      href: "/guide#v4-features",
+      linkLabel: "Voir comment marchent les fonctions v4.0",
     },
   ],
   de: [
@@ -194,10 +194,10 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "Sternzeichen-Ratgeber öffnen",
     },
     {
-      title: "Abstimmung zum nächsten Update",
-      body: "In der Karte „Jahresend-Dreifach-Update“ auf dem Startbildschirm stimmst du ab, welche Funktion zuerst öffnet: Wahl-Handlesekunst, Kalender der günstigen Tage oder KI-Gesichtsdeutung. Eine Stimme pro Person, nur auf diesem Gerät gespeichert.",
-      href: "/guide#update-vote",
-      linkLabel: "So funktioniert die Abstimmung",
+      title: "v4.0-Funktionen (früheres Leben · Talisman · Hand · Tage · Gesicht)",
+      body: "Über die Karte „Premium“ öffnest du den Bericht aus dem früheren Leben (10P), 12 Talismane 2027 (5 Pi / 10 Pi in Pi Browser · 50P / 100P im Web) sowie Handlesen, Kalender der günstigen Tage und KI-Gesichtslesen kostenlos. Hand- und Gesichtsfotos werden nur auf dem Gerät ausgewertet.",
+      href: "/guide#v4-features",
+      linkLabel: "So funktionieren die v4.0-Funktionen",
     },
   ],
   pt: [
@@ -220,10 +220,10 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "Abrir o guia do signo",
     },
     {
-      title: "Votação da próxima atualização",
-      body: "No cartão “Atualização tripla de fim de ano” da tela inicial, vote no recurso que deve abrir primeiro: Quiromancia por escolhas, Calendário de dias auspiciosos ou Leitura de rosto com IA. Um voto por pessoa, salvo apenas neste aparelho.",
-      href: "/guide#update-vote",
-      linkLabel: "Ver como funciona a votação",
+      title: "Funções v4.0 (vida passada · talismã · mão · dias · rosto)",
+      body: "No card «Premium» do início abra o Relatório de vida passada (10P), os 12 talismãs da sorte 2027 (5 Pi / 10 Pi no Pi Browser · 50P / 100P na web) e, grátis, a leitura da mão, o calendário de dias auspiciosos e a leitura facial com IA. Fotos de mão e rosto são analisadas apenas no aparelho.",
+      href: "/guide#v4-features",
+      linkLabel: "Veja como funcionam as funções v4.0",
     },
   ],
   hi: [
@@ -246,10 +246,10 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "राशि गाइड खोलें",
     },
     {
-      title: "अगले अपडेट के लिए वोट",
-      body: "होम के “साल के अंत का त्रिगुण अपडेट” में चुनें कि कौन-सी सुविधा पहले खुले: विकल्प-आधारित हस्तरेखा, शुभ दिन कैलेंडर या AI मुख-दर्शन। प्रति व्यक्ति एक वोट, केवल इसी डिवाइस में सहेजा जाता है।",
-      href: "/guide#update-vote",
-      linkLabel: "अपडेट वोट के बारे में देखें",
+      title: "v4.0 सुविधाएँ (पिछला जन्म · ताबीज़ · हस्तरेखा · शुभ दिन · फेस)",
+      body: "होम के “प्रीमियम” कार्ड से पिछले जन्म की रिपोर्ट (10P), 2027 के 12 भाग्य ताबीज़ (Pi Browser में 5 Pi · 10 Pi / सामान्य वेब पर 50P · 100P) और हस्तरेखा पाठ, शुभ दिन कैलेंडर, AI फेस रीडिंग मुफ़्त में खोलें। हस्तरेखा और चेहरे की फोटो केवल डिवाइस में विश्लेषित होती हैं।",
+      href: "/guide#v4-features",
+      linkLabel: "v4.0 सुविधाओं की जानकारी देखें",
     },
   ],
   vi: [
@@ -272,10 +272,10 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "Mở hướng dẫn cung hoàng đạo",
     },
     {
-      title: "Bình chọn cập nhật tiếp theo",
-      body: "Trong thẻ “Cập nhật ba đòn cuối năm” trên trang chủ, bình chọn tính năng mở trước: Xem chỉ tay theo lựa chọn, Lịch ngày lành hoặc Đọc tướng mặt bằng AI. Mỗi người một phiếu, chỉ lưu trên thiết bị này.",
-      href: "/guide#update-vote",
-      linkLabel: "Xem cách bình chọn cập nhật",
+      title: "Tính năng v4.0 (tiền kiếp · bùa · chỉ tay · ngày tốt · tướng số)",
+      body: "Từ thẻ “Cao cấp” ở trang chủ, mở Báo cáo tiền kiếp (10P), 12 Bùa may mắn 2027 (5 Pi · 10 Pi trên Pi Browser / 50P · 100P trên web), cùng Xem chỉ tay, Lịch ngày tốt và AI Tướng Số miễn phí. Ảnh bàn tay và khuôn mặt chỉ phân tích trên thiết bị.",
+      href: "/guide#v4-features",
+      linkLabel: "Xem cách dùng tính năng v4.0",
     },
   ],
   th: [
@@ -298,10 +298,10 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "เปิดคู่มือราศี",
     },
     {
-      title: "โหวตอัปเดตถัดไป",
-      body: "ในการ์ด “อัปเดตสามจังหวะสิ้นปี” บนหน้าแรก โหวตฟีเจอร์ที่จะเปิดก่อน: ดูมือแบบเลือกตอบ ปฏิทินวันมงคล หรือดูหน้าด้วย AI คนละหนึ่งครั้ง เก็บในอุปกรณ์นี้เท่านั้น",
-      href: "/guide#update-vote",
-      linkLabel: "ดูวิธีโหวตอัปเดต",
+      title: "ฟีเจอร์ v4.0 (ชาติก่อน · เครื่องราง · ดูลายมือ · วันมงคล · โหงวเฮ้ง)",
+      body: "จากบัตร “พรีเมียม” ที่หน้าแรก เปิดรายงานชาติก่อน (10P), เครื่องรางนำโชค 2027 12 แบบ (Pi Browser 5 Pi · 10 Pi / เว็บทั่วไป 50P · 100P) และดูลายมือ ปฏิทินวันมงคล AI ดูโหงวเฮ้ง ได้ฟรี รูปมือและใบหน้าวิเคราะห์ในเครื่องเท่านั้น",
+      href: "/guide#v4-features",
+      linkLabel: "ดูวิธีใช้ฟีเจอร์ v4.0",
     },
   ],
   id: [
@@ -324,10 +324,10 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "Buka panduan zodiak",
     },
     {
-      title: "Voting pembaruan berikutnya",
-      body: "Di kartu “Pembaruan Tiga Serangkai Akhir Tahun” pada layar utama, pilih fitur yang dibuka lebih dulu: Ramalan Telapak Tangan pilihan, Kalender Hari Baik, atau Baca Wajah AI. Satu suara per orang, disimpan di perangkat ini saja.",
-      href: "/guide#update-vote",
-      linkLabel: "Lihat cara voting pembaruan",
+      title: "Fitur v4.0 (kehidupan lampau · jimat · garis tangan · hari baik · wajah)",
+      body: "Dari kartu “Premium” di beranda, buka Laporan Kehidupan Lampau (10P), 12 Jimat Keberuntungan 2027 (5 Pi · 10 Pi di Pi Browser / 50P · 100P di web), serta Baca Garis Tangan, Kalender Hari Baik, dan Baca Wajah AI gratis. Foto tangan dan wajah hanya dianalisis di perangkat.",
+      href: "/guide#v4-features",
+      linkLabel: "Lihat cara memakai fitur v4.0",
     },
   ],
   tl: [
@@ -350,10 +350,10 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "Buksan ang gabay sa zodiac",
     },
     {
-      title: "Botohan sa susunod na update",
-      body: "Sa card na “Year-End Triple Update” sa home, bomoto kung anong feature ang buksan muna: Pick-based Palm Reading, Auspicious Day Calendar o AI Face Reading. Isang boto bawat tao, nakaimbak lang sa device na ito.",
-      href: "/guide#update-vote",
-      linkLabel: "Tingnan ang botohan sa update",
+      title: "Mga feature ng v4.0 (nakaraang buhay · talisman · palad · araw · mukha)",
+      body: "Mula sa “Premium” card sa home, buksan ang Ulat ng Nakaraang Buhay (10P), 12 Personal na Lucky Talisman 2027 (5 Pi · 10 Pi sa Pi Browser / 50P · 100P sa web), at libre ang Hula sa Palad, Kalendaryo ng Masuwerteng Araw at AI Face Reading. Ang litrato ng palad at mukha ay sinusuri sa device lamang.",
+      href: "/guide#v4-features",
+      linkLabel: "Tingnan kung paano gumagana ang v4.0 features",
     },
   ],
   tr: [
@@ -376,10 +376,10 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "Burç rehberini aç",
     },
     {
-      title: "Sonraki güncelleme oylaması",
-      body: "Ana ekrandaki “Yıl Sonu Üçlü Güncelleme” kartında hangi özelliğin önce açılacağına oy verin: Seçmeli el falı, Uğurlu gün takvimi veya Yapay zekâ yüz okuma. Kişi başı bir oy, yalnızca bu cihazda saklanır.",
-      href: "/guide#update-vote",
-      linkLabel: "Güncelleme oylaması nasıl işler",
+      title: "v4.0 özellikleri (geçmiş yaşam · tılsım · el falı · uğurlu gün · yüz)",
+      body: "Ana sayfadaki “Premium” kartından Geçmiş Yaşam Raporu (10P), 12 adet 2027 Şans Tılsımı (Pi Browser'da 5 Pi · 10 Pi / web'de 50P · 100P) ile El Falı, Uğurlu Gün Takvimi ve Yapay Zekâ Yüz Okuma ücretsiz açılır. El ve yüz fotoğrafları yalnızca cihazda analiz edilir.",
+      href: "/guide#v4-features",
+      linkLabel: "v4.0 özelliklerinin nasıl çalıştığını görün",
     },
   ],
   ar: [
@@ -402,10 +402,10 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "فتح دليل الأبراج",
     },
     {
-      title: "التصويت على التحديث التالي",
-      body: "في بطاقة «التحديث الثلاثي لنهاية السنة» بالصفحة الرئيسية صوّت لأي ميزة تُفتح أولًا: قراءة الكف الاختيارية أو تقويم الأيام الميمونة أو قراءة الوجه بالذكاء الاصطناعي. صوت واحد لكل شخص يُحفظ على هذا الجهاز فقط.",
-      href: "/guide#update-vote",
-      linkLabel: "طريقة التصويت على التحديث",
+      title: "ميزات v4.0 (الحياة السابقة · التميمة · الكف · الأيام المباركة · الوجه)",
+      body: "من بطاقة «بريميوم» في الصفحة الرئيسية افتح تقرير الحياة السابقة (10P)، و12 تميمة حظ 2027 (5 Pi · 10 Pi في Pi Browser / 50P · 100P على الويب)، وكذلك قراءة الكف وتقويم الأيام المباركة وقراءة الوجه بالذكاء الاصطناعي مجانًا. تُحلَّل صور الكف والوجه على الجهاز فقط.",
+      href: "/guide#v4-features",
+      linkLabel: "شاهد كيف تعمل ميزات v4.0",
     },
   ],
   bn: [
@@ -428,10 +428,10 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "রাশি নির্দেশিকা খুলুন",
     },
     {
-      title: "পরবর্তী আপডেট ভোট",
-      body: "হোমের “বছরশেষের তিন ধাপ আপডেট”-এ কোন বৈশিষ্ট্য আগে খুলবে ভোট দিন: বাছাইভিত্তিক হস্তরেখা, শুভ দিনের পঞ্জিকা বা AI মুখদর্শন। জনপ্রতি এক ভোট, কেবল এই ডিভাইসে থাকে।",
-      href: "/guide#update-vote",
-      linkLabel: "আপডেট ভোটের নিয়ম দেখুন",
+      title: "v4.0 ফিচার (পূর্বজন্ম · তাবিজ · হস্তরেখা · শুভ দিন · মুখাকৃতি)",
+      body: "হোমের “প্রিমিয়াম” কার্ড থেকে পূর্বজন্ম রিপোর্ট (10P), ২০২৭-এর ১২টি ভাগ্য-তাবিজ (Pi Browser-এ 5 Pi · 10 Pi / সাধারণ ওয়েবে 50P · 100P) এবং হস্তরেখা পাঠ, শুভ দিনের ক্যালেন্ডার, AI মুখাকৃতি পাঠ বিনামূল্যে খুলুন। হাত ও মুখের ছবি কেবল ডিভাইসেই বিশ্লেষণ হয়।",
+      href: "/guide#v4-features",
+      linkLabel: "v4.0 ফিচারের নিয়ম দেখুন",
     },
   ],
   ru: [
@@ -454,10 +454,10 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
       linkLabel: "Открыть гид по знакам",
     },
     {
-      title: "Голосование за следующее обновление",
-      body: "В карточке «Тройное обновление конца года» на главном экране проголосуйте, какую функцию открыть первой: Хиромантия по выбору, Календарь благоприятных дней или ИИ-чтение лица. Один голос на человека, хранится только на этом устройстве.",
-      href: "/guide#update-vote",
-      linkLabel: "Как работает голосование",
+      title: "Функции v4.0 (прошлая жизнь · талисман · рука · дни · лицо)",
+      body: "С карточки «Премиум» на главной откройте Отчёт о прошлой жизни (10P), 12 талисманов удачи 2027 (5 Pi · 10 Pi в Pi Browser / 50P · 100P в вебе), а также чтение по руке, Календарь благоприятных дней и ИИ-чтение лица бесплатно. Фото руки и лица обрабатываются только на устройстве.",
+      href: "/guide#v4-features",
+      linkLabel: "Как работают функции v4.0",
     },
   ],
 }

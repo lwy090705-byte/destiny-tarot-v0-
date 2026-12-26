@@ -3,7 +3,8 @@
 import { useLanguage } from '@/lib/language-context'
 import { useAnnouncement } from '@/lib/announcement-context'
 import { getBuiltinAnnouncements } from '@/lib/builtin-announcements'
-import { useState } from 'react'
+import { buildUpdateAnnouncementContent } from '@/lib/update-announcement-content'
+import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Trash2, Plus } from 'lucide-react'
 import type { Language } from '@/lib/i18n'
@@ -47,11 +48,21 @@ export default function AnnouncementsPage() {
   // 코드에 들어 있는 기본 공지(항상 노출, SSR 포함) + 이 기기에 저장된 공지를 최신순으로 합친다.
   // localStorage 기본 항목(제목·본문이 빈 업데이트 팝업용 안내)은 목록에서 빼고,
   // 팝업 안내는 기존 팝업(AnnouncementModal)이 그대로 맡는다.
-  const builtinAnnouncements = getBuiltinAnnouncements(language).map((item) => ({
-    ...item,
-    updatedAt: item.createdAt,
-    version: 'builtin',
-  }))
+  const builtinAnnouncements = useMemo(() => {
+    const base = getBuiltinAnnouncements(language).map((item) => ({
+      ...item,
+      updatedAt: item.createdAt,
+      version: 'builtin',
+    }))
+    // 한국어·영어 밖의 언어는 최신 v4.0 공지를 팝업용 다국어 문구(17개국어)로 보여 준다.
+    if (language === 'ko' || language === 'en') return base
+    const popup = buildUpdateAnnouncementContent(t)
+    return base.map((item) =>
+      item.id === 'v4-launch-2027-01-01'
+        ? { ...item, title: popup.title, content: popup.content }
+        : item
+    )
+  }, [language, t])
   const localAnnouncements = announcements.filter(
     (item) => item.title.trim() !== '' && item.content.trim() !== ''
   )

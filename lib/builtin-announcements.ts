@@ -22,10 +22,38 @@ export interface BuiltinAnnouncement {
 
 const KO: BuiltinAnnouncement[] = [
   {
+    id: 'v4-launch-2027-01-01',
+    title: '🎉 2027. 1. 1. v4.0 업데이트 — 손금·AI 관상·길일 캘린더·전생 리포트·2027 맞춤 행운 부적',
+    createdAt: '2027-01-01T00:00:00+09:00',
+    isNew: true,
+    content: `운명과 타로 v4.0 업데이트가 2027년 1월 1일에 열립니다. 이번 업데이트에서 새로 열리는 기능과 바뀌는 기준을 안내드립니다.
+
+1. v4.0 새 기능 5종
+• 손금 분석 — 사진 촬영·앨범으로 손형·손가락 비율·엄지 각도를 기기 안에서 분석하고, 생명선·감정선·두뇌선 세 선을 골라 풀이를 봅니다. 사진은 기기 안에서만 분석하며 서버로 보내지 않고, 원본 사진도 저장하지 않습니다.
+• AI 관상 — 카메라 가이드에 맞춰 얼굴을 촬영하거나 얼굴형·눈매·코·입·턱선을 직접 골라 얼굴형과 오행상(목·화·토·금·수)을 봅니다. 사진은 기기 안에서만 분석합니다.
+• 길일(택일) 캘린더 — 정밀 만세력으로 내 사주를 반영해 계약·이사·개업·결혼·여행에 좋은 날의 점수와 이유를 알려 줍니다.
+• 전생 리포트 — 생년월일로 24종 전생 아르카나 중 나의 전생 유형을 찾아 이야기와 2027 조언을 보여 줍니다.
+• 2027 맞춤 행운 부적 — 내 사주에 맞는 12종(오행 5종·수호동물 5종·스페셜 2종) 중 하나를 골라 1080×1920 원본 이미지로 받습니다.
+
+2. 이용 가격
+• 전생 리포트 10P · 손금 분석 무료 · AI 관상 무료 · 길일 캘린더 무료
+• 2027 맞춤 행운 부적: Pi Browser에서는 Pi 결제(일반 5 Pi · 스페셜 10 Pi), 일반 웹에서는 포인트(일반 50P · 스페셜 100P)
+
+3. 약관·개인정보처리방침·이용방법 개정 (시행일 2027년 1월 1일)
+• 이용약관에 v4.0 새 기능과 포인트·결제 기준, 재미·참고용 면책(의료·법률·투자 조언 아님)을 반영했습니다.
+• 개인정보처리방침에 손금·관상 사진의 기기 내 처리(서버 미전송), 길일·전생·부적에 쓰는 입력값(생년월일·출생시간·양력/음력·성별), 공유 카드 이미지의 24시간 임시 보관을 명시했습니다.
+• 이용 가이드(/guide)와 홈의 이용 방법에 v4.0 새 기능 5종의 이용 방법과 주의사항을 추가했습니다.
+
+※ 손금·관상·전생·길일·부적은 전통 해석과 상징에 기반한 재미·참고용 콘텐츠이며, 의료·법률·투자 등의 전문적 조언이 아닙니다.
+
+자세한 내용은 이용약관(/terms), 개인정보처리방침(/privacy), 이용 가이드(/guide)에서 확인해 주세요.
+문의: lwy090705@gmail.com (평일 10:00~18:00, 한국 시간)`,
+  },
+  {
     id: 'legal-update-2026-12-20',
     title: '이용약관·개인정보처리방침 개정 및 별자리(Big3)×오행 안내',
     createdAt: '2026-12-20T21:30:00+09:00',
-    isNew: true,
+    isNew: false,
     content: `운명과 타로의 이용약관·개인정보처리방침·이용 가이드를 최신 기능에 맞게 정비했습니다.
 
 1. 이용약관 개정
@@ -56,10 +84,38 @@ const KO: BuiltinAnnouncement[] = [
 
 const EN: BuiltinAnnouncement[] = [
   {
+    id: 'v4-launch-2027-01-01',
+    title: '🎉 v4.0 update of 1 January 2027 — Palm Reading · AI Face Reading · Auspicious Day Calendar · Past Life Report · 2027 Lucky Talisman',
+    createdAt: '2027-01-01T00:00:00+09:00',
+    isNew: true,
+    content: `Destiny & Tarot v4.0 opens on 1 January 2027. Here is what is new and what changes.
+
+1. Five new v4.0 features
+• Palm Reading — a camera or album photo is analysed on your device for hand shape, finger ratio and thumb angle, then you pick the life, heart and head lines for your reading. Photos are analysed on your device only, never sent to a server, and the original photo is not stored.
+• AI Face Reading — follow the camera guide or choose face shape, eyes, nose, mouth and jaw yourself to see your face type and five-element reading (wood, fire, earth, metal, water). Photos are analysed on your device only.
+• Auspicious Day Calendar — uses the precision lunar-calendar engine and your saju to score the best days for contracts, moving, opening a business, weddings and travel, with the reasons why.
+• Past Life Report — finds your past-life type among 24 arcana from your birth date and shows its story and 2027 advice.
+• 2027 Lucky Talisman — pick one of 12 talismans matched to your saju (five elements 5, guardian animals 5, special 2) and get the 1080×1920 original image.
+
+2. Prices
+• Past Life Report 10P · Palm Reading free · AI Face Reading free · Auspicious Day Calendar free
+• 2027 Lucky Talisman: Pi payment in Pi Browser (5 Pi standard · 10 Pi special), or points on the web (50P standard · 100P special)
+
+3. Terms, Privacy Policy and guide revised (effective 1 January 2027)
+• The Terms now cover the v4.0 features, points and payment rules, and the fun/reference disclaimer (not medical, legal or investment advice).
+• The Privacy Policy now states that palm and face photos are processed on your device (never sent to a server), the inputs used for the auspicious calendar, past life report and talisman (birth date, birth time, solar/lunar calendar, gender), and the 24-hour temporary storage of share-card images.
+• The guide (/guide) and the home “How to use” section now explain how to use the five v4.0 features and their cautions.
+
+Note: palm reading, face reading, the past life report, the auspicious day calendar and talismans are for fun and reference, based on traditional readings and symbols; they are not professional medical, legal or investment advice.
+
+See Terms (/terms), Privacy Policy (/privacy) and the guide (/guide) for details.
+Contact: lwy090705@gmail.com (weekdays 10:00–18:00 KST)`,
+  },
+  {
     id: 'legal-update-2026-12-20',
     title: 'Terms, Privacy Policy and guides updated · Zodiac (Big 3) × Five Elements',
     createdAt: '2026-12-20T21:30:00+09:00',
-    isNew: true,
+    isNew: false,
     content: `We have updated the Terms of Service, Privacy Policy and guides of Destiny & Tarot to match the latest features.
 
 1. Terms of Service

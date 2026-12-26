@@ -22,7 +22,7 @@ export interface GuideUpdatesContent {
 
 export const guideUpdates: Record<Language, GuideUpdatesContent> = {
   ko: {
-    heroNote: "이 페이지 아래에는 타로 리딩, 이번 주 행운번호, 별자리(Big3)×오행, 다음 업데이트 투표의 이용 방법도 이어서 정리했습니다.",
+    heroNote: "이 페이지 아래에는 타로 리딩, 이번 주 행운번호, 별자리(Big3)×오행, v4.0 새 기능(전생 리포트·부적·손금·길일·관상)의 이용 방법도 이어서 정리했습니다.",
     chapters: [
       {
         id: "tarot-reading",
@@ -54,18 +54,19 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "다음 업데이트 투표 참여 방법",
-        heading: "12. 다음 업데이트 투표 참여 방법",
+        id: "v4-features",
+        tocLabel: "v4.0 새 기능 이용 방법",
+        heading: "12. v4.0 새 기능 이용 방법",
         paragraphs: [
-          "홈의 ‘연말 3연타 업데이트’ 카드에서 다음에 먼저 열릴 기능을 직접 투표할 수 있습니다. 후보는 선택형 손금, 길일(택일) 캘린더, AI 관상 세 가지입니다.",
-          "투표는 1인 1회로, 한 번 선택하면 바꿀 수 없습니다. 투표 결과는 이 기기에만 저장되며 전체 누적 집계는 추후 별도로 반영됩니다. 같은 카드에 있는 전생 리포트·2027 맞춤 행운 부적은 공개 예정일이 표시된 자물쇠 카드로 미리 볼 수 있습니다.",
+          "홈의 ‘프리미엄’ 카드에서 전생 리포트·2027 맞춤 행운 부적·손금 분석·길일 캘린더·AI 관상 다섯 가지를 바로 열 수 있습니다. 전생 리포트는 생년월일로 24가지 전생 유형을 찾아 주고(10P), 2027 맞춤 행운 부적은 내 사주에 맞는 12종 중 하나를 골라 Pi Browser에서는 Pi 결제(일반 5 Pi·스페셜 10 Pi), 일반 웹에서는 포인트(일반 50P·스페셜 100P)로 원본을 받습니다. 손금 분석·AI 관상·길일 캘린더는 무료입니다.",
+          "손금 분석은 사진 촬영·앨범으로 손형·손가락 비율·엄지 각도를 기기 안에서 분석하고 생명선·감정선·두뇌선 세 선을 골라 풀이를 보거나, 사진 없이 3번 터치해 볼 수 있습니다. AI 관상은 카메라 가이드에 맞춰 얼굴을 촬영하거나 얼굴형·눈매·코·입·턱선을 직접 골라 얼굴형·오행상을 봅니다. 손금·관상 사진은 기기 안에서만 분석하며 서버로 보내지 않고 원본 사진도 저장하지 않습니다. 길일 캘린더는 내 사주 기준으로 계약·이사·개업·결혼·여행에 좋은 날의 점수와 이유를 보여 줍니다.",
+          "다섯 기능은 모두 전통 해석과 상징에 기반한 재미·참고용 콘텐츠이며, 의료·법률·투자 등의 전문적 조언이 아닙니다. 손금·관상 사진은 기기 안에서만 분석하며 서버로 보내지 않고, 원본 사진도 저장하지 않습니다. 결과 카드를 저장·공유할 때만 결과 이미지가 24시간 동안 임시 보관됩니다. 중요한 결정은 꼭 직접 확인하세요.",
         ],
       },
     ],
   },
   en: {
-    heroNote: "The sections below also cover how to use tarot readings, weekly lucky numbers, zodiac (Big 3) × five elements and the next-update vote.",
+    heroNote: "The sections below also cover how to use tarot readings, weekly lucky numbers, zodiac (Big 3) × five elements and the v4.0 features (past life report, lucky talisman, palm reading, auspicious days and face reading).",
     chapters: [
       {
         id: "tarot-reading",
@@ -97,18 +98,19 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "Next update vote",
-        heading: "12. How to join the next-update vote",
+        id: "v4-features",
+        tocLabel: "How to use the v4.0 features",
+        heading: "12. How to use the v4.0 features",
         paragraphs: [
-          "In the “Year-End Triple Update” card on the home screen you can vote for the feature you want opened first. The candidates are Pick-based Palm Reading, Auspicious Day Calendar and AI Face Reading.",
-          "Each person votes once and the pick cannot be changed. Your vote is stored only on this device, and overall results will be reflected separately later. The Past Life Report and 2027 Personal Lucky Talisman on the same card are locked cards showing their opening date.",
+          "From the “Premium” card on the home screen, open all five: Past Life Report, 2027 Personalized Lucky Talisman, Palm Reading, Auspicious Day Calendar and AI Face Reading. The Past Life Report finds your past-life type among 24 from your birth date (10P), and the 2027 Talisman lets you pick one of 12 matched to your saju and get the original with Pi payment in Pi Browser (5 Pi standard · 10 Pi special) or points on the web (50P standard · 100P special). Palm Reading, AI Face Reading and the Auspicious Day Calendar are free.",
+          "Palm Reading analyses a camera or album photo on your device for hand shape, finger ratio and thumb angle and reads the life, heart and head lines you pick, or you can tap three times without a photo. AI Face Reading guides your face on the camera screen or lets you choose face shape, eyes, nose, mouth and jaw yourself. Palm and face photos are analysed on your device only, never sent to a server, and the original photo is not stored. The Auspicious Day Calendar scores the best days for contracts, moving, opening a business, weddings and travel based on your saju, with the reasons why.",
+          "All five features are for fun and reference, based on traditional readings and symbols; they are not professional medical, legal or investment advice. Palm and face photos are analysed on your device only, never sent to a server, and the original photo is not stored. Only when you save or share a result card is the result image kept temporarily for 24 hours. Please check important decisions yourself.",
         ],
       },
     ],
   },
   ja: {
-    heroNote: "このページの下には、タロットリーディング、今週のラッキーナンバー、星座（ビッグスリー）×五行、次のアップデート投票の使い方もまとめています。",
+    heroNote: "このページの下には、タロットリーディング、今週のラッキーナンバー、星座（ビッグスリー）×五行、v4.0の新機能（前世レポート・お守り・手相・吉日・観相）の使い方もまとめています。",
     chapters: [
       {
         id: "tarot-reading",
@@ -140,18 +142,19 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "次のアップデート投票の参加方法",
-        heading: "12. 次のアップデート投票の参加方法",
+        id: "v4-features",
+        tocLabel: "v4.0の新機能の使い方",
+        heading: "12. v4.0の新機能の使い方",
         paragraphs: [
-          "ホームの「年末3連打アップデート」カードで、次に先に公開してほしい機能に投票できます。候補は選択式手相、吉日（択日）カレンダー、AI人相の3つです。",
-          "投票は1人1回で、一度選ぶと変更できません。投票結果はこの端末にのみ保存され、全体の累計は後日あらためて反映されます。同じカードの前世レポート・2027年専用開運お守りは、公開予定日が表示されたロックカードで予告されています。",
+          "ホームの「プレミアム」カードから、前世レポート・2027年専用開運お守り・手相占い・吉日カレンダー・AI観相の5つをすぐに開けます。前世レポートは生年月日から24種の前世タイプを導き（10P）、2027年のお守りは自分の命式に合う12種から選んで、Pi BrowserではPi決済（通常5 Pi・スペシャル10 Pi）、通常ウェブではポイント（通常50P・スペシャル100P）で原本を受け取ります。手相占い・AI観相・吉日カレンダーは無料です。",
+          "手相占いはカメラやアルバムの写真から手の形・指の比率・親指の角度を端末内で分析し、生命線・感情線・頭脳線の3本を選んで占うか、写真なしで3回タップして占います。AI観相はカメラのガイドに合わせて顔を撮影するか、顔型・目つき・鼻・口・あごの線を自分で選んで顔型と五行相を読みます。手相・観相の写真は端末内だけで分析し、サーバーには送らず、元の写真も保存しません。吉日カレンダーは自分の命式を基準に、契約・引っ越し・開業・結婚・旅行に良い日の点数と理由を表示します。",
+          "5つの機能はすべて伝統的な解釈と象徴に基づく娯楽・参考用のコンテンツであり、医療・法律・投資などの専門的な助言ではありません。手相・観相の写真は端末内だけで分析し、サーバーには送らず、元の写真も保存しません。結果カードを保存・共有するときだけ、結果画像が24時間一時保管されます。大切な判断は必ずご自身でご確認ください。",
         ],
       },
     ],
   },
   zh: {
-    heroNote: "本页下方还整理了塔罗解读、本周幸运号码、星座（Big3）×五行、下次更新投票的使用方法。",
+    heroNote: "本页下方还整理了塔罗解读、本周幸运号码、星座（Big3）×五行以及 v4.0 新功能（前世报告·开运符·手相·吉日·面相）的使用方法。",
     chapters: [
       {
         id: "tarot-reading",
@@ -183,18 +186,19 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "下次更新投票参与方法",
-        heading: "12. 下次更新投票参与方法",
+        id: "v4-features",
+        tocLabel: "v4.0 新功能使用方法",
+        heading: "12. v4.0 新功能使用方法",
         paragraphs: [
-          "在首页的“年末三连击更新”卡片中，可以直接投票选择下一个优先开放的功能。候选为选择式手相、吉日（择日）日历、AI 面相三种。",
-          "每人限投一次，选定后不可更改。投票结果仅保存在本机，整体累计结果将在之后另行公布。同一张卡片上的前世报告·2027专属幸运符以带公开日期的锁定卡片预告。",
+          "在首页的“尊享版”卡片中可直接打开前世报告、2027专属开运符、手相解读、吉日日历和AI面相五项。前世报告按出生日期找出24种前世类型（10P）；2027专属开运符可从适合自己八字的12款中挑选，在 Pi Browser 用 Pi 支付（普通 5 Pi·特别 10 Pi）或在普通网页用积分（普通 50P·特别 100P）领取原图。手相解读、AI面相、吉日日历均免费。",
+          "手相解读用相机或相册照片在本机分析手型、手指比例与拇指角度，再选择生命线、感情线、智慧线三条线查看解读，也可以不拍照、点击3次直接解读。AI面相按相机引导拍摄脸部，或直接选择脸型、眼神、鼻、口、下颌线，查看脸型与五行相。手相与面相照片只在本机分析，不会发送到服务器，也不保存原始照片。吉日日历以你的八字为基准，为合同、搬家、开业、结婚、旅行显示吉日的分数与理由。",
+          "五项功能均基于传统解读与象征，仅供娱乐参考，不构成医疗、法律、投资等专业建议。手相与面相照片只在本机分析，不会发送到服务器，也不保存原始照片。仅在保存或分享结果卡片时，结果图片会临时保存24小时。重要决定请务必亲自确认。",
         ],
       },
     ],
   },
   es: {
-    heroNote: "Más abajo también se explica cómo usar las lecturas de tarot, los números de la suerte semanales, el zodíaco (Big 3) × cinco elementos y la votación de la próxima actualización.",
+    heroNote: "Más abajo también se explica cómo usar las lecturas de tarot, los números de la suerte semanales, el zodíaco (Big 3) × cinco elementos y las funciones v4.0 (informe de vidas pasadas, talismán de suerte, lectura de la mano, días auspiciosos y lectura de rostro).",
     chapters: [
       {
         id: "tarot-reading",
@@ -226,18 +230,19 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "Cómo participar en la votación de la próxima actualización",
-        heading: "12. Cómo participar en la votación de la próxima actualización",
+        id: "v4-features",
+        tocLabel: "Cómo usar las novedades de la v4.0",
+        heading: "12. Cómo usar las novedades de la v4.0",
         paragraphs: [
-          "En la tarjeta «Actualización triple de fin de año» de la pantalla de inicio puedes votar qué función quieres que se abra primero. Los candidatos son Quiromancia por selección, Calendario de días auspiciosos y Lectura de rostro con IA.",
-          "Cada persona vota una vez y la elección no se puede cambiar. El voto se guarda solo en este dispositivo y los resultados totales se reflejarán más adelante. El Informe de vidas pasadas y el Amuleto de la suerte 2027 de la misma tarjeta son tarjetas bloqueadas con su fecha de apertura.",
+          "Desde la tarjeta «Premium» del inicio puedes abrir las cinco: Informe de vidas pasadas, Talismán de suerte 2027, Lectura de la mano, Calendario de días auspiciosos y Lectura de rostro con IA. El informe halla tu tipo de vida pasada entre 24 según tu fecha de nacimiento (10P), y el talismán te deja elegir uno de 12 según tu saju y obtener el original con pago en Pi en Pi Browser (5 Pi normal · 10 Pi especial) o con puntos en la web (50P normal · 100P especial). La lectura de la mano, la lectura de rostro con IA y el calendario de días auspiciosos son gratis.",
+          "La lectura de la mano analiza en tu dispositivo una foto de la cámara o del álbum (forma de la mano, proporción de los dedos y ángulo del pulgar) y lee las líneas de la vida, el corazón y la cabeza que elijas, o se hace con tres toques sin foto. La lectura de rostro con IA guía tu cara en la cámara o te deja elegir a mano forma del rostro, mirada, nariz, boca y mandíbula. Las fotos de mano y rostro se analizan solo en tu dispositivo, no se envían a ningún servidor y no se guarda la foto original. El calendario puntúa los mejores días para contratos, mudanzas, apertura de negocio, bodas y viajes según tu saju, con el motivo.",
+          "Las cinco funciones son contenido de entretenimiento y referencia basado en interpretaciones y símbolos tradicionales; no son asesoramiento médico, legal ni financiero. Las fotos de mano y rostro se analizan solo en tu dispositivo y nunca se envían a un servidor, ni se guarda la foto original. Solo al guardar o compartir una tarjeta de resultado se conserva temporalmente la imagen del resultado durante 24 horas. Comprueba tú mismo las decisiones importantes.",
         ],
       },
     ],
   },
   fr: {
-    heroNote: "Plus bas, cette page présente aussi l’utilisation des lectures de tarot, des numéros porte-bonheur de la semaine, du zodiaque (Big 3) × cinq éléments et du vote pour la prochaine mise à jour.",
+    heroNote: "Vous trouverez plus bas comment utiliser les tirages de tarot, les numéros porte-bonheur de la semaine, le zodiaque (Big 3) × cinq éléments et les fonctions v4.0 (rapport de vie antérieure, talisman de chance, lecture de la main, jours fastes et lecture du visage).",
     chapters: [
       {
         id: "tarot-reading",
@@ -269,18 +274,19 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "Participer au vote de la prochaine mise à jour",
-        heading: "12. Comment participer au vote de la prochaine mise à jour",
+        id: "v4-features",
+        tocLabel: "Comment utiliser les nouveautés de la v4.0",
+        heading: "12. Comment utiliser les nouveautés de la v4.0",
         paragraphs: [
-          "Dans la carte « Triple mise à jour de fin d’année » de l’accueil, votez pour la fonction que vous voulez voir ouverte en premier. Les candidats sont la Chiromancie par choix, le Calendrier des jours fastes et la Lecture du visage par IA.",
-          "Chaque personne vote une fois et le choix est définitif. Le vote est enregistré uniquement sur cet appareil et les résultats globaux seront reflétés séparément plus tard. Le Rapport de vies antérieures et le Talisman porte-bonheur 2027 de la même carte sont des cartes verrouillées affichant leur date d’ouverture.",
+          "Depuis la carte « Premium » de l’accueil, ouvrez les cinq : rapport de vie antérieure, talisman de chance 2027, lecture de la main, calendrier des jours fastes et lecture du visage par IA. Le rapport trouve votre type de vie antérieure parmi 24 selon votre date de naissance (10P), et le talisman vous laisse choisir l’un des 12 adaptés à votre saju et recevoir l’original par paiement Pi dans Pi Browser (5 Pi normal · 10 Pi spécial) ou avec des points sur le web (50P normal · 100P spécial). La lecture de la main, la lecture du visage par IA et le calendrier des jours fastes sont gratuits.",
+          "La lecture de la main analyse sur votre appareil une photo prise ou choisie dans l’album (forme de la main, proportion des doigts, angle du pouce) et lit les lignes de vie, de cœur et de tête que vous choisissez, ou se fait en trois touches sans photo. La lecture du visage par IA guide votre visage à l’écran ou vous laisse choisir forme du visage, regard, nez, bouche et mâchoire. Les photos de main et de visage sont analysées uniquement sur l’appareil, jamais envoyées à un serveur, et la photo d’origine n’est pas conservée. Le calendrier note les meilleurs jours pour contrats, déménagements, ouvertures, mariages et voyages selon votre saju, avec les raisons.",
+          "Les cinq fonctions sont des contenus de divertissement et de référence fondés sur des interprétations et symboles traditionnels ; elles ne constituent pas un conseil médical, juridique ou financier. Les photos de main et de visage sont analysées uniquement sur l’appareil, jamais envoyées à un serveur, et la photo d’origine n’est pas conservée. Ce n’est que lors de l’enregistrement ou du partage d’une carte de résultat que l’image du résultat est conservée temporairement pendant 24 heures. Vérifiez vous-même les décisions importantes.",
         ],
       },
     ],
   },
   de: {
-    heroNote: "Weiter unten erklärt diese Seite auch Tarotdeutungen, wöchentliche Glückszahlen, Sternzeichen (Big 3) × fünf Elemente und die Abstimmung zum nächsten Update.",
+    heroNote: "Weiter unten erfährst du auch, wie du Tarotlegungen, die wöchentlichen Glückszahlen, Sternzeichen (Big 3) × fünf Elemente und die v4.0-Funktionen (Bericht aus dem früheren Leben, Glücks-Talisman, Handlesen, günstige Tage und KI-Gesichtslesen) nutzt.",
     chapters: [
       {
         id: "tarot-reading",
@@ -312,18 +318,19 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "Abstimmung zum nächsten Update",
-        heading: "12. So nimmst du an der Abstimmung zum nächsten Update teil",
+        id: "v4-features",
+        tocLabel: "So nutzt du die v4.0-Funktionen",
+        heading: "12. So nutzt du die v4.0-Funktionen",
         paragraphs: [
-          "In der Karte „Jahresend-Dreifach-Update“ auf dem Startbildschirm kannst du abstimmen, welche Funktion zuerst freigeschaltet werden soll. Die Kandidaten sind Wahl-Handlesekunst, Kalender der günstigen Tage und KI-Gesichtsdeutung.",
-          "Jede Person stimmt einmal ab, die Wahl kann nicht geändert werden. Deine Stimme wird nur auf diesem Gerät gespeichert, Gesamtergebnisse werden später separat ausgewiesen. Der Lebensbericht aus früheren Leben und das persönliche Glücksamulett 2027 auf derselben Karte sind gesperrte Karten mit Öffnungsdatum.",
+          "Über die Karte „Premium“ auf dem Startbildschirm öffnest du alle fünf: Bericht aus dem früheren Leben, Persönlicher Glücks-Talisman 2027, Handlesen, Kalender der günstigen Tage und KI-Gesichtslesen. Der Bericht findet aus deinem Geburtsdatum deinen Typ unter 24 früheren Leben (10P), und beim Talisman wählst du eines von 12 passend zu deinem Saju und erhältst das Original per Pi-Zahlung in Pi Browser (5 Pi Standard · 10 Pi Spezial) oder für Punkte im Web (50P Standard · 100P Spezial). Handlesen, KI-Gesichtslesen und der Kalender der günstigen Tage sind kostenlos.",
+          "Handlesen wertet ein Kamera- oder Galeriefoto auf dem Gerät aus (Handform, Fingerverhältnis, Daumenwinkel) und liest die gewählten Lebens-, Herz- und Kopflinien, oder du tippst dreimal ohne Foto. KI-Gesichtslesen führt dein Gesicht an der Kamera-Maske oder lässt dich Gesichtsform, Augen, Nase, Mund und Kinnlinie selbst wählen. Hand- und Gesichtsfotos werden nur auf dem Gerät ausgewertet, nie an einen Server gesendet, und das Originalfoto wird nicht gespeichert. Der Kalender bewertet nach deinem Saju die besten Tage für Verträge, Umzüge, Geschäftseröffnung, Hochzeit und Reisen samt Gründen.",
+          "Alle fünf Funktionen sind Unterhaltungs- und Referenzinhalte auf Basis traditioneller Deutungen und Symbole; sie sind keine medizinische, rechtliche oder finanzielle Beratung. Hand- und Gesichtsfotos werden nur auf dem Gerät ausgewertet, nie an einen Server gesendet und das Originalfoto wird nicht gespeichert. Nur beim Speichern oder Teilen einer Ergebniskarte wird das Ergebnisbild 24 Stunden lang vorübergehend aufbewahrt. Prüfe wichtige Entscheidungen bitte selbst.",
         ],
       },
     ],
   },
   pt: {
-    heroNote: "Mais abaixo, esta página também explica como usar as leituras de tarô, os números da sorte semanais, o signo (Big 3) × cinco elementos e a votação da próxima atualização.",
+    heroNote: "Mais abaixo também explicamos como usar as leituras de tarô, os números da sorte semanais, o signo (Big 3) × cinco elementos e as funções v4.0 (relatório de vida passada, talismã da sorte, leitura da mão, dias auspiciosos e leitura facial).",
     chapters: [
       {
         id: "tarot-reading",
@@ -355,18 +362,19 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "Como participar da votação da próxima atualização",
-        heading: "12. Como participar da votação da próxima atualização",
+        id: "v4-features",
+        tocLabel: "Como usar as novidades da v4.0",
+        heading: "12. Como usar as novidades da v4.0",
         paragraphs: [
-          "No cartão “Atualização tripla de fim de ano” da tela inicial, vote no recurso que você quer que abra primeiro. Os candidatos são Quiromancia por escolhas, Calendário de dias auspiciosos e Leitura de rosto com IA.",
-          "Cada pessoa vota uma vez e a escolha não pode ser alterada. O voto fica salvo apenas neste aparelho, e os resultados totais serão refletidos separadamente mais tarde. O Relatório de vidas passadas e o Amuleto da sorte 2027 no mesmo cartão são cartões bloqueados com a data de abertura.",
+          "No card «Premium» do início abra os cinco: Relatório de vida passada, Talismã da sorte 2027, Leitura da mão, Calendário de dias auspiciosos e Leitura facial com IA. O relatório encontra seu tipo de vida passada entre 24 pela data de nascimento (10P), e o talismã permite escolher um dos 12 conforme seu saju e receber o original com pagamento em Pi no Pi Browser (5 Pi normal · 10 Pi especial) ou com pontos na web (50P normal · 100P especial). A leitura da mão, a leitura facial com IA e o calendário de dias auspiciosos são grátis.",
+          "A leitura da mão analisa no aparelho uma foto da câmera ou do álbum (formato da mão, proporção dos dedos e ângulo do polegar) e lê as linhas da vida, do coração e da cabeça que você escolher, ou é feita com três toques sem foto. A leitura facial com IA guia o rosto na tela ou deixa você escolher formato do rosto, olhar, nariz, boca e maxilar. Fotos de mão e rosto são analisadas apenas no aparelho, nunca enviadas a um servidor, e a foto original não é guardada. O calendário pontua os melhores dias para contratos, mudança, abertura de negócio, casamento e viagem conforme seu saju, com os motivos.",
+          "As cinco funções são conteúdo de entretenimento e referência baseado em interpretações e símbolos tradicionais; não são aconselhamento médico, jurídico ou financeiro. Fotos de mão e rosto são analisadas apenas no aparelho, nunca enviadas a um servidor, e a foto original não é guardada. Só ao salvar ou compartilhar um card de resultado a imagem do resultado fica guardada temporariamente por 24 horas. Confira você mesmo as decisões importantes.",
         ],
       },
     ],
   },
   hi: {
-    heroNote: "नीचे इस पृष्ठ पर टैरो रीडिंग, साप्ताहिक भाग्यशाली नंबर, राशि (बिग 3) × पंच तत्व और अगले अपडेट के वोट का उपयोग भी समझाया गया है।",
+    heroNote: "नीचे तारो रीडिंग, साप्ताहिक भाग्यशाली नंबर, राशि (बिग 3) × पंच तत्व और v4.0 सुविधाओं (पिछले जन्म की रिपोर्ट, भाग्य ताबीज़, हस्तरेखा पाठ, शुभ दिन और फेस रीडिंग) का तरीका भी दिया है।",
     chapters: [
       {
         id: "tarot-reading",
@@ -398,18 +406,19 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "अगले अपडेट के वोट में भाग लेना",
-        heading: "12. अगले अपडेट के वोट में कैसे भाग लें",
+        id: "v4-features",
+        tocLabel: "v4.0 की नई सुविधाओं का उपयोग",
+        heading: "12. v4.0 की नई सुविधाओं का उपयोग",
         paragraphs: [
-          "होम स्क्रीन के “साल के अंत का त्रिगुण अपडेट” कार्ड में आप वोट कर सकते हैं कि कौन-सी सुविधा पहले खुले। उम्मीदवार हैं विकल्प-आधारित हस्तरेखा, शुभ दिन (तिथि चयन) कैलेंडर और AI मुख-दर्शन।",
-          "हर व्यक्ति एक बार वोट करता है और चुनाव बदला नहीं जा सकता। वोट केवल इसी डिवाइस में सहेजा जाता है और कुल परिणाम बाद में अलग से दिखाए जाएँगे। उसी कार्ड पर पूर्वजन्म रिपोर्ट और 2027 व्यक्तिगत भाग्य ताबीज़ खुलने की तारीख वाले ताला-कार्ड हैं।",
+          "होम के “प्रीमियम” कार्ड से पाँचों सीधे खोलें: पिछले जन्म की रिपोर्ट, 2027 व्यक्तिगत भाग्य ताबीज़, हस्तरेखा पाठ, शुभ दिन कैलेंडर और AI फेस रीडिंग। रिपोर्ट जन्मतिथि से 24 प्रकारों में आपका पिछला जन्म बताती है (10P), और ताबीज़ में अपने साजू के अनुसार 12 में से एक चुनकर Pi Browser में Pi भुगतान (सामान्य 5 Pi · स्पेशल 10 Pi) या सामान्य वेब पर पॉइंट (सामान्य 50P · स्पेशल 100P) से मूल कॉपी पाएँ। हस्तरेखा पाठ, AI फेस रीडिंग और शुभ दिन कैलेंडर मुफ़्त हैं।",
+          "हस्तरेखा पाठ कैमरा या एल्बम की फोटो से हाथ का आकार, उंगलियों का अनुपात और अंगूठे का कोण डिवाइस में विश्लेषित कर जीवन, हृदय और मस्तिष्क रेखाएँ पढ़ता है, या बिना फोटो 3 टैप में पढ़ता है। AI फेस रीडिंग कैमरा गाइड पर चेहरा मिलाकर खींचती है या चेहरे की बनावट, नेत्र, नाक, मुँह और जबड़ा हाथ से चुनने देती है। हस्तरेखा और चेहरे की फोटो केवल डिवाइस में विश्लेषित होती हैं, सर्वर पर नहीं भेजी जातीं और मूल फोटो सहेजी नहीं जाती। शुभ दिन कैलेंडर आपके साजू के आधार पर अनुबंध, घर बदलने, व्यवसाय शुरू करने, विवाह और यात्रा के अच्छे दिनों का स्कोर और कारण दिखाता है।",
+          "पाँचों सुविधाएँ पारंपरिक व्याख्या और प्रतीकों पर आधारित मनोरंजन व संदर्भ सामग्री हैं; ये चिकित्सकीय, कानूनी या निवेश सलाह नहीं हैं। हस्तरेखा और चेहरे की फोटो केवल डिवाइस में विश्लेषित होती हैं, सर्वर पर नहीं भेजी जातीं और मूल फोटो सहेजी नहीं जाती। परिणाम कार्ड सहेजने या साझा करने पर ही परिणाम छवि 24 घंटे के लिए अस्थायी रूप से रखी जाती है। महत्वपूर्ण निर्णय स्वयं जाँच लें।",
         ],
       },
     ],
   },
   vi: {
-    heroNote: "Phía dưới trang này còn hướng dẫn cách dùng xem tarot, số may mắn hằng tuần, cung hoàng đạo (Big 3) × ngũ hành và bình chọn cập nhật tiếp theo.",
+    heroNote: "Bên dưới cũng hướng dẫn cách dùng trải tarot, số may mắn hằng tuần, cung hoàng đạo (Big 3) × ngũ hành và các tính năng v4.0 (báo cáo tiền kiếp, bùa may mắn, xem chỉ tay, ngày tốt và AI Tướng Số).",
     chapters: [
       {
         id: "tarot-reading",
@@ -441,18 +450,19 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "Cách tham gia bình chọn cập nhật tiếp theo",
-        heading: "12. Cách tham gia bình chọn cập nhật tiếp theo",
+        id: "v4-features",
+        tocLabel: "Cách dùng tính năng mới v4.0",
+        heading: "12. Cách dùng tính năng mới v4.0",
         paragraphs: [
-          "Trong thẻ “Cập nhật ba đòn cuối năm” trên màn hình chính, bạn có thể bình chọn tính năng muốn mở trước. Ba ứng viên là Xem chỉ tay theo lựa chọn, Lịch ngày lành (chọn ngày) và Đọc tướng mặt bằng AI.",
-          "Mỗi người bình chọn một lần và không thể thay đổi. Phiếu chỉ lưu trên thiết bị này, kết quả tổng hợp sẽ được phản ánh riêng sau. Báo cáo tiền kiếp và Bùa may mắn 2027 cá nhân trong cùng thẻ là thẻ khóa có ghi ngày mở.",
+          "Từ thẻ “Cao cấp” ở trang chủ, mở cả năm: Báo cáo tiền kiếp, Bùa may mắn 2027, Xem chỉ tay, Lịch ngày tốt và AI Tướng Số. Báo cáo tiền kiếp tìm kiểu tiền kiếp trong 24 loại theo ngày sinh (10P), còn bùa cho bạn chọn 1 trong 12 lá hợp với saju và nhận bản gốc bằng thanh toán Pi trên Pi Browser (thường 5 Pi · đặc biệt 10 Pi) hoặc bằng điểm trên web (thường 50P · đặc biệt 100P). Xem chỉ tay, AI Tướng Số và Lịch ngày tốt miễn phí.",
+          "Xem chỉ tay phân tích trên thiết bị ảnh chụp hoặc ảnh trong thư viện (dáng tay, tỉ lệ ngón, góc ngón cái) và đọc ba đường sinh mệnh, tình cảm, trí tuệ bạn chọn, hoặc xem bằng 3 lần chạm không cần ảnh. AI Tướng Số hướng dẫn đặt mặt theo khung camera hoặc cho chọn dáng mặt, ánh mắt, mũi, miệng, đường hàm thủ công. Ảnh bàn tay và khuôn mặt chỉ được phân tích trên thiết bị, không gửi lên máy chủ và không lưu ảnh gốc. Lịch ngày tốt chấm điểm ngày đẹp cho hợp đồng, chuyển nhà, khai trương, kết hôn và du lịch theo saju của bạn kèm lý do.",
+          "Cả năm tính năng đều là nội dung giải trí và tham khảo dựa trên giải thích và biểu tượng truyền thống; không phải lời khuyên y tế, pháp lý hay đầu tư. Ảnh bàn tay và khuôn mặt chỉ được phân tích trên thiết bị, không gửi lên máy chủ và không lưu ảnh gốc. Chỉ khi lưu hoặc chia sẻ thẻ kết quả, ảnh kết quả mới được lưu tạm 24 giờ. Hãy tự kiểm chứng các quyết định quan trọng.",
         ],
       },
     ],
   },
   th: {
-    heroNote: "ด้านล่างของหน้านี้ยังอธิบายวิธีใช้ไพ่ทาโรต์ เลขนำโชกประจำสัปดาห์ ราศี (Big 3) × ห้าธาตุ และการโหวตอัปเดตถัดไปด้วย",
+    heroNote: "ด้านล่างนี้ยังรวมวิธีใช้ทาโรต์ เลขนำโชคประจำสัปดาห์ ดวงดาว (Big 3) × ห้าธาตุ และฟีเจอร์ v4.0 (รายงานชาติก่อน เครื่องรางนำโชค ดูลายมือ วันมงคล และ AI ดูโหงวเฮ้ง) ไว้ด้วย",
     chapters: [
       {
         id: "tarot-reading",
@@ -484,18 +494,19 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "วิธีร่วมโหวตอัปเดตถัดไป",
-        heading: "12. วิธีร่วมโหวตอัปเดตถัดไป",
+        id: "v4-features",
+        tocLabel: "วิธีใช้ฟีเจอร์ใหม่ v4.0",
+        heading: "12. วิธีใช้ฟีเจอร์ใหม่ v4.0",
         paragraphs: [
-          "ในการ์ด “อัปเดตสามจังหวะสิ้นปี” บนหน้าแรก คุณโหวตฟีเจอร์ที่อยากให้เปิดก่อนได้ ผู้สมัครคือ ดูมือแบบเลือกตอบ ปฏิทินวันมงคล (擇日) และดูหน้าด้วย AI",
-          "แต่ละคนโหวตได้หนึ่งครั้งและเปลี่ยนไม่ได้ ผลโหวตเก็บในอุปกรณ์นี้เท่านั้น ยอดรวมจะแสดงแยกในภายหลัง รายงานชาติก่อนและเครื่องรางนำโชก 2027 ในการ์ดเดียวกันเป็นการ์ดล็อกที่บอกวันเปิด",
+          "จากบัตร “พรีเมียม” ที่หน้าแรก เปิดได้ทั้งห้า: รายงานชาติก่อน, เครื่องรางนำโชค 2027 แบบเฉพาะตัว, ดูลายมือ, ปฏิทินวันมงคล และ AI ดูโหงวเฮ้ง รายงานชาติก่อนค้นหาชาติก่อน 24 แบบจากวันเกิด (10P) และเครื่องรางให้เลือก 1 จาก 12 แบบที่เหมาะกับซาจูของคุณ แล้วรับตัวเต็มด้วยการชำระ Pi ใน Pi Browser (ทั่วไป 5 Pi · สเปเชียล 10 Pi) หรือพอยต์บนเว็บ (ทั่วไป 50P · สเปเชียล 100P) ดูลายมือ AI ดูโหงวเฮ้ง และปฏิทินวันมงคล ฟรี",
+          "ดูลายมือวิเคราะห์รูปถ่ายหรือรูปอัลบั้มในเครื่อง (รูปมือ สัดส่วนนิ้ว มุมนิ้วโป้ง) แล้วอ่านเส้นชีวิต เส้นหัวใจ และเส้นศีรษะที่คุณเลือก หรือแตะ 3 ครั้งโดยไม่ใช้รูป AI ดูโหงวเฮ้งมีกรอบนำการจัดหน้าให้ถ่าย หรือเลือกโครงหน้า ดวงตา จมูก ปาก แนวกรามเอง รูปมือและใบหน้าวิเคราะห์ในเครื่องเท่านั้น ไม่ส่งไปเซิร์ฟเวอร์ และไม่บันทึกรูปต้นฉบับ ปฏิทินวันมงคลให้คะแนนและเหตุผลของวันดีสำหรับทำสัญญา ย้ายบ้าน เปิดกิจการ แต่งงาน และเดินทางตามซาจูของคุณ",
+          "ทั้งห้าฟีเจอร์เป็นเนื้อหาเพื่อความบันเทิงและอ้างอิงจากแนวตีความและสัญลักษณ์ดั้งเดิม ไม่ใช่คำแนะนำทางการแพทย์ กฎหมาย หรือการลงทุน รูปมือและใบหน้าวิเคราะห์ในเครื่องเท่านั้น ไม่ส่งไปเซิร์ฟเวอร์ และไม่บันทึกรูปต้นฉบับ จะมีการเก็บภาพผลลัพธ์ชั่วคราว 24 ชั่วโมงเฉพาะเมื่อบันทึกหรือแชร์การ์ดผลลัพธ์เท่านั้น โปรดตรวจสอบการตัดสินใจสำคัญด้วยตนเอง",
         ],
       },
     ],
   },
   id: {
-    heroNote: "Di bagian bawah halaman ini juga dijelaskan cara memakai bacaan tarot, angka keberuntungan mingguan, zodiak (Big 3) × lima elemen, dan voting pembaruan berikutnya.",
+    heroNote: "Di bawah ini juga dijelaskan cara memakai bacaan tarot, angka keberuntungan mingguan, zodiak (Big 3) × lima elemen, dan fitur v4.0 (laporan kehidupan lampau, jimat keberuntungan, baca garis tangan, hari baik, dan baca wajah AI).",
     chapters: [
       {
         id: "tarot-reading",
@@ -527,18 +538,19 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "Cara ikut voting pembaruan berikutnya",
-        heading: "12. Cara ikut voting pembaruan berikutnya",
+        id: "v4-features",
+        tocLabel: "Cara memakai fitur baru v4.0",
+        heading: "12. Cara memakai fitur baru v4.0",
         paragraphs: [
-          "Di kartu “Pembaruan Tiga Serangkai Akhir Tahun” di layar utama, Anda bisa memilih fitur yang ingin dibuka lebih dulu. Kandidatnya adalah Ramalan Telapak Tangan pilihan, Kalender Hari Baik, dan Baca Wajah AI.",
-          "Setiap orang memilih satu kali dan pilihan tidak dapat diubah. Pilihan hanya disimpan di perangkat ini, dan hasil keseluruhan akan ditampilkan terpisah nanti. Laporan Kehidupan Lampau dan Jimat Keberuntungan 2027 di kartu yang sama adalah kartu terkunci dengan tanggal pembukaan.",
+          "Dari kartu “Premium” di beranda, buka kelimanya: Laporan Kehidupan Lampau, Jimat Keberuntungan 2027 Personal, Baca Garis Tangan, Kalender Hari Baik, dan Baca Wajah AI. Laporan menemukan tipe kehidupan lampau di antara 24 dari tanggal lahir (10P), dan jimat memungkinkan memilih 1 dari 12 sesuai saju lalu mendapatkan versi aslinya lewat pembayaran Pi di Pi Browser (5 Pi biasa · 10 Pi spesial) atau poin di web (50P biasa · 100P spesial). Baca Garis Tangan, Baca Wajah AI, dan Kalender Hari Baik gratis.",
+          "Baca garis tangan menganalisis foto kamera atau album di perangkat (bentuk tangan, rasio jari, sudut ibu jari) lalu membaca garis kehidupan, hati, dan kepala yang Anda pilih, atau cukup 3 ketukan tanpa foto. Baca Wajah AI memandu wajah di layar kamera atau memilih bentuk wajah, mata, hidung, mulut, dan garis rahang secara manual. Foto tangan dan wajah dianalisis hanya di perangkat, tidak dikirim ke server, dan foto asli tidak disimpan. Kalender Hari Baik memberi skor dan alasan hari terbaik untuk kontrak, pindah rumah, buka usaha, pernikahan, dan perjalanan sesuai saju Anda.",
+          "Kelima fitur adalah konten hiburan dan referensi berdasarkan tafsir dan simbol tradisional; bukan saran medis, hukum, atau investasi. Foto tangan dan wajah hanya dianalisis di perangkat, tidak dikirim ke server, dan foto asli tidak disimpan. Hanya saat menyimpan atau membagikan kartu hasil, gambar hasil disimpan sementara selama 24 jam. Mohon periksa sendiri keputusan penting.",
         ],
       },
     ],
   },
   tl: {
-    heroNote: "Sa ibaba ng page na ito, nakasaad din ang paggamit ng tarot readings, linggong lucky numbers, zodiac (Big 3) × limang elemento, at botohan para sa susunod na update.",
+    heroNote: "Nasa ibaba rin ang paggamit ng tarot reading, lingguhang lucky numbers, zodiac (Big 3) × limang elemento at mga feature sa v4.0 (ulat ng nakaraang buhay, lucky talisman, hula sa palad, masuwerteng araw at AI face reading).",
     chapters: [
       {
         id: "tarot-reading",
@@ -570,18 +582,19 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "Pagsali sa botohan ng susunod na update",
-        heading: "12. Paano sumali sa botohan ng susunod na update",
+        id: "v4-features",
+        tocLabel: "Paano gamitin ang mga bagong feature ng v4.0",
+        heading: "12. Paano gamitin ang mga bagong feature ng v4.0",
         paragraphs: [
-          "Sa card na “Year-End Triple Update” sa home screen, maaari kang bomoto kung anong feature ang gustong buksan muna. Ang mga kandidato ay Pick-based Palm Reading, Auspicious Day Calendar, at AI Face Reading.",
-          "Isang beses lang bumoboto ang bawat tao at hindi na mababago ang napili. Ang boto ay nakaimbak lamang sa device na ito, at ang kabuuang resulta ay ipapakita nang hiwalay sa ibang pagkakataon. Ang Past Life Report at 2027 Personal Lucky Talisman sa parehong card ay locked cards na may petsa ng pagbubukas.",
+          "Mula sa “Premium” card sa home, buksan ang lima: Ulat ng Nakaraang Buhay, Personal na Lucky Talisman 2027, Hula sa Palad, Kalendaryo ng Masuwerteng Araw at AI Face Reading. Hinahanap ng ulat ang uri ng nakaraang buhay sa 24 batay sa petsa ng kapanganakan (10P), at sa talisman ay pipili ka ng 1 sa 12 ayon sa iyong saju at makukuha ang orihinal sa pagbabayad ng Pi sa Pi Browser (5 Pi karaniwan · 10 Pi espesyal) o puntos sa web (50P karaniwan · 100P espesyal). Libre ang Hula sa Palad, AI Face Reading at Kalendaryo ng Masuwerteng Araw.",
+          "Sinusuri ng Hula sa Palad sa device ang litrato ng camera o album (hugis ng palad, proporsyon ng daliri, anggulo ng hinlalaki) at binabasa ang linya ng buhay, puso at ulo na pipiliin mo, o 3 tap lang kahit walang litrato. Ginagabayan ng AI Face Reading ang mukha sa camera screen o pumipili ka mismo ng hugis ng mukha, mata, ilong, bibig at panga. Ang litrato ng palad at mukha ay sinusuri lamang sa device, hindi ipinapadala sa server, at hindi itinatago ang orihinal na litrato. Binibigyan ng Kalendaryo ng Masuwerteng Araw ng puntos at dahilan ang pinakamagagandang araw para sa kontrata, paglipat, pagbubukas ng negosyo, kasal at paglalakbay ayon sa iyong saju.",
+          "Lahat ng limang feature ay libangan at sanggunian batay sa tradisyonal na interpretasyon at simbolo; hindi ito payong medikal, legal o pamumuhunan. Ang litrato ng palad at mukha ay sinusuri sa device lamang, hindi ipinapadala sa server, at hindi itinatago ang orihinal na litrato. Kapag nag-save o nagbahagi lang ng result card, pansamantalang itinatago ang larawan ng resulta nang 24 oras. Suriin mismo ang mahahalagang desisyon.",
         ],
       },
     ],
   },
   tr: {
-    heroNote: "Bu sayfanın altında tarot okumaları, haftalık şanslı sayılar, burç (Big 3) × beş element ve sonraki güncelleme oylamasının kullanımı da anlatılır.",
+    heroNote: "Aşağıda tarot okumaları, haftalık şanslı sayılar, burç (Big 3) × beş element ve v4.0 özelliklerini (geçmiş yaşam raporu, şans tılsımı, el falı, uğurlu günler ve yapay zekâ yüz okuma) nasıl kullanacağınız da anlatılıyor.",
     chapters: [
       {
         id: "tarot-reading",
@@ -613,18 +626,19 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "Sonraki güncelleme oylamasına katılma",
-        heading: "12. Sonraki güncelleme oylamasına nasıl katılınır",
+        id: "v4-features",
+        tocLabel: "v4.0 yeni özellikleri nasıl kullanılır",
+        heading: "12. v4.0 yeni özellikleri nasıl kullanılır",
         paragraphs: [
-          "Ana ekrandaki “Yıl Sonu Üçlü Güncelleme” kartında önce açılmasını istediğiniz özelliğe oy verebilirsiniz. Adaylar Seçmeli el falı, Uğurlu gün (tarih seçimi) takvimi ve Yapay zekâ yüz okuma.",
-          "Her kişi bir kez oy verir ve seçim değiştirilemez. Oyunuz yalnızca bu cihazda saklanır, toplam sonuçlar daha sonra ayrıca yansıtılır. Aynı karttaki Geçmiş Yaşam Raporu ve 2027 Kişisel Şans Tılsımı açılış tarihi yazan kilitli kartlardır.",
+          "Ana sayfadaki “Premium” kartından beşini birden açın: Geçmiş Yaşam Raporu, 2027 Kişisel Şans Tılsımı, El Falı, Uğurlu Gün Takvimi ve Yapay Zekâ Yüz Okuma. Rapor doğum tarihinden 24 tip arasında geçmiş yaşamınızı bulur (10P); tılsımda sajuna göre 12'den birini seçip orijinalini Pi Browser'da Pi ödemesiyle (5 Pi standart · 10 Pi özel) veya web'de puanla (50P standart · 100P özel) alırsınız. El Falı, Yapay Zekâ Yüz Okuma ve Uğurlu Gün Takvimi ücretsizdir.",
+          "El falı kamera veya galeri fotoğrafını cihazda analiz eder (el şekli, parmak oranı, başparmak açısı) ve seçtiğiniz yaşam, kalp ve baş çizgilerini okur ya da fotoğrafsız 3 dokunuşla okur. Yapay Zekâ Yüz Okuma kamera çerçevesinde yüzünüzü yönlendirir veya yüz şekli, bakış, burun, ağız ve çene çizgisini elle seçmenize izin verir. El ve yüz fotoğrafları yalnızca cihazda analiz edilir, sunucuya gönderilmez ve orijinal fotoğraf saklanmaz. Uğurlu Gün Takvimi sajuna göre sözleşme, taşınma, iş açılışı, düğün ve seyahat için en iyi günlere puan ve gerekçe verir.",
+          "Beş özelliğin tümü geleneksel yorum ve sembollere dayalı eğlence ve referans içeriğidir; tıbbi, hukuki veya yatırım tavsiyesi değildir. El ve yüz fotoğrafları yalnızca cihazda analiz edilir, sunucuya gönderilmez ve orijinal fotoğraf saklanmaz. Yalnızca sonuç kartı kaydedilip paylaşıldığında sonuç görseli 24 saat geçici olarak tutulur. Önemli kararları lütfen kendiniz doğrulayın.",
         ],
       },
     ],
   },
   ar: {
-    heroNote: "يشرح أسفل هذه الصفحة أيضًا استخدام قراءات التاروت وأرقام الحظ الأسبوعية والأبراج (Big 3) × العناصر الخمسة والتصويت على التحديث التالي.",
+    heroNote: "توجد أدناه أيضًا طريقة استخدام قراءات التارو، وأرقام الحظ الأسبوعية، والأبراج (Big 3) × العناصر الخمس، وميزات v4.0 (تقرير الحياة السابقة، تميمة الحظ، قراءة الكف، الأيام المباركة، وقراءة الوجه بالذكاء الاصطناعي).",
     chapters: [
       {
         id: "tarot-reading",
@@ -656,18 +670,19 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "المشاركة في التصويت على التحديث التالي",
-        heading: "12. كيف تشارك في التصويت على التحديث التالي",
+        id: "v4-features",
+        tocLabel: "كيفية استخدام ميزات v4.0 الجديدة",
+        heading: "12. كيفية استخدام ميزات v4.0 الجديدة",
         paragraphs: [
-          "في بطاقة «التحديث الثلاثي لنهاية السنة» على الصفحة الرئيسية يمكنك التصويت على الميزة التي تريد فتحها أولًا. المرشحون: قراءة الكف الاختيارية، وتقويم الأيام الميمونة (اختيار التاريخ)، وقراءة الوجه بالذكاء الاصطناعي.",
-          "يصوّت كل شخص مرة واحدة ولا يمكن تغيير الاختيار. يُحفظ تصويتك على هذا الجهاز فقط، وستُعرض النتائج الإجمالية لاحقًا بشكل منفصل. تقرير الحياة السابقة والتميمة الشخصية لعام 2027 في البطاقة نفسها بطاقتان مقفلتان يظهر تاريخ افتتاحهما.",
+          "من بطاقة «بريميوم» في الصفحة الرئيسية افتح الخمس: تقرير الحياة السابقة، تميمة الحظ الشخصية 2027، قراءة الكف، تقويم الأيام المباركة، وقراءة الوجه بالذكاء الاصطناعي. يجد التقرير نوع حياتك السابقة من بين 24 حسب تاريخ الميلاد (10P)، وتتيح التميمة اختيار واحدة من 12 تناسب ساجوك واستلام النسخة الأصلية بالدفع بـ Pi في Pi Browser (5 Pi عادي · 10 Pi خاص) أو بالنقاط على الويب (50P عادي · 100P خاص). قراءة الكف وقراءة الوجه بالذكاء الاصطناعي وتقويم الأيام المباركة مجانية.",
+          "تحلل قراءة الكف الصورة من الكاميرا أو الألبوم على جهازك (شكل اليد ونسبة الأصابع وزاوية الإبهام) وتقرأ خطوط الحياة والقلب والرأس التي تختارها، أو تُقرأ بثلاث لمسات دون صورة. ترشد قراءة الوجه بالذكاء الاصطناعي وجهك داخل الإطار أو تتيح اختيار شكل الوجه والنظرة والأنف والفم وخط الفك يدويًا. تُحلَّل صور الكف والوجه على الجهاز فقط ولا تُرسَل إلى أي خادم ولا تُحفَظ الصورة الأصلية. يمنح تقويم الأيام المباركة درجات وأسبابًا لأفضل الأيام للعقود والانتقال وافتتاح العمل والزواج والسفر حسب ساجوك.",
+          "الميزات الخمس كلها محتوى ترفيهي ومرجعي قائم على التفسيرات والرموز التقليدية، وليست مشورة طبية أو قانونية أو استثمارية. تُحلَّل صور الكف والوجه على الجهاز فقط ولا تُرسَل إلى خادم ولا تُحفَظ الصورة الأصلية. لا تُحفَظ صورة النتيجة مؤقتًا 24 ساعة إلا عند حفظ بطاقة النتيجة أو مشاركتها. يرجى التحقق بنفسك من القرارات المهمة.",
         ],
       },
     ],
   },
   bn: {
-    heroNote: "নিচে এই পাতায় ট্যারো রিডিং, সাপ্তাহিক ভাগ্যবান সংখ্যা, রাশি (বিগ ৩) × পঞ্চ উপাদান এবং পরবর্তী আপডেট ভোটের ব্যবহারও দেওয়া আছে।",
+    heroNote: "নিচে ট্যারো রিডিং, সাপ্তাহিক ভাগ্যবান সংখ্যা, রাশি (বিগ ৩) × পঞ্চতত্ত্ব এবং v4.0 ফিচার (পূর্বজন্ম রিপোর্ট, ভাগ্য-তাবিজ, হস্তরেখা পাঠ, শুভ দিন ও AI মুখাকৃতি পাঠ) ব্যবহারের নিয়মও দেওয়া আছে।",
     chapters: [
       {
         id: "tarot-reading",
@@ -699,18 +714,19 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "পরবর্তী আপডেট ভোটে অংশ নেওয়ার উপায়",
-        heading: "12. পরবর্তী আপডেট ভোটে কীভাবে অংশ নেবেন",
+        id: "v4-features",
+        tocLabel: "v4.0-এর নতুন ফিচার কীভাবে ব্যবহার করবেন",
+        heading: "12. v4.0-এর নতুন ফিচার কীভাবে ব্যবহার করবেন",
         paragraphs: [
-          "হোম স্ক্রিনের “বছরশেষের তিন ধাপ আপডেট” কার্ডে কোন বৈশিষ্ট্য আগে খুলবে তা ভোট দিতে পারেন। প্রার্থী: বাছাইভিত্তিক হস্তরেখা, শুভ দিনের（তারিখ বাছাই）পঞ্জিকা এবং AI মুখদর্শন।",
-          "প্রতিটি ব্যক্তি একবার ভোট দেন এবং পছন্দ বদলানো যায় না। ভোট কেবল এই ডিভাইসে থাকে, মোট ফলাফল পরে আলাদাভাবে দেখানো হবে। একই কার্ডের পূর্বজন্ম রিপোর্ট ও ২০২৭ ব্যক্তিগত ভাগ্য তাবিজ খোলার তারিখ লেখা তালা-কার্ড।",
+          "হোমের “প্রিমিয়াম” কার্ড থেকে পাঁচটিই সরাসরি খুলুন: পূর্বজন্ম রিপোর্ট, ২০২৭ ব্যক্তিগত ভাগ্য-তাবিজ, হস্তরেখা পাঠ, শুভ দিনের ক্যালেন্ডার ও AI মুখাকৃতি পাঠ। রিপোর্ট জন্মতারিখ থেকে ২৪ ধরনের মধ্যে আপনার পূর্বজন্ম জানায় (10P), আর তাবিজে সাজু অনুযায়ী ১২টির একটি বেছে Pi Browser-এ Pi পেমেন্টে (সাধারণ 5 Pi · স্পেশাল 10 Pi) বা সাধারণ ওয়েবে পয়েন্টে (সাধারণ 50P · স্পেশাল 100P) আসল কপি নিন। হস্তরেখা পাঠ, AI মুখাকৃতি পাঠ ও শুভ দিনের ক্যালেন্ডার বিনামূল্যে।",
+          "হস্তরেখা পাঠ ক্যামেরা বা অ্যালবামের ছবি ডিভাইসেই বিশ্লেষণ করে (হাতের গঠন, আঙুলের অনুপাত, বুড়ো আঙুলের কোণ) এবং বেছে নেওয়া জীবনরেখা, হৃদয়রেখা ও মস্তিষ্করেখা পড়ে, বা ছবি ছাড়াই ৩ ছোঁয়ায় পড়ে। AI মুখাকৃতি পাঠ ক্যামেরা গাইডে মুখ মিলিয়ে ছবি নেয় বা মুখের গঠন, চোখ, নাক, মুখ ও চোয়ালের রেখা হাতে বেছে নিতে দেয়। হাত ও মুখের ছবি কেবল ডিভাইসেই বিশ্লেষণ হয়, সার্ভারে পাঠানো হয় না এবং মূল ছবি সংরক্ষিত হয় না। শুভ দিনের ক্যালেন্ডার আপনার সাজু অনুযায়ী চুক্তি, বাসা বদল, ব্যবসা শুরু, বিবাহ ও ভ্রমণের ভালো দিনের স্কোর ও কারণ দেখায়।",
+          "পাঁচটি ফিচারই ঐতিহ্যবাহী ব্যাখ্যা ও প্রতীকের ভিত্তিতে বিনোদন ও তথ্যসূত্রের বিষয়বস্তু; এগুলো চিকিৎসা, আইনি বা বিনিয়োগ পরামর্শ নয়। হাত ও মুখের ছবি কেবল ডিভাইসেই বিশ্লেষণ হয়, সার্ভারে পাঠানো হয় না এবং মূল ছবি সংরক্ষিত হয় না। ফলাফল কার্ড সংরক্ষণ বা শেয়ার করলেই কেবল ফলাফলের ছবি ২৪ ঘণ্টার জন্য সাময়িকভাবে রাখা হয়। গুরুত্বপূর্ণ সিদ্ধান্ত নিজে যাচাই করুন।",
         ],
       },
     ],
   },
   ru: {
-    heroNote: "Ниже на этой странице также описано, как пользоваться чтениями таро, еженедельными счастливыми числами, картой знаков (Big 3) × пяти элементов и голосованием за следующее обновление.",
+    heroNote: "Ниже также описано, как пользоваться раскладами таро, счастливыми числами недели, знаками (Big 3) × пять элементов и функциями v4.0 (отчёт о прошлой жизни, талисман удачи, чтение по руке, благоприятные дни и ИИ-чтение лица).",
     chapters: [
       {
         id: "tarot-reading",
@@ -742,12 +758,13 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         ],
       },
       {
-        id: "update-vote",
-        tocLabel: "Как участвовать в голосовании за следующее обновление",
-        heading: "12. Как участвовать в голосовании за следующее обновление",
+        id: "v4-features",
+        tocLabel: "Как пользоваться новыми функциями v4.0",
+        heading: "12. Как пользоваться новыми функциями v4.0",
         paragraphs: [
-          "В карточке «Тройное обновление конца года» на главном экране можно проголосовать за функцию, которую открыть первой. Кандидаты — Хиромантия по выбору, Календарь благоприятных дней (выбор даты) и ИИ-чтение лица.",
-          "Каждый голосует один раз, выбор изменить нельзя. Голос хранится только на этом устройстве, а общие результаты будут отражены отдельно позже. Отчёт о прошлых жизнях и Личный талисман удачи 2027 на той же карточке — закрытые карточки с датой открытия.",
+          "С карточки «Премиум» на главной откройте все пять: Отчёт о прошлой жизни, Персональный талисман удачи 2027, чтение по руке, Календарь благоприятных дней и ИИ-чтение лица. Отчёт определяет тип прошлой жизни из 24 по дате рождения (10P), а талисман позволяет выбрать один из 12 под ваш саджу и получить оригинал за Pi в Pi Browser (5 Pi обычный · 10 Pi особый) или за баллы в вебе (50P обычный · 100P особый). Чтение по руке, ИИ-чтение лица и Календарь благоприятных дней бесплатны.",
+          "Чтение по руке анализирует на устройстве фото с камеры или из галереи (форма руки, пропорция пальцев, угол большого пальца) и читает выбранные линии жизни, сердца и головы, либо проводится по трём касаниям без фото. ИИ-чтение лица направляет лицо по рамке на экране камеры или даёт выбрать форму лица, взгляд, нос, рот и линию челюсти вручную. Фото руки и лица обрабатываются только на устройстве, не отправляются на сервер, а оригинал фото не сохраняется. Календарь благоприятных дней с учётом саджу показывает лучшие дни для договоров, переезда, открытия бизнеса, свадьбы и поездок с оценкой и объяснением.",
+          "Все пять функций — развлекательный и справочный контент на основе традиционных толкований и символов; это не медицинская, юридическая или инвестиционная рекомендация. Фото руки и лица обрабатываются только на устройстве, не отправляются на сервер, а оригинал фото не сохраняется. Изображение результата хранится временно 24 часа только при сохранении или отправке карточки результата. Важные решения проверяйте самостоятельно.",
         ],
       },
     ],
