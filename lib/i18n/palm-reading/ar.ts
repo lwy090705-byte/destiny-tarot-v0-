@@ -1,10 +1,10 @@
 /**
- * 선택형 손금 풀이 문구 — العربية
+ * 손금 풀이 문구 — العربية
  * 키 목록은 ko(lib/i18n/palm-reading/ko-en.ts)가 기준이다.
  */
 
 export const ar: Record<string, string> = {
-  'category.palm': 'قراءة الكف بالاختيار',
+  'category.palm': 'قراءة الكف',
   'category.desc.palm': 'تحليل صورة + 3 لمسات لقراءة الكف',
 
   'palm.eyebrow': 'تحليل صورة + قراءة الكف',

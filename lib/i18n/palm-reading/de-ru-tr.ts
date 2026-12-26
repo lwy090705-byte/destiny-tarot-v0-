@@ -1,10 +1,10 @@
 /**
- * 선택형 손금 풀이 문구 — Deutsch · Русский · Türkçe
+ * 손금 풀이 문구 — Deutsch · Русский · Türkçe
  * 키 목록은 ko(lib/i18n/palm-reading/ko-en.ts)가 기준이다.
  */
 
 export const de: Record<string, string> = {
-  'category.palm': 'Handlesen per Auswahl',
+  'category.palm': 'Handlesen',
   'category.desc.palm': 'Foto-Analyse + 3 Tipps für deine Hand',
 
   'palm.eyebrow': 'FOTO-ANALYSE + HANDLESEN',
@@ -251,7 +251,7 @@ export const de: Record<string, string> = {
 }
 
 export const ru: Record<string, string> = {
-  'category.palm': 'Хиромантия по выбору',
+  'category.palm': 'Чтение по руке',
   'category.desc.palm': 'Анализ фото + 3 касания — хиромантия',
 
   'palm.eyebrow': 'АНАЛИЗ ФОТО + ХИРОМАНТИЯ',
@@ -498,7 +498,7 @@ export const ru: Record<string, string> = {
 }
 
 export const tr: Record<string, string> = {
-  'category.palm': 'Seçmeli el falı',
+  'category.palm': 'El Falı',
   'category.desc.palm': 'Fotoğraf analizi + 3 dokunuşla el falı',
 
   'palm.eyebrow': 'FOTOĞRAF ANALİZİ + EL FALI',

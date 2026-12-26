@@ -1,10 +1,10 @@
 /**
- * 선택형 손금 풀이 문구 — Español · Français · Português
+ * 손금 풀이 문구 — Español · Français · Português
  * 키 목록은 ko(lib/i18n/palm-reading/ko-en.ts)가 기준이다.
  */
 
 export const es: Record<string, string> = {
-  'category.palm': 'Quiromancia selectiva',
+  'category.palm': 'Lectura de la mano',
   'category.desc.palm': 'Análisis con foto + 3 toques para leer tu mano',
 
   'palm.eyebrow': 'ANÁLISIS CON FOTO + QUIROMANCIA',
@@ -251,7 +251,7 @@ export const es: Record<string, string> = {
 }
 
 export const fr: Record<string, string> = {
-  'category.palm': 'Chiromancie au choix',
+  'category.palm': 'Lecture de la main',
   'category.desc.palm': 'Analyse photo + 3 touches pour voir ta main',
 
   'palm.eyebrow': 'ANALYSE PHOTO + CHIROMANCIE',
@@ -498,7 +498,7 @@ export const fr: Record<string, string> = {
 }
 
 export const pt: Record<string, string> = {
-  'category.palm': 'Quiromancia escolhida',
+  'category.palm': 'Leitura da mão',
   'category.desc.palm': 'Análise com foto + 3 toques para ver sua mão',
 
   'palm.eyebrow': 'ANÁLISE COM FOTO + QUIROMANCIA',

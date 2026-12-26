@@ -1,10 +1,10 @@
 /**
- * 선택형 손금 풀이 문구 — 日本語 · 中文
+ * 손금 풀이 문구 — 日本語 · 中文
  * 키 목록은 ko(lib/i18n/palm-reading/ko-en.ts)가 기준이다.
  */
 
 export const ja: Record<string, string> = {
-  'category.palm': '選択式手相',
+  'category.palm': '手相',
   'category.desc.palm': '写真分析＋3回タップの手相',
 
   'palm.eyebrow': '写真分析＋手相占い',
@@ -251,7 +251,7 @@ export const ja: Record<string, string> = {
 }
 
 export const zh: Record<string, string> = {
-  'category.palm': '选择式手相',
+  'category.palm': '手相',
   'category.desc.palm': '照片分析＋点3次看手相',
 
   'palm.eyebrow': '照片分析＋手相解读',

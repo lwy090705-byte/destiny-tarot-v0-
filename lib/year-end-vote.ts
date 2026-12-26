@@ -22,7 +22,7 @@ export const YEAR_END_VOTE_SYNCED_STORAGE_KEY = 'year-end-teaser-vote-synced-v1'
 /** 서버 투표 API 기본 경로(같은 사이트). env로 덮어쓸 수 있다. */
 export const YEAR_END_VOTE_API_PATH = '/api/shared/year-end-vote'
 
-/** 후보 3개 — 선택형 손금 / 길일(택일) 캘린더 / AI 관상(선택형). */
+/** 후보 3개 — 손금 풀이 / 길일(택일) 캘린더 / AI 관상(선택형). */
 export const TEASER_VOTE_CHOICES = ['palm', 'calendar', 'gwan'] as const
 export type TeaserVoteChoice = (typeof TEASER_VOTE_CHOICES)[number]
 

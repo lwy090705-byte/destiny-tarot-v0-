@@ -1,12 +1,12 @@
 /**
- * 선택형 손금 풀이 문구 — 한국어 · English
+ * 손금 풀이 문구 — 한국어 · English
  * 키 목록은 ko가 기준이며, 17개 언어 모두 같은 키 집합을 가져야 한다.
  * (scripts/check-palm-reading-i18n.mjs 가 전수 검사)
  */
 
 export const ko: Record<string, string> = {
   // ── 카테고리 카드 ──
-  'category.palm': '선택형 손금',
+  'category.palm': '손금 풀이',
   'category.desc.palm': '사진 분석 + 3번 터치로 보는 손금',
 
   // ── 화면 머리말 ──

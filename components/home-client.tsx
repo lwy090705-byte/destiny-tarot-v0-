@@ -210,6 +210,11 @@ export function HomeClient({ children }: HomeClientProps) {
         setShowLucky(false)
         setActiveCategory('calendar')
         setHasClickedCategory(true)
+        // 구버전(7161) 셸: 길일 캘린더도 신버전 전용 — 잠금 안내를 보여 주고 mm9 를 다시 연다.
+        if (isLegacyAppStudioShell()) {
+          setLegacyLocked(true)
+          openMigrationModal()
+        }
       }
     } catch {
       /* ignore malformed URL */
@@ -238,7 +243,7 @@ export function HomeClient({ children }: HomeClientProps) {
     }
   }, [])
 
-  // 테스트용 바로가기 ?palm=1 — 선택형 손금 화면을 처음부터 열어 둔다.
+  // 테스트용 바로가기 ?palm=1 — 손금 풀이 화면을 처음부터 열어 둔다.
   useEffect(() => {
     if (typeof window === 'undefined') return
     try {
@@ -246,6 +251,11 @@ export function HomeClient({ children }: HomeClientProps) {
       if (params.get('palm') === '1') {
         setActiveCategory('palm')
         setHasClickedCategory(true)
+        // 구버전(7161) 셸: 손금도 신버전 전용 — 잠금 안내를 보여 주고 mm9 를 다시 연다.
+        if (isLegacyAppStudioShell()) {
+          setLegacyLocked(true)
+          openMigrationModal()
+        }
       }
     } catch {
       /* ignore malformed URL */
@@ -302,9 +312,13 @@ export function HomeClient({ children }: HomeClientProps) {
   // 카테고리 선택: 상태를 바꾸고, 아래 기본정보/입력 영역으로 이동 요청을 보낸다.
   // (같은 카테고리를 다시 눌러도 이동하도록 카운터로 요청을 구분한다.)
   const handleCategoryChange = useCallback((category: Category) => {
-    // 구버전(7161) 셸: 정식 메인넷 신버전 전용인 `전생 리포트` · `별자리 × 오행` 은 화면을 열지 않는다.
-    // 잠금 안내 카드를 띄우고 mm9 안내 팝업을 다시 연다(닫았어도). 타로는 잠그지 않는다.
-    if ((category === 'pastlife' || category === 'zodiac') && (legacyLocked || isLegacyAppStudioShell())) {
+    // 구버전(7161) 셸: 정식 메인넷 신버전 전용인 v4.0 기능(전생 리포트 · 별자리 × 오행 · 2027 맞춤 행운 부적 ·
+    // 손금 풀이 · 길일 캘린더 · AI 관상)은 화면을 열지 않는다. 잠금 안내 카드를 띄우고 mm9 안내 팝업을
+    // 다시 연다(닫았어도). 타로·사주 등 기존 기능은 잠그지 않는다.
+    if (
+      (category === 'pastlife' || category === 'zodiac' || category === 'talisman' || category === 'palm' || category === 'calendar') &&
+      (legacyLocked || isLegacyAppStudioShell())
+    ) {
       if (!legacyLocked) setLegacyLocked(true)
       setShowLucky(false)
       setActiveCategory(category)
@@ -336,14 +350,20 @@ export function HomeClient({ children }: HomeClientProps) {
         /* ignore */
       }
     }
-    // 테스트 바로가기(?palm=1)도 다른 카테고리를 고르면 주소에서 지운다.
-    if (category !== 'palm' && typeof window !== 'undefined') {
+    // 테스트 바로가기(?palm=1 · ?cal=1)도 다른 카테고리를 고르면 주소에서 지운다.
+    if (typeof window !== 'undefined') {
       try {
         const url = new URL(window.location.href)
-        if (url.searchParams.has('palm')) {
+        let changed = false
+        if (category !== 'palm' && url.searchParams.has('palm')) {
           url.searchParams.delete('palm')
-          window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`)
+          changed = true
         }
+        if (category !== 'calendar' && url.searchParams.has('cal')) {
+          url.searchParams.delete('cal')
+          changed = true
+        }
+        if (changed) window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`)
       } catch {
         /* ignore */
       }
@@ -708,17 +728,23 @@ export function HomeClient({ children }: HomeClientProps) {
                 <DreamSection key={language} />
               )}
 
-              {activeCategory === 'talisman' && (
-                <TalismanSection
-                  key={language}
-                  selectedProfile={talismanProfile}
-                  nickname={selectedProfile?.name || user?.nickname}
-                />
-              )}
+              {activeCategory === 'talisman' &&
+                (legacyLocked ? (
+                  <LegacyLockCard feature="talisman" />
+                ) : (
+                  <TalismanSection
+                    key={language}
+                    selectedProfile={talismanProfile}
+                    nickname={selectedProfile?.name || user?.nickname}
+                  />
+                ))}
 
-              {activeCategory === 'palm' && (
-                <PalmReadingSection key={language} />
-              )}
+              {activeCategory === 'palm' &&
+                (legacyLocked ? (
+                  <LegacyLockCard feature="palm" />
+                ) : (
+                  <PalmReadingSection key={language} />
+                ))}
 
 
               {activeCategory === 'pastlife' &&
@@ -756,17 +782,20 @@ export function HomeClient({ children }: HomeClientProps) {
                   />
                 ))}
 
-              {activeCategory === 'calendar' && (
-                <AuspiciousCalendarSection
-                  key={language}
-                  profileId={selectedProfile?.id}
-                  initialYear={fortuneBirth.year}
-                  initialMonth={fortuneBirth.month}
-                  initialDay={fortuneBirth.day}
-                  calendarType={fortuneBirth.calendar}
-                  onCalendarTypeChange={handleCalendarTypeChange}
-                />
-              )}
+              {activeCategory === 'calendar' &&
+                (legacyLocked ? (
+                  <LegacyLockCard feature="calendar" />
+                ) : (
+                  <AuspiciousCalendarSection
+                    key={language}
+                    profileId={selectedProfile?.id}
+                    initialYear={fortuneBirth.year}
+                    initialMonth={fortuneBirth.month}
+                    initialDay={fortuneBirth.day}
+                    calendarType={fortuneBirth.calendar}
+                    onCalendarTypeChange={handleCalendarTypeChange}
+                  />
+                ))}
             </ErrorBoundary>
           </div>
           </>

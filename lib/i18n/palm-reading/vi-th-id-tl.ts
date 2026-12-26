@@ -1,10 +1,10 @@
 /**
- * 선택형 손금 풀이 문구 — Tiếng Việt · ไทย · Indonesia · Filipino
+ * 손금 풀이 문구 — Tiếng Việt · ไทย · Indonesia · Filipino
  * 키 목록은 ko(lib/i18n/palm-reading/ko-en.ts)가 기준이다.
  */
 
 export const vi: Record<string, string> = {
-  'category.palm': 'Xem chỉ tay chọn lựa',
+  'category.palm': 'Xem chỉ tay',
   'category.desc.palm': 'Phân tích ảnh + 3 lần chạm xem chỉ tay',
 
   'palm.eyebrow': 'PHÂN TÍCH ẢNH + XEM CHỈ TAY',
@@ -251,7 +251,7 @@ export const vi: Record<string, string> = {
 }
 
 export const th: Record<string, string> = {
-  'category.palm': 'ดูลายมือแบบเลือกเอง',
+  'category.palm': 'ดูลายมือ',
   'category.desc.palm': 'วิเคราะห์รูป + แตะ 3 ครั้งดูลายมือ',
 
   'palm.eyebrow': 'วิเคราะห์รูป + ดูลายมือ',
@@ -498,7 +498,7 @@ export const th: Record<string, string> = {
 }
 
 export const id: Record<string, string> = {
-  'category.palm': 'Ramalan garis tangan pilihan',
+  'category.palm': 'Baca Garis Tangan',
   'category.desc.palm': 'Analisis foto + 3 ketukan lihat garis tangan',
 
   'palm.eyebrow': 'ANALISIS FOTO + BACA GARIS TANGAN',
@@ -745,7 +745,7 @@ export const id: Record<string, string> = {
 }
 
 export const tl: Record<string, string> = {
-  'category.palm': 'Piling hula sa palad',
+  'category.palm': 'Hula sa Palad',
   'category.desc.palm': 'Pagsusuri ng litrato + 3 tap para sa palad',
 
   'palm.eyebrow': 'PAGSUSURI NG LITRATO + HULA SA PALAD',

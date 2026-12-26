@@ -39,7 +39,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "v4.0 새 기능 (전생·부적·손금·길일·관상)",
-      body: "홈의 ‘프리미엄’ 카드에서 전생 리포트(10P), 2027 맞춤 행운 부적 12종(Pi Browser 5 Pi·10 Pi / 일반 웹 50P·100P), 손금 분석·길일 캘린더·AI 관상을 무료로 바로 열 수 있습니다. 손금·관상 사진은 기기 안에서만 분석합니다.",
+      body: "홈의 각 기능 카드에서 전생 리포트(10P), 2027 맞춤 행운 부적 12종(Pi Browser 5 Pi·10 Pi / 일반 웹 50P·100P), 손금 분석·길일 캘린더·AI 관상을 무료로 바로 열 수 있습니다. 손금·관상 사진은 기기 안에서만 분석합니다.",
       href: "/guide#v4-features",
       linkLabel: "v4.0 새 기능 안내 보기",
     },
@@ -65,7 +65,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "v4.0 features (Past Life · Talisman · Palm · Calendar · Face)",
-      body: "From the “Premium” card on the home screen, open the Past Life Report (10P), 12 personalized 2027 Lucky Talismans (5 Pi / 10 Pi in Pi Browser · 50P / 100P on the web), and Palm Reading, Auspicious Day Calendar and AI Face Reading for free. Palm and face photos are analysed on your device only.",
+      body: "From the feature cards on the home screen, open the Past Life Report (10P), 12 personalized 2027 Lucky Talismans (5 Pi / 10 Pi in Pi Browser · 50P / 100P on the web), and Palm Reading, Auspicious Day Calendar and AI Face Reading for free. Palm and face photos are analysed on your device only.",
       href: "/guide#v4-features",
       linkLabel: "See how the v4.0 features work",
     },
@@ -91,7 +91,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "v4.0の新機能（前世・お守り・手相・吉日・観相）",
-      body: "ホームの「プレミアム」カードから、前世レポート（10P）、2027年専用開運お守り12種（Pi Browser 5 Pi・10 Pi／通常ウェブ 50P・100P）、手相占い・吉日カレンダー・AI観相を無料ですぐに開けます。手相・観相の写真は端末内だけで分析します。",
+      body: "ホームの各機能カードから、前世レポート（10P）、2027年専用開運お守り12種（Pi Browser 5 Pi・10 Pi／通常ウェブ 50P・100P）、手相占い・吉日カレンダー・AI観相を無料ですぐに開けます。手相・観相の写真は端末内だけで分析します。",
       href: "/guide#v4-features",
       linkLabel: "v4.0の新機能の使い方を見る",
     },
@@ -117,7 +117,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "v4.0 新功能（前世·开运符·手相·吉日·面相）",
-      body: "在首页的“尊享版”卡片中可直接打开前世报告（10P）、2027专属开运符12款（Pi Browser 5 Pi·10 Pi／普通网页 50P·100P），以及免费的手相解读、吉日日历和AI面相。手相与面相照片只在本机分析。",
+      body: "在首页的各功能卡片中可直接打开前世报告（10P）、2027专属开运符12款（Pi Browser 5 Pi·10 Pi／普通网页 50P·100P），以及免费的手相解读、吉日日历和AI面相。手相与面相照片只在本机分析。",
       href: "/guide#v4-features",
       linkLabel: "查看 v4.0 新功能说明",
     },
@@ -143,7 +143,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "Funciones v4.0 (vidas pasadas · talismán · mano · días · rostro)",
-      body: "Desde la tarjeta «Premium» del inicio abre el Informe de vidas pasadas (10P), los 12 talismanes de suerte 2027 (5 Pi / 10 Pi en Pi Browser · 50P / 100P en la web) y, gratis, la lectura de la mano, el calendario de días auspiciosos y la lectura de rostro con IA. Las fotos de mano y rostro se analizan solo en tu dispositivo.",
+      body: "Desde las tarjetas de funciones del inicio abre el Informe de vidas pasadas (10P), los 12 talismanes de suerte 2027 (5 Pi / 10 Pi en Pi Browser · 50P / 100P en la web) y, gratis, la lectura de la mano, el calendario de días auspiciosos y la lectura de rostro con IA. Las fotos de mano y rostro se analizan solo en tu dispositivo.",
       href: "/guide#v4-features",
       linkLabel: "Ver cómo funcionan las funciones v4.0",
     },
@@ -169,7 +169,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "Fonctions v4.0 (vie antérieure · talisman · main · jours · visage)",
-      body: "Depuis la carte « Premium » de l’accueil, ouvrez le rapport de vie antérieure (10P), les 12 talismans de chance 2027 (5 Pi / 10 Pi dans Pi Browser · 50P / 100P sur le web) et, gratuitement, la lecture de la main, le calendrier des jours fastes et la lecture du visage par IA. Les photos de main et de visage sont analysées uniquement sur l’appareil.",
+      body: "Depuis les cartes de fonctions de l’accueil, ouvrez le rapport de vie antérieure (10P), les 12 talismans de chance 2027 (5 Pi / 10 Pi dans Pi Browser · 50P / 100P sur le web) et, gratuitement, la lecture de la main, le calendrier des jours fastes et la lecture du visage par IA. Les photos de main et de visage sont analysées uniquement sur l’appareil.",
       href: "/guide#v4-features",
       linkLabel: "Voir comment marchent les fonctions v4.0",
     },
@@ -195,7 +195,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "v4.0-Funktionen (früheres Leben · Talisman · Hand · Tage · Gesicht)",
-      body: "Über die Karte „Premium“ öffnest du den Bericht aus dem früheren Leben (10P), 12 Talismane 2027 (5 Pi / 10 Pi in Pi Browser · 50P / 100P im Web) sowie Handlesen, Kalender der günstigen Tage und KI-Gesichtslesen kostenlos. Hand- und Gesichtsfotos werden nur auf dem Gerät ausgewertet.",
+      body: "Über die Funktionskarten öffnest du den Bericht aus dem früheren Leben (10P), 12 Talismane 2027 (5 Pi / 10 Pi in Pi Browser · 50P / 100P im Web) sowie Handlesen, Kalender der günstigen Tage und KI-Gesichtslesen kostenlos. Hand- und Gesichtsfotos werden nur auf dem Gerät ausgewertet.",
       href: "/guide#v4-features",
       linkLabel: "So funktionieren die v4.0-Funktionen",
     },
@@ -221,7 +221,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "Funções v4.0 (vida passada · talismã · mão · dias · rosto)",
-      body: "No card «Premium» do início abra o Relatório de vida passada (10P), os 12 talismãs da sorte 2027 (5 Pi / 10 Pi no Pi Browser · 50P / 100P na web) e, grátis, a leitura da mão, o calendário de dias auspiciosos e a leitura facial com IA. Fotos de mão e rosto são analisadas apenas no aparelho.",
+      body: "Nos cards de funções do início abra o Relatório de vida passada (10P), os 12 talismãs da sorte 2027 (5 Pi / 10 Pi no Pi Browser · 50P / 100P na web) e, grátis, a leitura da mão, o calendário de dias auspiciosos e a leitura facial com IA. Fotos de mão e rosto são analisadas apenas no aparelho.",
       href: "/guide#v4-features",
       linkLabel: "Veja como funcionam as funções v4.0",
     },
@@ -247,7 +247,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "v4.0 सुविधाएँ (पिछला जन्म · ताबीज़ · हस्तरेखा · शुभ दिन · फेस)",
-      body: "होम के “प्रीमियम” कार्ड से पिछले जन्म की रिपोर्ट (10P), 2027 के 12 भाग्य ताबीज़ (Pi Browser में 5 Pi · 10 Pi / सामान्य वेब पर 50P · 100P) और हस्तरेखा पाठ, शुभ दिन कैलेंडर, AI फेस रीडिंग मुफ़्त में खोलें। हस्तरेखा और चेहरे की फोटो केवल डिवाइस में विश्लेषित होती हैं।",
+      body: "होम के फ़ीचर कार्ड से पिछले जन्म की रिपोर्ट (10P), 2027 के 12 भाग्य ताबीज़ (Pi Browser में 5 Pi · 10 Pi / सामान्य वेब पर 50P · 100P) और हस्तरेखा पाठ, शुभ दिन कैलेंडर, AI फेस रीडिंग मुफ़्त में खोलें। हस्तरेखा और चेहरे की फोटो केवल डिवाइस में विश्लेषित होती हैं।",
       href: "/guide#v4-features",
       linkLabel: "v4.0 सुविधाओं की जानकारी देखें",
     },
@@ -273,7 +273,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "Tính năng v4.0 (tiền kiếp · bùa · chỉ tay · ngày tốt · tướng số)",
-      body: "Từ thẻ “Cao cấp” ở trang chủ, mở Báo cáo tiền kiếp (10P), 12 Bùa may mắn 2027 (5 Pi · 10 Pi trên Pi Browser / 50P · 100P trên web), cùng Xem chỉ tay, Lịch ngày tốt và AI Tướng Số miễn phí. Ảnh bàn tay và khuôn mặt chỉ phân tích trên thiết bị.",
+      body: "Từ các thẻ tính năng ở trang chủ, mở Báo cáo tiền kiếp (10P), 12 Bùa may mắn 2027 (5 Pi · 10 Pi trên Pi Browser / 50P · 100P trên web), cùng Xem chỉ tay, Lịch ngày tốt và AI Tướng Số miễn phí. Ảnh bàn tay và khuôn mặt chỉ phân tích trên thiết bị.",
       href: "/guide#v4-features",
       linkLabel: "Xem cách dùng tính năng v4.0",
     },
@@ -299,7 +299,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "ฟีเจอร์ v4.0 (ชาติก่อน · เครื่องราง · ดูลายมือ · วันมงคล · โหงวเฮ้ง)",
-      body: "จากบัตร “พรีเมียม” ที่หน้าแรก เปิดรายงานชาติก่อน (10P), เครื่องรางนำโชค 2027 12 แบบ (Pi Browser 5 Pi · 10 Pi / เว็บทั่วไป 50P · 100P) และดูลายมือ ปฏิทินวันมงคล AI ดูโหงวเฮ้ง ได้ฟรี รูปมือและใบหน้าวิเคราะห์ในเครื่องเท่านั้น",
+      body: "จากบัตรฟีเจอร์ที่หน้าแรก เปิดรายงานชาติก่อน (10P), เครื่องรางนำโชค 2027 12 แบบ (Pi Browser 5 Pi · 10 Pi / เว็บทั่วไป 50P · 100P) และดูลายมือ ปฏิทินวันมงคล AI ดูโหงวเฮ้ง ได้ฟรี รูปมือและใบหน้าวิเคราะห์ในเครื่องเท่านั้น",
       href: "/guide#v4-features",
       linkLabel: "ดูวิธีใช้ฟีเจอร์ v4.0",
     },
@@ -325,7 +325,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "Fitur v4.0 (kehidupan lampau · jimat · garis tangan · hari baik · wajah)",
-      body: "Dari kartu “Premium” di beranda, buka Laporan Kehidupan Lampau (10P), 12 Jimat Keberuntungan 2027 (5 Pi · 10 Pi di Pi Browser / 50P · 100P di web), serta Baca Garis Tangan, Kalender Hari Baik, dan Baca Wajah AI gratis. Foto tangan dan wajah hanya dianalisis di perangkat.",
+      body: "Dari kartu fitur di beranda, buka Laporan Kehidupan Lampau (10P), 12 Jimat Keberuntungan 2027 (5 Pi · 10 Pi di Pi Browser / 50P · 100P di web), serta Baca Garis Tangan, Kalender Hari Baik, dan Baca Wajah AI gratis. Foto tangan dan wajah hanya dianalisis di perangkat.",
       href: "/guide#v4-features",
       linkLabel: "Lihat cara memakai fitur v4.0",
     },
@@ -351,7 +351,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "Mga feature ng v4.0 (nakaraang buhay · talisman · palad · araw · mukha)",
-      body: "Mula sa “Premium” card sa home, buksan ang Ulat ng Nakaraang Buhay (10P), 12 Personal na Lucky Talisman 2027 (5 Pi · 10 Pi sa Pi Browser / 50P · 100P sa web), at libre ang Hula sa Palad, Kalendaryo ng Masuwerteng Araw at AI Face Reading. Ang litrato ng palad at mukha ay sinusuri sa device lamang.",
+      body: "Mula sa mga feature card sa home, buksan ang Ulat ng Nakaraang Buhay (10P), 12 Personal na Lucky Talisman 2027 (5 Pi · 10 Pi sa Pi Browser / 50P · 100P sa web), at libre ang Hula sa Palad, Kalendaryo ng Masuwerteng Araw at AI Face Reading. Ang litrato ng palad at mukha ay sinusuri sa device lamang.",
       href: "/guide#v4-features",
       linkLabel: "Tingnan kung paano gumagana ang v4.0 features",
     },
@@ -377,7 +377,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "v4.0 özellikleri (geçmiş yaşam · tılsım · el falı · uğurlu gün · yüz)",
-      body: "Ana sayfadaki “Premium” kartından Geçmiş Yaşam Raporu (10P), 12 adet 2027 Şans Tılsımı (Pi Browser'da 5 Pi · 10 Pi / web'de 50P · 100P) ile El Falı, Uğurlu Gün Takvimi ve Yapay Zekâ Yüz Okuma ücretsiz açılır. El ve yüz fotoğrafları yalnızca cihazda analiz edilir.",
+      body: "Ana sayfadaki özellik kartlarından Geçmiş Yaşam Raporu (10P), 12 adet 2027 Şans Tılsımı (Pi Browser'da 5 Pi · 10 Pi / web'de 50P · 100P) ile El Falı, Uğurlu Gün Takvimi ve Yapay Zekâ Yüz Okuma ücretsiz açılır. El ve yüz fotoğrafları yalnızca cihazda analiz edilir.",
       href: "/guide#v4-features",
       linkLabel: "v4.0 özelliklerinin nasıl çalıştığını görün",
     },
@@ -403,7 +403,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "ميزات v4.0 (الحياة السابقة · التميمة · الكف · الأيام المباركة · الوجه)",
-      body: "من بطاقة «بريميوم» في الصفحة الرئيسية افتح تقرير الحياة السابقة (10P)، و12 تميمة حظ 2027 (5 Pi · 10 Pi في Pi Browser / 50P · 100P على الويب)، وكذلك قراءة الكف وتقويم الأيام المباركة وقراءة الوجه بالذكاء الاصطناعي مجانًا. تُحلَّل صور الكف والوجه على الجهاز فقط.",
+      body: "من بطاقات الميزات في الصفحة الرئيسية افتح تقرير الحياة السابقة (10P)، و12 تميمة حظ 2027 (5 Pi · 10 Pi في Pi Browser / 50P · 100P على الويب)، وكذلك قراءة الكف وتقويم الأيام المباركة وقراءة الوجه بالذكاء الاصطناعي مجانًا. تُحلَّل صور الكف والوجه على الجهاز فقط.",
       href: "/guide#v4-features",
       linkLabel: "شاهد كيف تعمل ميزات v4.0",
     },
@@ -429,7 +429,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "v4.0 ফিচার (পূর্বজন্ম · তাবিজ · হস্তরেখা · শুভ দিন · মুখাকৃতি)",
-      body: "হোমের “প্রিমিয়াম” কার্ড থেকে পূর্বজন্ম রিপোর্ট (10P), ২০২৭-এর ১২টি ভাগ্য-তাবিজ (Pi Browser-এ 5 Pi · 10 Pi / সাধারণ ওয়েবে 50P · 100P) এবং হস্তরেখা পাঠ, শুভ দিনের ক্যালেন্ডার, AI মুখাকৃতি পাঠ বিনামূল্যে খুলুন। হাত ও মুখের ছবি কেবল ডিভাইসেই বিশ্লেষণ হয়।",
+      body: "হোমের ফিচার কার্ডগুলো থেকে পূর্বজন্ম রিপোর্ট (10P), ২০২৭-এর ১২টি ভাগ্য-তাবিজ (Pi Browser-এ 5 Pi · 10 Pi / সাধারণ ওয়েবে 50P · 100P) এবং হস্তরেখা পাঠ, শুভ দিনের ক্যালেন্ডার, AI মুখাকৃতি পাঠ বিনামূল্যে খুলুন। হাত ও মুখের ছবি কেবল ডিভাইসেই বিশ্লেষণ হয়।",
       href: "/guide#v4-features",
       linkLabel: "v4.0 ফিচারের নিয়ম দেখুন",
     },
@@ -455,7 +455,7 @@ export const homeHowToExtras: Record<Language, HomeHowToExtraStep[]> = {
     },
     {
       title: "Функции v4.0 (прошлая жизнь · талисман · рука · дни · лицо)",
-      body: "С карточки «Премиум» на главной откройте Отчёт о прошлой жизни (10P), 12 талисманов удачи 2027 (5 Pi · 10 Pi в Pi Browser / 50P · 100P в вебе), а также чтение по руке, Календарь благоприятных дней и ИИ-чтение лица бесплатно. Фото руки и лица обрабатываются только на устройстве.",
+      body: "С карточек функций на главной откройте Отчёт о прошлой жизни (10P), 12 талисманов удачи 2027 (5 Pi · 10 Pi в Pi Browser / 50P · 100P в вебе), а также чтение по руке, Календарь благоприятных дней и ИИ-чтение лица бесплатно. Фото руки и лица обрабатываются только на устройстве.",
       href: "/guide#v4-features",
       linkLabel: "Как работают функции v4.0",
     },

@@ -1,10 +1,10 @@
 /**
- * 선택형 손금 풀이 문구 — हिन्दी · বাংলা
+ * 손금 풀이 문구 — हिन्दी · বাংলা
  * 키 목록은 ko(lib/i18n/palm-reading/ko-en.ts)가 기준이다.
  */
 
 export const hi: Record<string, string> = {
-  'category.palm': 'चुनावी हस्तरेखा',
+  'category.palm': 'हस्तरेखा पाठ',
   'category.desc.palm': 'फोटो विश्लेषण + 3 टैप में हस्तरेखा',
 
   'palm.eyebrow': 'फोटो विश्लेषण + हस्तरेखा पाठ',
@@ -251,7 +251,7 @@ export const hi: Record<string, string> = {
 }
 
 export const bn: Record<string, string> = {
-  'category.palm': 'নির্বাচনী হস্তরেখা',
+  'category.palm': 'হস্তরেখা পাঠ',
   'category.desc.palm': 'ছবি বিশ্লেষণ + ৩ ছোঁয়ায় হস্তরেখা',
 
   'palm.eyebrow': 'ছবি বিশ্লেষণ + হস্তরেখা পাঠ',
