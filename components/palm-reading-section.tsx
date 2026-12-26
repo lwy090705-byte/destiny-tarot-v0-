@@ -4,9 +4,11 @@
  * ✋ 손금 풀이 — 하이브리드(사진 손형 분석 + 3단계 터치 손금) (테스트 브랜치 · 무료 · 비용 0원)
  * ─────────────────────────────────────────────────────────────────────────────
  *  · 사진 모드(기기 안 MediaPipe Hand Landmarker · 사진 서버 전송 0):
- *      손 관절 21개로 손형(불·땅·공기·물) · 검지/약지 비율(2D:4D) · 엄지 벌어짐 각도를 측정.
+ *      손 관절 21개로 손형(불·땅·공기·물) · 검지/약지 비율(2D:4D) · 엄지 벌어짐 각도를 측정하고,
+ *      0원 온디바이스 ONNX 모델(student_fp16.onnx · 11MB)이 감정선·두뇌선·생명선 3개를 자동 분류한다.
+ *      → 자동 분류 성공 시 사진 분석이 끝나는 즉시 손금 풀이 결과로 바로 진입(요약·3단계 선택 생략).
  *      0원 브라우저 Canvas 흑백 자동 보정(보정 전/후 전환 · 기본 보정 후) + 4대선 참고 그림 카드.
- *      색깔 3대선 자동 검출(ONNX 11MB)은 쓰지 않는다 → 손금 선 3개는 직접 고른다.
+ *      사진 위 색깔 3대선 오버레이는 그리지 않는다(선 3개는 결과 화면 배지·「직접 보정하기」에서 확인·수정).
  *  · 선택형 모드: 생명선 → 감정선 → 두뇌선 3단계 터치 선택(각 4종 × 3 = 64가지 조합).
  *  · 외부 유료 AI API·사진 서버 전송·서버 저장 0 — 측정·선택은 브라우저 안에서만 계산한다.
  *  · 결과: 종합 유형명 · (사진 모드) 손형 분석 카드 · 재물/연애/건강/추진력 지수 막대 ·
@@ -60,6 +62,14 @@ import {
 import { measurePhotoQuality } from '@/lib/vision-photo-utils'
 import { useBackLayer } from '@/lib/back-nav'
 import { enhancePalmPhoto } from '@/lib/palm-enhance'
+import {
+  analyzePalmLines,
+  getPalmLineSession,
+  PALM_LINE_KEYS,
+  type PalmLineDetection,
+  type PalmLineKey,
+  type PalmLinesAnalysis,
+} from '@/lib/palm-reading-lines'
 
 /** 4대선 참고 그림(신내린 AI v24.1 검증본) — 결과 사진 바로 아래 기본 노출 */
 const PALM_GUIDE_REF_SRC = '/images/palm-guide-ref.png'
@@ -71,6 +81,13 @@ const PALM_GUIDE_REF_LEGEND: ReadonlyArray<{ key: string; color: string }> = [
   { key: 'palm.guideRef.legendFate', color: '#f1d999' },
 ]
 
+/** 자동 분류 3대선 배지 점 색 — 4대선 참고 그림 범례와 같은 색 */
+const PALM_LINE_CHIP_COLOR: Record<PalmLineKey, string> = {
+  heart: '#fb7185',
+  head: '#38bdf8',
+  life: '#34d399',
+}
+
 type ShareCardRemote = {
   id: string
   downloadUrl: string
@@ -80,11 +97,11 @@ type ShareCardRemote = {
 
 type PalmSelectionState = Partial<Record<PalmLineId, PalmOptionId>>
 
-/** 화면 흐름: 진입 → (사진) 스캔 → 사진 요약 → 3단계 선택 → 결과 */
+/** 화면 흐름: 진입 → (사진) 스캔 → 결과(자동 분류 성공) / 사진 요약 → 3단계 선택 → 결과(자동 분류 실패 시 폴백) */
 type PalmView = 'entry' | 'scanning' | 'photo-summary' | 'select' | 'result'
 type PalmScanError = 'engine' | 'nohand' | 'image' | null
 type PalmScanHint = 'dark' | 'blur' | 'close' | null
-type PalmScanStage = 'load' | 'find' | 'measure'
+type PalmScanStage = 'load' | 'find' | 'lines' | 'measure'
 
 function releaseCanvas(canvas: HTMLCanvasElement | null) {
   if (!canvas) return
@@ -506,6 +523,12 @@ export function PalmReadingSection() {
   const [view, setView] = useState<PalmView>('entry')
   const [stage, setStage] = useState<0 | 1 | 2>(0)
   const [sel, setSel] = useState<PalmSelectionState>({})
+  /** ONNX 자동 분류 결과(감정선·두뇌선·생명선) — 실패·미검출 시 null → 직접 선택 폴백 */
+  const [lineAnalysis, setLineAnalysis] = useState<PalmLinesAnalysis | null>(null)
+  /** 자동 분류 엔진 호출 자체가 실패했을 때(폴백 안내 문구용) */
+  const [lineError, setLineError] = useState(false)
+  /** 같은 분석에서 결과를 다시 열거나 직접 보정한 뒤 돌아올 때 30P를 두 번 차감하지 않기 위한 1회 차감 기록 */
+  const chargedRef = useRef(false)
 
   // ── 사진 분석(기기 안 MediaPipe Hand Landmarker 21관절 + 0원 브라우저 흑백 자동 보정) 상태 ──
   const [photo, setPhoto] = useState<PalmPhotoAnalysis | null>(null)
@@ -559,9 +582,10 @@ export function PalmReadingSection() {
     return true
   }, [skipPointCharge, hasEnoughPoints])
 
-  /** 결과 보기 시점 — 충분하면 30P 차감 후 true */
+  /** 결과 보기 시점 — 충분하면 30P 차감 후 true(같은 분석에서는 1회만 차감) */
   const chargePalmResult = useCallback((): boolean => {
     if (skipPointCharge) return true
+    if (chargedRef.current) return true
     if (!hasEnoughPoints(PALM_READING_COST)) {
       setShowPointsModal(true)
       return false
@@ -575,6 +599,7 @@ export function PalmReadingSection() {
       setShowPointsModal(true)
       return false
     }
+    chargedRef.current = true
     return true
   }, [skipPointCharge, hasEnoughPoints, deductPoints])
 
@@ -640,6 +665,8 @@ export function PalmReadingSection() {
     setGuideOpen(false)
     setScanLandmarks(null)
     setScanLandmarkCount(0)
+    setLineAnalysis(null)
+    setLineError(false)
   }, [])
 
   // 4대선 참고 그림은 사진 결과가 뜨는 순간 바로 보여야 한다 — 화면 진입 시 미리 받아 디코딩까지 끝내 둔다.
@@ -676,7 +703,7 @@ export function PalmReadingSection() {
     if (view !== 'scanning' || scanError) return
     const id = window.setInterval(() => {
       setScanProgress((p) => {
-        const cap = scanStage === 'load' ? 30 : scanStage === 'find' ? 55 : 95
+        const cap = scanStage === 'load' ? 30 : scanStage === 'find' ? 55 : scanStage === 'lines' ? 86 : 95
         if (p >= cap) return p
         return Math.min(cap, p + Math.max(0.4, (cap - p) * 0.07))
       })
@@ -708,8 +735,11 @@ export function PalmReadingSection() {
     if (!ensurePalmPointsReady()) return
     const runId = ++scanRunIdRef.current
     lastPhotoFileRef.current = file
+    chargedRef.current = false
     setPhoto(null)
     setSel({})
+    setLineAnalysis(null)
+    setLineError(false)
     setStage(0)
     setScanError(null)
     setScanHint(null)
@@ -727,10 +757,12 @@ export function PalmReadingSection() {
     void (async () => {
       let canvas: HTMLCanvasElement | null = null
       try {
-        // 1) 기기 안 MediaPipe(손 관절 21개) 준비와 0원 브라우저 흑백 자동 보정을 동시에 시작한다.
-        //    색깔 3대선 자동 검출(ONNX · student_fp16.onnx 11MB)은 쓰지 않는다 — 선 3개는 직접 고른다.
+        // 1) 기기 안 MediaPipe(손 관절 21개) · 0원 온디바이스 ONNX 손금 선 모델(student_fp16.onnx) ·
+        //    0원 브라우저 흑백 자동 보정을 동시에 준비한다(전부 기기 안 — 서버 전송 0).
         const landmarkerPromise = getHandLandmarker()
         landmarkerPromise.catch(() => {})
+        const lineEnginePromise = getPalmLineSession()
+        lineEnginePromise.catch(() => {})
         const enhancePromise = enhancePalmPhoto(file)
         enhancePromise.catch(() => {})
 
@@ -835,14 +867,75 @@ export function PalmReadingSection() {
           return
         }
 
-        // 5) 손금 선 3개는 자동 검출하지 않는다 — 스캔 화면에 손 관절 21개 점을 순서대로 찍어 보여 준다.
+        // 5) 손금 선 3개(감정선·두뇌선·생명선) — 0원 온디바이스 ONNX 세그멘테이션(기기 안 · 서버 전송 0).
+        //    실패해도 손형 측정은 살리고, 선 3개는 직접 고르도록 안내한다(정직한 폴백).
+        let linesResult: { analysis: PalmLinesAnalysis; overlayCanvas: HTMLCanvasElement } | null = null
+        let lineFailed = false
+        setScanStage('lines')
+        setScanLandmarks(landmarks)
+        setScanProgress((p) => Math.max(p, 58))
+        try {
+          await lineEnginePromise
+          if (scanRunIdRef.current !== runId) {
+            releaseCanvas(canvas)
+            canvas = null
+            return
+          }
+          linesResult = await analyzePalmLines(canvas, landmarks)
+        } catch (err) {
+          console.error('[palm-reading] palm line segmentation failed', err)
+          lineFailed = true
+        }
+        if (scanRunIdRef.current !== runId) {
+          releaseCanvas(canvas)
+          canvas = null
+          return
+        }
+
+        // 분석용 캔버스와 색깔 오버레이 캔버스는 쓰지 않으므로(사진 위 색깔 3대선 오버레이 0줄) 바로 해제한다.
         releaseCanvas(canvas)
         canvas = null
+        if (linesResult) releaseCanvas(linesResult.overlayCanvas)
+
+        const analysis = linesResult?.analysis ?? null
+        if (analysis) {
+          setLineAnalysis(analysis)
+          // 자동 매칭된 선택지를 미리 채워 둔다 — 결과 화면「직접 보정하기」에서 사용자가 직접 바꿀 수 있다.
+          const prefilled: PalmSelectionState = {}
+          for (const key of PALM_LINE_KEYS) {
+            const det = analysis.lines[key]
+            if (det?.optionId) prefilled[key] = det.optionId
+          }
+          setSel(prefilled)
+          try {
+            console.info(
+              '[palm-reading] auto lines ' +
+                JSON.stringify({
+                  allDetected: analysis.allDetected,
+                  detectedCount: analysis.detectedCount,
+                  lines: PALM_LINE_KEYS.map((key) => {
+                    const oid = analysis.lines[key].optionId
+                    return {
+                      key,
+                      lineLabel: t(`palm.line.${key}`),
+                      optionId: oid,
+                      optionLabel: oid ? t(`palm.opt.${oid}.name`) : null,
+                      detected: analysis.lines[key].detected,
+                      strength: analysis.lines[key].strength,
+                    }
+                  }),
+                }),
+            )
+          } catch {
+            /* ignore */
+          }
+        }
+        setLineError(lineFailed)
+
         setScanStage('measure')
-        setScanLandmarks(landmarks)
-        setScanProgress((p) => Math.max(p, 66))
-        // 관절 21개가 32ms 간격으로 찍히는 연출(약 0.7초)을 끝까지 보여 준 뒤 결과 요약으로 넘어간다.
-        await new Promise((r) => window.setTimeout(r, 1050))
+        setScanProgress((p) => Math.max(p, 88))
+        // 관절 21개가 32ms 간격으로 찍히는 연출(약 0.7초)을 끝까지 보여 준 뒤 결과로 넘어간다.
+        await new Promise((r) => window.setTimeout(r, 900))
         if (scanRunIdRef.current !== runId) return
         setScanProgress(100)
         await new Promise((r) => window.setTimeout(r, 220))
@@ -850,6 +943,19 @@ export function PalmReadingSection() {
         lastPhotoFileRef.current = null
         setPhoto(handAnalysis)
         setScanLandmarks(null)
+        if (analysis?.allDetected) {
+          // ONNX 자동 분류 성공 → 사진 요약·1/3~3/3 선택 단계를 건너뛰고 바로 손금 풀이 결과!
+          // Play 판: 결과가 열리는 순간에 30P 차감(기존 로직과 같은 시점 · 같은 분석에서 1회만).
+          if (!chargePalmResult()) {
+            setView('photo-summary')
+            scrollToSectionTop()
+            return
+          }
+          setView('result')
+          requestResultScroll()
+          return
+        }
+        // 자동 분류 실패·일부 미검출 → 사진 요약 → 3단계 직접 선택 폴백
         setView('photo-summary')
         scrollToSectionTop()
       } catch (err) {
@@ -861,7 +967,7 @@ export function PalmReadingSection() {
         }
       }
     })()
-  }, [scrollToSectionTop, ensurePalmPointsReady])
+  }, [scrollToSectionTop, ensurePalmPointsReady, chargePalmResult, requestResultScroll])
 
   const handlePhotoFileChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -873,6 +979,8 @@ export function PalmReadingSection() {
         scanRunIdRef.current += 1
         lastPhotoFileRef.current = null
         setPhoto(null)
+        setLineAnalysis(null)
+        setLineError(false)
         setScanError('image')
         setScanProgress(100)
         setScanPreview(null)
@@ -1143,13 +1251,14 @@ export function PalmReadingSection() {
     scrollToSectionTop()
   }, [resetPhotoRuntime, scrollToSectionTop])
 
-  // 사진 분석 요약 → 3개 선 직접 고르기(첫 단계인 생명선부터). 자동 선 검출이 없어 선택은 항상 직접 한다.
+  // 자동 분류 결과(또는 폴백 요약) → 3개 선 직접 보정(첫 단계인 생명선부터).
+  // 자동으로 찾은 선이 있으면 그 선택지가 미리 선택된 채로 시작하고, 못 찾은 선부터 보여 준다.
   const handlePhotoAdjust = useCallback(() => {
-    setSel({})
-    setStage(0)
+    const firstMissing = PALM_LINE_ORDER.findIndex((l) => !sel[l])
+    setStage((firstMissing < 0 ? 0 : firstMissing) as 0 | 1 | 2)
     setView('select')
     scrollToSectionTop()
-  }, [scrollToSectionTop])
+  }, [sel, scrollToSectionTop])
 
   // ── 결과 카드 저장·공유 상태 (별자리×오행과 같은 /api/share-card 흐름) ──
   const [shareOpen, setShareOpen] = useState(false)
@@ -1931,7 +2040,9 @@ export function PalmReadingSection() {
       ? t('palm.photo.stageLoad')
       : scanStage === 'find'
         ? t('palm.photo.stageFind')
-        : t('palm.photo.stageMeasure')
+        : scanStage === 'lines'
+          ? t('palm.photo.stageLines')
+          : t('palm.photo.stageMeasure')
   const scanErrTitle =
     scanError === 'engine'
       ? t('palm.photo.errEngineTitle')
@@ -2274,12 +2385,51 @@ export function PalmReadingSection() {
     )
   }
 
+  /** 자동 분류된 손금 선 배지 — 생명선·감정선·두뇌선 → 자동 매칭된 선택지 이름 */
+  const lineMatchChip = (key: PalmLineKey, det: PalmLineDetection | undefined, fallbackOption: PalmOptionId | undefined) => {
+    const color = PALM_LINE_CHIP_COLOR[key]
+    const optionId = det?.optionId ?? fallbackOption ?? null
+    return (
+      <span
+        key={key}
+        data-palm={`line-chip-${key}`}
+        data-palm-option={optionId ?? ''}
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 8px', borderRadius: 999, fontSize: 9.8, fontWeight: 800, color: '#fff7dc', background: 'rgba(9,14,42,0.72)', border: '1px solid rgba(212,175,55,0.35)' }}
+      >
+        <i style={{ display: 'block', width: 7, height: 7, borderRadius: '50%', background: color, boxShadow: `0 0 6px ${color}`, flexShrink: 0 }} />
+        <span>{t(`palm.line.${key}`)}</span>
+        <span style={{ opacity: 0.55 }}>→</span>
+        <span dir="auto" style={{ color: optionId ? '#ffe9a8' : '#f0a9a9' }}>{optionId ? t(`palm.opt.${optionId}.name`) : t('palm.photo.lineMissed')}</span>
+      </span>
+    )
+  }
+
   const photoSummaryView = photo ? (
     <div data-palm="photo-summary" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       {renderHeader('palm.photo.summarySub')}
 
       {/* 사진(보정 후 기본) + 보정 전/후 전환 + 4대선 참고 그림 */}
       {renderPhotoBlock('100%', 'photo-summary-thumb')}
+
+      {/* 자동 분류 결과(폴백: 일부 미검출·엔진 실패 안내) — 찾은 선은 미리 선택된 채로 이어진다 */}
+      <section data-palm="photo-lines-card" style={{ ...GLASS_CARD_STYLE, padding: '11px 13px 11px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, fontWeight: 800, letterSpacing: '0.05em', color: '#f3d98d', lineHeight: 1.3 }}>
+          <span style={{ width: 4, height: 4, background: '#f3d98d', transform: 'rotate(45deg)', flexShrink: 0 }} />
+          {t('palm.photo.linesTitle')}
+        </h3>
+        {lineError ? (
+          <p data-palm="photo-line-error" dir="auto" style={{ margin: 0, fontSize: 11.2, lineHeight: 1.55, color: '#f6d6b0', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere' }}>{t('palm.photo.lineErrNotice')}</p>
+        ) : (
+          <>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {PALM_LINE_KEYS.map((key) => lineMatchChip(key, lineAnalysis?.lines[key], sel[key]))}
+            </div>
+            {lineAnalysis && !lineAnalysis.allDetected && (
+              <p data-palm="photo-line-missed" dir="auto" style={{ margin: 0, fontSize: 10.4, lineHeight: 1.5, color: '#f6d6b0', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere' }}>{t('palm.photo.lineMissedNote')}</p>
+            )}
+          </>
+        )}
+      </section>
 
       <p dir="auto" style={{ margin: 0, fontSize: 9.8, lineHeight: 1.55, color: 'rgba(247,231,168,0.62)', textAlign: 'center', padding: '0 4px', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere' }}>
         {t('palm.photo.summaryNote')}
@@ -2866,6 +3016,15 @@ export function PalmReadingSection() {
             </div>
           </div>
           <p dir="auto" style={{ margin: 0, fontSize: 12.5, lineHeight: 1.62, color: 'rgba(246,241,227,0.88)', wordBreak: keepAllWordBreak, overflowWrap: 'anywhere' }}>{t(`palm.photo.hand.${photo.handType}.desc`)}</p>
+          {lineAnalysis && (
+            <div data-palm="result-line-chips" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {PALM_LINE_KEYS.map((key) => (
+                <span key={key} data-palm={`photo-result-line-${key}`}>
+                  {lineMatchChip(key, lineAnalysis.lines[key], result.selection[key])}
+                </span>
+              ))}
+            </div>
+          )}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 6 }}>
             <div data-palm="photo-result-ratio" style={{ borderRadius: 12, padding: '7px 9px', background: 'rgba(9,14,44,0.6)', border: '1px solid rgba(212,175,55,0.24)', display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
               <span style={{ fontSize: 10.4, fontWeight: 700, color: 'rgba(247,231,168,0.72)', lineHeight: 1.3, overflowWrap: 'anywhere' }}>{t('palm.photo.ratio2d4dLabel')}</span>
@@ -3337,6 +3496,57 @@ export function PalmReadingSection() {
           </svg>
           {t('palm.share.cta')}
         </button>
+        {photo && (
+          <button
+            type="button"
+            data-palm="photo-adjust"
+            onClick={handlePhotoAdjust}
+            style={{
+              minHeight: 42, padding: '8px 12px', borderRadius: 14,
+              background: 'linear-gradient(180deg, rgba(26,38,96,0.72) 0%, rgba(10,16,48,0.86) 100%)',
+              border: '1.3px solid rgba(212,175,55,0.6)', color: '#f7e7a8',
+              fontWeight: 800, fontSize: 14.2, lineHeight: 1.25,
+              boxShadow: '0 8px 22px rgba(2,6,24,0.45), inset 0 1px 0 rgba(255,255,255,0.14)',
+              cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+            }}
+          >
+            ✎ {t('palm.photo.adjustBtn')}
+          </button>
+        )}
+        {photo && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 7 }}>
+            <button
+              type="button"
+              data-palm="photo-retake"
+              onClick={openPalmCamera}
+              style={{
+                minHeight: 38, padding: '6px 8px', borderRadius: 13,
+                background: 'linear-gradient(180deg, rgba(26,38,96,0.72) 0%, rgba(10,16,48,0.86) 100%)',
+                border: '1.3px solid rgba(212,175,55,0.42)', color: '#f7e7a8',
+                fontWeight: 800, fontSize: 12.6, lineHeight: 1.25,
+                boxShadow: '0 8px 22px rgba(2,6,24,0.45), inset 0 1px 0 rgba(255,255,255,0.14)',
+                cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+              }}
+            >
+              📷 {t('palm.photo.retake')}
+            </button>
+            <button
+              type="button"
+              data-palm="photo-change"
+              onClick={handleChangePhoto}
+              style={{
+                minHeight: 38, padding: '6px 8px', borderRadius: 13,
+                background: 'linear-gradient(180deg, rgba(26,38,96,0.72) 0%, rgba(10,16,48,0.86) 100%)',
+                border: '1.3px solid rgba(212,175,55,0.42)', color: '#f7e7a8',
+                fontWeight: 800, fontSize: 12.6, lineHeight: 1.25,
+                boxShadow: '0 8px 22px rgba(2,6,24,0.45), inset 0 1px 0 rgba(255,255,255,0.14)',
+                cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+              }}
+            >
+              🖼 {t('palm.photo.changePhoto')}
+            </button>
+          </div>
+        )}
         <button
           type="button"
           data-palm="retry"
