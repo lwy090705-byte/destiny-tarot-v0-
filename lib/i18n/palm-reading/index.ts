@@ -17,6 +17,10 @@ import {
   camKo, camEn, camJa, camZh, camEs, camFr, camDe, camPt, camHi,
   camVi, camTh, camId, camTl, camTr, camAr, camBn, camRu,
 } from './rich-camera'
+import {
+  enhanceKo, enhanceEn, enhanceJa, enhanceZh, enhanceEs, enhanceFr, enhanceDe, enhancePt, enhanceHi,
+  enhanceVi, enhanceTh, enhanceId, enhanceTl, enhanceTr, enhanceAr, enhanceBn, enhanceRu,
+} from './enhance-guide'
 
 /**
  * ✋ 선택형 손금 풀이 — 17개국어 전체 문구.
@@ -87,6 +91,26 @@ const PALM_READING_CAMERA: Record<Language, Record<string, string>> = {
   ru: camRu,
 }
 
+const PALM_READING_ENHANCE: Record<Language, Record<string, string>> = {
+  ko: enhanceKo,
+  en: enhanceEn,
+  ja: enhanceJa,
+  zh: enhanceZh,
+  es: enhanceEs,
+  fr: enhanceFr,
+  de: enhanceDe,
+  pt: enhancePt,
+  hi: enhanceHi,
+  vi: enhanceVi,
+  th: enhanceTh,
+  id: enhanceId,
+  tl: enhanceTl,
+  tr: enhanceTr,
+  ar: enhanceAr,
+  bn: enhanceBn,
+  ru: enhanceRu,
+}
+
 export const PALM_READING_LANGUAGES = Object.keys(PALM_READING) as Language[]
 
 const mergedCache = new Map<Language, Record<string, string>>()
@@ -99,6 +123,7 @@ export function getPalmReadingMessages(language: string): Record<string, string>
     ...PALM_READING[lang],
     ...PALM_READING_RICH[lang],
     ...PALM_READING_CAMERA[lang],
+    ...PALM_READING_ENHANCE[lang],
   }
   mergedCache.set(lang, merged)
   return merged

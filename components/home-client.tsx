@@ -709,9 +709,10 @@ export function HomeClient({ children }: HomeClientProps) {
         사용자가 카테고리 카드를 직접 누르기 전까지는 항상 그대로 노출된다. */}
     {children && !hasClickedCategory ? children : null}
 
-    {/* 숨김 상태에서도 안내글을 다시 볼 수 있는 작은 토글 */}
+    {/* 숨김 상태에서도 안내글을 다시 볼 수 있는 작은 토글
+        — 하단 고정 내비(BottomNav)에 가려지지 않도록 내비 높이+여유만큼 아래 여백을 둔다 */}
     {children && hasClickedCategory ? (
-      <div className="relative z-10 max-w-lg mx-auto px-4 pb-6 text-center">
+      <div className="relative z-10 max-w-lg mx-auto px-4 pb-[calc(env(safe-area-inset-bottom,0px)+96px)] text-center">
         <button
           type="button"
           onClick={() => setHasClickedCategory(false)}
