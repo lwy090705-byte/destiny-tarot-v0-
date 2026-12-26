@@ -128,22 +128,22 @@ export const tlExtraMessages: Record<string, string> = {
   'pointsShop.payNow': 'Magbayad ng {amount} Pi',
 
   // ── modal-overlay ────────────────────────────────────────────────
-  'updatePopup.title': "🎉 Update ng Disyembre 20, 2026 — Zodiac (Big 3) × Limang Elemento · Mas Malalim na Tarot · 17 Wika",
+  'updatePopup.title': "🎉 Update ng Enero 1, 2027 — v4.0: Hula sa Palad · AI Face Reading · Kalendaryo ng Masuwerteng Araw · Ulat ng Nakaraang Buhay · Lucky Talisman 2027",
   'updatePopup.featuresTitle': "Ano ang bago sa update na ito",
   'updatePopup.feature1':
-    "① Zodiac (Big 3) × Limang Elemento — cross-reading ng Western Sun, Moon at Rising kasama ang Eastern five elements, may pag-save ng card at paghahambing ng compatibility sa mga kaibigan.",
+    "① Hula sa Palad — sinusuri sa device ang litrato mula sa camera o album para sa hugis ng palad, proporsyon ng daliri at anggulo ng hinlalaki; pipiliin ang linya ng buhay, puso at ulo. Hindi ipinapadala ang litrato sa server.",
   'updatePopup.feature2':
-    "② Mas malalim na tarot — 1, 3 at 5-card spreads, one-line na alalahanin, reversed cards, at ikaw mismo ang pumipili mula sa 78 cards.",
+    "② AI Face Reading — sundan ang gabay ng camera o piliin mismo ang hugis ng mukha, mata, ilong, bibig at panga para makita ang uri ng mukha at elemento (kahoy, apoy, lupa, metal, tubig). Sinusuri ang litrato sa device lamang.",
   'updatePopup.feature3':
-    "③ Mga bagong feature ng v4.0 — Hula sa palad (pagsusuri ng litrato), AI Face Reading, Kalendaryo ng Masuwerteng Araw, Ulat ng Nakaraang Buhay at Personal na Lucky Talisman 2027 ay bukas na, at sinusuportahan ng app ang 17 wika.",
+    "③ Kalendaryo ng Masuwerteng Araw — batay sa iyong saju, binibigyan ng puntos ang pinakamagagandang araw para sa kontrata, paglipat, pagbubukas ng negosyo, kasal at paglalakbay, kasama ang dahilan.",
   'updatePopup.feature4':
-    "④ Precision saju, dream dictionary, golden roulette at in-app purchases — Eastern saju na may 24 solar terms, Ten Gods at major luck cycles, 156 libreng dream entries, 8-slot golden roulette at Google Play in-app purchases.",
+    "④ Ulat ng Nakaraang Buhay · Lucky Talisman 2027 — 24 arkana ng nakaraang buhay mula sa petsa ng kapanganakan, at 12 talisman 2027 ayon sa iyong saju (orihinal na 1080×1920).",
   'updatePopup.feature5':
-    "⑤ Binagong Terms at Privacy Policy — na-update ang points at bayad na produkto, withdrawal at refund, zodiac inputs at advertising notices (effective Disyembre 20, 2026).",
+    "⑤ Binago ang Mga Tuntunin, Patakaran sa Privacy at gabay — puntos at bayad ng mga feature sa v4.0, pagproseso sa device ng litrato ng palad at mukha, at mga input na ginagamit (epektibo Enero 1, 2027).",
   'updatePopup.pointsNotice':
-    "Paalala: libre ang points (P) sa check-in, roulette at referrals; ang premium pass at point top-up ay available sa Google Play in-app purchases.",
+    "Paalala: libreng nakukuha ang puntos (P) sa check-in, roulette at referral, at ang premium pass at top-up ay binabayaran sa Google Play in-app billing. Mga feature sa v4.0: Ulat ng Nakaraang Buhay 20P · Kalendaryo ng Masuwerteng Araw 20P · Hula sa Palad 30P · AI Face Reading 30P · Lucky Talisman 2027 50P / 100P. Kapag aktibo ang premium pass, walang nababawas na puntos.",
   'updatePopup.closing':
-    "Zodiac (Big 3) × Limang Elemento, mas malalim na tarot at weekly lucky numbers — subukan na sa Destiny & Tarot.",
+    "Hula sa Palad, AI Face Reading, Kalendaryo ng Masuwerteng Araw at Lucky Talisman 2027 — subukan sa Destiny & Tarot.",
   'updatePopup.thanks': 'Salamat',
   'updatePopup.dontShowAgain': 'Huwag nang ipakita muli',
   'updatePopup.confirm': 'OK',
@@ -193,7 +193,7 @@ export const tlExtraMessages: Record<string, string> = {
 
   // ── v35-i18n ─────────────────────────────────────────────────────
   'category.desc.mbti': 'Pagsusuri ng uri ng personalidad',
-  'usageGuide.v35Title': "Paano gamitin ang mga bagong feature (v4.0)",
+  'usageGuide.v35Title': "Paano gamitin ang mga bagong feature (v4.0 · hanggang Enero 1, 2027)",
   'usageGuide.v35Body':
     "• Zodiac (Big 3) × Limang Elemento: cross-reading ng Western Sun, Moon at Rising kasama ang Eastern five elements. Magsimula sa zodiac card sa home, i-save bilang card at ihambing ang compatibility sa kaibigan.\n• Mas malalim na tarot: ang 1, 3 at 5-card spreads ay may one-line na alalahanin at setting ng reversed cards. Ikaw mismo ang pumipili mula sa 78 cards.\n• Weekly lucky numbers: libreng bunot ng Lotto 6/45, Pension Lottery 720+, Powerball o Mega Millions sa 3D draw machine.\n• Dream dictionary (156 entries): libre ang keyword search, theme filter at swerteng pangarap ngayong araw.\n• Mga bagong feature ng v4.0: Ulat ng Nakaraang Buhay (24 arcana), 12 personal na Lucky Talisman 2027, hula sa palad mula sa litrato, Kalendaryo ng Masuwerteng Araw at AI Face Reading — buksan agad mula sa “Premium” card sa home.\n• Mula saju at swerte ngayong araw hanggang compatibility, tarot, MBTI at zodiac, sumusuporta ang app sa 17 wika.\n• Presyo ng premium: Ulat ng Nakaraang Buhay 20P · Kalendaryo ng Masuwerteng Araw 20P · hula sa palad 30P · AI Face Reading 30P · Personal na Lucky Talisman 2027 50P / 100P. Ang mga bagong miyembro ay may isang beses na +30P bonus sa pag-sign up.",
 

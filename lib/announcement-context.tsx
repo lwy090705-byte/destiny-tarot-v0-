@@ -1,7 +1,11 @@
 'use client'
 
 import React, { createContext, useContext, useState, useEffect } from 'react'
-import { WELCOME_ANNOUNCEMENT_ID, WELCOME_ANNOUNCEMENT_UPDATED_AT } from '@/lib/update-announcement-content'
+import {
+  LEGACY_WELCOME_ANNOUNCEMENT_ID,
+  WELCOME_ANNOUNCEMENT_ID,
+  WELCOME_ANNOUNCEMENT_UPDATED_AT,
+} from '@/lib/update-announcement-content'
 
 export interface Announcement {
   id: string
@@ -25,8 +29,8 @@ interface AnnouncementContextType {
 
 const AnnouncementContext = createContext<AnnouncementContextType | undefined>(undefined)
 
-// 기본 공지사항 버전 (2026.12.20 업데이트)
-const DEFAULT_ANNOUNCEMENT_VERSION = '2026.12.20'
+// 기본 공지사항 버전 (2027.01.01 v4.0 업데이트)
+const DEFAULT_ANNOUNCEMENT_VERSION = '2027.01.01'
 
 export function AnnouncementProvider({ children }: { children: React.ReactNode }) {
   const [announcements, setAnnouncements] = useState<Announcement[]>([])
@@ -46,12 +50,14 @@ export function AnnouncementProvider({ children }: { children: React.ReactNode }
       // 이전 버전의 기본 공지를 최신 공지로 갱신한다 (맨 위에 표시).
       if (Array.isArray(loaded) && loaded.length > 0) {
         const isDefaultTop =
-          loaded[0]?.id === WELCOME_ANNOUNCEMENT_ID &&
+          (loaded[0]?.id === WELCOME_ANNOUNCEMENT_ID ||
+            loaded[0]?.id === LEGACY_WELCOME_ANNOUNCEMENT_ID) &&
           loaded[0]?.version !== DEFAULT_ANNOUNCEMENT_VERSION
         if (isDefaultTop) {
           loaded = [
             {
               ...loaded[0],
+              id: WELCOME_ANNOUNCEMENT_ID,
               isNew: true,
               createdAt: WELCOME_ANNOUNCEMENT_UPDATED_AT,
               updatedAt: WELCOME_ANNOUNCEMENT_UPDATED_AT,

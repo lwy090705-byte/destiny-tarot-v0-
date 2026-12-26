@@ -125,22 +125,22 @@ export const trExtraMessages: Record<string, string> = {
   'pointsShop.youGet': 'Alacağınız puan',
   'pointsShop.payNow': '{amount} Pi öde',
 
-  'updatePopup.title': "🎉 20 Aralık 2026 Güncellemesi — Burç (Big 3) × Beş Element · Derin Tarot · 17 Dil",
+  'updatePopup.title': "🎉 1 Ocak 2027 Güncellemesi — v4.0: El Falı · Yapay Zekâ Yüz Okuma · Uğurlu Gün Takvimi · Geçmiş Yaşam Raporu · 2027 Şans Tılsımı",
   'updatePopup.featuresTitle': "Bu güncellemede yeni neler var",
   'updatePopup.feature1':
-    "① Burç (Big 3) × Beş Element — Batı’nın Güneş, Ay ve Yükselen burçlarını Doğu’nun beş elementiyle çapraz okuma; kart kaydetme ve arkadaşlarla uyum karşılaştırması dahil.",
+    "① El Falı — kamera veya galeri fotoğrafı cihazda el şekli, parmak oranı ve başparmak açısı için analiz edilir; ardından yaşam, kalp ve baş çizgisini seçip okursunuz. Fotoğraf sunucuya gönderilmez.",
   'updatePopup.feature2':
-    "② Derin tarot okumaları — 1, 3 ve 5 kartlık dizilimler, tek satırlık dert, ters kart ayarı ve 78 kart arasından kendi seçiminiz.",
+    "② Yapay Zekâ Yüz Okuma — kamera rehberine göre yüz çekin ya da yüz şekli, bakış, burun, ağız ve çene çizgisini kendiniz seçin; yüz tipinizi ve beş elementi (odun, ateş, toprak, metal, su) görün. Fotoğraflar yalnızca cihazda analiz edilir.",
   'updatePopup.feature3':
-    "③ v4.0 yeni özellikleri — El falı (fotoğraf analizi), Yapay Zekâ Yüz Okuma, Uğurlu Gün Takvimi, Geçmiş Yaşam Raporu ve 2027 Kişisel Şans Tılsımı açıldı; uygulama 17 dili destekliyor.",
+    "③ Uğurlu Gün Takvimi — sajuna göre sözleşme, taşınma, iş açılışı, düğün ve seyahat için en iyi günlere puan ve gerekçe verir.",
   'updatePopup.feature4':
-    "④ Hassas saju, rüya sözlüğü, altın çark ve uygulama içi satın alımlar — 24 güneş terimi, On Tanrı ve büyük şans döngüleriyle Doğu saju, 156 ücretsiz rüya girişi, 8 dilimli altın çark ve Google Play uygulama içi satın alımları aynen duruyor.",
+    "④ Geçmiş Yaşam Raporu · 2027 Şans Tılsımı — doğum tarihinden 24 geçmiş yaşam arkana ve sajuna göre 12 özel 2027 tılsımı (1080×1920 orijinal).",
   'updatePopup.feature5':
-    "⑤ Koşullar ve Gizlilik Politikası güncellendi — puanlar ve ücretli ürünler, cayma ve iadeler, burç girişleri ve reklam bildirimleri yenilendi (yürürlük 20 Aralık 2026).",
+    "⑤ Kullanım Koşulları, Gizlilik Politikası ve kılavuz güncellendi — v4.0 özelliklerinin puan ve ödeme kuralları, el ve yüz fotoğraflarının cihazda işlenmesi ve kullanılan veriler (yürürlük 1 Ocak 2027).",
   'updatePopup.pointsNotice':
-    "Not: puanlar (P) check-in, çark ve davetlerle ücretsiz kazanılır; premium pas ve puan yükleme Google Play uygulama içi satın alımlarla edinilebilir.",
+    "Not: puan (P) günlük giriş, çark ve davetlerle ücretsiz kazanılır; premium pas ve puan yükleme Google Play uygulama içi ödeme ile yapılır. v4.0 özellikleri: Geçmiş Yaşam Raporu 20P · Uğurlu Gün Takvimi 20P · El Falı 30P · Yapay Zekâ Yüz Okuma 30P · 2027 Şans Tılsımı 50P / 100P. Premium pas etkinken bu okumalarda puan düşülmez.",
   'updatePopup.closing':
-    "Burç (Big 3) × Beş Element, derin tarot ve haftanın şanslı sayıları — Destiny & Tarot’ta hemen deneyin.",
+    "El Falı, Yapay Zekâ Yüz Okuma, Uğurlu Gün Takvimi ve 2027 Şans Tılsımı — Destiny & Tarot'ta hemen deneyin.",
   'updatePopup.thanks': 'Teşekkürler',
   'updatePopup.dontShowAgain': 'Bir daha gösterme',
   'updatePopup.confirm': 'Tamam',
@@ -188,7 +188,7 @@ export const trExtraMessages: Record<string, string> = {
   'dream.topTitle': 'En çok aranan rüyalar',
 
   'category.desc.mbti': 'Kişilik tipi analizi',
-  'usageGuide.v35Title': "Yeni özellikler nasıl kullanılır (v4.0)",
+  'usageGuide.v35Title': "Yeni özellikler nasıl kullanılır (v4.0 · 1 Ocak 2027 itibarıyla)",
   'usageGuide.v35Body':
     "• Burç (Big 3) × Beş Element: Batı’nın Güneş, Ay ve Yükselen burçlarının Doğu’nun beş elementiyle çapraz okuması. Ana sayfadaki burç kartından başlayın, kart olarak kaydedin ve arkadaşla uyumu karşılaştırın.\n• Derin tarot: 1, 3 ve 5 kartlık dizilimlere tek satırlık dert ve ters kart ayarı eklendi. 78 kart arasından kendiniz seçin.\n• Haftalık şanslı sayılar: 3D çekiliş makinesinde Lotto 6/45, Emeklilik Piyangosu 720+, Powerball veya Mega Millions’u ücretsiz çekin.\n• Rüya sözlüğü (156 giriş): anahtar kelime arama, tema filtresi ve günün rüya falı ücretsiz.\n• v4.0 yeni özellikleri: Geçmiş Yaşam Raporu (24 arkana), 12 kişisel 2027 Şans Tılsımı, fotoğraftan el falı, Uğurlu Gün Takvimi ve Yapay Zekâ Yüz Okuma — ana sayfadaki “Premium” kartından hemen açın.\n• Saju ve günün falından uyum, tarot, MBTI ve burca kadar uygulama 17 dili destekler.\n• Premium fiyatları: Geçmiş Yaşam Raporu 20P · Uğurlu Gün Takvimi 20P · el falı 30P · Yapay Zekâ Yüz Okuma 30P · 2027 Şans Tılsımı 50P / 100P. Yeni üyelere bir kez +30P üyelik bonusu verilir.",
 

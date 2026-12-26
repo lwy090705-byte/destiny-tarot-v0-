@@ -6,7 +6,7 @@ import { PUBLIC_SITE_ORIGIN, SHARE_OG_IMAGE } from '@/lib/seo'
 import { BUSINESS_INFO } from '@/lib/business-info'
 
 const CONTACT_EMAIL = 'lwy090705@gmail.com'
-const EFFECTIVE_DATE = '2026년 12월 20일'
+const EFFECTIVE_DATE = '2027년 1월 1일'
 
 export const metadata: Metadata = {
   title: '개인정보처리방침 - 운명과 타로',
@@ -42,7 +42,7 @@ const PI_COLLECTED_ITEMS: { kind: string; items: string; required: string }[] = 
   {
     kind: '운세 입력값',
     items:
-      '이름(선택), 생년월일, 출생시간(모를 경우 제외), 양력·음력 구분, 성별 — 동양사주·오늘의 운세·궁합·별자리(Big3)×오행 해석에 사용',
+      '이름(선택), 생년월일, 출생시간(모를 경우 제외), 양력·음력 구분, 성별 — 동양사주·오늘의 운세·궁합·별자리(Big3)×오행 해석, 전생 리포트·길일(택일) 캘린더·2027 맞춤 행운 부적 추천에 사용',
     required: '선택',
   },
   {
@@ -81,7 +81,7 @@ const PLAYSTORE_COLLECTED_ITEMS: { kind: string; items: string; required: string
   {
     kind: '운세 입력값',
     items:
-      '이름(선택), 생년월일, 출생시간(모를 경우 제외), 양력·음력 구분, 성별 — 동양사주·오늘의 운세·궁합·별자리(Big3)×오행 해석에 사용',
+      '이름(선택), 생년월일, 출생시간(모를 경우 제외), 양력·음력 구분, 성별 — 동양사주·오늘의 운세·궁합·별자리(Big3)×오행 해석, 전생 리포트·길일(택일) 캘린더·2027 맞춤 행운 부적 추천에 사용',
     required: '선택',
   },
   {
@@ -112,8 +112,10 @@ const COLLECTED_ITEMS = IS_PLAYSTORE ? PLAYSTORE_COLLECTED_ITEMS : PI_COLLECTED_
 const RETENTION: { item: string; period: string; basis: string }[] = [
   { item: '계정 정보·프로필', period: '회원 연결 해제 또는 삭제 요청 시까지', basis: '정보주체 동의' },
   { item: '운세 결과 기록', period: '서비스 제공 기간 (삭제 요청 시 즉시)', basis: '서비스 제공' },
-  { item: '공유 카드 이미지', period: '업로드 후 24시간 (이후 자동 정리)', basis: '카드 저장·공유' },
+  { item: '공유 카드·부적 원본 이미지', period: '업로드 후 24시간 (이후 자동 정리)', basis: '카드 저장·공유' },
+  { item: '손금·관상 사진', period: '기기 안에서만 분석 (서버 미전송·미보관)', basis: '기기 내 처리' },
   { item: '행운번호 기록', period: '기기에만 보관 (브라우저 데이터 삭제 시 소멸)', basis: '기기 저장 기능' },
+  { item: '2027 맞춤 행운 부적 수령 기록', period: '기기에만 보관 (브라우저 데이터 삭제 시 소멸)', basis: '기기 저장 기능' },
   { item: '커뮤니티 게시글·댓글', period: '작성자가 삭제하거나 운영 정책에 따라 삭제할 때까지', basis: '서비스 제공' },
   { item: '접속 기록(로그)', period: '3개월', basis: '통신비밀보호법' },
   { item: '결제·환불 기록', period: '5년', basis: '전자상거래법' },
@@ -260,15 +262,24 @@ export default function PrivacyPage() {
           </p>
           <p className="m-0">
             별자리(Big3)×오행 해석에는 별도의 출생지 입력을 받지 않으며, 위 운세 입력값(생년월일·
-            출생시간·양력/음력 구분·성별)만 이용합니다. 이번 주 행운번호 기록은 서버로 보내지 않고
-            기기의 브라우저 저장소에만 저장됩니다. 손금·관상 사진은 기기 안에서만 분석하며 서버로
-            전송하지 않습니다.
+            출생시간·양력/음력 구분·성별)만 이용합니다. 전생 리포트는 생년월일만, 길일(택일)
+            캘린더는 생년월일·양력/음력 구분만, 2027 맞춤 행운 부적은 선택한 프로필의 생년월일·
+            출생시간·양력/음력 구분·성별을 사주 계산에 이용합니다. 이번 주 행운번호 기록과 다음
+            업데이트 투표는 서버로 보내지 않고 기기의 브라우저 저장소에만 저장됩니다.
+          </p>
+          <p className="m-0">
+            손금 분석·AI 관상의 사진은 이용자의 기기 안에서만 분석하며 서버로 전송·저장하지
+            않습니다. 손·얼굴 좌표를 계산하는 분석 모델(MediaPipe)만 공개 CDN에서 내려받고 사진
+            자체는 외부로 보내지 않으며, 원본 사진도 저장하지 않습니다. 결과 카드나 부적 원본을
+            저장·공유할 때 만들어지는 이미지만 24시간 동안 임시 보관되고, 손금·관상 결과와 전생
+            리포트·길일 캘린더 결과는 서버에 저장하지 않습니다. 2027 맞춤 행운 부적을 받은 기록은
+            기기의 브라우저 저장소에만 남습니다.
           </p>
         </Section>
 
         <Section id="purpose" title="2. 개인정보 수집 및 이용 목적">
           <ul className="m-0 pl-5 space-y-1.5 list-disc">
-            <li>타로 카드 뽑기, 사주·오늘의 운세, 궁합, 꿈해몽, 별자리(Big3)×오행, 행운번호 결과 제공</li>
+            <li>타로 카드 뽑기, 사주·오늘의 운세, 궁합, 꿈해몽, 별자리(Big3)×오행, 행운번호, 전생 리포트, 길일(택일) 캘린더, 손금·AI 관상, 2027 맞춤 행운 부적 결과 제공</li>
             <li>포인트·프리미엄·행운번호 등 앱 내 혜택 제공과 중복 이용 방지</li>
             <li>
               {IS_PLAYSTORE
@@ -287,8 +298,10 @@ export default function PrivacyPage() {
           </ul>
           <p className="m-0">
             수집한 정보는 위 목적 범위를 넘어 이용하지 않으며, 목적이 바뀌면 필요한 동의를 다시
-            받습니다. 이용자가 입력한 생년월일은 사주·오늘의 운세·궁합·별자리(Big3)×오행 계산에만
-            쓰이고, 광고나 마케팅 문자 발송에 사용하지 않습니다.
+            받습니다. 이용자가 입력한 생년월일은 사주·오늘의 운세·궁합·별자리(Big3)×오행·전생
+            리포트·길일(택일) 캘린더·2027 맞춤 행운 부적 계산에만 쓰이고, 광고나 마케팅 문자
+            발송에 사용하지 않습니다. 손금·AI 관상 사진은 기기 안에서만 분석하고 서버로 보내지
+            않습니다.
           </p>
         </Section>
 
@@ -619,16 +632,17 @@ export default function PrivacyPage() {
               <li>
                 <strong>What we collect:</strong>{' '}
                 {IS_PLAYSTORE
-                  ? 'in-app nickname, points and premium status, optional birth data (name, birth date, birth time, solar/lunar calendar, gender) used for saju, fortune, compatibility and zodiac (Big 3) × five elements readings, share-card images (kept for 24 hours), community posts, Google Play purchase tokens and payment records, and automatically collected technical data (IP address, device and browser information, visit logs and source, advertising identifiers such as the Android Advertising ID).'
-                  : 'Pi Network user ID and nickname, in-app points and premium status, optional birth data (name, birth date, birth time, solar/lunar calendar, gender) used for saju, fortune, compatibility and zodiac (Big 3) × five elements readings, share-card images (kept for 24 hours), community posts, payment records, and automatically collected technical data (IP address, device and browser information, visit logs and source, cookies and advertising identifiers).'}
+                  ? 'in-app nickname, points and premium status, optional birth data (name, birth date, birth time, solar/lunar calendar, gender) used for saju, fortune, compatibility, zodiac (Big 3) × five elements, past life report, auspicious day calendar and 2027 lucky talisman readings (palm and face photos are analysed on-device only and never collected), share-card and talisman images (kept for 24 hours), community posts, Google Play purchase tokens and payment records, and automatically collected technical data (IP address, device and browser information, visit logs and source, advertising identifiers such as the Android Advertising ID).'
+                  : 'Pi Network user ID and nickname, in-app points and premium status, optional birth data (name, birth date, birth time, solar/lunar calendar, gender) used for saju, fortune, compatibility, zodiac (Big 3) × five elements, past life report, auspicious day calendar and 2027 lucky talisman readings (palm and face photos are analysed on-device only and never collected), share-card and talisman images (kept for 24 hours), community posts, payment records, and automatically collected technical data (IP address, device and browser information, visit logs and source, cookies and advertising identifiers).'}
               </li>
               <li>
-                <strong>Why:</strong> to provide tarot, saju, today’s fortune, compatibility, dream
-                and zodiac (Big 3) × five elements readings, to manage points and premium benefits,
+                <strong>Why:</strong> to provide tarot, saju, today’s fortune, compatibility, dream,
+                zodiac (Big 3) × five elements, palm reading, AI face reading, auspicious day calendar,
+                past life report and lucky talisman readings, to manage points and premium benefits,
                 to operate the community, to measure visits, to serve ads, and to answer inquiries.
               </li>
               <li>
-                <strong>Retention:</strong> account data until deletion or unlinking; share-card
+                <strong>Retention:</strong> account data until deletion or unlinking; share-card and talisman
                 images for 24 hours; lucky-number history stays only on your device, and palm and face photos are analysed on-device only;
                 access logs for 3 months; payment records for 5 years as required by Korean law.
               </li>
@@ -682,7 +696,7 @@ export default function PrivacyPage() {
               registration no.: {BUSINESS_INFO.mailOrderRegistrationNumber} ·
               Contact: lwy090705@gmail.com
             </p>
-            <p className="m-0">Effective date: 20 December 2026.</p>
+            <p className="m-0">Effective date: 1 January 2027.</p>
           </div>
         </Section>
 

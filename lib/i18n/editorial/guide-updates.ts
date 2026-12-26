@@ -60,6 +60,7 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         paragraphs: [
           "홈의 ‘프리미엄’ 카드에서 전생 리포트·2027 맞춤 행운 부적·손금 분석·길일 캘린더·AI 관상 다섯 가지를 바로 열 수 있습니다. 전생 리포트는 생년월일로 24가지 전생 유형을 찾아 주고(20P), 2027 맞춤 행운 부적은 내 사주에 맞는 12종 중 하나를 골라 포인트(50P·100P)로 원본을 받습니다. 손금 분석과 AI 관상은 각 30P, 길일 캘린더는 20P이며, 처음 가입한 분에게는 신규 가입 보너스 +30P를 한 번 지급합니다.",
           "손금 분석은 사진 촬영·앨범으로 손금 세 선을 판독하거나 사진 없이 3번 터치해 풀이를 볼 수 있고(30P), AI 관상은 카메라 가이드에 맞춰 얼굴을 촬영하거나 직접 선택해 얼굴형·오행상을 봅니다(30P). 손금·관상 사진은 기기 안에서만 분석하며 서버로 보내지 않습니다. 길일 캘린더(20P)는 내 사주 기준으로 행사·계약·이사에 좋은 날의 점수를 보여 줍니다. 프리미엄 이용 중에는 이러한 분석에 포인트가 차감되지 않습니다.",
+          "다섯 기능은 모두 전통 해석과 상징에 기반한 재미·참고용 콘텐츠이며, 의료·법률·투자 등의 전문적 조언이 아닙니다. 손금·관상 사진은 기기 안에서만 분석하며 서버로 보내지 않고, 원본 사진도 저장하지 않습니다. 결과 카드를 저장·공유할 때만 결과 이미지가 24시간 동안 임시 보관됩니다. 중요한 결정은 꼭 직접 확인하세요.",
         ],
       },
     ],
@@ -103,6 +104,7 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         paragraphs: [
           "From the “Premium” card on the home screen, open all five: Past Life Report, 2027 Personalized Lucky Talisman, Palm Reading, Auspicious Day Calendar and AI Face Reading. The Past Life Report finds your past-life type among 24 from your birth date (20P), and the 2027 Talisman lets you pick one of 12 matched to your saju and download the original with points (50P / 100P). Palm Reading and AI Face Reading cost 30P each and the Auspicious Day Calendar costs 20P. New members receive a one-time sign-up bonus of +30P.",
           "Palm Reading detects the three main lines from a camera or album photo, or reads your palm after three taps without a photo (30P). AI Face Reading guides your face on the camera screen or lets you pick traits manually (30P). Palm and face photos are analysed on your device only and never sent to a server. The Auspicious Day Calendar (20P) scores good days for events, contracts and moving based on your saju. While a premium pass is active, none of these readings deduct points.",
+          "All five features are for fun and reference, based on traditional readings and symbols; they are not professional medical, legal or investment advice. Palm and face photos are analysed on your device only, never sent to a server, and the original photo is not stored. Only when you save or share a result card is the result image kept temporarily for 24 hours. Please check important decisions yourself.",
         ],
       },
     ],
@@ -146,6 +148,7 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         paragraphs: [
           "ホームの「プレミアム」カードから、前世レポート・2027年専用開運お守り・手相占い・吉日カレンダー・AI観相の5つをすぐに開けます。前世レポートは生年月日から24種の前世タイプを導き（20P）、2027年のお守りは自分の命式に合う12種から選んでポイント（50P・100P）で原本を受け取ります。手相占いとAI観相は各30P、吉日カレンダーは20Pで、新規登録の方には登録ボーナス+30Pを1回付与します。",
           "手相占いはカメラやアルバムの写真から3本の線を読み取るか、写真なしで3回タップして占います（30P）。AI観相はカメラのガイドに顔を合わせて撮影するか、手動で選んで顔型と五行相を読みます（30P）。手相・観相の写真は端末内だけで分析し、サーバーには送りません。吉日カレンダー（20P）は自分の命式を基準に、行事・契約・引っ越しに良い日の点数を表示します。プレミアム利用中はこれらの鑑定でポイントは消費されません。",
+          "5つの機能はすべて伝統的な解釈と象徴に基づく娯楽・参考用のコンテンツであり、医療・法律・投資などの専門的な助言ではありません。手相・観相の写真は端末内だけで分析し、サーバーには送らず、元の写真も保存しません。結果カードを保存・共有するときだけ、結果画像が24時間一時保管されます。大切な判断は必ずご自身でご確認ください。",
         ],
       },
     ],
@@ -189,6 +192,7 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         paragraphs: [
           "在首页的“尊享版”卡片中可直接打开前世报告、2027专属开运符、手相解读、吉日日历和AI面相五项。前世报告按出生日期找出24种前世类型（20P）；2027专属开运符可从适合自己八字的12款中挑选，并用积分（50P / 100P）领取原图。手相解读与AI面相各需30P，吉日日历需20P；新注册用户可获得一次+30P注册奖励。",
           "手相解读可通过相机或相册照片识别三条主线，也可不拍照、点击3次直接解读（30P）；AI面相可按相机引导拍摄脸部，或手动选择脸型与五行（30P）。手相与面相照片只在本机分析，不会发送到服务器。吉日日历（20P）以你的八字为基准，为活动、合同、搬家等显示吉日分数。会员有效期内这些解读均不扣积分。",
+          "五项功能均基于传统解读与象征，仅供娱乐参考，不构成医疗、法律、投资等专业建议。手相与面相照片只在本机分析，不会发送到服务器，也不保存原始照片。仅在保存或分享结果卡片时，结果图片会临时保存24小时。重要决定请务必亲自确认。",
         ],
       },
     ],
@@ -232,6 +236,7 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         paragraphs: [
           "Desde la tarjeta «Premium» del inicio puedes abrir las cinco: Informe de vidas pasadas, Talismán de suerte 2027, Lectura de la mano, Calendario de días auspiciosos y Lectura de rostro con IA. El informe halla tu tipo de vida pasada entre 24 según tu fecha de nacimiento (20P), y el talismán te deja elegir uno de 12 según tu saju y obtener el original con puntos (50P / 100P). La lectura de la mano y la lectura de rostro con IA cuestan 30P cada una, y el calendario de días auspiciosos cuesta 20P. Los nuevos miembros reciben un bono de registro único de +30P.",
           "La lectura de la mano detecta las tres líneas principales con una foto de la cámara o del álbum, o se lee con tres toques sin foto (30P). La lectura de rostro con IA guía tu cara en la cámara o permite elegir a mano la forma del rostro y el elemento (30P). Las fotos de mano y rostro se analizan solo en tu dispositivo y no se envían a ningún servidor. El calendario (20P) puntúa los buenos días para eventos, contratos y mudanzas según tu saju. Con el pase premium activo, estas lecturas no descuentan puntos.",
+          "Las cinco funciones son contenido de entretenimiento y referencia basado en interpretaciones y símbolos tradicionales; no son asesoramiento médico, legal ni financiero. Las fotos de mano y rostro se analizan solo en tu dispositivo y nunca se envían a un servidor, ni se guarda la foto original. Solo al guardar o compartir una tarjeta de resultado se conserva temporalmente la imagen del resultado durante 24 horas. Comprueba tú mismo las decisiones importantes.",
         ],
       },
     ],
@@ -275,6 +280,7 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         paragraphs: [
           "Depuis la carte « Premium » de l’accueil, ouvrez les cinq : rapport de vie antérieure, talisman de chance 2027, lecture de la main, calendrier des jours fastes et lecture du visage par IA. Le rapport trouve votre type de vie antérieure parmi 24 selon votre date de naissance (20P), et le talisman vous laisse choisir l’un des 12 adaptés à votre saju et recevoir l’original avec des points (50P / 100P). La lecture de la main et la lecture du visage par IA coûtent 30P chacune, et le calendrier des jours fastes coûte 20P. Les nouveaux membres reçoivent un bonus d’inscription unique de +30P.",
           "La lecture de la main détecte les trois lignes principales sur une photo prise ou choisie dans l’album, ou se fait en trois touches sans photo (30P). La lecture du visage par IA guide votre visage à l’écran ou laisse choisir la forme et l’élément à la main (30P). Les photos de main et de visage sont analysées uniquement sur l’appareil et ne sont jamais envoyées à un serveur. Le calendrier (20P) note les jours propices aux événements, contrats et déménagements selon votre saju. Avec un pass premium actif, ces lectures ne déduisent aucun point.",
+          "Les cinq fonctions sont des contenus de divertissement et de référence fondés sur des interprétations et symboles traditionnels ; elles ne constituent pas un conseil médical, juridique ou financier. Les photos de main et de visage sont analysées uniquement sur l’appareil, jamais envoyées à un serveur, et la photo d’origine n’est pas conservée. Ce n’est que lors de l’enregistrement ou du partage d’une carte de résultat que l’image du résultat est conservée temporairement pendant 24 heures. Vérifiez vous-même les décisions importantes.",
         ],
       },
     ],
@@ -318,6 +324,7 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         paragraphs: [
           "Über die Karte „Premium“ auf dem Startbildschirm öffnest du alle fünf: Bericht aus dem früheren Leben, Persönlicher Glücks-Talisman 2027, Handlesen, Kalender der günstigen Tage und KI-Gesichtslesen. Der Bericht findet aus deinem Geburtsdatum deinen Typ unter 24 früheren Leben (20P), und beim Talisman wählst du eines von 12 passend zu deinem Saju und erhältst das Original für Punkte (50P / 100P). Handlesen und KI-Gesichtslesen kosten je 30P, der Kalender der günstigen Tage 20P. Neue Mitglieder erhalten einmalig einen Willkommensbonus von +30P.",
           "Handlesen erkennt die drei Hauptlinien auf einem Kamera- oder Galeriefoto oder liest ohne Foto nach dreimaligem Tippen (30P). KI-Gesichtslesen führt dein Gesicht an der Kamera-Maske oder lässt dich Form und Element selbst wählen (30P). Hand- und Gesichtsfotos werden nur auf dem Gerät ausgewertet und nie an einen Server gesendet. Der Kalender (20P) bewertet gute Tage für Events, Verträge und Umzüge nach deinem Saju. Mit aktivem Premium-Pass werden für diese Deutungen keine Punkte abgezogen.",
+          "Alle fünf Funktionen sind Unterhaltungs- und Referenzinhalte auf Basis traditioneller Deutungen und Symbole; sie sind keine medizinische, rechtliche oder finanzielle Beratung. Hand- und Gesichtsfotos werden nur auf dem Gerät ausgewertet, nie an einen Server gesendet und das Originalfoto wird nicht gespeichert. Nur beim Speichern oder Teilen einer Ergebniskarte wird das Ergebnisbild 24 Stunden lang vorübergehend aufbewahrt. Prüfe wichtige Entscheidungen bitte selbst.",
         ],
       },
     ],
@@ -361,6 +368,7 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         paragraphs: [
           "No card «Premium» do início abra os cinco: Relatório de vida passada, Talismã da sorte 2027, Leitura da mão, Calendário de dias auspiciosos e Leitura facial com IA. O relatório encontra seu tipo de vida passada entre 24 pela data de nascimento (20P), e o talismã permite escolher um dos 12 conforme seu saju e receber o original com pontos (50P / 100P). A leitura da mão e a leitura facial com IA custam 30P cada, e o calendário de dias auspiciosos custa 20P. Novos membros recebem um bônus de cadastro único de +30P.",
           "A leitura da mão detecta as três linhas principais numa foto da câmera ou do álbum, ou é feita com três toques sem foto (30P). A leitura facial com IA guia o rosto na tela da câmera ou deixa você escolher o formato e o elemento manualmente (30P). Fotos de mão e rosto são analisadas apenas no aparelho e nunca enviadas a um servidor. O calendário (20P) pontua bons dias para eventos, contratos e mudanças com base no seu saju. Com o passe premium ativo, essas leituras não descontam pontos.",
+          "As cinco funções são conteúdo de entretenimento e referência baseado em interpretações e símbolos tradicionais; não são aconselhamento médico, jurídico ou financeiro. Fotos de mão e rosto são analisadas apenas no aparelho, nunca enviadas a um servidor, e a foto original não é guardada. Só ao salvar ou compartilhar um card de resultado a imagem do resultado fica guardada temporariamente por 24 horas. Confira você mesmo as decisões importantes.",
         ],
       },
     ],
@@ -404,6 +412,7 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         paragraphs: [
           "होम के “प्रीमियम” कार्ड से पाँचों सीधे खोलें: पिछले जन्म की रिपोर्ट, 2027 व्यक्तिगत भाग्य ताबीज़, हस्तरेखा पाठ, शुभ दिन कैलेंडर और AI फेस रीडिंग। रिपोर्ट जन्मतिथि से 24 प्रकारों में आपका पिछला जन्म बताती है (20P), और ताबीज़ में अपने साजू के अनुसार 12 में से एक चुनकर पॉइंट (50P / 100P) से मूल कॉपी पाएँ। हस्तरेखा पाठ और AI फेस रीडिंग प्रत्येक 30P के हैं, और शुभ दिन कैलेंडर 20P का है। नए सदस्यों को एक बार +30P का सदस्यता बोनस मिलता है।",
           "हस्तरेखा पाठ कैमरा या एल्बम की फोटो से तीन मुख्य रेखाएँ पहचानता है, या बिना फोटो 3 टैप में हस्तरेखा पढ़ता है (30P)। AI फेस रीडिंग कैमरा गाइड पर चेहरा मिलाकर खींचती है या चेहरे की बनावट और तत्व हाथ से चुनने देती है (30P)। हस्तरेखा और चेहरे की फोटो केवल डिवाइस में विश्लेषित होती हैं, सर्वर पर नहीं भेजी जातीं। शुभ दिन कैलेंडर (20P) आपके साजू के आधार पर कार्यक्रम, अनुबंध और घर बदलने के अच्छे दिनों का स्कोर दिखाता है। प्रीमियम सदस्यता के दौरान इन पाठों में पॉइंट नहीं कटते।",
+          "पाँचों सुविधाएँ पारंपरिक व्याख्या और प्रतीकों पर आधारित मनोरंजन व संदर्भ सामग्री हैं; ये चिकित्सकीय, कानूनी या निवेश सलाह नहीं हैं। हस्तरेखा और चेहरे की फोटो केवल डिवाइस में विश्लेषित होती हैं, सर्वर पर नहीं भेजी जातीं और मूल फोटो सहेजी नहीं जाती। परिणाम कार्ड सहेजने या साझा करने पर ही परिणाम छवि 24 घंटे के लिए अस्थायी रूप से रखी जाती है। महत्वपूर्ण निर्णय स्वयं जाँच लें।",
         ],
       },
     ],
@@ -447,6 +456,7 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         paragraphs: [
           "Từ thẻ “Cao cấp” ở trang chủ, mở cả năm: Báo cáo tiền kiếp, Bùa may mắn 2027, Xem chỉ tay, Lịch ngày tốt và AI Tướng Số. Báo cáo tiền kiếp tìm kiểu tiền kiếp trong 24 loại theo ngày sinh (20P), còn bùa cho bạn chọn 1 trong 12 lá hợp với saju và nhận bản gốc bằng điểm (50P / 100P). Xem chỉ tay và AI Tướng Số mỗi mục 30P, Lịch ngày tốt 20P. Thành viên mới được tặng một lần +30P khi đăng ký.",
           "Xem chỉ tay nhận diện ba đường chính từ ảnh chụp hoặc ảnh trong thư viện, hoặc xem chỉ tay bằng 3 lần chạm không cần ảnh (30P). AI Tướng Số hướng dẫn đặt mặt theo khung camera hoặc cho chọn dáng mặt và ngũ hành thủ công (30P). Ảnh bàn tay và khuôn mặt chỉ được phân tích trên thiết bị, không gửi lên máy chủ. Lịch ngày tốt (20P) chấm điểm ngày đẹp cho sự kiện, hợp đồng, chuyển nhà theo saju của bạn. Khi dùng gói premium, các mục này không bị trừ điểm.",
+          "Cả năm tính năng đều là nội dung giải trí và tham khảo dựa trên giải thích và biểu tượng truyền thống; không phải lời khuyên y tế, pháp lý hay đầu tư. Ảnh bàn tay và khuôn mặt chỉ được phân tích trên thiết bị, không gửi lên máy chủ và không lưu ảnh gốc. Chỉ khi lưu hoặc chia sẻ thẻ kết quả, ảnh kết quả mới được lưu tạm 24 giờ. Hãy tự kiểm chứng các quyết định quan trọng.",
         ],
       },
     ],
@@ -490,6 +500,7 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         paragraphs: [
           "จากบัตร “พรีเมียม” ที่หน้าแรก เปิดได้ทั้งห้า: รายงานชาติก่อน, เครื่องรางนำโชค 2027 แบบเฉพาะตัว, ดูลายมือ, ปฏิทินวันมงคล และ AI ดูโหงวเฮ้ง รายงานชาติก่อนค้นหาชาติก่อน 24 แบบจากวันเกิด (20P) และเครื่องรางให้เลือก 1 จาก 12 แบบที่เหมาะกับซาจูของคุณ แล้วรับตัวเต็มด้วยพอยต์ (50P / 100P) ดูลายมือและ AI ดูโหงวเฮ้งราคา 30P ต่อครั้ง ปฏิทินวันมงคล 20P และสมาชิกใหม่รับโบนัสสมัคร +30P หนึ่งครั้ง",
           "ดูลายมือตรวจจับเส้นหลักสามเส้นจากรูปถ่ายหรืออัลบั้ม หรือแตะ 3 ครั้งเพื่อดูโดยไม่ใช้รูป (30P) AI ดูโหงวเฮ้งมีกรอบนำการจัดหน้าให้ถ่าย หรือเลือกโครงหน้าและธาตุเองก็ได้ (30P) รูปมือและใบหน้าจะวิเคราะห์ในเครื่องเท่านั้น ไม่ส่งไปเซิร์ฟเวอร์ ปฏิทินวันมงคล (20P) ให้คะแนนวันดีสำหรับงานสำคัญ สัญญา และย้ายบ้านตามซาจูของคุณ ระหว่างใช้แพ็กเกจพรีเมียม การดูเหล่านี้จะไม่หักพอยต์",
+          "ทั้งห้าฟีเจอร์เป็นเนื้อหาเพื่อความบันเทิงและอ้างอิงจากแนวตีความและสัญลักษณ์ดั้งเดิม ไม่ใช่คำแนะนำทางการแพทย์ กฎหมาย หรือการลงทุน รูปมือและใบหน้าวิเคราะห์ในเครื่องเท่านั้น ไม่ส่งไปเซิร์ฟเวอร์ และไม่บันทึกรูปต้นฉบับ จะมีการเก็บภาพผลลัพธ์ชั่วคราว 24 ชั่วโมงเฉพาะเมื่อบันทึกหรือแชร์การ์ดผลลัพธ์เท่านั้น โปรดตรวจสอบการตัดสินใจสำคัญด้วยตนเอง",
         ],
       },
     ],
@@ -533,6 +544,7 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         paragraphs: [
           "Dari kartu “Premium” di beranda, buka kelimanya: Laporan Kehidupan Lampau, Jimat Keberuntungan 2027 Personal, Baca Garis Tangan, Kalender Hari Baik, dan Baca Wajah AI. Laporan menemukan tipe kehidupan lampau di antara 24 dari tanggal lahir (20P), dan jimat memungkinkan memilih 1 dari 12 sesuai saju lalu mendapatkan versi aslinya dengan poin (50P / 100P). Baca garis tangan dan Baca Wajah AI masing-masing 30P, dan Kalender Hari Baik 20P. Anggota baru mendapat bonus pendaftaran +30P satu kali.",
           "Baca garis tangan mendeteksi tiga garis utama dari foto kamera atau album, atau cukup 3 ketukan tanpa foto (30P). Baca Wajah AI memandu wajah di layar kamera atau memilih bentuk wajah dan elemen secara manual (30P). Foto tangan dan wajah dianalisis hanya di perangkat dan tidak dikirim ke server. Kalender Hari Baik (20P) memberi skor hari baik untuk acara, kontrak, dan pindah rumah sesuai saju Anda. Saat pas premium aktif, bacaan-bacaan ini tidak memotong poin.",
+          "Kelima fitur adalah konten hiburan dan referensi berdasarkan tafsir dan simbol tradisional; bukan saran medis, hukum, atau investasi. Foto tangan dan wajah hanya dianalisis di perangkat, tidak dikirim ke server, dan foto asli tidak disimpan. Hanya saat menyimpan atau membagikan kartu hasil, gambar hasil disimpan sementara selama 24 jam. Mohon periksa sendiri keputusan penting.",
         ],
       },
     ],
@@ -576,6 +588,7 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         paragraphs: [
           "Mula sa “Premium” card sa home, buksan ang lima: Ulat ng Nakaraang Buhay, Personal na Lucky Talisman 2027, Hula sa Palad, Kalendaryo ng Masuwerteng Araw at AI Face Reading. Hinahanap ng ulat ang uri ng nakaraang buhay sa 24 batay sa petsa ng kapanganakan (20P), at sa talisman ay pipili ka ng 1 sa 12 ayon sa iyong saju at makukuha ang orihinal sa puntos (50P / 100P). Ang hula sa palad at AI Face Reading ay 30P bawat isa, at ang Kalendaryo ng Masuwerteng Araw ay 20P. Ang mga bagong miyembro ay may isang beses na bonus sa pag-sign up na +30P.",
           "Natutukoy ng hula sa palad ang tatlong pangunahing linya mula sa litrato ng camera o album, o 3 tap lang kahit walang litrato (30P). Ginagabayan ng AI Face Reading ang mukha sa camera screen o pumipili ng hugis ng mukha at elemento nang manwal (30P). Ang litrato ng palad at mukha ay sinusuri lamang sa device at hindi ipinapadala sa server. Binibigyan ng puntos ang Kalendaryo ng Masuwerteng Araw (20P) ang magagandang araw para sa okasyon, kontrata at paglipat ayon sa iyong saju. Habang aktibo ang premium, walang bawas na puntos ang mga hulang ito.",
+          "Lahat ng limang feature ay libangan at sanggunian batay sa tradisyonal na interpretasyon at simbolo; hindi ito payong medikal, legal o pamumuhunan. Ang litrato ng palad at mukha ay sinusuri sa device lamang, hindi ipinapadala sa server, at hindi itinatago ang orihinal na litrato. Kapag nag-save o nagbahagi lang ng result card, pansamantalang itinatago ang larawan ng resulta nang 24 oras. Suriin mismo ang mahahalagang desisyon.",
         ],
       },
     ],
@@ -619,6 +632,7 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         paragraphs: [
           "Ana sayfadaki “Premium” kartından beşini birden açın: Geçmiş Yaşam Raporu, 2027 Kişisel Şans Tılsımı, El Falı, Uğurlu Gün Takvimi ve Yapay Zekâ Yüz Okuma. Rapor doğum tarihinden 24 tip arasında geçmiş yaşamınızı bulur (20P); tılsımda sajuna göre 12'den birini seçip orijinalini puanla (50P / 100P) alırsınız. El falı ve Yapay Zekâ Yüz Okuma 30P, Uğurlu Gün Takvimi 20P'dir. Yeni üyelere bir kez +30P üyelik bonusu verilir.",
           "El falı kamera veya galeri fotoğrafından üç ana çizgiyi algılar ya da fotoğrafsız 3 dokunuşla okur (30P). Yapay Zekâ Yüz Okuma kamera çerçevesinde yüzünüzü yönlendirir veya yüz şekli ile elementi elle seçmenize izin verir (30P). El ve yüz fotoğrafları yalnızca cihazda analiz edilir, sunucuya gönderilmez. Uğurlu Gün Takvimi (20P) sajuna göre etkinlik, sözleşme ve taşınma için iyi günlere puan verir. Premium pas etkinken bu okumalarda puan düşülmez.",
+          "Beş özelliğin tümü geleneksel yorum ve sembollere dayalı eğlence ve referans içeriğidir; tıbbi, hukuki veya yatırım tavsiyesi değildir. El ve yüz fotoğrafları yalnızca cihazda analiz edilir, sunucuya gönderilmez ve orijinal fotoğraf saklanmaz. Yalnızca sonuç kartı kaydedilip paylaşıldığında sonuç görseli 24 saat geçici olarak tutulur. Önemli kararları lütfen kendiniz doğrulayın.",
         ],
       },
     ],
@@ -662,6 +676,7 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         paragraphs: [
           "من بطاقة «بريميوم» في الصفحة الرئيسية افتح الخمس: تقرير الحياة السابقة، تميمة الحظ الشخصية 2027، قراءة الكف، تقويم الأيام المباركة، وقراءة الوجه بالذكاء الاصطناعي. يجد التقرير نوع حياتك السابقة من بين 24 حسب تاريخ الميلاد (20P)، وتتيح التميمة اختيار واحدة من 12 تناسب ساجوك واستلام النسخة الأصلية بالنقاط (50P / 100P). قراءة الكف وقراءة الوجه بالذكاء الاصطناعي بـ30P لكل منهما، وتقويم الأيام المباركة بـ20P. يحصل الأعضاء الجدد على مكافأة تسجيل لمرة واحدة +30P.",
           "تكتشف قراءة الكف الخطوط الرئيسية الثلاثة من صورة الكاميرا أو الألبوم، أو تُقرأ بثلاث لمسات دون صورة (30P). ترشد قراءة الوجه بالذكاء الاصطناعي وجهك داخل الإطار أو تتيح اختيار شكل الوجه والعنصر يدويًا (30P). تُحلَّل صور الكف والوجه على الجهاز فقط ولا تُرسَل إلى أي خادم. يمنح تقويم الأيام المباركة (20P) درجات للأيام الطيبة للمناسبات والعقود والانتقال حسب ساجوك. مع اشتراك بريميوم الساري لا تُخصم نقاط لهذه القراءات.",
+          "الميزات الخمس كلها محتوى ترفيهي ومرجعي قائم على التفسيرات والرموز التقليدية، وليست مشورة طبية أو قانونية أو استثمارية. تُحلَّل صور الكف والوجه على الجهاز فقط ولا تُرسَل إلى خادم ولا تُحفَظ الصورة الأصلية. لا تُحفَظ صورة النتيجة مؤقتًا 24 ساعة إلا عند حفظ بطاقة النتيجة أو مشاركتها. يرجى التحقق بنفسك من القرارات المهمة.",
         ],
       },
     ],
@@ -705,6 +720,7 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         paragraphs: [
           "হোমের “প্রিমিয়াম” কার্ড থেকে পাঁচটিই সরাসরি খুলুন: পূর্বজন্ম রিপোর্ট, ২০২৭ ব্যক্তিগত ভাগ্য-তাবিজ, হস্তরেখা পাঠ, শুভ দিনের ক্যালেন্ডার ও AI মুখাকৃতি পাঠ। রিপোর্ট জন্মতারিখ থেকে ২৪ ধরনের মধ্যে আপনার পূর্বজন্ম জানায় (20P), আর তাবিজে সাজু অনুযায়ী ১২টির একটি বেছে পয়েন্টে (50P / 100P) আসল কপি নিন। হস্তরেখা পাঠ ও AI মুখাকৃতি পাঠ প্রতিটি 30P, আর শুভ দিনের ক্যালেন্ডার 20P। নতুন সদস্যরা একবার +30P সদস্যতা বোনাস পান।",
           "হস্তরেখা পাঠ ক্যামেরা বা অ্যালবামের ছবি থেকে তিনটি প্রধান রেখা শনাক্ত করে, বা ছবি ছাড়াই ৩ ছোঁয়ায় হস্তরেখা পড়ে (30P)। AI মুখাকৃতি পাঠ ক্যামেরা গাইডে মুখ মিলিয়ে ছবি নেয় বা মুখের গঠন ও উপাদান হাতে বেছে নিতে দেয় (30P)। হাত ও মুখের ছবি কেবল ডিভাইসেই বিশ্লেষণ হয়, সার্ভারে পাঠানো হয় না। শুভ দিনের ক্যালেন্ডার (20P) আপনার সাজু অনুযায়ী অনুষ্ঠান, চুক্তি ও বাসা বদলের ভালো দিনের স্কোর দেখায়। প্রিমিয়াম চালু থাকলে এই পাঠগুলিতে পয়েন্ট কাটা হয় না।",
+          "পাঁচটি ফিচারই ঐতিহ্যবাহী ব্যাখ্যা ও প্রতীকের ভিত্তিতে বিনোদন ও তথ্যসূত্রের বিষয়বস্তু; এগুলো চিকিৎসা, আইনি বা বিনিয়োগ পরামর্শ নয়। হাত ও মুখের ছবি কেবল ডিভাইসেই বিশ্লেষণ হয়, সার্ভারে পাঠানো হয় না এবং মূল ছবি সংরক্ষিত হয় না। ফলাফল কার্ড সংরক্ষণ বা শেয়ার করলেই কেবল ফলাফলের ছবি ২৪ ঘণ্টার জন্য সাময়িকভাবে রাখা হয়। গুরুত্বপূর্ণ সিদ্ধান্ত নিজে যাচাই করুন।",
         ],
       },
     ],
@@ -748,6 +764,7 @@ export const guideUpdates: Record<Language, GuideUpdatesContent> = {
         paragraphs: [
           "С карточки «Премиум» на главной откройте все пять: Отчёт о прошлой жизни, Персональный талисман удачи 2027, чтение по руке, Календарь благоприятных дней и ИИ-чтение лица. Отчёт определяет тип прошлой жизни из 24 по дате рождения (20P), а талисман позволяет выбрать один из 12 под ваш саджу и получить оригинал за баллы (50P / 100P). Чтение по руке и ИИ-чтение лица стоят 30P каждое, Календарь благоприятных дней — 20P. Новые участники получают однократный бонус за регистрацию +30P.",
           "Чтение по руке распознаёт три главные линии на снимке с камеры или из галереи либо читает руку по трём касаниям без фото (30P). ИИ-чтение лица направляет лицо по рамке на экране камеры или даёт выбрать форму лица и стихию вручную (30P). Фото руки и лица обрабатываются только на устройстве и не отправляются на сервер. Календарь благоприятных дней (20P) оценивает хорошие дни для событий, договоров и переезда по вашему саджу. При активном премиум-пропуске баллы за эти чтения не списываются.",
+          "Все пять функций — развлекательный и справочный контент на основе традиционных толкований и символов; это не медицинская, юридическая или инвестиционная рекомендация. Фото руки и лица обрабатываются только на устройстве, не отправляются на сервер, а оригинал фото не сохраняется. Изображение результата хранится временно 24 часа только при сохранении или отправке карточки результата. Важные решения проверяйте самостоятельно.",
         ],
       },
     ],
