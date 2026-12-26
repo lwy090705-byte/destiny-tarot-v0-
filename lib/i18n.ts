@@ -21,6 +21,7 @@ import { getPastLifeMessages, loadPastLifeMessages } from './i18n/past-life'
 import { getTalismanMessages } from './i18n/talisman'
 import { getZodiacEastWestMessages } from './i18n/zodiac-eastwest'
 import { getZodiacEastWestRichKo, loadZodiacEastWestRichMessages } from './i18n/zodiac-eastwest/rich-load'
+import { getPalmReadingMessages } from './i18n/palm-reading'
 import { getYearEndTeaserMessages } from './i18n/year-end-teaser'
 import { getLegacyLockMessages } from './i18n/legacy-lock-i18n'
 
@@ -792,6 +793,8 @@ function buildLangPack(language: Language, pack: Record<string, string>): Record
     ...getTalismanMessages(language),
     // 별자리(Big 3) × 오행 — 17개국어 전체를 이 모듈이 직접 담는다.
     ...getZodiacEastWestMessages(language),
+    // ✋ 선택형 손금 풀이 — 17개국어 전체를 이 모듈이 직접 담는다.
+    ...getPalmReadingMessages(language),
     ...getYearEndTeaserMessages(language),
   }
 }
@@ -823,6 +826,7 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getTalismanMessages('ko'),
     ...getZodiacEastWestMessages('ko'),
     ...getZodiacEastWestRichKo(),
+    ...getPalmReadingMessages('ko'),
     ...getYearEndTeaserMessages('ko'),
   },
   en: {},

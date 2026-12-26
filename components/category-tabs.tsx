@@ -3,6 +3,7 @@
 import Image from "next/image"
 import type { Category } from "@/lib/types"
 import { useLanguage } from "@/lib/language-context"
+import { PALM_ART } from "@/lib/palm-reading"
 
 interface CategoryTabsProps {
   activeCategory: Category
@@ -181,6 +182,7 @@ export function CategoryTabs({ activeCategory, onCategoryChange, legacyLocked = 
   )
 
   const talismanActive = activeCategory === 'talisman'
+  const palmActive = activeCategory === 'palm'
 
   return (
     <div>
@@ -454,6 +456,83 @@ export function CategoryTabs({ activeCategory, onCategoryChange, legacyLocked = 
             mixBlendMode: 'screen',
           }}
         />
+      </button>
+
+      {/* ✋ 선택형 손금 — 테스트 진입 카드(사진 없이 3번 터치 · 무료). 누르면 바로 체험 화면이 열린다. */}
+      <button
+        type="button"
+        data-category="palm"
+        onClick={() => onCategoryChange('palm')}
+        aria-pressed={palmActive}
+        className="group relative mb-3 flex w-full items-center gap-3 overflow-hidden rounded-[20px] px-3.5 py-3 text-left transition-all duration-300 active:scale-[0.98]"
+        style={{
+          background:
+            'linear-gradient(120deg, rgba(57,26,96,0.96) 0%, rgba(20,14,58,0.97) 52%, rgba(74,46,8,0.94) 100%)',
+          border: palmActive ? '2px solid rgba(253,214,110,0.98)' : '1.5px solid rgba(212,175,55,0.6)',
+          boxShadow: palmActive
+            ? '0 0 0 1px rgba(250,204,21,0.5), 0 12px 32px rgba(250,204,72,0.28), 0 0 24px rgba(212,175,55,0.32), inset 0 1px 0 rgba(255,255,255,0.22)'
+            : '0 10px 26px rgba(4,1,16,0.5), inset 0 1px 0 rgba(255,255,255,0.12), 0 0 18px rgba(212,175,55,0.16)',
+          transform: palmActive ? 'scale(1.012)' : 'scale(1)',
+        }}
+      >
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -left-6 top-0 h-full w-24 opacity-70"
+          style={{
+            background:
+              'radial-gradient(circle at 40% 50%, rgba(244,114,182,0.28) 0%, rgba(244,114,182,0) 70%)',
+          }}
+        />
+        <span
+          aria-hidden
+          className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+          style={{
+            background: 'linear-gradient(150deg, rgba(74,38,132,0.95) 0%, rgba(22,10,52,0.95) 100%)',
+            border: '1.5px solid rgba(246,211,101,0.75)',
+            boxShadow: '0 0 14px rgba(251,191,36,0.4), inset 0 1px 0 rgba(255,255,255,0.22)',
+          }}
+        >
+          <svg viewBox="0 0 48 48" width="27" height="27" style={{ display: 'block' }}>
+            <path
+              d={PALM_ART.miniHand}
+              fill="rgba(124,58,237,0.28)"
+              stroke="rgba(247,231,168,0.75)"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+            <path d="M37 26 L17 25" fill="none" stroke="#f472b6" strokeWidth="2.2" strokeLinecap="round" />
+            <path d="M18 30 L37 33" fill="none" stroke="#a78bfa" strokeWidth="2.1" strokeLinecap="round" />
+            <path d="M17 29 C14 33 15 38 21 43" fill="none" stroke="#fbbf24" strokeWidth="2.4" strokeLinecap="round" />
+          </svg>
+        </span>
+        <span className="relative min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-1.5">
+            <span
+              className="block text-[15px] font-black tracking-tight"
+              style={{ color: '#ffe9a8', textShadow: '0 1px 8px rgba(120,60,0,0.6)' }}
+            >
+              {t('category.palm')}
+            </span>
+            <span
+              className="shrink-0 rounded-full px-1.5 py-[1px] text-[8.5px] font-black"
+              style={{ background: 'linear-gradient(135deg, #f7e7a8 0%, #d4af37 100%)', color: '#3a2400' }}
+            >
+              {t('palm.free')}
+            </span>
+            <span
+              className="shrink-0 rounded-full px-1.5 py-[1px] text-[8.5px] font-black"
+              style={{ background: 'rgba(8,12,38,0.72)', border: '1px solid rgba(251,191,36,0.65)', color: '#ffe9a8' }}
+            >
+              TEST
+            </span>
+          </span>
+          <span className="mt-0.5 block text-[10.5px] leading-snug text-[#d9c9a3]">
+            {t('category.desc.palm')}
+          </span>
+        </span>
+        <span aria-hidden className="relative shrink-0 text-[18px] leading-none text-[#f6d365]">
+          ›
+        </span>
       </button>
 
       <div className="grid auto-rows-fr grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
