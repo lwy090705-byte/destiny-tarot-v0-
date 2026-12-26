@@ -79,9 +79,14 @@ const ZodiacEastWestSection = dynamic(
   () => import("@/components/zodiac-eastwest-section").then((m) => m.ZodiacEastWestSection),
   { ssr: false, loading: SectionLoading },
 )
-// ✋ 선택형 손금 풀이 — 사진 없는 3단계 터치 손금(테스트 브랜치 · 무료)
+// ✋ 손금 v4 — 기기 내 MediaPipe 21관절 + 흑백 보정 + 4대선 참고 그림 + 3단계 터치 (무료)
 const PalmReadingSection = dynamic(
   () => import("@/components/palm-reading-section").then((m) => m.PalmReadingSection),
+  { ssr: false, loading: SectionLoading },
+)
+// 📅 길일(택일) 캘린더 — 테스트 버전 (누를 때만 받는다)
+const AuspiciousCalendarSection = dynamic(
+  () => import("@/components/auspicious-calendar-section").then((m) => m.AuspiciousCalendarSection),
   { ssr: false, loading: SectionLoading },
 )
 import { BottomNav } from "@/components/bottom-nav"
@@ -190,6 +195,21 @@ export function HomeClient({ children }: HomeClientProps) {
       if (isLegacyAppStudioShell()) {
         setLegacyLocked(true)
         openMigrationModal()
+      }
+    } catch {
+      /* ignore malformed URL */
+    }
+  }, [])
+
+  // 테스트 바로가기(?cal=1) — 길일 캘린더 화면을 바로 연다 (PR Preview 체험용).
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    try {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('cal') === '1') {
+        setShowLucky(false)
+        setActiveCategory('calendar')
+        setHasClickedCategory(true)
       }
     } catch {
       /* ignore malformed URL */
@@ -735,6 +755,18 @@ export function HomeClient({ children }: HomeClientProps) {
                     onCalendarTypeChange={handleCalendarTypeChange}
                   />
                 ))}
+
+              {activeCategory === 'calendar' && (
+                <AuspiciousCalendarSection
+                  key={language}
+                  profileId={selectedProfile?.id}
+                  initialYear={fortuneBirth.year}
+                  initialMonth={fortuneBirth.month}
+                  initialDay={fortuneBirth.day}
+                  calendarType={fortuneBirth.calendar}
+                  onCalendarTypeChange={handleCalendarTypeChange}
+                />
+              )}
             </ErrorBoundary>
           </div>
           </>

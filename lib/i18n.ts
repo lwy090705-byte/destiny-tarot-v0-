@@ -24,6 +24,7 @@ import { getZodiacEastWestRichKo, loadZodiacEastWestRichMessages } from './i18n/
 import { getPalmReadingMessages } from './i18n/palm-reading'
 import { getYearEndTeaserMessages } from './i18n/year-end-teaser'
 import { getLegacyLockMessages } from './i18n/legacy-lock-i18n'
+import { getAuspiciousCalendarMessages, loadAuspiciousCalendarMessages } from './i18n/auspicious-calendar'
 
 export { resolveTranslation } from './i18n/resolve-translation'
 
@@ -796,6 +797,8 @@ function buildLangPack(language: Language, pack: Record<string, string>): Record
     // ✋ 선택형 손금 풀이 — 17개국어 전체를 이 모듈이 직접 담는다.
     ...getPalmReadingMessages(language),
     ...getYearEndTeaserMessages(language),
+    // 📅 길일 캘린더 — 17개국어. 나머지 16개 언어는 loadLanguagePack이 같은 시점에 채워 둔다.
+    ...getAuspiciousCalendarMessages(language),
   }
 }
 
@@ -828,6 +831,7 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getZodiacEastWestRichKo(),
     ...getPalmReadingMessages('ko'),
     ...getYearEndTeaserMessages('ko'),
+    ...getAuspiciousCalendarMessages('ko'),
   },
   en: {},
   ja: {},
@@ -894,6 +898,12 @@ export function loadLanguagePack(language: Language): Promise<void> {
         zodiacRich = await loadZodiacEastWestRichMessages(language)
       } catch (err) {
         console.error('[i18n] zodiac rich load failed', language, err)
+      }
+      // 길일 캘린더 문구 — 언어팩과 같은 시점에 받아 둔다.
+      try {
+        await loadAuspiciousCalendarMessages(language)
+      } catch (err) {
+        console.error('[i18n] auspicious-calendar messages load failed', language, err)
       }
       translations[language] = { ...buildLangPack(language, pack), ...zodiacRich }
       loadedLanguages.add(language)

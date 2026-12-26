@@ -535,6 +535,129 @@ export function CategoryTabs({ activeCategory, onCategoryChange, legacyLocked = 
         </span>
       </button>
 
+      {/* 📅 길일 캘린더 — 테스트 버전(PR Preview) 진입용 전체 너비 히어로 카드.
+          다크 보라·골드 럭셔리 톤(시안 calendar-pastlife-mockup)과 같은 계열. */}
+      <button
+        type="button"
+        data-category="calendar"
+        onClick={() => onCategoryChange('calendar')}
+        aria-pressed={activeCategory === 'calendar'}
+        className="group relative mb-3 block w-full overflow-hidden rounded-[20px] text-left transition-all duration-300 active:scale-[0.98]"
+        style={{
+          aspectRatio: '2.55 / 1',
+          background:
+            'linear-gradient(120deg, rgba(44,20,96,0.97) 0%, rgba(24,14,66,0.96) 48%, rgba(66,42,10,0.94) 100%)',
+          border:
+            activeCategory === 'calendar'
+              ? '2px solid rgba(253,214,110,0.98)'
+              : '1.8px solid rgba(250,204,72,0.9)',
+          boxShadow:
+            activeCategory === 'calendar'
+              ? '0 0 0 1px rgba(250,204,21,0.55), 0 12px 34px rgba(250,204,72,0.3), 0 0 26px rgba(168,85,247,0.5), inset 0 1px 0 rgba(255,255,255,0.24)'
+              : '0 0 0 1px rgba(250,204,21,0.32), 0 12px 30px rgba(2,6,24,0.55), 0 0 22px rgba(168,85,247,0.32), inset 0 1px 0 rgba(255,255,255,0.18)',
+          transform: activeCategory === 'calendar' ? 'scale(1.012)' : 'scale(1)',
+          backdropFilter: 'blur(10px) saturate(120%)',
+        }}
+      >
+        {/* 오른쪽 달력 엠블럼 — 투표 B안 미니 엠블럼(emblem-calendar.webp) 재사용 */}
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-0 w-[46%]">
+          <Image
+            src="/images/vote/emblem-calendar.webp"
+            alt=""
+            fill
+            sizes="(max-width: 768px) 42vw, 300px"
+            className="object-contain object-right"
+            style={{
+              opacity: activeCategory === 'calendar' ? 1 : 0.92,
+              filter: 'drop-shadow(0 4px 18px rgba(251,191,36,0.45))',
+              right: 6,
+            }}
+          />
+        </div>
+        {/* 왼쪽 가독성 스크림 */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(20,10,58,0.96) 0%, rgba(22,12,62,0.84) 46%, rgba(22,12,56,0.10) 76%, rgba(22,10,50,0.28) 100%)',
+          }}
+        />
+        {/* 상단 유리 반사 */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-1/3"
+          style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.10) 0%, transparent 100%)' }}
+        />
+        {/* 내부 테두리 */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-[3px] rounded-[17px]"
+          style={{ border: '1px solid rgba(176,156,255,0.3)' }}
+        />
+        {activeCategory === 'calendar' && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{ background: 'radial-gradient(ellipse at 20% 0%, rgba(168,85,247,0.28) 0%, transparent 60%)' }}
+          />
+        )}
+        {/* TEST 배지 */}
+        <span
+          className="absolute right-2.5 top-2.5 z-10 rounded-full px-2 py-0.5 text-[10px] font-extrabold"
+          style={{
+            background: 'linear-gradient(135deg, #fff3c4 0%, #f7d774 45%, #d4af37 100%)',
+            color: '#33230a',
+            border: '1px solid rgba(255,255,255,0.4)',
+            boxShadow: '0 2px 8px rgba(2,6,24,0.45)',
+          }}
+        >
+          {t('category.badge.calendar')}
+        </span>
+        {/* 텍스트 */}
+        <div className="absolute inset-y-0 left-0 z-10 flex w-[64%] flex-col justify-center px-4">
+          <span
+            className="text-[10px] font-extrabold tracking-[0.2em]"
+            style={{ color: '#f7d774', textShadow: '0 1px 6px rgba(2,6,24,0.9)' }}
+          >
+            ✦ AUSPICIOUS DAY
+          </span>
+          <h3
+            dir="auto"
+            className="mt-1 text-[19px] font-extrabold leading-tight tracking-tight"
+            style={{
+              background: 'linear-gradient(180deg, #fff8dc 0%, #f7e7a8 40%, #e8c86a 70%, #d4af37 100%)',
+              WebkitBackgroundClip: 'text',
+              backgroundClip: 'text',
+              color: 'transparent',
+              filter: 'drop-shadow(0 2px 6px rgba(2,6,24,0.85))',
+            }}
+          >
+            {t('category.calendar')}
+          </h3>
+          <p
+            dir="auto"
+            className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug"
+            style={{
+              color: activeCategory === 'calendar' ? '#ffe9a8' : '#e9d9a3',
+              textShadow: '0 1px 6px rgba(2,6,24,0.9)',
+            }}
+          >
+            {t('category.desc.calendar')}
+          </p>
+          <span
+            className="mt-2 inline-flex w-fit items-center gap-1 rounded-full px-2 py-[2px] text-[10px] font-extrabold"
+            style={{
+              background: 'rgba(8,12,38,0.72)',
+              border: '1px solid rgba(251,191,36,0.65)',
+              color: '#ffe9a8',
+            }}
+          >
+            {t('category.meta.calendar')}
+          </span>
+        </div>
+      </button>
+
       <div className="grid auto-rows-fr grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
       {CATEGORY_CONFIG.map((cat) => {
         const isActive = activeCategory === cat.id
