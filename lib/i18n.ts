@@ -18,6 +18,7 @@ import { getTarotPeriodMessages } from './i18n/tarot-period-i18n'
 import { getTarotUpgradeMessages } from './i18n/tarot-deep-upgrade-i18n'
 import { getMainnetMigrationMessages } from './i18n/mainnet-migration-i18n'
 import { getPastLifeMessages, loadPastLifeMessages } from './i18n/past-life'
+import { getTalismanMessages } from './i18n/talisman'
 import { getZodiacEastWestMessages } from './i18n/zodiac-eastwest'
 import { getZodiacEastWestRichKo, loadZodiacEastWestRichMessages } from './i18n/zodiac-eastwest/rich-load'
 import { getYearEndTeaserMessages } from './i18n/year-end-teaser'
@@ -787,6 +788,8 @@ function buildLangPack(language: Language, pack: Record<string, string>): Record
     ...getLegacyLockMessages(language),
     // 📜 전생 리포트 — 17개국어. 나머지 16개 언어는 loadLanguagePack이 같은 시점에 채워 둔다.
     ...getPastLifeMessages(language),
+    // 2027 맞춤 행운 부적 — 17개국어
+    ...getTalismanMessages(language),
     // 별자리(Big 3) × 오행 — 17개국어 전체를 이 모듈이 직접 담는다.
     ...getZodiacEastWestMessages(language),
     ...getYearEndTeaserMessages(language),
@@ -817,6 +820,7 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getMainnetMigrationMessages('ko'),
     ...getLegacyLockMessages('ko'),
     ...getPastLifeMessages('ko'),
+    ...getTalismanMessages('ko'),
     ...getZodiacEastWestMessages('ko'),
     ...getZodiacEastWestRichKo(),
     ...getYearEndTeaserMessages('ko'),

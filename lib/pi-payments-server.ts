@@ -448,6 +448,18 @@ export async function grantPiProduct(
     }
   }
 
+  // 2027 맞춤 행운 부적 — 결제가 완료되면 클라이언트가 워터마크 없는
+  // 1080×1920 원본 PNG를 열 수 있다. 별도 DB 재화는 적립하지 않고, 서버는
+  // Pi 결제 완료 검증과 영수증 기록만 담당한다.
+  if (product.kind === 'talisman') {
+    console.log('[pi-payments] talisman unlocked', {
+      nickname,
+      productId: product.id,
+      payment: payment.identifier,
+    })
+    return { ok: true, nickname }
+  }
+
   const points =
     product.points ?? pointsForPiAmount(product, Number(payment.amount) || 0)
   if (points <= 0) {
