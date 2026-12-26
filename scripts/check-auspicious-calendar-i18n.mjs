@@ -36,7 +36,6 @@ const PLACEHOLDER = /\{[a-zA-Z0-9_]+\}/g
 /** 한국어와 같아도 되는 토큰 키 (장식 영문·기호·#n 등) */
 const SAME_AS_KO_OK = new Set([
   'cal.eyebrow',
-  'category.badge.calendar',
   'cal.top.rank',
   'cal.gradeShort',
 ])

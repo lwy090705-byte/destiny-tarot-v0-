@@ -1,7 +1,7 @@
 "use client"
 
 /**
- * 📅 길일(택일) 캘린더 — 테스트 버전 (PR Preview)
+ * 📅 길일(택일) 캘린더 — v4.0 무료 공개 (2027-01-01 · 테스트 배지 없음)
  * ─────────────────────────────────────────────────────────────────────────────
  * 『운명과 타로』 홈 카테고리 탭에 `길일 캘린더`로 진입한다.
  *
@@ -1175,21 +1175,6 @@ export function AuspiciousCalendarSection({
           >
             {t('cal.title')}
           </h2>
-          <span
-            data-cal="test-badge"
-            style={{
-              padding: '2px 7px',
-              borderRadius: 999,
-              background: 'rgba(251,191,36,0.16)',
-              border: '1px solid rgba(251,191,36,0.7)',
-              color: '#ffe9a8',
-              fontSize: 9.5,
-              fontWeight: 900,
-              letterSpacing: '0.06em',
-            }}
-          >
-            {t('category.badge.calendar')}
-          </span>
         </div>
         <p style={{ margin: '6px 0 0', fontSize: 12.5, lineHeight: 1.5, color: '#d9c9a3' }}>
           {t('cal.subtitle')}

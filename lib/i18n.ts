@@ -26,6 +26,8 @@ import { getFaceEntryMessages } from './i18n/face-entry-i18n'
 import { getYearEndTeaserMessages } from './i18n/year-end-teaser'
 import { getLegacyLockMessages } from './i18n/legacy-lock-i18n'
 import { getAuspiciousCalendarMessages, loadAuspiciousCalendarMessages } from './i18n/auspicious-calendar'
+// ✦ v4.0 본진 홈 ‘프리미엄’ 박스 제목·무료 배지 — 17개국어
+import { getHomeV4CardsMessages } from './i18n/home-v4-cards-i18n'
 
 export { resolveTranslation } from './i18n/resolve-translation'
 
@@ -802,6 +804,8 @@ function buildLangPack(language: Language, pack: Record<string, string>): Record
     ...getYearEndTeaserMessages(language),
     // 📅 길일 캘린더 — 17개국어. 나머지 16개 언어는 loadLanguagePack이 같은 시점에 채워 둔다.
     ...getAuspiciousCalendarMessages(language),
+    // ✦ v4.0 본진 홈 ‘프리미엄’ 박스 제목·무료 배지 — 17개국어
+    ...getHomeV4CardsMessages(language),
   }
 }
 
@@ -836,6 +840,7 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getFaceEntryMessages('ko'),
     ...getYearEndTeaserMessages('ko'),
     ...getAuspiciousCalendarMessages('ko'),
+    ...getHomeV4CardsMessages('ko'),
   },
   en: {},
   ja: {},

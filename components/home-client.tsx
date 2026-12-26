@@ -9,13 +9,13 @@ import dynamic from "next/dynamic"
 import { Header } from "@/components/header"
 import { ProfileManager } from "@/components/profile-manager"
 import { CategoryTabs } from "@/components/category-tabs"
-// 구버전(8위 App Studio · 7161) 셸 전용 잠금 — 전생 리포트 · 별자리 × 오행 (타로는 잠그지 않는다).
+// v4.0 본진 홈 ‘✦ 프리미엄’ 박스 — 전생 리포트 · 길일 캘린더 · 손금 풀이 · AI 관상(2×2) + 2027 맞춤 행운 부적 가로 배너.
+// (Play 판 8733bc5 홈 구조 이식 · 2027-01-01 공개 — 홈 상단 신년운세 배너·연말 3연타 티저는 제거됐다.)
+import { HomeV4FeatureCards, type HomeV4CardId } from "@/components/home-v4-feature-cards"
+// 구버전(8위 App Studio · 7161) 셸 전용 잠금 — 신버전 전용 6종(전생 리포트 · 별자리 × 오행 · 손금 풀이 · 길일 캘린더 · AI 관상 · 2027 맞춤 행운 부적).
 import { LegacyLockCard } from "@/components/legacy-lock-card"
 import { isLegacyAppStudioShell, openMigrationModal } from "@/lib/legacy-shell"
-// 연말 3연타 업데이트 — 홈 자물쇠 티저·다음 업데이트 투표(독립 컴포넌트, 행운번호 버튼 바로 아래).
-import { YearEndTeaser } from "@/components/year-end-teaser"
 import { FortuneViewToggle, type FortuneView } from "@/components/fortune-view-toggle"
-import { NewYear2027Banner } from "@/components/new-year-2027-banner"
 
 /**
  * 카테고리별 계산 화면은 **누른 뒤에** 받는다(코드 스플리팅).
@@ -115,10 +115,16 @@ interface HomeClientProps {
   children?: ReactNode
 }
 
+/**
+ * 홈에서 열 수 있는 화면 — 기본 카테고리 + 구버전(7161) 셸에서 AI 관상 카드를 누를 때의
+ * 잠금 안내(`face`). 정상 모드의 AI 관상은 `/face-reading` 라우트로 이동한다.
+ */
+type HomeCategory = Category | 'face'
+
 export function HomeClient({ children }: HomeClientProps) {
   const [profiles, setProfiles] = useState<UserProfile[]>([])
   const [selectedProfile, setSelectedProfile] = useState<UserProfile | null>(null)
-  const [activeCategory, setActiveCategory] = useState<Category>('daily')
+  const [activeCategory, setActiveCategory] = useState<HomeCategory>('daily')
   // 사주·운세 화면 안의 '오늘 운세' ↔ '2027 신년운세' 전환.
   // 전환 탭이 생년월일 입력/저장 영역보다 위에 있어야 해서 상태를 여기서 들고 있다.
   const [fortuneView, setFortuneView] = useState<FortuneView>('today')
@@ -311,12 +317,12 @@ export function HomeClient({ children }: HomeClientProps) {
 
   // 카테고리 선택: 상태를 바꾸고, 아래 기본정보/입력 영역으로 이동 요청을 보낸다.
   // (같은 카테고리를 다시 눌러도 이동하도록 카운터로 요청을 구분한다.)
-  const handleCategoryChange = useCallback((category: Category) => {
+  const handleCategoryChange = useCallback((category: HomeCategory) => {
     // 구버전(7161) 셸: 정식 메인넷 신버전 전용인 v4.0 기능(전생 리포트 · 별자리 × 오행 · 2027 맞춤 행운 부적 ·
     // 손금 풀이 · 길일 캘린더 · AI 관상)은 화면을 열지 않는다. 잠금 안내 카드를 띄우고 mm9 안내 팝업을
     // 다시 연다(닫았어도). 타로·사주 등 기존 기능은 잠그지 않는다.
     if (
-      (category === 'pastlife' || category === 'zodiac' || category === 'talisman' || category === 'palm' || category === 'calendar') &&
+      (category === 'pastlife' || category === 'zodiac' || category === 'talisman' || category === 'palm' || category === 'calendar' || category === 'face') &&
       (legacyLocked || isLegacyAppStudioShell())
     ) {
       if (!legacyLocked) setLegacyLocked(true)
@@ -327,6 +333,8 @@ export function HomeClient({ children }: HomeClientProps) {
       openMigrationModal()
       return
     }
+    // 정상 모드의 AI 관상은 카드가 <Link href="/face-reading"> 로 직접 이동한다 — 홈 상태를 바꾸지 않는다.
+    if (category === 'face') return
     setShowLucky(false)
     setActiveCategory(category)
     // 카테고리를 직접 고르면 사주·운세 화면은 그 카테고리의 기본 보기로 돌린다.
@@ -402,14 +410,10 @@ export function HomeClient({ children }: HomeClientProps) {
     }
   }, [categoryScrollCount])
 
-  // 홈 상단 신년운세 배너 → 사주·운세 화면의 '2027 신년운세' 탭을 열린 상태로 이동.
-  const handleOpenNewYear2027 = useCallback(() => {
-    setShowLucky(false)
-    setFortuneView('year2027')
-    setActiveCategory('daily')
-    setCategoryScrollCount((count) => count + 1)
-    setHasClickedCategory(true)
-  }, [])
+  // v4.0 ‘✦ 프리미엄’ 박스 카드 → 해당 화면을 연다. (구버전 7161 셸이면 잠금 안내 카드 + mm9)
+  const handleV4FeatureSelect = useCallback((id: HomeV4CardId) => {
+    handleCategoryChange(id)
+  }, [handleCategoryChange])
 
   // 카테고리 카드 위 배너 → 행운번호 화면을 열고 그 영역으로 이동한다.
   const handleOpenLucky = useCallback(() => {
@@ -497,11 +501,6 @@ export function HomeClient({ children }: HomeClientProps) {
           onAnnouncementsClick={() => setShowAnnouncementsView(true)}
         />
 
-        {/* 2027 정미년 신년운세 — 2×3 카테고리 카드 바로 위 황금 배너.
-            누르면 사주·운세 화면의 '2027 신년운세' 탭이 열린 상태로 이동한다.
-            지정일(KST) 이후에는 배너 컴포넌트가 스스로 렌더링을 멈춘다. */}
-        <NewYear2027Banner onOpen={handleOpenNewYear2027} />
-
         {/* 이번 주 행운번호 — 3D 로또 추첨기 입구 (8위 App Studio 앱과 동일) */}
         <button
           type="button"
@@ -560,9 +559,11 @@ export function HomeClient({ children }: HomeClientProps) {
           </span>
         </button>
 
-        {/* 연말 3연타 업데이트 — 다음 업데이트 투표 → 3탄 부적 가로 배너 (2탄 전생 리포트는 카테고리 선택 박스 안 오픈 카드).
-            `이번 주 행운번호 3D` 바로 아래, `카테고리 선택` 그리드 위에 독립 섹션으로 둔다. */}
-        <YearEndTeaser />
+        {/* v4.0 ‘✦ 프리미엄’ 박스 — Play 판 8733bc5 홈 구조 이식 (2027-01-01 공개).
+            정사각 2×2: 전생 리포트(10P) · 길일 캘린더(무료) / 손금 풀이(무료) · AI 관상(무료)
+            + 하단 가로 배너: 2027 맞춤 행운 부적 (Pi Browser 5·10 Pi / 일반 웹 50P·100P).
+            홈 상단 신년운세 배너·연말 3연타 티저는 제거됐다(신년운세는 아래 ‘오늘 운세 | 2027 신년운세’ 탭). */}
+        <HomeV4FeatureCards onSelect={handleV4FeatureSelect} legacyLocked={legacyLocked} />
 
         {/* 카테고리 선택 — 바깥 흰 박스 대신 은은한 다크 유리 */}
         <div
@@ -796,6 +797,9 @@ export function HomeClient({ children }: HomeClientProps) {
                     onCalendarTypeChange={handleCalendarTypeChange}
                   />
                 ))}
+
+              {/* 🔮 AI 관상 — 구버전(7161) 셸에서 카드를 누를 때만: 이동 없이 잠금 안내 카드 + mm9 팝업 */}
+              {activeCategory === 'face' && legacyLocked && <LegacyLockCard feature="face" />}
             </ErrorBoundary>
           </div>
           </>

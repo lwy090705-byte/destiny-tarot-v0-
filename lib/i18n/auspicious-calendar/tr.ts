@@ -5,7 +5,6 @@ export const tr: Record<string, string> = {
   'category.calendar': 'Uğurlu Gün Takvimi',
   'category.desc.calendar': 'Etkinlik, sözleşme ve taşınma için iyi günler',
   'category.meta.calendar': 'Gün seç · Ücretsiz ›',
-  'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': 'Uğurlu Gün Takvimi',

@@ -5,7 +5,6 @@ export const bn: Record<string, string> = {
   'category.calendar': 'শুভ দিনের ক্যালেন্ডার',
   'category.desc.calendar': 'অনুষ্ঠান, চুক্তি ও বাসা বদলের জন্য ভালো দিন',
   'category.meta.calendar': 'তারিখ বাছুন · বিনামূল্যে ›',
-  'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': 'শুভ দিনের ক্যালেন্ডার',

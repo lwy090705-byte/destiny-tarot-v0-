@@ -8,7 +8,6 @@ export const ko: Record<string, string> = {
   'category.calendar': '길일 캘린더',
   'category.desc.calendar': '행사·계약·이사에 좋은 날',
   'category.meta.calendar': '택일 캘린더 · 무료 ›',
-  'category.badge.calendar': 'TEST',
 
   // ── 화면 머리 ──
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',

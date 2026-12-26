@@ -5,7 +5,6 @@ export const de: Record<string, string> = {
   'category.calendar': 'Kalender der günstigen Tage',
   'category.desc.calendar': 'Gute Tage für Events, Verträge & Umzug',
   'category.meta.calendar': 'Datum wählen · Kostenlos ›',
-  'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': 'Kalender der günstigen Tage',

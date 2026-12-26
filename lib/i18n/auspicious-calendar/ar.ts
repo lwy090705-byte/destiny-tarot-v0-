@@ -5,7 +5,6 @@ export const ar: Record<string, string> = {
   'category.calendar': 'تقويم الأيام المباركة',
   'category.desc.calendar': 'أيام طيبة للمناسبات والعقود والانتقال',
   'category.meta.calendar': 'اختر يوماً · مجاناً ›',
-  'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': 'تقويم الأيام المباركة',

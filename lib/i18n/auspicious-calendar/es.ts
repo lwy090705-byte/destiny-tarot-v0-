@@ -5,7 +5,6 @@ export const es: Record<string, string> = {
   'category.calendar': 'Calendario de días auspiciosos',
   'category.desc.calendar': 'Buenos días para eventos, contratos y mudanzas',
   'category.meta.calendar': 'Elegir día · Gratis ›',
-  'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': 'Calendario de días auspiciosos',

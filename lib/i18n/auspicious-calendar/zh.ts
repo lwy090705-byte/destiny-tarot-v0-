@@ -5,7 +5,6 @@ export const zh: Record<string, string> = {
   'category.calendar': '吉日日历',
   'category.desc.calendar': '活动、合同、搬家的好日子',
   'category.meta.calendar': '择日日历 · 免费 ›',
-  'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': '吉日择日日历',

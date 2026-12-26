@@ -5,7 +5,6 @@ export const id: Record<string, string> = {
   'category.calendar': 'Kalender Hari Baik',
   'category.desc.calendar': 'Hari baik untuk acara, kontrak & pindah rumah',
   'category.meta.calendar': 'Pilih tanggal · Gratis ›',
-  'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': 'Kalender Hari Baik',
