@@ -17,6 +17,7 @@
 import {
   TALISMAN_HEIGHT,
   TALISMAN_WIDTH,
+  talismanImageFor,
   type TalismanItem,
 } from '@/lib/talisman-catalog'
 import { FU_GLYPH_METRICS, FU_GLYPH_PATH } from '@/lib/talisman-fu-glyph'
@@ -141,6 +142,8 @@ export interface TalismanRenderInput {
   watermark: boolean
   /** 미리보기 워터마크에 반복 표시할 문구. */
   watermarkText: string
+  /** 화면 언어 — 한국어가 아니면 한글을 뺀 영어판 베이스 이미지(imageEn)를 쓴다. */
+  language?: string
 }
 
 const imageCache = new Map<string, Promise<HTMLImageElement>>()
@@ -423,8 +426,8 @@ export async function drawTalisman(
   ctx: CanvasRenderingContext2D,
   input: TalismanRenderInput
 ): Promise<void> {
-  const { item, displayName, ganji, wish, serial, watermark, watermarkText } = input
-  const image = await loadTalismanImage(item.image)
+  const { item, displayName, ganji, wish, serial, watermark, watermarkText, language } = input
+  const image = await loadTalismanImage(talismanImageFor(item, language ?? 'ko'))
 
   ctx.save()
   ctx.clearRect(0, 0, TALISMAN_WIDTH, TALISMAN_HEIGHT)

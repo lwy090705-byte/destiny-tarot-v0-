@@ -42,10 +42,14 @@ export interface TalismanItem {
   element: TalismanElement | null
   /** 부적 중앙 대표 한자(스페셜 倒福은 캔버스에서 180° 회전해 직접 그린다). */
   mainHanja: string
-  /** 원본 베이스 이미지 (1080×1920 WebP, public/talisman). */
+  /** 원본 베이스 이미지 (1080×1920 WebP, public/talisman) — 한국어 화면용. */
   image: string
-  /** 갤러리 썸네일 (270×480 WebP). */
+  /** 갤러리 썸네일 (270×480 WebP) — 한국어 화면용. */
   thumb: string
+  /** 비한국어(영어) 화면용 베이스 이미지 — 한글 문구를 뺀 영어판. 없으면 image 를 그대로 쓴다. */
+  imageEn?: string
+  /** 비한국어(영어) 화면용 썸네일. 없으면 thumb 를 그대로 쓴다. */
+  thumbEn?: string
   pricePi: 5 | 10
   pricePoints: 50 | 100
   /** 일련번호 접두사. 예: `DT-2027` → `DT-2027-0482` */
@@ -77,6 +81,8 @@ export const TALISMAN_ITEMS: TalismanItem[] = [
     mainHanja: '開運',
     image: '/talisman/kr-wood.webp',
     thumb: '/talisman/thumbs/kr-wood.webp',
+    imageEn: '/talisman/en/kr-wood.webp',
+    thumbEn: '/talisman/en/thumbs/kr-wood.webp',
     pricePi: TALISMAN_PI_PRICE_STANDARD,
     pricePoints: TALISMAN_POINTS_STANDARD,
     serialPrefix: 'DT-2027',
@@ -94,6 +100,8 @@ export const TALISMAN_ITEMS: TalismanItem[] = [
     mainHanja: '鴻運',
     image: '/talisman/kr-fire.webp',
     thumb: '/talisman/thumbs/kr-fire.webp',
+    imageEn: '/talisman/en/kr-fire.webp',
+    thumbEn: '/talisman/en/thumbs/kr-fire.webp',
     pricePi: TALISMAN_PI_PRICE_STANDARD,
     pricePoints: TALISMAN_POINTS_STANDARD,
     serialPrefix: 'DT-2027',
@@ -111,6 +119,8 @@ export const TALISMAN_ITEMS: TalismanItem[] = [
     mainHanja: '萬福',
     image: '/talisman/kr-earth.webp',
     thumb: '/talisman/thumbs/kr-earth.webp',
+    imageEn: '/talisman/en/kr-earth.webp',
+    thumbEn: '/talisman/en/thumbs/kr-earth.webp',
     pricePi: TALISMAN_PI_PRICE_STANDARD,
     pricePoints: TALISMAN_POINTS_STANDARD,
     serialPrefix: 'DT-2027',
@@ -128,6 +138,8 @@ export const TALISMAN_ITEMS: TalismanItem[] = [
     mainHanja: '招財',
     image: '/talisman/kr-metal.webp',
     thumb: '/talisman/thumbs/kr-metal.webp',
+    imageEn: '/talisman/en/kr-metal.webp',
+    thumbEn: '/talisman/en/thumbs/kr-metal.webp',
     pricePi: TALISMAN_PI_PRICE_STANDARD,
     pricePoints: TALISMAN_POINTS_STANDARD,
     serialPrefix: 'DT-2027',
@@ -145,6 +157,8 @@ export const TALISMAN_ITEMS: TalismanItem[] = [
     mainHanja: '亨通',
     image: '/talisman/kr-water.webp',
     thumb: '/talisman/thumbs/kr-water.webp',
+    imageEn: '/talisman/en/kr-water.webp',
+    thumbEn: '/talisman/en/thumbs/kr-water.webp',
     pricePi: TALISMAN_PI_PRICE_STANDARD,
     pricePoints: TALISMAN_POINTS_STANDARD,
     serialPrefix: 'DT-2027',
@@ -164,6 +178,8 @@ export const TALISMAN_ITEMS: TalismanItem[] = [
     mainHanja: '木',
     image: '/talisman/global-wood.webp',
     thumb: '/talisman/thumbs/global-wood.webp',
+    imageEn: '/talisman/en/global-wood.webp',
+    thumbEn: '/talisman/en/thumbs/global-wood.webp',
     pricePi: TALISMAN_PI_PRICE_STANDARD,
     pricePoints: TALISMAN_POINTS_STANDARD,
     serialPrefix: 'DT-G-2027',
@@ -181,6 +197,8 @@ export const TALISMAN_ITEMS: TalismanItem[] = [
     mainHanja: '火',
     image: '/talisman/global-fire.webp',
     thumb: '/talisman/thumbs/global-fire.webp',
+    imageEn: '/talisman/en/global-fire.webp',
+    thumbEn: '/talisman/en/thumbs/global-fire.webp',
     pricePi: TALISMAN_PI_PRICE_STANDARD,
     pricePoints: TALISMAN_POINTS_STANDARD,
     serialPrefix: 'DT-G-2027',
@@ -198,6 +216,8 @@ export const TALISMAN_ITEMS: TalismanItem[] = [
     mainHanja: '土',
     image: '/talisman/global-earth.webp',
     thumb: '/talisman/thumbs/global-earth.webp',
+    imageEn: '/talisman/en/global-earth.webp',
+    thumbEn: '/talisman/en/thumbs/global-earth.webp',
     pricePi: TALISMAN_PI_PRICE_STANDARD,
     pricePoints: TALISMAN_POINTS_STANDARD,
     serialPrefix: 'DT-G-2027',
@@ -215,6 +235,8 @@ export const TALISMAN_ITEMS: TalismanItem[] = [
     mainHanja: '金',
     image: '/talisman/global-metal.webp',
     thumb: '/talisman/thumbs/global-metal.webp',
+    imageEn: '/talisman/en/global-metal.webp',
+    thumbEn: '/talisman/en/thumbs/global-metal.webp',
     pricePi: TALISMAN_PI_PRICE_STANDARD,
     pricePoints: TALISMAN_POINTS_STANDARD,
     serialPrefix: 'DT-G-2027',
@@ -232,6 +254,8 @@ export const TALISMAN_ITEMS: TalismanItem[] = [
     mainHanja: '水',
     image: '/talisman/global-water.webp',
     thumb: '/talisman/thumbs/global-water.webp',
+    imageEn: '/talisman/en/global-water.webp',
+    thumbEn: '/talisman/en/thumbs/global-water.webp',
     pricePi: TALISMAN_PI_PRICE_STANDARD,
     pricePoints: TALISMAN_POINTS_STANDARD,
     serialPrefix: 'DT-G-2027',
@@ -251,6 +275,8 @@ export const TALISMAN_ITEMS: TalismanItem[] = [
     mainHanja: '財',
     image: '/talisman/kr-classic-wealth.webp',
     thumb: '/talisman/thumbs/kr-classic-wealth.webp',
+    imageEn: '/talisman/en/kr-classic-wealth.webp',
+    thumbEn: '/talisman/en/thumbs/kr-classic-wealth.webp',
     pricePi: TALISMAN_PI_PRICE_SPECIAL,
     pricePoints: TALISMAN_POINTS_SPECIAL,
     serialPrefix: 'DT-KR-2027',
@@ -278,6 +304,20 @@ export const TALISMAN_ITEMS: TalismanItem[] = [
     wishKey: 'talisman.wish.daofu',
   },
 ]
+
+/**
+ * 화면 언어에 맞는 부적 베이스 이미지.
+ * 한국어(ko)는 기존 한글 문구판 그대로, 그 밖의 언어는 한글을 뺀 영어판(imageEn)을 쓴다.
+ * (영어판이 없는 항목 — cn-daofu 처럼 한글이 없는 부적 — 은 원본을 그대로 쓴다.)
+ */
+export function talismanImageFor(item: TalismanItem, language: string): string {
+  return language === 'ko' ? item.image : (item.imageEn ?? item.image)
+}
+
+/** 화면 언어에 맞는 부적 썸네일. 규칙은 talismanImageFor 와 같다. */
+export function talismanThumbFor(item: TalismanItem, language: string): string {
+  return language === 'ko' ? item.thumb : (item.thumbEn ?? item.thumb)
+}
 
 export function getTalismanById(id: string | null | undefined): TalismanItem | null {
   if (!id) return null

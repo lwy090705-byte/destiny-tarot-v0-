@@ -65,6 +65,11 @@ export function injectLanguageTypographyStyles(language: Language): void {
   const style = document.createElement("style")
   style.id = "language-typography-style"
   const dir = typo.direction ?? 'ltr'
+  // 비한국어 화면은 기하 정밀도 렌더링(무힌팅 · 서브픽셀 배치)으로 그린다.
+  // Chrome 의 힌팅이 작은 라틴 글자(11~13px)의 자간을 벌려 보이게 하던 문제
+  // (예: 'Intuition' → 'In tuition', 'personalized' → 'perso nalized')를 없앤다.
+  // 한국어(ko)는 기존 렌더링을 그대로 둔다.
+  const textRendering = language === "ko" ? "auto" : "geometricPrecision"
   style.textContent = `
     .${className} [dir="rtl"] {
       direction: rtl;
@@ -80,6 +85,7 @@ export function injectLanguageTypographyStyles(language: Language): void {
       overflow-wrap: break-word;
       white-space: normal;
       direction: ${dir};
+      text-rendering: ${textRendering};
     }
     
     .${className} button {
