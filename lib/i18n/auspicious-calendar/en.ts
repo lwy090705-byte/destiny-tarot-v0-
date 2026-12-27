@@ -13,13 +13,13 @@ export const en: Record<string, string> = {
   'cal.openCta': 'Open the auspicious calendar',
 
   'cal.purpose.label': 'Choose a purpose',
-  'cal.purpose.all': 'All',
+  'cal.purpose.all': 'All purposes',
   'cal.purpose.contract': 'Contracts/Docs',
   'cal.purpose.move': 'Moving',
   'cal.purpose.business': 'Opening/Business',
   'cal.purpose.wedding': 'Wedding/Engagement',
   'cal.purpose.travel': 'Travel/Departure',
-  'cal.purposeHint': 'Days this month are scored for {purpose}.',
+  'cal.purposeHint': 'Scored for: {purpose}',
 
   'cal.personal.heading': 'My birth date (optional)',
   'cal.personal.hint': 'Enter it to include your day master and lacking elements in a personalized score.',

@@ -22,6 +22,7 @@ import {
   buildTalismanSerial,
   getTalismanById,
   recommendElementFromCounts,
+  talismanThumbFor,
   talismansForTab,
   type TalismanItem,
   type TalismanTab,
@@ -290,6 +291,7 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
         serial,
         watermark: true,
         watermarkText,
+        language,
       })
         .then(() => {
           if (cancelled) return
@@ -310,7 +312,7 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
       cancelled = true
       window.clearTimeout(timer)
     }
-  }, [selectedItem, displayName, ganji, wishLine, serial, watermarkText])
+  }, [selectedItem, displayName, ganji, wishLine, serial, watermarkText, language])
 
   const handleSelect = useCallback((item: TalismanItem) => {
     setSelectedId(item.id)
@@ -420,6 +422,7 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
           serial,
           watermark: false,
           watermarkText,
+          language,
         })
         setCleanImage({ url, item, serial, operator })
         // 원본이 만들어지면 곧바로 https 저장 주소를 백그라운드로 준비해 둔다.
@@ -433,7 +436,7 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
         setIsProcessing(false)
       }
     },
-    [clearCleanNotice, displayName, ganji, prepareCleanShareUrl, serial, watermarkText, wishLine]
+    [clearCleanNotice, displayName, ganji, prepareCleanShareUrl, serial, watermarkText, wishLine, language]
   )
 
   // ── 포인트 결제 (Play 스토어 판) ───────────────────────────────
@@ -573,7 +576,7 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
             >
               <div className="relative aspect-[9/16] w-full overflow-hidden">
                 <img
-                  src={item.thumb}
+                  src={talismanThumbFor(item, language)}
                   alt={t(item.nameKey)}
                   loading="lazy"
                   draggable={false}

@@ -18,6 +18,7 @@ import type { FortuneView } from "./fortune-view-toggle"
 import { useBackLayer } from "@/lib/back-nav"
 import { PLAY_CARD, PLAY_CTA, PLAY_FIELD, PLAY_INSET, PLAY_SOFT, PLAY_TINTS } from "./play-dark-theme"
 import { getBirthHourOptions } from "@/lib/i18n/birth-hour-labels"
+import { formatBirthDateLabel } from "@/lib/date-label-i18n"
 
 /** 저장된 생년월일이 없을 때 직접 입력 안내 — 17개국어 */
 const DAILY_MANUAL_HINT: Record<string, string> = {
@@ -279,7 +280,7 @@ export function DailyFortuneSection({
             <h3 className="mb-1 text-2xl font-bold" style={{ color: '#f3d98b' }}>{t('fortune.daily')}</h3>
             <p className="text-sm font-medium" style={{ color: '#b8c0d9' }}>
               {name && <span className="font-bold" style={{ color: '#f4f1e6' }}>{name} · </span>}
-              {year}{t('date.year')} {month}{t('date.month')} {day}{t('date.day')} ({calendarType === 'lunar' ? t('profile.lunar') : t('profile.solar')})
+              {formatBirthDateLabel(language, year, month, day)} ({calendarType === 'lunar' ? t('profile.lunar') : t('profile.solar')})
             </p>
           </div>
 
