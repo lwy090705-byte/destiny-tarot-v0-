@@ -126,7 +126,7 @@ export function PointsInsufficientModal({
     <>
       {/* Background overlay */}
       <div
-        className={`fixed inset-0 bg-black/40 backdrop-blur-sm z-40 transition-opacity duration-300 ${
+        className={`fixed inset-0 bg-black/40 backdrop-blur-sm z-[74] transition-opacity duration-300 ${
           isClosing ? 'opacity-0' : 'opacity-100'
         }`}
         onClick={handleClose}
@@ -134,7 +134,7 @@ export function PointsInsufficientModal({
 
       {/* Modal */}
       <div
-        className={`fixed inset-0 flex items-center justify-center z-50 p-4 transition-all duration-300 ${
+        className={`fixed inset-0 flex items-center justify-center z-[75] p-4 transition-all duration-300 ${
           isClosing ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
         }`}
       >

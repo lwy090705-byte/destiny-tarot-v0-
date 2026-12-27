@@ -156,6 +156,23 @@ export function HomeClient({ children }: HomeClientProps) {
     setShowLucky(false)
     setActiveCategory('daily')
     setFortuneView('today')
+    // 초대·테스트 바로가기 쿼리(?ew= · ?pl= · ?palm=1 · ?cal=1)가 남아 있으면
+    // 뒤로가기로 홈에 돌아온 뒤 새로고침 때 다시 그 화면이 열리므로 지운다.
+    if (typeof window !== 'undefined') {
+      try {
+        const url = new URL(window.location.href)
+        let changed = false
+        for (const key of ['ew', 'pl', 'palm', 'cal']) {
+          if (url.searchParams.has(key)) {
+            url.searchParams.delete(key)
+            changed = true
+          }
+        }
+        if (changed) replaceUrlPreservingState(`${url.pathname}${url.search}${url.hash}`)
+      } catch {
+        /* ignore */
+      }
+    }
     try {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch {

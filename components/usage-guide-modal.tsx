@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { X } from 'lucide-react'
 import { useLanguage } from '@/lib/language-context'
 import { useBackLayer } from '@/lib/back-nav'
+import { getUsageGuideV4 } from '@/lib/i18n/usage-guide-v4'
 import {
   getLanguageTypographyClass,
   languageTypography,
@@ -61,6 +62,22 @@ export function UsageGuideModal({ isOpen, onClose }: UsageGuideModalProps) {
   const { t, language } = useLanguage()
   const [isClosing, setIsClosing] = useState(false)
 
+  // v4.0 프리미엄 5종은 ‘동양사주 · 오늘의 운세’와 같은 개별 안내 항목으로 17개국어 제공한다.
+  const v4GuideItems = getUsageGuideV4(language)
+  const guideBlocks = [
+    ...GUIDE_BLOCKS.slice(0, -1).map(({ icon, labelKey, descKey }) => ({
+      icon,
+      label: t(labelKey),
+      desc: t(descKey),
+    })),
+    ...v4GuideItems,
+    ...GUIDE_BLOCKS.slice(-1).map(({ icon, labelKey, descKey }) => ({
+      icon,
+      label: t(labelKey),
+      desc: t(descKey),
+    })),
+  ]
+
   const langClass = getLanguageTypographyClass(language)
   const typo = languageTypography[language]
 
@@ -80,13 +97,13 @@ export function UsageGuideModal({ isOpen, onClose }: UsageGuideModalProps) {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 transition-opacity duration-200 ${
+      className={`fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/50 transition-opacity duration-200 ${
         isClosing ? 'opacity-0' : 'opacity-100'
       }`}
       onClick={handleClose}
     >
       <div
-        className={`w-full max-w-md max-h-[85vh] overflow-y-auto rounded-3xl transition-all duration-200 ${
+        className={`w-full max-w-md max-h-[85dvh] overflow-y-auto overscroll-contain rounded-3xl transition-all duration-200 ${
           isClosing ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
         }`}
         style={{
@@ -160,22 +177,22 @@ export function UsageGuideModal({ isOpen, onClose }: UsageGuideModalProps) {
           </div>
 
           <ul className="space-y-3.5 m-0 p-0 list-none">
-            {GUIDE_BLOCKS.map(({ icon, labelKey, descKey }) => (
-              <li key={labelKey}>
+            {guideBlocks.map(({ icon, label, desc }, idx) => (
+              <li key={`${idx}-${label}`}>
                 <p
                   className="text-sm font-bold text-[#5b21b6] m-0 leading-snug"
                   style={{ letterSpacing: typo.letterSpacing }}
                   suppressHydrationWarning
                 >
                   <span className="mr-1" aria-hidden>{icon}</span>
-                  {t(labelKey)}
+                  {label}
                 </p>
                 <p
                   className="text-sm font-medium text-[#3b0764] m-0 mt-1.5 pl-0.5 leading-[1.65]"
                   style={{ letterSpacing: typo.letterSpacing }}
                   suppressHydrationWarning
                 >
-                  {t(descKey)}
+                  {desc}
                 </p>
               </li>
             ))}

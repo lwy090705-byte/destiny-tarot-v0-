@@ -1287,8 +1287,8 @@ export default function CommunityPage() {
 
       {/* 글쓰기 모달 */}
       {showWriteModal && (
-        <div className="lg-overlay fixed inset-0 flex items-end z-50">
-          <div className="lg-sheet w-full rounded-t-3xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="lg-overlay fixed inset-0 flex items-end z-[70]">
+          <div className="lg-sheet w-full rounded-t-3xl p-6 space-y-4 max-h-[85dvh] overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold lg-gold-text">{t('community.modalNewPost')}</h2>
               <button
@@ -1344,8 +1344,8 @@ export default function CommunityPage() {
 
       {/* 게시글 상세 모달 */}
       {selectedPost && (
-        <div className="lg-overlay fixed inset-0 flex items-end z-50">
-          <div className="lg-sheet w-full rounded-t-3xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="lg-overlay fixed inset-0 flex items-end z-[70]">
+          <div className="lg-sheet w-full rounded-t-3xl p-6 space-y-4 max-h-[85dvh] overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between gap-2">
               <button onClick={() => { setSelectedPost(null); setComments([]); setCommentText(''); setMutateNotice(null); }} className="shrink-0" style={{ color: '#98a0cb' }}>
                 <X className="h-6 w-6" />
@@ -1549,8 +1549,8 @@ export default function CommunityPage() {
 
       {/* 신고 모달 (Google Play UGC) */}
       {reportTarget && (
-        <div className="lg-overlay fixed inset-0 flex items-end z-[60]" data-testid="report-modal">
-          <div className="lg-sheet w-full rounded-t-3xl p-6 space-y-4">
+        <div className="lg-overlay fixed inset-0 flex items-end z-[75]" data-testid="report-modal">
+          <div className="lg-sheet w-full rounded-t-3xl p-6 space-y-4 max-h-[85dvh] overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-lg font-bold" style={{ color: '#f7e2a0' }}>
                 <ShieldAlert className="h-5 w-5" style={{ color: '#f5d06f' }} />
@@ -1613,8 +1613,8 @@ export default function CommunityPage() {
 
       {/* 차단한 사용자 관리 */}
       {showBlockedModal && (
-        <div className="lg-overlay fixed inset-0 flex items-end z-[60]" data-testid="blocked-modal">
-          <div className="lg-sheet w-full rounded-t-3xl p-6 space-y-4">
+        <div className="lg-overlay fixed inset-0 flex items-end z-[75]" data-testid="blocked-modal">
+          <div className="lg-sheet w-full rounded-t-3xl p-6 space-y-4 max-h-[85dvh] overflow-y-auto overscroll-contain">
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-lg font-bold" style={{ color: '#f7e2a0' }}>
                 <UserX className="h-5 w-5" style={{ color: '#f5d06f' }} />

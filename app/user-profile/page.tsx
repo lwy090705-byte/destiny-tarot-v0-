@@ -1103,7 +1103,7 @@ export default function UserProfilePage() {
 
       {/* Pick Draw 모달 */}
       {showPickDraw && (
-        <div className="lg-overlay fixed inset-0 flex items-center justify-center z-50 p-4">
+        <div className="lg-overlay fixed inset-0 flex items-center justify-center z-[70] p-4">
           <div className="lg-modal-card rounded-3xl p-6 max-w-md w-full relative">
             <button
               onClick={() => { setShowPickDraw(false); setDrawResult(null); }}
@@ -1173,7 +1173,7 @@ export default function UserProfilePage() {
 
       {/* 룰렛 모달 */}
       {showRoulette && (
-        <div className="roulette-overlay fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+        <div className="roulette-overlay fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4">
           <div className="roulette-modal relative w-full max-w-sm">
             <div className="roulette-modal-aura" aria-hidden="true" />
             <button
@@ -1255,7 +1255,7 @@ export default function UserProfilePage() {
 
       {/* 출석부 모달 */}
       {showAttendance && (
-        <div className="lg-overlay fixed inset-0 flex items-center justify-center z-50 p-4">
+        <div className="lg-overlay fixed inset-0 flex items-center justify-center z-[70] p-4">
           <div className="lg-modal-card rounded-3xl p-6 max-w-sm w-full relative">
             <button
               onClick={() => setShowAttendance(false)}
