@@ -28,6 +28,52 @@ type PiPaymentRow = {
   network: string | null
   created_at: string | null
   completed_at: string | null
+  txid: string | null
+}
+
+/** 실제 정산 완료로 인정하는 유일한 조합 — Pi 메인넷(Pi Network) + status 'completed'. */
+const PI_MAINNET = 'Pi Network'
+const PI_PAGE_SIZE = 1000
+const PI_MAX_ROWS = 5000
+
+function piNetworkOf(row: PiPaymentRow): string {
+  return String(row.network ?? '').trim()
+}
+
+function piStatusOf(row: PiPaymentRow): string {
+  return String(row.status ?? '').trim().toLowerCase()
+}
+
+/** 메인넷(Pi Network)에서 실제로 완료된 건만. 미완료·취소(approved/cancelled 등)와 테스트넷은 제외. */
+function isMainnetCompleted(row: PiPaymentRow): boolean {
+  return piNetworkOf(row) === PI_MAINNET && piStatusOf(row) === 'completed'
+}
+
+function completedTimeMs(row: PiPaymentRow): number {
+  const t = Date.parse(String(row.completed_at ?? row.created_at ?? ''))
+  return Number.isNaN(t) ? 0 : t
+}
+
+/**
+ * pi_payments 전체 행을 1000행씩 끝까지 읽는다 (Supabase/PostgREST 기본 상한 1000행).
+ * 200건에서 잘려 합계가 틀어지는 일이 없도록 identifier 기준 고정 정렬로 페이지네이션한다.
+ */
+async function loadAllPiPayments(
+  admin: ReturnType<typeof createSupabaseAdmin>
+): Promise<{ rows: PiPaymentRow[]; truncated: boolean }> {
+  const rows: PiPaymentRow[] = []
+  for (let from = 0; from < PI_MAX_ROWS; from += PI_PAGE_SIZE) {
+    const { data, error } = await admin
+      .from('pi_payments')
+      .select('identifier, nickname, product_id, kind, amount, status, network, created_at, completed_at, txid')
+      .order('identifier', { ascending: true })
+      .range(from, from + PI_PAGE_SIZE - 1)
+    if (error) throw new Error(error.message)
+    const page = (data ?? []) as PiPaymentRow[]
+    rows.push(...page)
+    if (page.length < PI_PAGE_SIZE) return { rows, truncated: false }
+  }
+  return { rows, truncated: true }
 }
 
 function productPriceKrw(productId: string): number | null {
@@ -72,45 +118,60 @@ export async function GET(request: NextRequest) {
       console.warn('[play/admin/payments] play_purchases read failed', err instanceof Error ? err.message : 'error')
     }
 
-    // 2) Pi 결제 (참고 — 본진 Pi Network 결제, pi_payments)
+    // 2) Pi 결제 — Pi 본진 메인넷(Pi Network)에서 실제 정산 완료(completed)된 건만 집계·표시.
+    //    미완료·취소(approved/cancelled 등, txid 없음)와 테스트넷(Pi Testnet)은
+    //    합계·목록에서 완전히 제외하고 건수만 참고로 분리 표기한다.
     let pi = {
+      tableReady: true,
       total: 0,
-      approved: 0,
-      approvedPi: 0,
+      completed: 0,
+      completedPi: 0,
       byKind: [] as { kind: string; count: number; pi: number }[],
       recent: [] as PiPaymentRow[],
+      excluded: { mainnetIncomplete: 0, testnet: 0, other: 0 },
+      truncated: false,
     }
     try {
-      const { data, error } = await admin
-        .from('pi_payments')
-        .select('identifier, nickname, product_id, kind, amount, status, network, created_at, completed_at')
-        .order('created_at', { ascending: false })
-        .limit(200)
-      if (error) throw new Error(error.message)
-      const rows = (data ?? []) as PiPaymentRow[]
+      const { rows, truncated } = await loadAllPiPayments(admin)
+      const completedRows = rows.filter(isMainnetCompleted).sort((a, b) => {
+        const diff = completedTimeMs(b) - completedTimeMs(a)
+        return diff !== 0 ? diff : String(b.created_at ?? '').localeCompare(String(a.created_at ?? ''))
+      })
       const kindMap = new Map<string, { kind: string; count: number; pi: number }>()
-      let approved = 0
-      let approvedPi = 0
-      for (const r of rows) {
+      let completedPi = 0
+      for (const r of completedRows) {
         const kind = String(r.kind ?? 'other')
         const amount = Number(r.amount) || 0
         const cur = kindMap.get(kind) ?? { kind, count: 0, pi: 0 }
         cur.count += 1
-        if (String(r.status ?? '').toLowerCase() === 'approved') {
-          approved += 1
-          approvedPi += amount
-          cur.pi += amount
-        }
+        cur.pi += amount
+        completedPi += amount
         kindMap.set(kind, cur)
       }
+      let mainnetIncomplete = 0
+      let testnet = 0
+      let other = 0
+      for (const r of rows) {
+        if (isMainnetCompleted(r)) continue
+        const network = piNetworkOf(r)
+        if (network === PI_MAINNET) mainnetIncomplete += 1
+        else if (network === 'Pi Testnet') testnet += 1
+        else other += 1
+      }
       pi = {
+        tableReady: true,
         total: rows.length,
-        approved,
-        approvedPi: Math.round(approvedPi * 1000) / 1000,
-        byKind: Array.from(kindMap.values()).sort((a, b) => b.count - a.count),
-        recent: rows.slice(0, 20),
+        completed: completedRows.length,
+        completedPi: Math.round(completedPi * 1000) / 1000,
+        byKind: Array.from(kindMap.values())
+          .map((k) => ({ ...k, pi: Math.round(k.pi * 1000) / 1000 }))
+          .sort((a, b) => b.count - a.count),
+        recent: completedRows.slice(0, 20),
+        excluded: { mainnetIncomplete, testnet, other },
+        truncated,
       }
     } catch (err) {
+      pi.tableReady = false
       console.warn('[play/admin/payments] pi_payments read failed', err instanceof Error ? err.message : 'error')
     }
 
@@ -119,7 +180,7 @@ export async function GET(request: NextRequest) {
       play,
       pi,
       note:
-        'Play 인앱 결제는 Google Play 영수증 검증(POST /api/play/billing/verify)을 통과해 지급된 기록만 쌓입니다. 금액(₩)은 Play Console 등록가 기준의 참고값입니다. Pi 결제는 Pi 본진(Pi Network) 결제 내역으로 참고용입니다.',
+        'Play 인앱 결제는 Google Play 영수증 검증(POST /api/play/billing/verify)을 통과해 지급된 기록만 쌓입니다. 금액(₩)은 Play Console 등록가 기준의 참고값입니다. Pi 결제는 Pi 본진 메인넷(Pi Network)에서 실제 정산 완료(completed)된 건만 집계·표시하며, 미완료·취소 건과 테스트넷(Pi Testnet)은 합계·목록에서 제외합니다.',
     })
   } catch (err) {
     console.error('[play/admin/payments] error', err instanceof Error ? err.message : 'error')

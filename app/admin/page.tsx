@@ -63,9 +63,11 @@ type PaymentsData = {
     }[]
   }
   pi: {
-    total: number; approved: number; approvedPi: number
+    tableReady: boolean; total: number; completed: number; completedPi: number
     byKind: { kind: string; count: number; pi: number }[]
-    recent: { identifier: string; nickname: string | null; product_id: string | null; kind: string | null; amount: number | null; status: string | null; created_at: string | null }[]
+    recent: { identifier: string; nickname: string | null; product_id: string | null; kind: string | null; amount: number | null; status: string | null; network: string | null; created_at: string | null; completed_at: string | null; txid: string | null }[]
+    excluded: { mainnetIncomplete: number; testnet: number; other: number }
+    truncated: boolean
   }
   note: string
   error?: string
@@ -765,32 +767,50 @@ export default function PlayAdminPage() {
           </section>
 
           <section style={S.card} data-admin="payments-pi">
-            <h2 style={S.h2}>🟡 Pi 결제 <span style={{ ...S.small, fontWeight: 600 }}>(참고 · pi_payments)</span></h2>
-            <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
-              <div style={{ flex: 1, padding: '8px 10px', borderRadius: 12, background: 'rgba(255,255,255,0.05)' }}>
-                <div style={{ fontSize: 10, color: '#b9add6', fontWeight: 700 }}>승인 건수</div>
-                <div style={{ ...S.big, fontSize: 17 }}>{fmtNum(payments.pi.approved)} / {fmtNum(payments.pi.total)}</div>
-              </div>
-              <div style={{ flex: 1, padding: '8px 10px', borderRadius: 12, background: 'rgba(255,255,255,0.05)' }}>
-                <div style={{ fontSize: 10, color: '#b9add6', fontWeight: 700 }}>승인 금액</div>
-                <div style={{ ...S.big, fontSize: 17 }}>π {payments.pi.approvedPi}</div>
-              </div>
-            </div>
-            {payments.pi.byKind.length > 0 && (
-              <p style={{ ...S.small, margin: '0 0 6px' }}>
-                {payments.pi.byKind.map((k) => `${k.kind} ${fmtNum(k.count)}건(π ${k.pi})`).join(' · ')}
-              </p>
+            <h2 style={S.h2}>🟡 Pi 결제 <span style={{ ...S.small, fontWeight: 600 }}>(메인넷 완료만 · pi_payments)</span></h2>
+            {!payments.pi.tableReady ? (
+              <p style={{ ...S.small, margin: 0 }}>아직 Pi 결제 기록을 읽지 못했어요(테이블 준비 중).</p>
+            ) : (
+              <>
+                <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
+                  <div style={{ flex: 1, padding: '8px 10px', borderRadius: 12, background: 'rgba(255,255,255,0.05)' }}>
+                    <div style={{ fontSize: 10, color: '#b9add6', fontWeight: 700 }}>완료 건수 (메인넷)</div>
+                    <div data-admin-kpi="pi-completed-count" style={{ ...S.big, fontSize: 17 }}>{fmtNum(payments.pi.completed)}건</div>
+                  </div>
+                  <div style={{ flex: 1, padding: '8px 10px', borderRadius: 12, background: 'rgba(255,255,255,0.05)' }}>
+                    <div style={{ fontSize: 10, color: '#b9add6', fontWeight: 700 }}>완료 금액 (메인넷)</div>
+                    <div data-admin-kpi="pi-completed-pi" style={{ ...S.big, fontSize: 17 }}>π {payments.pi.completedPi}</div>
+                  </div>
+                </div>
+                {payments.pi.byKind.length > 0 && (
+                  <p style={{ ...S.small, margin: '0 0 6px' }} data-admin="pi-bykind">
+                    {payments.pi.byKind.map((k) => `${k.kind} ${fmtNum(k.count)}건(π ${k.pi})`).join(' · ')}
+                  </p>
+                )}
+                {payments.pi.recent.length === 0 ? (
+                  <p style={{ ...S.small, margin: 0 }}>아직 메인넷에서 완료된 Pi 결제가 없어요.</p>
+                ) : (
+                  <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    {payments.pi.recent.slice(0, 20).map((p) => (
+                      <li key={p.identifier} data-pi-payment="completed" style={{ ...S.row, fontSize: 11, color: '#cfc4ea' }}>
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {p.nickname ?? '-'} · {p.product_id ?? '-'}
+                          <span style={{ marginLeft: 5, fontSize: 9, fontWeight: 800, color: '#9fe3b0' }}>완료</span>
+                        </span>
+                        <span style={{ color: '#a99cd0', whiteSpace: 'nowrap' }}>
+                          {p.amount ?? 0}π · {fmtDate(p.completed_at ?? p.created_at)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p style={{ ...S.small, margin: '8px 0 0' }} data-admin="pi-excluded">
+                  미완료·취소(메인넷 approved/cancelled) {fmtNum(payments.pi.excluded.mainnetIncomplete)}건 · 테스트넷 {fmtNum(payments.pi.excluded.testnet)}건 — 합계 및 목록에서 제외됨
+                  {payments.pi.excluded.other > 0 ? ` · 기타 ${fmtNum(payments.pi.excluded.other)}건 제외` : ''}
+                  {payments.pi.truncated ? ' · 너무 많아 앞 5,000건만 집계' : ''}
+                </p>
+              </>
             )}
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-              {payments.pi.recent.slice(0, 8).map((p) => (
-                <li key={p.identifier} style={{ ...S.row, fontSize: 11, color: '#cfc4ea' }}>
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {p.nickname ?? '-'} · {p.product_id ?? '-'}
-                  </span>
-                  <span style={{ color: '#a99cd0', whiteSpace: 'nowrap' }}>{p.amount ?? 0}π · {fmtDate(p.created_at)}</span>
-                </li>
-              ))}
-            </ul>
             <p style={{ ...S.small, margin: '8px 0 0' }}>{payments.note}</p>
           </section>
         </>
