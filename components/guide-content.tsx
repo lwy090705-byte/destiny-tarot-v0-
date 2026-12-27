@@ -5,6 +5,7 @@ import { guideEditorial } from '@/lib/i18n/editorial'
 import { guideUpdates } from '@/lib/i18n/editorial/guide-updates'
 import { EDITORIAL_CARD_STYLE as CARD_STYLE, EDITORIAL_PAGE_BACKGROUND as PAGE_BACKGROUND } from '@/lib/editorial-styles'
 import { useEditorialLanguage } from '@/lib/use-editorial-language'
+import { IS_PLAYSTORE } from '@/lib/platform'
 
 /**
  * /guide body. Korean is rendered on the server (and on the first client render)
@@ -275,7 +276,7 @@ export function GuideContent({ extraRelated }: { extraRelated?: React.ReactNode 
         <section className="mt-4 rounded-3xl p-5" style={CARD_STYLE}>
           <h2 className="text-base font-bold text-[#5b21b6] m-0 mb-3">{content.related.heading}</h2>
           <ul className="space-y-2.5 m-0 p-0 list-none">
-            {content.related.items.map((item) => (
+            {(IS_PLAYSTORE ? content.related.items.filter((item) => item.href !== '/support') : content.related.items).map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
