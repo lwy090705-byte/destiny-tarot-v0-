@@ -75,6 +75,27 @@ import {
 
 /** 4대선 참고 그림(신내린 AI v24.1 검증본) — 결과 사진 바로 아래 기본 노출 */
 const PALM_GUIDE_REF_SRC = '/images/palm-guide-ref.png'
+/** 1번 황금 손바닥 — 카드 메달리온·손금 지도 원형 엠블럼 공용(same-origin, canvas taint 0) */
+const PALM_EMBLEM_SRC = '/images/home-icons/10-palm.webp'
+
+let palmEmblemImagePromise: Promise<HTMLImageElement | null> | null = null
+/** 카드 PNG용 황금 손바닥 이미지를 한 번만 로드한다. 실패 시에는 null(폴백 문양). */
+function loadPalmEmblemImage(): Promise<HTMLImageElement | null> {
+  if (typeof window === 'undefined') return Promise.resolve(null)
+  if (!palmEmblemImagePromise) {
+    palmEmblemImagePromise = new Promise((resolve) => {
+      const img = new Image()
+      img.decoding = 'async'
+      img.onload = () => resolve(img.naturalWidth > 0 ? img : null)
+      img.onerror = () => {
+        palmEmblemImagePromise = null
+        resolve(null)
+      }
+      img.src = PALM_EMBLEM_SRC
+    })
+  }
+  return palmEmblemImagePromise
+}
 /** 4대선 참고 그림 4색 범례 — 분홍 감정선 · 하늘 두뇌선 · 초록 생명선 · 금색 운명선(일·재물) */
 const PALM_GUIDE_REF_LEGEND: ReadonlyArray<{ key: string; color: string }> = [
   { key: 'palm.guideRef.legendHeart', color: '#fb7185' },
@@ -228,165 +249,53 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
- * 손금 지도 SVG (큰 지도) — 현재 단계 선은 밝게, 고른 선은 선 색으로, 나머지는 흐리게
+ * 황금 손바닥 원형 엠블럼 — 카드 메달리온과 같은 보라·골드 스타일(어설픈 손금 SVG 선 0개)
  * ───────────────────────────────────────────────────────────────────────────── */
 
-function PalmMapSvg({
-  stage,
-  sel,
-  allDone = false,
-}: {
-  stage: PalmLineId | null
-  sel: PalmSelectionState
-  allDone?: boolean
-}) {
+function PalmGoldEmblem({ maxWidth = 198 }: { maxWidth?: number }) {
   return (
-    <svg
-      viewBox={PALM_MAP_VIEWBOX}
-      width="100%"
-      height="100%"
-      preserveAspectRatio="xMidYMid meet"
-      role="img"
-      aria-hidden="true"
+    <div
       data-palm="palm-map"
-      style={{ display: 'block', overflow: 'visible' }}
+      aria-hidden="true"
+      style={{
+        position: 'relative', width: '100%', maxWidth, aspectRatio: '1 / 1', margin: '0 auto',
+        borderRadius: '50%', padding: 3, boxSizing: 'border-box',
+        background: 'linear-gradient(180deg, #fff8dc 0%, #e8c86a 42%, #a9822b 100%)',
+        boxShadow: '0 0 28px rgba(212,175,55,0.32), 0 12px 30px rgba(2,6,24,0.55)',
+      }}
     >
-      <defs>
-        <linearGradient id="palmHandFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#7c3aed" stopOpacity="0.22" />
-          <stop offset="0.55" stopColor="#2d1b78" stopOpacity="0.2" />
-          <stop offset="1" stopColor="#0b1238" stopOpacity="0.34" />
-        </linearGradient>
-        {PALM_LINE_ORDER.map((line) => {
-          const c = PALM_LINE_COLORS[line]
-          return (
-            <linearGradient key={line} id={`palmGrad-${line}`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor={c.from} />
-              <stop offset="0.5" stopColor={c.mid} />
-              <stop offset="1" stopColor={c.to} />
-            </linearGradient>
-          )
-        })}
-        {PALM_LINE_ORDER.map((line) => {
-          const c = PALM_LINE_COLORS[line]
-          return (
-            <filter key={line} id={`palmGlow-${line}`} x="-40%" y="-40%" width="180%" height="180%">
-              <feDropShadow dx="0" dy="0" stdDeviation="3.2" floodColor={c.glow} floodOpacity="0.9" />
-            </filter>
-          )
-        })}
-        <filter id="palmGlowSoft" x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="0" stdDeviation="2" floodColor="rgba(212,175,55,0.6)" floodOpacity="0.55" />
-        </filter>
-      </defs>
-
-      {/* 안내 원 · 눈금 장식 */}
-      <g fill="none">
-        <circle cx="152" cy="142" r="124" stroke="rgba(212,175,55,0.16)" strokeWidth="0.8" />
-        <circle cx="152" cy="142" r="110" stroke="rgba(212,175,55,0.22)" strokeWidth="0.8" strokeDasharray="2 5" />
-        <circle cx="152" cy="142" r="94" stroke="rgba(212,175,55,0.12)" strokeWidth="0.8" />
-        <path
-          d="M152 12 v10 M152 262 v8 M22 142 h10 M282 142 h8 M58 48 l7 7 M246 48 l-7 7 M58 236 l7 -7 M246 236 l-7 -7"
-          stroke="rgba(212,175,55,0.22)"
-          strokeWidth="0.8"
-        />
-      </g>
-
-      {/* 손 실루엣 */}
-      <g filter="url(#palmGlowSoft)">
-        <path
-          d={PALM_ART.handPath}
-          fill="url(#palmHandFill)"
-          stroke="rgba(247,231,168,0.66)"
-          strokeWidth="1.55"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-      </g>
-      <g fill="none" stroke="rgba(247,231,168,0.28)" strokeWidth="0.9" strokeLinecap="round">
-        {PALM_ART.fingerCreases.map((d, i) => (
-          <path key={`f-${i}`} d={d} />
-        ))}
-      </g>
-      <g fill="none" stroke="rgba(247,231,168,0.18)" strokeWidth="0.85" strokeLinecap="round">
-        {PALM_ART.palmCreases.map((d, i) => (
-          <path key={`p-${i}`} d={d} />
-        ))}
-      </g>
-      <path
-        d={PALM_ART.fateLine}
-        fill="none"
-        stroke="rgba(247,231,168,0.2)"
-        strokeWidth="2"
-        strokeDasharray="3 4"
-        strokeLinecap="round"
-      />
-
-      {/* 세 갈래 선 */}
-      {PALM_LINE_ORDER.map((line) => {
-        const chosen = sel[line]
-        const isActive = !allDone && stage === line
-        if (chosen) {
-          const opt = getPalmOption(chosen)
-          const paths = PALM_ART.lines[chosen]
-          const width = PALM_ART.strokeWidth[chosen]
-          const spot = SPARK_SPOTS[line]
-          return (
-            <g key={line} data-palm-line={line} data-palm-option={chosen}>
-              {paths.map((d, i) => (
-                <path
-                  key={i}
-                  d={d}
-                  fill="none"
-                  stroke={`url(#palmGrad-${line})`}
-                  strokeWidth={width}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  opacity={allDone || isActive ? 1 : 0.82}
-                  filter={`url(#palmGlow-${line})`}
-                />
-              ))}
-              {(allDone || isActive) && (
-                <circle cx={spot.x} cy={spot.y} r="3.2" fill="#fff6d4" filter={`url(#palmGlow-${line})`}>
-                  <animate attributeName="r" values="2.4;4.6;2.4" dur="2.2s" repeatCount="indefinite" />
-                </circle>
-              )}
-            </g>
-          )
-        }
-        if (isActive) {
-          return (
-            <g key={line} data-palm-line={line} data-palm-active="base">
-              <path
-                d={BASE_LINE_PATHS[line]}
-                fill="none"
-                stroke={`url(#palmGrad-${line})`}
-                strokeWidth={BASE_LINE_WIDTH[line]}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                opacity="0.62"
-                filter={`url(#palmGlow-${line})`}
-              />
-              <circle cx={SPARK_SPOTS[line].x} cy={SPARK_SPOTS[line].y} r="3" fill="#fff6d4" filter={`url(#palmGlow-${line})`}>
-                <animate attributeName="r" values="2.2;4.2;2.2" dur="2.2s" repeatCount="indefinite" />
-              </circle>
-            </g>
-          )
-        }
-        return (
-          <path
-            key={line}
-            d={BASE_LINE_PATHS[line]}
-            fill="none"
-            stroke="rgba(247,231,168,0.26)"
-            strokeWidth="3.1"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+      <div
+        style={{
+          width: '100%', height: '100%', borderRadius: '50%', padding: 5, boxSizing: 'border-box',
+          background: 'linear-gradient(180deg, rgba(10,16,48,0.92) 0%, rgba(5,8,28,0.96) 100%)',
+        }}
+      >
+        <div
+          style={{
+            width: '100%', height: '100%', borderRadius: '50%', padding: 3, boxSizing: 'border-box',
+            background: 'linear-gradient(180deg, #fff3c3 0%, #e2bd58 48%, #8f6b1e 100%)',
+          }}
+        >
+          <img
+            src={PALM_EMBLEM_SRC}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            style={{
+              display: 'block', width: '100%', height: '100%', borderRadius: '50%',
+              objectFit: 'cover',
+              background: 'radial-gradient(circle at 50% 45%, #3a2a8c 0%, #0d1444 70%, #060a26 100%)',
+            }}
           />
-        )
-      })}
-    </svg>
+        </div>
+      </div>
+    </div>
   )
+}
+
+/** 손금 지도(선택 화면·결과 히어로) — 어설픈 손금 SVG 대신 황금 손바닥 원형 엠블럼. */
+function PalmMapSvg({ maxWidth }: { stage?: PalmLineId | null; sel?: PalmSelectionState; allDone?: boolean; maxWidth?: number }) {
+  return <PalmGoldEmblem maxWidth={maxWidth} />
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -1461,65 +1370,57 @@ export function PalmReadingSection() {
     drawCenteredFitting('Destiny & Tarot', 96, 44, gold, W - 120, true)
     drawCenteredFitting(`✦ ${t('palm.result.eyebrow')} ✦`, 162, 30, '#f7e7a8', W - 100)
 
-    // 손금 메달리온
+    // 손금 메달리온 — option-1 황금 손바닥 원형 엠블럼(지름 530 · 하단은 기존 텍스트 위치 그대로)
     const cx = W / 2
-    const cy = 530
-    const R = 225
+    const cy = 494
+    const R = 265
+    const R_IN = R - 16
     const ringGrad = ctx.createLinearGradient(0, cy - R, 0, cy + R)
     ringGrad.addColorStop(0, '#fff8dc')
     ringGrad.addColorStop(0.4, '#e8c86a')
     ringGrad.addColorStop(1, '#a9822b')
 
-    const disc = ctx.createRadialGradient(cx, cy, 0, cx, cy, R)
-    disc.addColorStop(0, 'rgba(74,47,158,0.9)')
-    disc.addColorStop(0.55, 'rgba(13,20,68,0.9)')
-    disc.addColorStop(1, 'rgba(6,10,38,0.95)')
+    const disc = ctx.createRadialGradient(cx, cy, 0, cx, cy, R_IN)
+    disc.addColorStop(0, 'rgba(74,47,158,0.95)')
+    disc.addColorStop(0.55, 'rgba(13,20,68,0.95)')
+    disc.addColorStop(1, 'rgba(6,10,38,0.98)')
     ctx.fillStyle = disc
     ctx.beginPath()
-    ctx.arc(cx, cy, R, 0, Math.PI * 2)
+    ctx.arc(cx, cy, R_IN, 0, Math.PI * 2)
     ctx.fill()
+
+    // 중앙 그림: 1번 황금 손바닥(same-origin)을 원형 마스크 안에 꽉 차게(object-cover) 그린다.
+    const palmImg = await loadPalmEmblemImage()
+    if (palmImg) {
+      ctx.save()
+      ctx.beginPath()
+      ctx.arc(cx, cy, R_IN, 0, Math.PI * 2)
+      ctx.clip()
+      ctx.drawImage(palmImg, cx - R_IN, cy - R_IN, R_IN * 2, R_IN * 2)
+      ctx.restore()
+    } else {
+      // 로드 실패 폴백 — 단색 원 + 금빛 ✦ 문양(어설픈 손금 선 없음)
+      ctx.save()
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillStyle = '#f7e7a8'
+      ctx.shadowColor = 'rgba(251,191,36,0.75)'
+      ctx.shadowBlur = 26
+      ctx.font = `700 170px ${SERIF}`
+      ctx.fillText('✦', cx, cy + 4)
+      ctx.restore()
+    }
+
+    // 금색 이중 테두리 링(안쪽 링은 이미지 가장자리 위로 마감)
     ctx.strokeStyle = ringGrad
     ctx.lineWidth = 5
     ctx.beginPath()
     ctx.arc(cx, cy, R, 0, Math.PI * 2)
     ctx.stroke()
-    ctx.strokeStyle = 'rgba(212,175,55,0.45)'
-    ctx.lineWidth = 2
+    ctx.lineWidth = 4
     ctx.beginPath()
-    ctx.arc(cx, cy, R - 26, 0, Math.PI * 2)
+    ctx.arc(cx, cy, R_IN, 0, Math.PI * 2)
     ctx.stroke()
-
-    // 손 실루엣 + 세 갈래 선 (원래 좌표 → 메달리온 안으로 축소 이동)
-    const handScale = 1.36
-    ctx.save()
-    ctx.translate(cx, cy)
-    ctx.scale(handScale, handScale)
-    ctx.translate(-142, -145)
-    const handPath = new Path2D(PALM_ART.handPath)
-    ctx.fillStyle = 'rgba(124,58,237,0.28)'
-    ctx.fill(handPath)
-    ctx.strokeStyle = 'rgba(247,231,168,0.78)'
-    ctx.lineWidth = 1.5
-    ctx.lineJoin = 'round'
-    ctx.lineCap = 'round'
-    ctx.stroke(handPath)
-    for (const line of PALM_LINE_ORDER) {
-      const optId = result.selection[line]
-      const c = PALM_LINE_COLORS[line]
-      const grad = ctx.createLinearGradient(0, 0, 240, 260)
-      grad.addColorStop(0, c.from)
-      grad.addColorStop(0.55, c.mid)
-      grad.addColorStop(1, c.to)
-      ctx.strokeStyle = grad
-      ctx.lineWidth = PALM_ART.strokeWidth[optId]
-      ctx.shadowColor = c.glow
-      ctx.shadowBlur = 16
-      for (const d of PALM_ART.lines[optId]) {
-        ctx.stroke(new Path2D(d))
-      }
-      ctx.shadowBlur = 0
-    }
-    ctx.restore()
 
     const hasPhoto = Boolean(photo)
     // 종합 유형명
@@ -2620,7 +2521,7 @@ export function PalmReadingSection() {
           }}
         >
           <div style={{ width: '100%', maxWidth: 212, height: '100%' }}>
-            <PalmMapSvg stage={currentLine} sel={sel} />
+            <PalmMapSvg stage={currentLine} sel={sel} maxWidth={190} />
           </div>
         </div>
       </div>
@@ -2925,7 +2826,7 @@ export function PalmReadingSection() {
             boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.12), 0 0 18px rgba(212,175,55,0.14)',
           }}
         >
-          <PalmMapSvg stage={null} sel={result.selection} allDone />
+          <PalmMapSvg stage={null} sel={result.selection} allDone maxWidth={70} />
         </div>
         <div style={{ flex: 1, minWidth: 0, position: 'relative', zIndex: 1 }}>
           <div
@@ -3573,7 +3474,7 @@ export function PalmReadingSection() {
   ) : null
 
   return (
-    <div ref={sectionTopRef} data-palm="section" className="scroll-mt-4" dir={textDir} style={{ fontFamily: FONT_SANS }}>
+    <div ref={sectionTopRef} data-palm="section" className="scroll-mt-4" dir={textDir} style={{ fontFamily: FONT_SANS, paddingBottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}>
       {/* 숨은 파일 입력: 사진 찍기(capture=environment) / 사진 선택 */}
       <input
         ref={cameraInputRef}
