@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useLanguage } from '@/lib/language-context'
 import { IS_PLAYSTORE } from '@/lib/platform'
-import { hideAdMobBanner, showAdMobBanner, type AdPlacement } from '@/lib/admob'
+import { hideAdMobBanner, initInterstitialGate, showAdMobBanner, type AdPlacement } from '@/lib/admob'
 
 /**
  * AdMob 배너 자리 (Play 스토어 빌드).
@@ -26,6 +26,8 @@ export function AdSlot({
 
   useEffect(() => {
     if (!IS_PLAYSTORE) return
+    // 홈(앱) 진입 즉시 전면 광고 20분 쿨다운의 '앱을 켠 시각'을 기록한다.
+    initInterstitialGate()
     let cancelled = false
     void showAdMobBanner(placement).then((res) => {
       if (!cancelled) setNative(res.native)
