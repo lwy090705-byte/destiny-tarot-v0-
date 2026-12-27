@@ -1,8 +1,10 @@
 import type { MetadataRoute } from 'next'
 import { dreamEntries } from '@/lib/dreams/data'
 import { allTarotGuideCards } from '@/lib/tarot-guide'
+import { PUBLIC_SITE_ORIGIN } from '@/lib/seo'
 
-const SITE_URL = 'https://www.destiny-tarot.kr'
+// Pi 빌드는 본진(www.destiny-tarot.kr), Play 빌드는 Play 웹 주소를 쓴다.
+const SITE_URL = PUBLIC_SITE_ORIGIN
 
 type PublicRoute = {
   path: string

@@ -477,7 +477,7 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
       downloadUrl: remote?.downloadUrl ?? null,
       fileName: filename,
     })
-    if (outcome === 'shared' || outcome === 'cancelled') return
+    if (outcome === 'shared' || outcome === 'cancelled' || outcome === 'saved') return
     showCleanNotice(isMobileUa ? shareSaveHint(language) : t('talisman.longPressHint'))
   }, [cleanImage, cleanRemote, isMobileUa, prepareCleanShareUrl, showCleanNotice, t, language])
 

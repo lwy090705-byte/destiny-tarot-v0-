@@ -1167,7 +1167,7 @@ export function AuspiciousCalendarSection({
       showShareNotice(t('cal.share.copiedToast'))
       return
     }
-    if (outcome === 'cancelled') return
+    if (outcome === 'cancelled' || outcome === 'saved') return
     showShareNotice(isWebViewApp || isMobileUa ? shareSaveHint(language) : t('cal.share.copiedToast'))
   }, [
     shareDataUrl,

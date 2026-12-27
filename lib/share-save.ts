@@ -5,6 +5,7 @@
  *
  * Android WebView 에는 DownloadListener 가 없어 `<a download>`·`?dl=1` 링크
  * 클릭이 아무 반응 없이 씹힌다. 그래서 순서를 바꾼다:
+ *   0) Android 앱(AAB 6 / 1.0.5+)이 주입한 `window.DestinyTarotAndroid.saveImageBase64/Url` 이 있으면 먼저 호출
  *   1) PNG blob → `navigator.share({ files: [file] })` (공유/저장 시트 즉시 오픈)
  *   2) 실패·미지원 → `?dl=1` 다운로드 링크 클릭 시도(일반 브라우저·데스크톱)
  *   3) 그래도 안 되면 호출한 화면이 안내 토스트(shareSaveHint)를 띄운다.
@@ -12,7 +13,22 @@
  * 17개국어 안내 문구도 여기서 한 곳에 관리한다(6종 공유 모달 공통).
  */
 
-export type ShareSaveOutcome = 'shared' | 'cancelled' | 'download-attempted' | 'failed'
+export type ShareSaveOutcome = 'shared' | 'cancelled' | 'saved' | 'download-attempted' | 'failed'
+
+/** Android 앱(AAB 6 / 1.0.5+)이 주입하는 네이티브 갤러리 저장 브리지. 없으면 null. */
+type AndroidSaveBridge = {
+  saveImageBase64?: (dataUrl: string, fileName: string) => unknown
+  saveImageUrl?: (url: string, fileName: string) => unknown
+}
+
+function getAndroidSaveBridge(): AndroidSaveBridge | null {
+  if (typeof window === 'undefined') return null
+  const bridge = (window as Window & { DestinyTarotAndroid?: AndroidSaveBridge }).DestinyTarotAndroid
+  if (!bridge || typeof bridge !== 'object') return null
+  return typeof bridge.saveImageBase64 === 'function' || typeof bridge.saveImageUrl === 'function'
+    ? bridge
+    : null
+}
 
 function normalizedBlobName(fileName: string): string {
   const base = fileName.trim() || 'destiny-tarot-card'
@@ -31,6 +47,23 @@ export async function saveOrSharePngFile(args: {
 }): Promise<ShareSaveOutcome> {
   const fileName = normalizedBlobName(args.fileName)
   const downloadUrl = args.downloadUrl || args.fallbackDownloadUrl || null
+
+  // 0) Android 앱(AAB 6 / 1.0.5+)의 네이티브 갤러리 저장 브리지가 있을 때만 먼저 호출한다.
+  //    브리지가 없는 5 (1.0.4) 이하·일반 웹은 기존 흐름(공유 → ?dl=1 → 안내 토스트)을 그대로 탄다.
+  const bridge = getAndroidSaveBridge()
+  if (bridge) {
+    try {
+      const saved =
+        args.dataUrl?.startsWith('data:') && bridge.saveImageBase64
+          ? await bridge.saveImageBase64(args.dataUrl, fileName)
+          : downloadUrl && bridge.saveImageUrl
+            ? await bridge.saveImageUrl(downloadUrl, fileName)
+            : false
+      if (saved !== false) return 'saved'
+    } catch {
+      /* 브리지 실패 → 기존 흐름으로 폴백 */
+    }
+  }
 
   // 1) PNG blob 확보 (data URL 우선 → 없으면 서버 https 주소)
   let blob: Blob | null = null

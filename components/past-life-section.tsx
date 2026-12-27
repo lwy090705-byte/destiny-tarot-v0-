@@ -27,6 +27,7 @@ import { useResultScroll } from '@/hooks/use-result-scroll'
 import { normalizeShareReferralCode, PENDING_REFERRAL_CODE_KEY } from '@/lib/referral-invite'
 import { isInAppBrowserEnvironment } from '@/lib/in-app-browser'
 import { saveOrSharePngFile, shareSaveHint } from '@/lib/share-save'
+import { IS_PLAYSTORE } from '@/lib/platform'
 import { PastLifeEmblem } from './past-life-emblem'
 import { replaceUrlPreservingState, useBackLayer } from '@/lib/back-nav'
 import {
@@ -657,8 +658,8 @@ export function PastLifeSection({
       adviceY += adviceLh
     }
 
-    // 하단 브랜드 · 유형 코드 (생년월일 없음)
-    drawCentered('destiny-tarot.kr', 1872, `700 26px ${SERIF}`, '#d4af37')
+    // 하단 브랜드 · 유형 코드 (생년월일 없음) — Play 빌드는 Pi 본진 주소를 쓰지 않는다.
+    drawCentered(IS_PLAYSTORE ? 'Destiny & Tarot' : 'destiny-tarot.kr', 1872, `700 26px ${SERIF}`, '#d4af37')
     drawCentered(`Past Life Archive · ${type.id} · ${type.hanja}`, 1832, `600 20px ${FONT}`, 'rgba(233,217,163,0.75)')
 
     return canvas.toDataURL('image/png')
@@ -799,7 +800,7 @@ export function PastLifeSection({
       showShareNotice(t('pl.copied'))
       return
     }
-    if (outcome === 'cancelled') return
+    if (outcome === 'cancelled' || outcome === 'saved') return
     showShareNotice(isWebViewApp || isMobileUa ? shareSaveHint(language) : t('pl.copied'))
   }, [shareDataUrl, shareRemote, result, isWebViewApp, isMobileUa, prepareShareUrl, t, showShareNotice, language])
 

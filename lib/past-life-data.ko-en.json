@@ -45,8 +45,8 @@
       "en": "Top {rarity}% rare type"
     },
     "share": {
-      "urlPattern": "https://www.destiny-tarot.kr/?ref={ref}&pl={id}",
-      "urlPatternSharePath": "https://www.destiny-tarot.kr/share/{ref}?pl={id}",
+      "urlPattern": "https://destiny-tarot-playstore.vercel.app/?ref={ref}&pl={id}",
+      "urlPatternSharePath": "https://destiny-tarot-playstore.vercel.app/share/{ref}?pl={id}",
       "urlPatternPiNet": "https://destinytarot2286.pinet.com/share/{ref}?pl={id}",
       "params": {
         "ref": "초대한 사람의 기존 6자리 추천인 코드 (^[A-Z0-9]{6}$)",

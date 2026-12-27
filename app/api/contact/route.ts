@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import nodemailer, { type Transporter } from 'nodemailer'
+import { PUBLIC_SITE_ORIGIN } from '@/lib/seo'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -191,7 +192,7 @@ async function sendInquiryMail(row: Inquiry): Promise<boolean> {
     '[접수 정보]',
     ...fields.map(([k, v]) => `${k}: ${v}`),
     '',
-    '— destiny-tarot.kr 문의 폼 자동 알림',
+    `— ${PUBLIC_SITE_ORIGIN.replace(/^https?:\/\//, '')} 문의 폼 자동 알림`,
   ].join('\n')
 
   const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#0b0616;font-family:-apple-system,'Segoe UI',Roboto,sans-serif;color:#f6f2ff">

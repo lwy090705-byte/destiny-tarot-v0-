@@ -475,6 +475,25 @@ function renderPageHtml(id: string, name: string, lang: PageLang): string {
     var dl=saveBtn.getAttribute('data-dl');
     var fileName=saveBtn.getAttribute('data-filename')||'card.png';
     (async function(){
+      // Android 앱(AAB 6 / 1.0.5+)의 네이티브 갤러리 저장 브리지가 있으면 가장 먼저 호출한다.
+      // 브리지가 없는 앱(5 / 1.0.4 이하)·일반 브라우저는 아래 기존 흐름 그대로.
+      var bridge=window.DestinyTarotAndroid;
+      if(bridge){
+        try{
+          if(typeof bridge.saveImageUrl==='function'){
+            var saved=bridge.saveImageUrl(window.location.origin+src, fileName);
+            if(saved!==false) return;
+          }else if(typeof bridge.saveImageBase64==='function'){
+            var r0=await fetch(src);
+            if(r0.ok){
+              var b0=await r0.blob();
+              var d0=await new Promise(function(res){ var fr=new FileReader(); fr.onload=function(){ res(fr.result); }; fr.readAsDataURL(b0); });
+              var saved2=bridge.saveImageBase64(d0, fileName);
+              if(saved2!==false) return;
+            }
+          }
+        }catch(e){}
+      }
       try{
         var res=await fetch(src,{cache:'force-cache'});
         if(res.ok){

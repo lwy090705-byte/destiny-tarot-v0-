@@ -659,7 +659,7 @@ export default function FaceReadingApp() {
       showNotice(copy.share.copied)
       return
     }
-    if (outcome === 'cancelled') return
+    if (outcome === 'cancelled' || outcome === 'saved') return
     showNotice(shareSaveHint(language))
   }, [shareDataUrl, shareRemote, shareUploadFailed, ensureRemote, result, showNotice, copy, language])
 

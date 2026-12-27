@@ -14,6 +14,7 @@
  */
 
 import { computeSajuChart } from './saju-engine'
+import { IS_PLAYSTORE, PLAYSTORE_WEB_ORIGIN } from './platform'
 import pastLifeData from './past-life-data.ko-en.json'
 
 export const PAST_LIFE_MOD = 720
@@ -157,7 +158,9 @@ export function buildPastLifeInviteUrl(referralCode: string | null | undefined, 
   const base =
     typeof window !== 'undefined'
       ? `${window.location.origin}${window.location.pathname}`
-      : 'https://www.destiny-tarot.kr/'
+      : IS_PLAYSTORE
+        ? `${PLAYSTORE_WEB_ORIGIN}/`
+        : 'https://www.destiny-tarot.kr/'
   const params = new URLSearchParams()
   const ref = String(referralCode ?? '').trim().toUpperCase()
   if (/^[A-Z0-9]{6}$/.test(ref)) params.set('ref', ref)

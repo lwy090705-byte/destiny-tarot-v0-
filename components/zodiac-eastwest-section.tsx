@@ -1271,7 +1271,7 @@ export function ZodiacEastWestSection({
       showShareNotice(t('ew.share.copiedToast'))
       return
     }
-    if (outcome === 'cancelled') return
+    if (outcome === 'cancelled' || outcome === 'saved') return
     showShareNotice(isWebViewApp || isPiApp || isMobileUa ? shareSaveHint(language) : t('ew.share.copiedToast'))
   }, [
     shareDataUrl, shareRemote, isWebViewApp, isPiApp, isMobileUa, chart, prepareShareUrl, t, showShareNotice, language,

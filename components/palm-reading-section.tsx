@@ -29,6 +29,7 @@ import { PointsInsufficientModal } from './points-insufficient-modal'
 import { useResultScroll } from '@/hooks/use-result-scroll'
 import { isInAppBrowserEnvironment } from '@/lib/in-app-browser'
 import { saveOrSharePngFile, shareSaveHint } from '@/lib/share-save'
+import { IS_PLAYSTORE } from '@/lib/platform'
 import {
   PALM_OPTIONS_BY_LINE,
   PALM_READING_COST,
@@ -1646,9 +1647,9 @@ export function PalmReadingSection() {
       kx += w + kwGap
     })
 
-    // 고지 + 도메인
+    // 고지 + 도메인 — Play 빌드는 Pi 본진 주소를 쓰지 않는다.
     drawWrappedCentered(t('palm.card.disclaimer'), hasPhoto ? 1786 : 1770, 22, 600, false, '#b9add6', W - 150, 2, 32)
-    drawCenteredFitting('✦ destiny-tarot.kr ✦', hasPhoto ? 1868 : 1860, 24, '#f7e7a8', W - 160)
+    drawCenteredFitting(IS_PLAYSTORE ? '✦ Destiny & Tarot ✦' : '✦ destiny-tarot.kr ✦', hasPhoto ? 1868 : 1860, 24, '#f7e7a8', W - 160)
 
     return canvas.toDataURL('image/png')
   }, [result, isRtl, t, typeName, photo, language])
@@ -1828,7 +1829,7 @@ export function PalmReadingSection() {
       showShareNotice(t('palm.share.copiedToast'))
       return
     }
-    if (outcome === 'cancelled') return
+    if (outcome === 'cancelled' || outcome === 'saved') return
     showShareNotice(isWebViewApp || isMobileUa ? shareSaveHint(language) : t('palm.share.copiedToast'))
   }, [
     shareDataUrl,
