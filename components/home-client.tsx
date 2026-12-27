@@ -93,6 +93,7 @@ import { BottomNav } from "@/components/bottom-nav"
 import { CosmicBackground } from "@/components/cosmic-background"
 import { ErrorBoundary } from "@/components/error-boundary"
 import { AnnouncementModal } from "@/components/announcement-modal"
+import { VoteThanksModal, isVoteThanksDismissed } from "@/components/vote-thanks-modal"
 import { safeStorage } from "@/lib/safe-storage"
 import { insertProfileToSupabase, userProfileToSupabaseRow } from "@/lib/save-profile-supabase"
 import { useAnnouncement } from "@/lib/announcement-context"
@@ -146,6 +147,10 @@ export function HomeClient({ children }: HomeClientProps) {
   }, [])
   const [isHydrated, setIsHydrated] = useState(false)
   const [showAnnouncement, setShowAnnouncement] = useState(false)
+  // 🎁 1/1 완성본 투표 결과 감사 팝업 — 홈 첫 방문에 공지사항보다 먼저 1회 표시
+  const [showVoteThanks, setShowVoteThanks] = useState(false)
+  // 이번 방문에서 감사 팝업을 열었는지(1방문 1팝업 — 공지사항과 동시 중첩 금지)
+  const voteThanksStateRef = useRef<'pending' | 'shown' | 'done'>('pending')
   const [showUsageGuide, setShowUsageGuide] = useState(false)
   const [showAnnouncementsView, setShowAnnouncementsView] = useState(false)
   // '이번 주 행운번호' 화면 — 카테고리 카드 위 배너로 열고, 카테고리를 고르면 닫힌다.
@@ -285,11 +290,23 @@ export function HomeClient({ children }: HomeClientProps) {
     }
   }, [])
 
-  // 언어·닉네임 온보딩·인트로 완료 후 공지사항 표시
+  // 언어·닉네임 온보딩·인트로 완료 후 팝업 표시.
+  // 1) '다시 보지 않기'로 닫은 적이 없으면 → 투표 결과 감사 팝업을 먼저 띄우고 이번 방문은 끝.
+  //    (같은 화면에 AnnouncementModal 을 겹쳐 띄우지 않는다 — 닫기 직후 연달아 뜨지도 않는다.)
+  // 2) 이미 닫은 방문이면 → 기존 AnnouncementModal 흐름을 그대로 탄다.
   useEffect(() => {
     if (!introFinished) return
     if (!isLanguageReady || !userHydrated) return
     if (!hasCompletedLanguageOnboarding || needsNickname) return
+    if (voteThanksStateRef.current === 'pending') {
+      if (!isVoteThanksDismissed()) {
+        voteThanksStateRef.current = 'shown'
+        setShowVoteThanks(true)
+        return
+      }
+      voteThanksStateRef.current = 'done'
+    }
+    if (voteThanksStateRef.current === 'shown') return
     if (shouldShowAnnouncement) {
       setShowAnnouncement(true)
     }
@@ -301,6 +318,26 @@ export function HomeClient({ children }: HomeClientProps) {
     needsNickname,
     shouldShowAnnouncement,
   ])
+
+  const handleCloseVoteThanks = useCallback(() => {
+    setShowVoteThanks(false)
+  }, [])
+
+  // '✦ 새해 기능 보러가기 ›' — 팝업을 닫고 새해 기능(프리미엄 v4 카드) 구역으로 부드럽게 스크롤.
+  const handleVoteThanksCta = useCallback(() => {
+    setShowVoteThanks(false)
+    if (typeof window === 'undefined') return
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const target = document.getElementById('home-v4-features')
+        if (!target) return
+        const reduceMotion =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+      })
+    })
+  }, [])
 
   useEffect(() => {
     if (!isHydrated) return
@@ -495,6 +532,12 @@ export function HomeClient({ children }: HomeClientProps) {
       <CosmicBackground />
       
       <Header />
+
+      <VoteThanksModal
+        isOpen={showVoteThanks}
+        onClose={handleCloseVoteThanks}
+        onCta={handleVoteThanksCta}
+      />
 
       <AnnouncementModal
         isOpen={showAnnouncement}

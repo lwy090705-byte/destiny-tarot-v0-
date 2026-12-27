@@ -28,6 +28,8 @@ import { getLegacyLockMessages } from './i18n/legacy-lock-i18n'
 import { getAuspiciousCalendarMessages, loadAuspiciousCalendarMessages } from './i18n/auspicious-calendar'
 // ✦ v4.0 본진 홈 ‘프리미엄’ 박스 제목·무료 배지 — 17개국어
 import { getHomeV4CardsMessages } from './i18n/home-v4-cards-i18n'
+// 🎁 1/1 완성본 투표 결과 감사 팝업(B안 v2) — 17개국어
+import { getVoteThanksMessages } from './i18n/vote-thanks-i18n'
 
 export { resolveTranslation } from './i18n/resolve-translation'
 
@@ -806,6 +808,8 @@ function buildLangPack(language: Language, pack: Record<string, string>): Record
     ...getAuspiciousCalendarMessages(language),
     // ✦ v4.0 본진 홈 ‘프리미엄’ 박스 제목·무료 배지 — 17개국어
     ...getHomeV4CardsMessages(language),
+    // 🎁 1/1 완성본 투표 결과 감사 팝업 — 17개국어
+    ...getVoteThanksMessages(language),
   }
 }
 
@@ -841,6 +845,7 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getYearEndTeaserMessages('ko'),
     ...getAuspiciousCalendarMessages('ko'),
     ...getHomeV4CardsMessages('ko'),
+    ...getVoteThanksMessages('ko'),
   },
   en: {},
   ja: {},

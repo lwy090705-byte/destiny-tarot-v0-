@@ -145,9 +145,10 @@ export function HomeV4FeatureCards({ onSelect, legacyLocked = false }: HomeV4Fea
 
   return (
     <section
+      id="home-v4-features"
       data-testid="home-v4-feature-cards"
       aria-label={t('home.v4.section')}
-      className="relative mb-2 overflow-hidden rounded-3xl p-4"
+      className="relative mb-2 scroll-mt-4 overflow-hidden rounded-3xl p-4"
       style={{
         background: 'linear-gradient(180deg, rgba(18,27,72,0.78) 0%, rgba(8,12,38,0.88) 100%)',
         border: '1.5px solid rgba(212,175,55,0.46)',
