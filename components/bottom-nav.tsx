@@ -133,8 +133,8 @@ const NAV_ITEMS = [
   },
 ] as const
 
-const ACTIVE_GOLD = '#fbbf24'
-const ACTIVE_GLOW = 'rgba(251,191,36,0.5)'
+const ACTIVE_GOLD = '#f8d66a'
+const ACTIVE_GLOW = 'rgba(248,214,106,0.5)'
 
 // ── Component ────────────────────────────────────────────────────
 

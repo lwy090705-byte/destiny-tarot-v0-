@@ -127,6 +127,13 @@ for (const k of ['title', 'subtitle', 'shutter', 'switchCam', 'album', 'starting
 }
 // 왼손/오른손 가이드 선택 → 결과 배지
 for (const k of ['left', 'right']) RICH_KEYS.push(`palm.hand.${k}`)
+// 0원 흑백 자동 보정(보정 전/후) · 4대선 참고 그림 카드 · 촬영 안내(신내린 AI v24.1 이식)
+for (const k of [
+  'palm.photo.viewOrig', 'palm.photo.viewAfter', 'palm.photo.enhancedBadge', 'palm.photo.enhancedNote',
+  'palm.guideRef.title', 'palm.guideRef.open', 'palm.guideRef.close', 'palm.guideRef.alt',
+  'palm.guideRef.sub1', 'palm.guideRef.sub2', 'palm.guideRef.legendHeart', 'palm.guideRef.legendHead',
+  'palm.guideRef.legendLife', 'palm.guideRef.legendFate',
+]) RICH_KEYS.push(k)
 for (const k of RICH_KEYS) if (!(k in ko)) fail(`missing rich key ${k}`)
 console.log('rich keys checked:', RICH_KEYS.length)
 

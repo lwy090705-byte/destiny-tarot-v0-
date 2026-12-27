@@ -13,7 +13,6 @@ import { CategoryTabs } from "@/components/category-tabs"
 import { HomeV4FeatureCards } from "@/components/home-v4-feature-cards"
 import type { PlayV4CardId } from "@/lib/i18n/play-v4-cards"
 import { FortuneViewToggle, type FortuneView } from "@/components/fortune-view-toggle"
-import { NewYear2027Banner } from "@/components/new-year-2027-banner"
 
 /**
  * 카테고리별 계산 화면은 **누른 뒤에** 받는다(코드 스플리팅).
@@ -157,6 +156,23 @@ export function HomeClient({ children }: HomeClientProps) {
     setShowLucky(false)
     setActiveCategory('daily')
     setFortuneView('today')
+    // 초대·테스트 바로가기 쿼리(?ew= · ?pl= · ?palm=1 · ?cal=1)가 남아 있으면
+    // 뒤로가기로 홈에 돌아온 뒤 새로고침 때 다시 그 화면이 열리므로 지운다.
+    if (typeof window !== 'undefined') {
+      try {
+        const url = new URL(window.location.href)
+        let changed = false
+        for (const key of ['ew', 'pl', 'palm', 'cal']) {
+          if (url.searchParams.has(key)) {
+            url.searchParams.delete(key)
+            changed = true
+          }
+        }
+        if (changed) replaceUrlPreservingState(`${url.pathname}${url.search}${url.hash}`)
+      } catch {
+        /* ignore */
+      }
+    }
     try {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch {
@@ -254,7 +270,7 @@ export function HomeClient({ children }: HomeClientProps) {
     setShowLucky(false)
     setActiveCategory(category)
     // 카테고리를 직접 고르면 사주·운세 화면은 그 카테고리의 기본 보기로 돌린다.
-    // ('2027 신년운세' 배너로 열어 둔 상태에서 '오늘의 운세' 카드를 눌러도 신년운세가 남던 문제)
+    // ('2027 신년운세' 탭을 열어 둔 상태에서 '오늘의 운세' 카드를 눌러도 신년운세가 남던 문제)
     if (category === 'daily') setFortuneView('today')
     // 초대 코드(?ew= · ?pl=)나 테스트 바로가기(?palm=1 · ?cal=1)로 들어온 뒤
     // 다른 카테고리를 고르면 주소의 해당 파라미터를 지운다.
@@ -316,15 +332,6 @@ export function HomeClient({ children }: HomeClientProps) {
       cancelAnimationFrame(secondFrame)
     }
   }, [categoryScrollCount])
-
-  // 홈 상단 신년운세 배너 → 사주·운세 화면의 '2027 신년운세' 탭을 열린 상태로 이동.
-  const handleOpenNewYear2027 = useCallback(() => {
-    setShowLucky(false)
-    setFortuneView('year2027')
-    setActiveCategory('daily')
-    setCategoryScrollCount((count) => count + 1)
-    setHasClickedCategory(true)
-  }, [])
 
   // Play v4.0 ‘프리미엄’ 카드 → 해당 섹션을 열고 그 영역으로 이동한다.
   // AI 관상만 독립 라우트(`/face-reading`)로 이동한다.
@@ -425,11 +432,6 @@ export function HomeClient({ children }: HomeClientProps) {
           onUsageGuideClick={() => setShowUsageGuide(true)}
           onAnnouncementsClick={() => setShowAnnouncementsView(true)}
         />
-
-        {/* 2027 정미년 신년운세 — 2×3 카테고리 카드 바로 위 황금 배너.
-            누르면 사주·운세 화면의 '2027 신년운세' 탭이 열린 상태로 이동한다.
-            지정일(KST) 이후에는 배너 컴포넌트가 스스로 렌더링을 멈춘다. */}
-        <NewYear2027Banner onOpen={handleOpenNewYear2027} />
 
         {/* 이번 주 행운번호 — 3D 로또 추첨기 입구 (8위 App Studio 앱과 동일) */}
         <button
@@ -724,9 +726,10 @@ export function HomeClient({ children }: HomeClientProps) {
         사용자가 카테고리 카드를 직접 누르기 전까지는 항상 그대로 노출된다. */}
     {children && !hasClickedCategory ? children : null}
 
-    {/* 숨김 상태에서도 안내글을 다시 볼 수 있는 작은 토글 */}
+    {/* 숨김 상태에서도 안내글을 다시 볼 수 있는 작은 토글
+        — 하단 고정 내비(BottomNav)에 가려지지 않도록 내비 높이+여유만큼 아래 여백을 둔다 */}
     {children && hasClickedCategory ? (
-      <div className="relative z-10 max-w-lg mx-auto px-4 pb-6 text-center">
+      <div className="relative z-10 max-w-lg mx-auto px-4 pb-[calc(env(safe-area-inset-bottom,0px)+96px)] text-center">
         <button
           type="button"
           onClick={() => setHasClickedCategory(false)}
