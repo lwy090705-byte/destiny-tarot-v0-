@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { SajuResult } from "./saju-result"
 import { calculateSaju, elementColors, getElementInfo } from "@/lib/saju"
+import { formatMonthLabel, formatYearLabel } from "@/lib/date-label-i18n"
 import type { FortuneProfileContext } from "@/lib/fortune"
 import { loadMyungliFortuneBundle } from "@/lib/fortune-myungli-bundle"
 import type { FortuneType, FortuneCategory, SajuResult as SajuResultType, FortuneResult, LifetimeFortune } from "@/lib/types"
@@ -297,7 +298,7 @@ export function MyungliSection({
                 <div key={index} className="bg-gradient-to-r from-purple-50 to-fuchsia-50 rounded-lg p-3">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="font-bold text-purple-700 text-xs">
-                      {currentYear}{t('date.year')} {getCategoryName(result.category)}
+                      {formatYearLabel(language, currentYear)} {getCategoryName(result.category)}
                     </h4>
                     <div className="flex items-center gap-1">
                       {Array.from({ length: 5 }).map((_, i) => (
@@ -334,7 +335,7 @@ export function MyungliSection({
                 <div key={index} className="bg-gradient-to-r from-purple-50 to-fuchsia-50 rounded-xl p-4">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="font-bold text-purple-700 text-xs">
-                      {result.month}{t('date.month')} {getCategoryName(result.category)}
+                      {result.month ? formatMonthLabel(language, result.month) : ''} {getCategoryName(result.category)}
                     </h4>
                     <div className="flex items-center gap-1">
                       {Array.from({ length: 5 }).map((_, i) => (

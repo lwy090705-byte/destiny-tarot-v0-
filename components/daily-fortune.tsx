@@ -16,6 +16,7 @@ import { useResultScroll } from "@/hooks/use-result-scroll"
 import { NewYearFortuneSection } from "./new-year-fortune-section"
 import type { FortuneView } from "./fortune-view-toggle"
 import { useBackLayer } from "@/lib/back-nav"
+import { formatBirthDateLabel } from "@/lib/date-label-i18n"
 
 interface DailyFortuneSectionProps {
   /** '오늘 운세' ↔ '2027 신년운세' 전환 상태 — 화면 맨 위 탭이 부모(home-client)에 있다. */
@@ -252,7 +253,7 @@ export function DailyFortuneSection({
             <h3 className="mb-1 text-2xl font-bold text-[#5b21b6]">{t('fortune.daily')}</h3>
             <p className="text-sm font-medium text-[#7c5cbf]">
               {name && <span className="font-bold text-[#5b21b6]">{name} · </span>}
-              {year}{t('date.year')} {month}{t('date.month')} {day}{t('date.day')} ({calendarType === 'lunar' ? t('profile.lunar') : t('profile.solar')})
+              {formatBirthDateLabel(language, year, month, day)} ({calendarType === 'lunar' ? t('profile.lunar') : t('profile.solar')})
             </p>
           </div>
 

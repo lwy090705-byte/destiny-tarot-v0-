@@ -241,7 +241,7 @@ export function NewYearFortuneSection({
         {/* 원국 요약 칩 */}
         <div className="mt-3 flex flex-wrap gap-1.5">
           <span className="rounded-full px-2 py-0.5 text-[11.5px]" style={{ background: 'rgba(124,58,237,0.22)', border: '1px solid rgba(196,181,253,0.35)', color: '#e9dcff' }}>
-            {t('ny2027.dayMaster')} {report.dayMaster.hanja}({report.dayMaster.korean}) · {pack.elements[report.dayMaster.element]}
+            {t('ny2027.dayMaster')} {report.dayMaster.hanja}{language === 'ko' ? `(${report.dayMaster.korean})` : ''} · {pack.elements[report.dayMaster.element]}
           </span>
           <span className="rounded-full px-2 py-0.5 text-[11.5px]" style={{ background: 'rgba(59,130,246,0.18)', border: '1px solid rgba(147,197,253,0.35)', color: '#dbeafe' }}>
             {pack.strength[report.strength]}

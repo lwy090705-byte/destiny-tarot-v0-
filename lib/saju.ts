@@ -1,7 +1,7 @@
 import type { SajuResult, FiveElementsAnalysis } from './types'
 import type { Language } from './i18n'
 import { getFortuneContentLanguage } from './fortune-generator'
-import { computeSajuChart } from './saju-engine'
+import { BRANCHES_KR, STEMS_KR, computeSajuChart } from './saju-engine'
 
 export function calculateSaju(
   year: number,
@@ -35,6 +35,24 @@ export function calculateSaju(
       : { heavenlyStem: '—', earthlyBranch: '—', combined: '—' },
     fiveElements,
   }
+}
+
+/** 한글 천간·지지 로마자(Revised Romanization 관행) 표기 — 비한국어 화면용. */
+const STEM_ROMAN = ['Gap', 'Eul', 'Byeong', 'Jeong', 'Mu', 'Gi', 'Gyeong', 'Sin', 'Im', 'Gye'] as const
+const BRANCH_ROMAN = ['Ja', 'Chuk', 'In', 'Myo', 'Jin', 'Sa', 'O', 'Mi', 'Sin', 'Yu', 'Sul', 'Hae'] as const
+
+/**
+ * 한글 간지(예: `을해`)를 로마자(예: `Eul-Hae`)로 바꾼다.
+ * 한국어 화면은 기존 한글 음을 그대로 쓰고, 비한국어 화면은 이 로마자 표기를 쓴다.
+ * 두 글자가 아니거나 알 수 없는 값(예: 시주 없음 `—`)은 그대로 돌려준다.
+ */
+export function romanizeGanji(korean: string): string {
+  const chars = Array.from(korean.trim())
+  if (chars.length !== 2) return korean
+  const stem = STEMS_KR.indexOf(chars[0] as (typeof STEMS_KR)[number])
+  const branch = BRANCHES_KR.indexOf(chars[1] as (typeof BRANCHES_KR)[number])
+  if (stem < 0 || branch < 0) return korean
+  return `${STEM_ROMAN[stem]}-${BRANCH_ROMAN[branch]}`
 }
 
 export function getElementInfo(element: string, language: string = 'ko'): { color: string; numbers: string; direction: string; description: string } {
