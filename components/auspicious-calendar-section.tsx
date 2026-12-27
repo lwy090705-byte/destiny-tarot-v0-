@@ -1392,21 +1392,6 @@ export function AuspiciousCalendarSection({
           >
             {t('cal.title')}
           </h2>
-          <span
-            data-cal="test-badge"
-            style={{
-              padding: '2px 7px',
-              borderRadius: 999,
-              background: 'rgba(251,191,36,0.16)',
-              border: '1px solid rgba(251,191,36,0.7)',
-              color: '#ffe9a8',
-              fontSize: 9.5,
-              fontWeight: 900,
-              letterSpacing: '0.06em',
-            }}
-          >
-            {t('category.badge.calendar')}
-          </span>
         </div>
         <p style={{ margin: '6px 0 0', fontSize: 12.5, lineHeight: 1.5, color: '#d9c9a3' }}>
           {t('cal.subtitle')}
