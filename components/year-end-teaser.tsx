@@ -12,8 +12,9 @@
  * - 다음 업데이트 투표 3후보 → localStorage 저장 + 서버 `/api/shared/year-end-vote`
  *   실시간 집계(1인 1표, `public.year_end_votes`).
  *   · 이미 저장된 투표가 있는 기기는 홈을 다시 열 때 1회만 조용히 서버에 동기화.
- *   · 화면에는 꾸며낸 % 없이 서버가 실제로 응답한 참여 수만 보여 주고,
- *   · 2026-12-31(KST)부터 후보별 실제 득표수를 간략히 공개한다.
+ *   · 화면에는 참여 인원수·후보별 표수·%를 표시하지 않고
+ *   · `1월 1일 투표 결과 공개 및 오픈 예정` 안내 문구만 항상 보여 준다.
+ *   · 서버 집계 수집·저장은 그대로 유지한다(1월 1일 결과 화면에서 사용).
  *   자세한 저장·동기화 규칙은 lib/year-end-vote.ts 참고.
  */
 
@@ -24,7 +25,6 @@ import { useLanguage } from "@/lib/language-context"
 import {
   daysUntilKst,
   fetchYearEndVoteStats,
-  isYearEndVoteResultOpen,
   readYearEndVote,
   saveYearEndVote,
   submitYearEndVoteRemote,
@@ -157,8 +157,8 @@ export function YearEndTeaser() {
   const [mounted, setMounted] = useState(false)
   const [openTier, setOpenTier] = useState<TeaserTier | null>(null)
   const [vote, setVote] = useState<YearEndVoteRecord | null>(null)
-  const [serverStats, setServerStats] = useState<YearEndVoteStats | null>(null)
-  const [resultOpen, setResultOpen] = useState(false)
+  // 서버 집계는 화면에 숫자로 표시하지 않지만 동기화·수집 흐름은 그대로 유지한다(1월 1일 결과 화면용).
+  const [, setServerStats] = useState<YearEndVoteStats | null>(null)
   const [dday, setDday] = useState<Record<TeaserTier, number | null>>({ 2: null, 3: null })
   const voteRef = useRef<HTMLDivElement | null>(null)
   const closeBtnRef = useRef<HTMLButtonElement | null>(null)
@@ -168,7 +168,6 @@ export function YearEndTeaser() {
     setMounted(true)
     const saved = readYearEndVote()
     setVote(saved)
-    setResultOpen(isYearEndVoteResultOpen())
     const next: Record<TeaserTier, number | null> = { 2: null, 3: null }
     for (const cfg of TIER_CONFIG) {
       const days = daysUntilKst(cfg.openDate)
@@ -177,7 +176,7 @@ export function YearEndTeaser() {
     setDday(next)
 
     // 기존에 이 폰에 눌러 둔 투표가 아직 서버에 없으면 1회만 조용히 동기화하고,
-    // 실제 서버 집계(참여 수)를 읽어 온다. 실패하면 로컬 안내 문구로 남는다.
+    // 서버 집계를 읽어 둔다(화면에는 숫자를 표시하지 않는다). 실패해도 안내 문구는 그대로 보인다.
     let cancelled = false
     void (async () => {
       let stats: YearEndVoteStats | null = null
@@ -454,55 +453,14 @@ export function YearEndTeaser() {
         >
           {vote ? t('teaser.vote.lockedNote') : t('teaser.vote.hint')}
         </p>
-        {serverStats && serverStats.total > 0 ? (
-          <p
-            data-testid="vote-total-note"
-            data-source="server"
-            className="mt-0.5 break-words text-[10px] leading-snug"
-            style={{ color: '#8f86b8' }}
-          >
-            {tf('teaser.vote.participants', {
-              n: serverStats.total.toLocaleString(language === 'ko' ? 'ko-KR' : 'en-US'),
-            })}
-          </p>
-        ) : vote ? (
-          <p
-            data-testid="vote-total-note"
-            data-source="local"
-            className="mt-0.5 break-words text-[10px] leading-snug"
-            style={{ color: '#8f86b8' }}
-          >
-            {t('teaser.vote.localNote')}
-          </p>
-        ) : null}
-        {resultOpen && serverStats && serverStats.total > 0 ? (
-          <div
-            data-testid="vote-results"
-            className="mt-1.5 grid grid-cols-3 gap-1.5"
-          >
-            {VOTE_CONFIG.map((opt) => (
-              <div
-                key={opt.id}
-                data-testid={`vote-result-${opt.id}`}
-                className="min-w-0 rounded-[10px] px-1.5 py-1 text-center"
-                style={{
-                  background: 'rgba(8,11,36,0.72)',
-                  border: '1px solid rgba(212,175,55,0.32)',
-                }}
-              >
-                <div className="truncate text-[9.5px] font-bold" style={{ color: '#cbbfe8' }}>
-                  {t(opt.nameKey)}
-                </div>
-                <div className="text-[12px] font-black leading-tight" style={{ color: '#ffe9a8' }}>
-                  {serverStats.counts[opt.id].toLocaleString(language === 'ko' ? 'ko-KR' : 'en-US')}
-                  <span className="ml-0.5 text-[9.5px] font-bold" style={{ color: '#c9b98a' }}>
-                    · {serverStats.pct[opt.id]}%
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : null}
+        {/* 참여 인원수·후보별 표수·%는 표시하지 않는다 — 1월 1일 결과 공개 안내만 항상 노출. */}
+        <p
+          data-testid="vote-total-note"
+          className="mt-0.5 break-words text-[10px] leading-snug"
+          style={{ color: '#8f86b8' }}
+        >
+          {t('teaser.vote.resultDateNote')}
+        </p>
       </div>
       {/* ── 3탄 · 2027 맞춤 행운 부적 — 가로 전체 배너 (12.31 공개 예정 · 잠금) ──
           카테고리 선택 바로 위. 기존 2칸 작은 카드 대신 가로 전체로 큼직하게 옮기되,
