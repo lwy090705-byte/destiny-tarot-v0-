@@ -86,13 +86,18 @@ export function AnnouncementModal({ isOpen, onClose }: AnnouncementModalProps) {
       dir="ltr"
     >
       <div
-        className={`bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[80vh] overflow-y-auto transition-all duration-300 ${
+        data-announcement-modal="panel"
+        className={`bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[84dvh] flex flex-col overflow-hidden transition-all duration-300 ${
           isClosing ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
         }`}
         onClick={(e) => e.stopPropagation()}
         dir="ltr"
       >
-        <div className="bg-gradient-to-r from-violet-500 via-purple-500 to-pink-500 p-6 text-white relative">
+        {/* 상단 헤더 — shrink-0 고정 (스크롤과 무관하게 제목·이모지가 잘리지 않는다) */}
+        <div
+          data-announcement-modal="header"
+          className="bg-gradient-to-r from-violet-500 via-purple-500 to-pink-500 px-6 pt-6 pb-5 text-white relative shrink-0"
+        >
           <button
             onClick={handleClose}
             className="absolute top-4 right-4 p-1 hover:bg-white/20 rounded-lg transition-colors"
@@ -113,7 +118,7 @@ export function AnnouncementModal({ isOpen, onClose }: AnnouncementModalProps) {
           </div>
 
           <h2
-            className="text-lg sm:text-xl font-bold text-white break-words leading-snug"
+            className="text-lg sm:text-xl font-bold text-white break-words leading-snug pe-8"
             dir="auto"
           >
             {title}
@@ -123,7 +128,11 @@ export function AnnouncementModal({ isOpen, onClose }: AnnouncementModalProps) {
           </p>
         </div>
 
-        <div className="p-6">
+        {/* 가운데 본문만 스크롤 — flex-1 min-h-0 */}
+        <div
+          data-announcement-modal="body"
+          className="px-6 py-5 flex-1 min-h-0 overflow-y-auto overscroll-contain"
+        >
           <div
             className="text-gray-700 text-sm leading-relaxed whitespace-pre-wrap break-words"
             dir="auto"
@@ -132,7 +141,8 @@ export function AnnouncementModal({ isOpen, onClose }: AnnouncementModalProps) {
           </div>
         </div>
 
-        <div className="bg-gray-50 px-6 py-4 border-t space-y-3">
+        {/* 하단 버튼 — shrink-0 고정 */}
+        <div data-announcement-modal="footer" className="bg-gray-50 px-6 py-4 border-t space-y-3 shrink-0">
           <label className="flex items-center gap-2 cursor-pointer select-none">
             <input
               type="checkbox"

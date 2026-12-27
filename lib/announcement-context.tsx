@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react'
 import {
-  LEGACY_WELCOME_ANNOUNCEMENT_ID,
+  LEGACY_WELCOME_ANNOUNCEMENT_IDS,
   WELCOME_ANNOUNCEMENT_ID,
   WELCOME_ANNOUNCEMENT_UPDATED_AT,
 } from '@/lib/update-announcement-content'
@@ -29,8 +29,8 @@ interface AnnouncementContextType {
 
 const AnnouncementContext = createContext<AnnouncementContextType | undefined>(undefined)
 
-// 기본 공지사항 버전 (2027.01.01 v4.0 업데이트)
-const DEFAULT_ANNOUNCEMENT_VERSION = '2027.01.01'
+// 기본 공지사항 버전 (2026.12.27 v4.0 업데이트)
+const DEFAULT_ANNOUNCEMENT_VERSION = '2026.12.27'
 
 export function AnnouncementProvider({ children }: { children: React.ReactNode }) {
   const [announcements, setAnnouncements] = useState<Announcement[]>([])
@@ -51,7 +51,7 @@ export function AnnouncementProvider({ children }: { children: React.ReactNode }
       if (Array.isArray(loaded) && loaded.length > 0) {
         const isDefaultTop =
           (loaded[0]?.id === WELCOME_ANNOUNCEMENT_ID ||
-            loaded[0]?.id === LEGACY_WELCOME_ANNOUNCEMENT_ID) &&
+            LEGACY_WELCOME_ANNOUNCEMENT_IDS.includes(loaded[0]?.id ?? '')) &&
           loaded[0]?.version !== DEFAULT_ANNOUNCEMENT_VERSION
         if (isDefaultTop) {
           loaded = [

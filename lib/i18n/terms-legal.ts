@@ -40,7 +40,7 @@ type TermsLegalSource = Omit<
 
 const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
   ko: {
-    lastUpdated: "마지막 업데이트: 2027년 1월 1일",
+    lastUpdated: "마지막 업데이트: 2026년 12월 27일",
     bizHeading: "사업자 정보",
     bizCompanyLabel: "상호",
     bizCeoLabel: "대표자",
@@ -58,7 +58,7 @@ const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section10Body: "• 서비스 변경·약관 개정 등 중요한 안내는 앱 내 공지사항(/announcements)과 이 페이지에 게시합니다.\n• 결제·이용 관련 문의와 불만은 고객 문의 이메일로 접수하며, 접수일로부터 10일 이내에 처리 결과를 알려 드립니다.\n• 개인정보 관련 문의는 개인정보처리방침의 문의처를 참고해 주세요.",
   },
   en: {
-    lastUpdated: "Last updated: January 1, 2027",
+    lastUpdated: "Last updated: December 27, 2026",
     bizHeading: "Business information",
     bizCompanyLabel: "Company",
     bizCeoLabel: "Representative",
@@ -76,7 +76,7 @@ const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section10Body: "• Important notices such as service changes and amendments to these Terms are posted on the in-app Announcements page (/announcements) and on this page.\n• Questions and complaints about payments or use are received at the contact email above, and we will reply within 10 days of receipt.\n• For privacy inquiries, see the contact section of the Privacy Policy.",
   },
   ja: {
-    lastUpdated: "最終更新：2027年1月1日",
+    lastUpdated: "最終更新：2026年12月27日",
     bizHeading: "事業者情報",
     bizCompanyLabel: "商号",
     bizCeoLabel: "代表者",
@@ -94,7 +94,7 @@ const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section10Body: "• サービス変更・規約改正などの重要なお知らせは、アプリ内のお知らせ（/announcements）とこのページに掲載します。\n• 決済・利用に関するお問い合わせや苦情は上記のお問い合わせメールで受け付け、受付日から10日以内に処理結果をお知らせします。\n• 個人情報に関するお問い合わせはプライバシーポリシーの連絡先をご覧ください。",
   },
   zh: {
-    lastUpdated: "最后更新：2027年1月1日",
+    lastUpdated: "最后更新：2026年12月27日",
     bizHeading: "经营者信息",
     bizCompanyLabel: "商号",
     bizCeoLabel: "代表",
@@ -112,7 +112,7 @@ const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section10Body: "• 服务变更·条款修订等重要通知将发布在应用内公告（/announcements）及本页面。\n• 支付·使用相关的咨询与投诉通过上方客服邮箱受理，并在受理日起10天内告知处理结果。\n• 个人信息相关咨询请参阅隐私政策中的联系方式。",
   },
   es: {
-    lastUpdated: "Última actualización: 1 de enero de 2027",
+    lastUpdated: "Última actualización: 27 de diciembre de 2026",
     bizHeading: "Información del operador",
     bizCompanyLabel: "Empresa",
     bizCeoLabel: "Representante",
@@ -130,7 +130,7 @@ const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section10Body: "• Los avisos importantes, como cambios del servicio o de los Términos, se publican en Anuncios dentro de la app (/announcements) y en esta página.\n• Las consultas y reclamaciones sobre pagos o uso se reciben en el correo de contacto indicado y respondemos en un plazo de 10 días desde su recepción.\n• Para consultas de privacidad, consulta el apartado de contacto de la Política de Privacidad.",
   },
   fr: {
-    lastUpdated: "Dernière mise à jour : 1er janvier 2027",
+    lastUpdated: "Dernière mise à jour : 27 décembre 2026",
     bizHeading: "Informations sur l’exploitant",
     bizCompanyLabel: "Société",
     bizCeoLabel: "Représentant",
@@ -148,7 +148,7 @@ const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section10Body: "• Les avis importants (modification du service, des Conditions, etc.) sont publiés dans les Annonces de l’application (/announcements) et sur cette page.\n• Les questions et réclamations liées aux paiements ou à l’utilisation sont reçues à l’adresse e-mail de contact ci-dessus et nous répondons dans un délai de 10 jours à compter de leur réception.\n• Pour les questions de confidentialité, consultez la rubrique contact de la Politique de confidentialité.",
   },
   de: {
-    lastUpdated: "Zuletzt aktualisiert: 1. Januar 2027",
+    lastUpdated: "Zuletzt aktualisiert: 27. Dezember 2026",
     bizHeading: "Anbieterinformationen",
     bizCompanyLabel: "Firma",
     bizCeoLabel: "Vertreter",
@@ -166,7 +166,7 @@ const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section10Body: "• Wichtige Hinweise (Dienständerungen, Änderungen dieser Bedingungen usw.) werden in den Ankündigungen der App (/announcements) und auf dieser Seite veröffentlicht.\n• Fragen und Beschwerden zu Zahlungen oder Nutzung werden an die obige Kontakt-E-Mail gerichtet; wir antworten innerhalb von 10 Tagen nach Eingang.\n• Bei Datenschutzanfragen beachten Sie bitte die Kontaktangaben der Datenschutzerklärung.",
   },
   pt: {
-    lastUpdated: "Última atualização: 1 de janeiro de 2027",
+    lastUpdated: "Última atualização: 27 de dezembro de 2026",
     bizHeading: "Informações do operador",
     bizCompanyLabel: "Empresa",
     bizCeoLabel: "Representante",
@@ -184,7 +184,7 @@ const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section10Body: "• Avisos importantes (mudanças no serviço, alterações destes Termos etc.) são publicados em Avisos do app (/announcements) e nesta página.\n• Dúvidas e reclamações sobre pagamentos ou uso são recebidas no e-mail de contato acima e respondemos em até 10 dias a partir do recebimento.\n• Para dúvidas de privacidade, consulte o contato da Política de Privacidade.",
   },
   hi: {
-    lastUpdated: "अंतिम अपडेट: 1 जनवरी 2027",
+    lastUpdated: "अंतिम अपडेट: 27 दिसंबर 2026",
     bizHeading: "व्यवसाय जानकारी",
     bizCompanyLabel: "कंपनी",
     bizCeoLabel: "प्रतिनिधि",
@@ -202,7 +202,7 @@ const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section10Body: "• सेवा में बदलाव, नियमों में संशोधन जैसी महत्वपूर्ण सूचनाएँ ऐप के भीतर घोषणाएँ (/announcements) और इस पृष्ठ पर प्रकाशित की जाती हैं।\n• भुगतान या उपयोग से जुड़े प्रश्न और शिकायतें ऊपर दिए संपर्क ईमेल पर प्राप्त की जाती हैं और प्राप्ति के 10 दिनों के भीतर परिणाम बताया जाता है।\n• गोपनीयता संबंधी प्रश्नों के लिए गोपनीयता नीति का संपर्क भाग देखें।",
   },
   vi: {
-    lastUpdated: "Cập nhật lần cuối: 1 tháng 1 năm 2027",
+    lastUpdated: "Cập nhật lần cuối: 27 tháng 12 năm 2026",
     bizHeading: "Thông tin doanh nghiệp",
     bizCompanyLabel: "Tên công ty",
     bizCeoLabel: "Người đại diện",
@@ -220,7 +220,7 @@ const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section10Body: "• Các thông báo quan trọng như thay đổi dịch vụ, sửa đổi Điều khoản được đăng ở mục Thông báo trong ứng dụng (/announcements) và trên trang này.\n• Câu hỏi và khiếu nại về thanh toán hoặc sử dụng được tiếp nhận tại email liên hệ ở trên và chúng tôi sẽ thông báo kết quả trong vòng 10 ngày kể từ ngày tiếp nhận.\n• Với câu hỏi về quyền riêng tư, vui lòng xem mục liên hệ trong Chính sách quyền riêng tư.",
   },
   th: {
-    lastUpdated: "อัปเดตล่าสุด: 1 มกราคม 2027",
+    lastUpdated: "อัปเดตล่าสุด: 27 ธันวาคม 2026",
     bizHeading: "ข้อมูลผู้ให้บริการ",
     bizCompanyLabel: "ชื่อบริษัท",
     bizCeoLabel: "ผู้แทน",
@@ -238,7 +238,7 @@ const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section10Body: "• ประกาศสำคัญ เช่น การเปลี่ยนแปลงบริการ การแก้ไขข้อกำหนด จะเผยแพร่ในประกาศในแอป (/announcements) และหน้านี้\n• คำถามและข้อร้องเรียนเกี่ยวกับการชำระเงินหรือการใช้งานรับทางอีเมลติดต่อด้านบน และจะแจ้งผลภายใน 10 วันนับจากวันที่รับเรื่อง\n• สำหรับคำถามเรื่องความเป็นส่วนตัว โปรดดูส่วนติดต่อในนโยบายความเป็นส่วนตัว",
   },
   id: {
-    lastUpdated: "Terakhir diperbarui: 1 Januari 2027",
+    lastUpdated: "Terakhir diperbarui: 27 Desember 2026",
     bizHeading: "Informasi badan usaha",
     bizCompanyLabel: "Nama perusahaan",
     bizCeoLabel: "Perwakilan",
@@ -256,7 +256,7 @@ const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section10Body: "• Pemberitahuan penting seperti perubahan layanan atau perubahan Ketentuan dipublikasikan di Pengumuman dalam aplikasi (/announcements) dan di halaman ini.\n• Pertanyaan dan keluhan tentang pembayaran atau penggunaan diterima di email kontak di atas dan kami akan menyampaikan hasilnya dalam 10 hari sejak diterima.\n• Untuk pertanyaan privasi, lihat bagian kontak di Kebijakan Privasi.",
   },
   tl: {
-    lastUpdated: "Huling na-update: Enero 1, 2027",
+    lastUpdated: "Huling na-update: Disyembre 27, 2026",
     bizHeading: "Impormasyon ng negosyo",
     bizCompanyLabel: "Kumpanya",
     bizCeoLabel: "Kinatawan",
@@ -274,7 +274,7 @@ const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section10Body: "• Ang mahahalagang abiso tulad ng pagbabago sa serbisyo o pagbabago ng Tuntunin ay inilalathala sa Mga Abiso sa app (/announcements) at sa page na ito.\n• Ang mga tanong at reklamo tungkol sa bayad o paggamit ay tinatanggap sa email sa itaas at ipapaalam ang resulta sa loob ng 10 araw mula sa pagtanggap.\n• Para sa mga tanong sa privacy, tingnan ang kontak sa Patakaran sa Privacy.",
   },
   tr: {
-    lastUpdated: "Son güncelleme: 1 Ocak 2027",
+    lastUpdated: "Son güncelleme: 27 Aralık 2026",
     bizHeading: "İşletme bilgileri",
     bizCompanyLabel: "Şirket",
     bizCeoLabel: "Temsilci",
@@ -292,7 +292,7 @@ const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section10Body: "• Hizmet değişiklikleri, Koşulların güncellenmesi gibi önemli bildirimler uygulama içindeki Duyurular (/announcements) ve bu sayfada yayımlanır.\n• Ödeme veya kullanım hakkındaki soru ve şikâyetler yukarıdaki iletişim e-postasından alınır; alındığı tarihten itibaren 10 gün içinde sonuç bildirilir.\n• Gizlilikle ilgili sorular için Gizlilik Politikası’nın iletişim bölümüne bakın.",
   },
   ar: {
-    lastUpdated: "آخر تحديث: 1 يناير 2027",
+    lastUpdated: "آخر تحديث: 27 ديسمبر 2026",
     bizHeading: "معلومات مزوّد الخدمة",
     bizCompanyLabel: "الشركة",
     bizCeoLabel: "الممثل",
@@ -310,7 +310,7 @@ const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section10Body: "• تُنشر الإشعارات المهمة كتغيير الخدمة أو تعديل الشروط في إعلانات التطبيق (/announcements) وهذه الصفحة.\n• تُستقبل الاستفسارات والشكاوى المتعلقة بالدفع أو الاستخدام على بريد التواصل أعلاه، وسنبلغ بالنتيجة خلال 10 أيام من الاستلام.\n• لاستفسارات الخصوصية، راجع قسم التواصل في سياسة الخصوصية.",
   },
   bn: {
-    lastUpdated: "সর্বশেষ হালনাগাদ: ১ জানুয়ারি ২০২৭",
+    lastUpdated: "সর্বশেষ হালনাগাদ: ২৭ ডিসেম্বর ২০২৬",
     bizHeading: "ব্যবসার তথ্য",
     bizCompanyLabel: "প্রতিষ্ঠান",
     bizCeoLabel: "প্রতিনিধি",
@@ -328,7 +328,7 @@ const TERMS_LEGAL_SOURCE: Record<Language, TermsLegalSource> = {
     section10Body: "• সেবা পরিবর্তন, শর্তাবলি সংশোধনের মতো গুরুত্বপূর্ণ নোটিশ অ্যাপের ঘোষণা (/announcements) ও এই পাতায় প্রকাশ করা হয়।\n• পেমেন্ট বা ব্যবহার সংক্রান্ত প্রশ্ন ও অভিযোগ উপরের যোগাযোগের ইমেলে গ্রহণ করা হয় এবং গ্রহণের ১০ দিনের মধ্যে ফল জানানো হয়।\n• গোপনীয়তা সংক্রান্ত প্রশ্নের জন্য গোপনীয়তা নীতির যোগাযোগ অংশ দেখুন।",
   },
   ru: {
-    lastUpdated: "Последнее обновление: 1 января 2027 г.",
+    lastUpdated: "Последнее обновление: 27 декабря 2026 г.",
     bizHeading: "Сведения об операторе",
     bizCompanyLabel: "Компания",
     bizCeoLabel: "Представитель",

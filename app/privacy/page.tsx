@@ -6,7 +6,7 @@ import { PUBLIC_SITE_ORIGIN, SHARE_OG_IMAGE } from '@/lib/seo'
 import { BUSINESS_INFO } from '@/lib/business-info'
 
 const CONTACT_EMAIL = 'lwy090705@gmail.com'
-const EFFECTIVE_DATE = '2027년 1월 1일'
+const EFFECTIVE_DATE = '2026년 12월 27일'
 
 export const metadata: Metadata = {
   title: '개인정보처리방침 - 운명과 타로',
@@ -696,7 +696,7 @@ export default function PrivacyPage() {
               registration no.: {BUSINESS_INFO.mailOrderRegistrationNumber} ·
               Contact: lwy090705@gmail.com
             </p>
-            <p className="m-0">Effective date: 1 January 2027.</p>
+            <p className="m-0">Effective date: 27 December 2026.</p>
           </div>
         </Section>
 

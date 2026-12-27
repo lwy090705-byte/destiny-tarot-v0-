@@ -59,7 +59,7 @@ export default function AnnouncementsPage() {
     if (language === 'ko' || language === 'en') return base
     const popup = buildUpdateAnnouncementContent(t)
     return base.map((item) =>
-      item.id === 'v4-launch-2027-01-01'
+      item.id === 'v4-launch-2026-12-27'
         ? { ...item, title: popup.title, content: popup.content }
         : item
     )
