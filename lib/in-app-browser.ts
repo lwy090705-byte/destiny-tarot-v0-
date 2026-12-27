@@ -7,7 +7,7 @@ export function isInAppBrowserEnvironment(): boolean {
   if (typeof navigator === 'undefined') return false
   try {
     const ua = navigator.userAgent || ''
-    return /;\s*wv\)|\(wv\b|\bwv\b|FBAN|FBAV|Instagram|Line\//i.test(ua)
+    return /;\s*wv\)|\(wv\b|\bwv\b|FBAN|FBAV|Instagram|Line\/|DestinyTarotAndroid/i.test(ua)
   } catch {
     return false
   }

@@ -2,6 +2,7 @@ import type { NextRequest } from 'next/server'
 import { createSupabaseAdmin, hasSupabaseServiceRole } from '@/lib/supabase-admin'
 import { createDeleteToken } from '@/lib/shared-delete-token'
 import { IS_PLAYSTORE } from '@/lib/platform'
+import { PLAY_COMMUNITY } from '@/lib/play-community-tables'
 import { isBlockedCommunityText } from '@/lib/community-content-filter'
 import {
   allowRequest,
@@ -53,7 +54,7 @@ async function loadPostPage(
   options: PostQueryOptions
 ): Promise<{ rows: PostRow[]; error: string | null }> {
   let query = admin
-    .from('community_posts')
+    .from(PLAY_COMMUNITY.posts)
     .select(POST_SELECT)
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })
@@ -185,7 +186,7 @@ export async function POST(request: NextRequest) {
   try {
     const admin = createSupabaseAdmin()
     const { data, error } = await admin
-      .from('community_posts')
+      .from(PLAY_COMMUNITY.posts)
       .insert({ title, content, category, author, likes: 0, comments_count: 0 })
       .select(POST_SELECT)
       .single()

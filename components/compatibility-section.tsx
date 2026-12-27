@@ -27,6 +27,7 @@ import { shouldSkipFortunePointCharge } from "@/lib/premium-access"
 import { PointsInsufficientModal } from "./points-insufficient-modal"
 import { useBackLayer } from "@/lib/back-nav"
 import { useResultScroll } from "@/hooks/use-result-scroll"
+import { getBirthHourOptions } from "@/lib/i18n/birth-hour-labels"
 import { PLAY_CARD, PLAY_CTA, PLAY_FIELD, PLAY_INSET, PLAY_SELECT_CONTENT, PLAY_SOFT, PLAY_TINTS } from "./play-dark-theme"
 
 interface CompatibilitySectionProps {
@@ -186,19 +187,53 @@ function ScoreBar({ score, label, language }: { score: number; label: string; la
   )
 }
 
+/** "직접 입력" 옵션 라벨 — 17개국어 */
+const DIRECT_INPUT_LABEL: Record<string, string> = {
+  ko: '직접 입력',
+  en: 'Enter manually',
+  ja: '直接入力',
+  zh: '手动输入',
+  es: 'Ingresar manualmente',
+  fr: 'Saisie manuelle',
+  de: 'Manuell eingeben',
+  pt: 'Digitar manualmente',
+  hi: 'स्वयं भरें',
+  vi: 'Nhập thủ công',
+  th: 'กรอกเอง',
+  id: 'Masukkan manual',
+  tl: 'Manuall na ilagay',
+  tr: 'Elle gir',
+  ar: 'إدخال يدوي',
+  bn: 'নিজে লিখুন',
+  ru: 'Ввести вручную',
+}
+
+function directInputLabel(language: string): string {
+  return DIRECT_INPUT_LABEL[language] ?? DIRECT_INPUT_LABEL.en
+}
+
 function PersonForm({
   label,
   person,
   onChange,
   profiles,
   t,
+  language,
 }: {
   label: string
   person: PersonInput
   onChange: (p: PersonInput) => void
   profiles: UserProfile[]
   t: (k: string) => string
+  language: Language
 }) {
+  // 저장된 프로필이 없거나 · 아직 선택 전이거나 · "직접 입력"을 고르면 직접 입력 폼을 연다.
+  const [manual, setManual] = useState(false)
+  const hourOptions = useMemo(() => getBirthHourOptions(language), [language])
+  const years = useMemo(() => Array.from({ length: 100 }, (_, i) => 2026 - i), [])
+  const months = useMemo(() => Array.from({ length: 12 }, (_, i) => i + 1), [])
+  const days = useMemo(() => Array.from({ length: 31 }, (_, i) => i + 1), [])
+
   // 현재 선택된 프로필 ID 추적 — controlled Select를 위해 필요
   const selectedId = profiles.find(
     p =>
@@ -209,29 +244,54 @@ function PersonForm({
   )?.id ?? ''
 
   const isSelected = !!person.name.trim()
+  const showManual = profiles.length === 0 ? true : manual || !isSelected
+  const selectValue = manual ? '__manual__' : selectedId
+
+  const patch = (p: Partial<PersonInput>) =>
+    onChange({ ...person, profileId: undefined, ...p })
+
+  const fieldStyle: React.CSSProperties = {
+    ...PLAY_FIELD,
+    height: 36,
+    width: '100%',
+    borderRadius: 10,
+    padding: '0 8px',
+    fontSize: 13,
+    fontWeight: 600,
+    outline: 'none',
+    boxSizing: 'border-box',
+  }
 
   return (
     <div className="rounded-xl p-4 space-y-3 shadow-sm" style={{ ...PLAY_CARD, borderLeft: '3px solid #e8c773' }}>
       <h4 className="font-bold text-center" style={{ color: '#f3d98b' }}>{label}</h4>
 
-      {/* 저장된 목록에서 선택 */}
+      {/* 저장된 목록에서 선택 (+ 직접 입력 옵션) */}
       {profiles.length > 0 && (
         <div>
           <Label className="text-xs" style={{ color: '#b8c0d9' }}>{t('compatibility.selectFromList')}</Label>
           <Select
-            value={selectedId}
+            value={selectValue}
             onValueChange={(id) => {
+              if (id === '__manual__') {
+                setManual(true)
+                onChange({ ...defaultPerson() })
+                return
+              }
               const found = profiles.find(p => p.id === id)
-              if (found) onChange({
-                profileId: found.id,
-                name: found.name,
-                birthYear: found.birthYear,
-                birthMonth: found.birthMonth,
-                birthDay: found.birthDay,
-                birthHour: found.birthHour,
-                gender: found.gender,
-                calendarType: found.calendarType,
-              })
+              if (found) {
+                setManual(false)
+                onChange({
+                  profileId: found.id,
+                  name: found.name,
+                  birthYear: found.birthYear,
+                  birthMonth: found.birthMonth,
+                  birthDay: found.birthDay,
+                  birthHour: found.birthHour,
+                  gender: found.gender,
+                  calendarType: found.calendarType,
+                })
+              }
             }}
           >
             <SelectTrigger className="mt-1 text-sm" style={PLAY_FIELD}>
@@ -243,20 +303,148 @@ function PersonForm({
                   {p.name} ({p.birthYear}-{String(p.birthMonth).padStart(2,'0')}-{String(p.birthDay).padStart(2,'0')})
                 </SelectItem>
               ))}
+              <SelectItem value="__manual__" className="text-[#f7e3a6] focus:bg-[#263a6b] focus:text-[#fff6dc]">
+                ✏️ {directInputLabel(language)}
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
       )}
 
-      {/* 선택 전 안내 */}
-      {!isSelected && (
-        <div className="rounded-xl p-3 text-center" style={{ background: PLAY_TINTS.rose.bg, border: PLAY_TINTS.rose.border }}>
-          <p className="text-xs" style={{ color: PLAY_TINTS.rose.title }}>{t('profile.emptyList')}</p>
+      {/* 직접 입력 폼 — 저장된 프로필이 없거나 / 미선택 / "직접 입력"일 때 */}
+      {showManual && (
+        <div className="space-y-2.5" data-compat-manual={label}>
+          {/* 이름 */}
+          <div>
+            <p className="text-xs mb-1" style={{ color: '#b8c0d9' }}>{t('compatibility.name')}</p>
+            <input
+              data-compat-input="name"
+              type="text"
+              inputMode="text"
+              autoComplete="off"
+              value={person.name}
+              onChange={(e) => patch({ name: e.target.value })}
+              placeholder={t('compatibility.name')}
+              style={fieldStyle}
+            />
+          </div>
+
+          {/* 생년월일 */}
+          <div>
+            <p className="text-xs mb-1" style={{ color: '#b8c0d9' }}>{t('date.select')}</p>
+            <div className="grid grid-cols-3 gap-2">
+              <div>
+                <p className="text-[10px] mb-1" style={{ color: '#9aa6c4' }}>{t('date.year')}</p>
+                <select
+                  data-compat-input="year"
+                  value={person.birthYear}
+                  onChange={(e) => patch({ birthYear: Number(e.target.value) })}
+                  style={fieldStyle}
+                >
+                  {years.map((y) => (
+                    <option key={y} value={y} style={{ color: '#111' }}>{y}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <p className="text-[10px] mb-1" style={{ color: '#9aa6c4' }}>{t('date.month')}</p>
+                <select
+                  data-compat-input="month"
+                  value={person.birthMonth}
+                  onChange={(e) => patch({ birthMonth: Number(e.target.value) })}
+                  style={fieldStyle}
+                >
+                  {months.map((m) => (
+                    <option key={m} value={m} style={{ color: '#111' }}>{String(m).padStart(2, '0')}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <p className="text-[10px] mb-1" style={{ color: '#9aa6c4' }}>{t('date.day')}</p>
+                <select
+                  data-compat-input="day"
+                  value={person.birthDay}
+                  onChange={(e) => patch({ birthDay: Number(e.target.value) })}
+                  style={fieldStyle}
+                >
+                  {days.map((d) => (
+                    <option key={d} value={d} style={{ color: '#111' }}>{String(d).padStart(2, '0')}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* 양력 / 음력 */}
+          <div className="grid grid-cols-2 gap-2">
+            {(['solar', 'lunar'] as const).map((ct) => {
+              const active = person.calendarType === ct
+              return (
+                <button
+                  key={ct}
+                  type="button"
+                  data-compat-input={`cal-${ct}`}
+                  onClick={() => patch({ calendarType: ct })}
+                  className="h-9 rounded-lg text-xs font-bold"
+                  style={{
+                    background: active ? 'rgba(232,199,115,0.22)' : 'rgba(255,255,255,0.05)',
+                    border: active ? '1.5px solid rgba(232,199,115,0.9)' : '1px solid rgba(232,199,115,0.25)',
+                    color: active ? '#ffe9a8' : '#cfc4ea',
+                  }}
+                >
+                  {ct === 'lunar' ? t('profile.lunar') : t('profile.solar')}
+                </button>
+              )
+            })}
+          </div>
+
+          {/* 성별 (선택) */}
+          <div className="grid grid-cols-2 gap-2">
+            {(['male', 'female'] as const).map((g) => {
+              const active = person.gender === g
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  data-compat-input={`gender-${g}`}
+                  onClick={() => patch({ gender: active ? undefined : g })}
+                  className="h-9 rounded-lg text-xs font-bold"
+                  style={{
+                    background: active ? 'rgba(232,199,115,0.22)' : 'rgba(255,255,255,0.05)',
+                    border: active ? '1.5px solid rgba(232,199,115,0.9)' : '1px solid rgba(232,199,115,0.25)',
+                    color: active ? '#ffe9a8' : '#cfc4ea',
+                  }}
+                >
+                  {g === 'male' ? t('profile.male') : t('profile.female')}
+                </button>
+              )
+            })}
+          </div>
+
+          {/* 출생시간 (선택) */}
+          <div>
+            <p className="text-[10px] mb-1" style={{ color: '#9aa6c4' }}>{t('ew.form.birthTime')}</p>
+            <select
+              data-compat-input="hour"
+              value={person.birthHour === undefined ? 'unknown' : String(person.birthHour)}
+              onChange={(e) =>
+                patch({ birthHour: e.target.value === 'unknown' ? undefined : Number(e.target.value) })
+              }
+              style={fieldStyle}
+            >
+              <option value="unknown" style={{ color: '#111' }}>{t('ew.form.hourUnknown')}</option>
+              {hourOptions.map((o) => (
+                <option key={o.value} value={o.value} style={{ color: '#111' }}>
+                  {o.label} ({o.time})
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       )}
 
-      {/* 선택 후 읽기 전용 정보 표시 */}
-      {isSelected && (
+      {/* 선택 후 읽기 전용 정보 표시 (저장된 프로필을 고른 경우) */}
+      {!showManual && isSelected && (
         <>
           {/* 이름 읽기 전용 */}
           <div className="rounded-xl px-3 py-2.5" style={PLAY_SOFT}>
@@ -507,6 +695,7 @@ export function CompatibilitySection({ profiles, selectedProfile, userCode }: Co
         onChange={setPerson1}
         profiles={profiles}
         t={t}
+        language={language}
       />
       <PersonForm
         label={t('compatibility.person2')}
@@ -514,6 +703,7 @@ export function CompatibilitySection({ profiles, selectedProfile, userCode }: Co
         onChange={setPerson2}
         profiles={profiles}
         t={t}
+        language={language}
       />
 
       <Button

@@ -74,6 +74,24 @@ function getBridge(): AdMobBridge | null {
   return bridge
 }
 
+/**
+ * 광고 완료 이벤트를 서버(/api/play/ad-event → play_ad_events)에 기록한다.
+ * 대시보드(/admin)가 광고 시청 건수를 집계하는 데 쓴다. 최선 노력 — 실패해도 앱에는 영향 없다.
+ */
+function logPlayAdEvent(placement: AdPlacement, adType: 'rewarded' | 'interstitial', result: string): void {
+  try {
+    if (typeof fetch !== 'function') return
+    void fetch('/api/play/ad-event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ placement, adType, result }),
+      keepalive: true,
+    }).catch(() => {})
+  } catch {
+    /* ignore */
+  }
+}
+
 /** Android 껍데기가 AdMob 다리를 넣었는가. */
 export function isAdMobAvailable(): boolean {
   const bridge = getBridge()
@@ -111,7 +129,9 @@ export async function showAdMobInterstitial(placement: AdPlacement): Promise<boo
       placement,
       adUnitId: envAdUnit(placement),
     })
-    return Boolean(res?.shown)
+    const shown = Boolean(res?.shown)
+    if (shown) logPlayAdEvent(placement, 'interstitial', 'shown')
+    return shown
   } catch (err) {
     console.warn('[admob] showInterstitial failed', err)
     return false
@@ -146,10 +166,13 @@ export async function showAdMobRewarded(placement: AdPlacement): Promise<Rewarde
       status === 'unavailable' ||
       status === 'failed'
     ) {
+      if (status !== 'unavailable') logPlayAdEvent(placement, 'rewarded', status)
       return { status, message: res.message }
     }
+    logPlayAdEvent(placement, 'rewarded', 'failed')
     return { status: 'failed', message: 'Empty rewarded response' }
   } catch (err) {
+    logPlayAdEvent(placement, 'rewarded', 'failed')
     return {
       status: 'failed',
       message: err instanceof Error ? err.message : 'Rewarded ad error',

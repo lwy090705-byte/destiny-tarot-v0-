@@ -16,7 +16,32 @@ import { useResultScroll } from "@/hooks/use-result-scroll"
 import { NewYearFortuneSection } from "./new-year-fortune-section"
 import type { FortuneView } from "./fortune-view-toggle"
 import { useBackLayer } from "@/lib/back-nav"
-import { PLAY_CARD, PLAY_CTA, PLAY_INSET, PLAY_SOFT, PLAY_TINTS } from "./play-dark-theme"
+import { PLAY_CARD, PLAY_CTA, PLAY_FIELD, PLAY_INSET, PLAY_SOFT, PLAY_TINTS } from "./play-dark-theme"
+import { getBirthHourOptions } from "@/lib/i18n/birth-hour-labels"
+
+/** 저장된 생년월일이 없을 때 직접 입력 안내 — 17개국어 */
+const DAILY_MANUAL_HINT: Record<string, string> = {
+  ko: "생년월일을 입력하면 바로 오늘의 운세를 볼 수 있어요.",
+  en: "Enter your birth date to see today's fortune right away.",
+  ja: "生年月日を入力すると、すぐに今日の運勢が見られます。",
+  zh: "输入出生日期后即可立即查看今日运势。",
+  es: "Ingresa tu fecha de nacimiento para ver tu fortuna de hoy al instante.",
+  fr: "Saisissez votre date de naissance pour voir la fortune du jour tout de suite.",
+  de: "Gib dein Geburtsdatum ein, um sofort das heutige Glück zu sehen.",
+  pt: "Informe sua data de nascimento para ver a sorte de hoje na hora.",
+  hi: "जन्म तिथि दर्ज करें और आज का भाग्य तुरंत देखें।",
+  vi: "Nhập ngày sinh để xem vận may hôm nay ngay lập tức.",
+  th: "กรอกวันเกิดเพื่อดูดวงวันนี้ได้ทันที",
+  id: "Masukkan tanggal lahir untuk langsung melihat ramalan hari ini.",
+  tl: "Ilagay ang petsa ng kapanganakan para makita agad ang suwerte ngayon.",
+  tr: "Doğum tarihinizi girin, bugünkü falınızı hemen görün.",
+  ar: "أدخل تاريخ ميلادك لترى حظ اليوم فورًا.",
+  bn: "জন্ম তারিখ দিন এবং আজকের ভাগ্য সাথে সাথে দেখুন।",
+  ru: "Введите дату рождения, чтобы сразу увидеть удачу на сегодня.",
+}
+function dailyManualHint(language: string): string {
+  return DAILY_MANUAL_HINT[language] ?? DAILY_MANUAL_HINT.en
+}
 
 interface DailyFortuneSectionProps {
   /** '오늘 운세' ↔ '2027 신년운세' 전환 상태 — 화면 맨 위 탭이 부모(home-client)에 있다. */
@@ -97,6 +122,9 @@ export function DailyFortuneSection({
   // 프로필 미선택 상태 처리 (화면 분기보다 먼저 필요하다)
   const hasProfile =
     !!profileId || initialYear !== 2000 || initialMonth !== 1 || initialDay !== 1 || initialName !== ''
+  // 저장된 생년월일이 없어도 이 화면에서 바로 입력해 운세를 볼 수 있다(2026-12-27).
+  const [manualMode, setManualMode] = useState(false)
+  const profileReady = hasProfile || manualMode
 
   // 프로필 선택 시 날짜 및 시간, 성별, 이름 동기화
   useEffect(() => {
@@ -219,7 +247,7 @@ export function DailyFortuneSection({
           profileId={profileId}
           userCode={userCode}
           nickname={nickname}
-          hasProfile={hasProfile}
+          hasProfile={profileReady}
           birthYear={year}
           birthMonth={month}
           birthDay={day}
@@ -426,17 +454,152 @@ export function DailyFortuneSection({
     )
   }
 
-  if (!hasProfile) {
+  if (!profileReady) {
+    const years = Array.from({ length: 100 }, (_, i) => 2026 - i)
+    const months = Array.from({ length: 12 }, (_, i) => i + 1)
+    const days = Array.from({ length: 31 }, (_, i) => i + 1)
+    const hourOpts = getBirthHourOptions(language)
+    const field: React.CSSProperties = {
+      ...PLAY_FIELD,
+      height: 38,
+      width: '100%',
+      borderRadius: 10,
+      padding: '0 8px',
+      fontSize: 13,
+      fontWeight: 600,
+      boxSizing: 'border-box',
+      outline: 'none',
+    }
     return (
-      <div className="space-y-3">
-        <div className="space-y-4 rounded-3xl p-4 pb-3" style={PLAY_CARD}>
-          <div
-            className="rounded-xl p-4 py-8 text-center shadow-sm"
-            style={{ ...PLAY_SOFT, borderLeft: '3px solid #e8c773' }}
-          >
-            <p className="mb-1 font-semibold" style={{ color: '#f3d98b' }}>{t('profile.title')}</p>
-            <p className="text-sm" style={{ color: '#b8c0d9' }}>{t('profile.emptyList')}</p>
+      <div className="space-y-3" data-daily-manual="1">
+        <div className="space-y-3 rounded-3xl p-4 pb-4" style={PLAY_CARD}>
+          <div className="rounded-xl p-3 text-center shadow-sm" style={{ ...PLAY_SOFT, borderLeft: '3px solid #e8c773' }}>
+            <p className="mb-1 text-sm font-bold" style={{ color: '#f3d98b' }}>{t('profile.title')}</p>
+            <p className="text-xs" style={{ color: '#b8c0d9' }}>{dailyManualHint(language)}</p>
           </div>
+
+          {/* 이름 (선택) */}
+          <div>
+            <p className="mb-1 text-xs" style={{ color: '#b8c0d9' }}>{t('compatibility.name')}</p>
+            <input
+              data-daily-input="name"
+              type="text"
+              inputMode="text"
+              autoComplete="off"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              style={field}
+            />
+          </div>
+
+          {/* 생년월일 */}
+          <div className="grid grid-cols-3 gap-2">
+            <div>
+              <p className="mb-1 text-xs" style={{ color: '#b8c0d9' }}>{t('date.year')}</p>
+              <select data-daily-input="year" value={year} onChange={(e) => setYear(Number(e.target.value))} style={field}>
+                {years.map((y) => (<option key={y} value={y} style={{ color: '#111' }}>{y}</option>))}
+              </select>
+            </div>
+            <div>
+              <p className="mb-1 text-xs" style={{ color: '#b8c0d9' }}>{t('date.month')}</p>
+              <select data-daily-input="month" value={month} onChange={(e) => setMonth(Number(e.target.value))} style={field}>
+                {months.map((m) => (<option key={m} value={m} style={{ color: '#111' }}>{String(m).padStart(2, '0')}</option>))}
+              </select>
+            </div>
+            <div>
+              <p className="mb-1 text-xs" style={{ color: '#b8c0d9' }}>{t('date.day')}</p>
+              <select data-daily-input="day" value={day} onChange={(e) => setDay(Number(e.target.value))} style={field}>
+                {days.map((d) => (<option key={d} value={d} style={{ color: '#111' }}>{String(d).padStart(2, '0')}</option>))}
+              </select>
+            </div>
+          </div>
+
+          {/* 양력/음력 + 성별 */}
+          <div className="grid grid-cols-2 gap-2">
+            {(['solar', 'lunar'] as const).map((ct) => {
+              const active = calendarType === ct
+              return (
+                <button
+                  key={ct}
+                  type="button"
+                  data-daily-input={`cal-${ct}`}
+                  onClick={() => onCalendarTypeChange(ct)}
+                  className="h-9 rounded-lg text-xs font-bold"
+                  style={{
+                    background: active ? 'rgba(232,199,115,0.22)' : 'rgba(255,255,255,0.05)',
+                    border: active ? '1.5px solid rgba(232,199,115,0.9)' : '1px solid rgba(232,199,115,0.25)',
+                    color: active ? '#ffe9a8' : '#cfc4ea',
+                  }}
+                >
+                  {ct === 'lunar' ? t('profile.lunar') : t('profile.solar')}
+                </button>
+              )
+            })}
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {(['male', 'female'] as const).map((g) => {
+              const active = gender === g
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  data-daily-input={`gender-${g}`}
+                  onClick={() => setGender(g)}
+                  className="h-9 rounded-lg text-xs font-bold"
+                  style={{
+                    background: active ? 'rgba(232,199,115,0.22)' : 'rgba(255,255,255,0.05)',
+                    border: active ? '1.5px solid rgba(232,199,115,0.9)' : '1px solid rgba(232,199,115,0.25)',
+                    color: active ? '#ffe9a8' : '#cfc4ea',
+                  }}
+                >
+                  {g === 'male' ? t('profile.male') : t('profile.female')}
+                </button>
+              )
+            })}
+          </div>
+
+          {/* 출생시간 (선택) */}
+          <div>
+            <p className="mb-1 text-xs" style={{ color: '#b8c0d9' }}>{t('ew.form.birthTime')}</p>
+            <select
+              data-daily-input="hour"
+              value={hour === undefined ? 'unknown' : String(hour)}
+              onChange={(e) => setHour(e.target.value === 'unknown' ? undefined : Number(e.target.value))}
+              style={field}
+            >
+              <option value="unknown" style={{ color: '#111' }}>{t('ew.form.hourUnknown')}</option>
+              {hourOpts.map((o) => (
+                <option key={o.value} value={o.value} style={{ color: '#111' }}>{o.label} ({o.time})</option>
+              ))}
+            </select>
+          </div>
+
+          <Button
+            onClick={async () => {
+              setManualMode(true)
+              await handleGetFortune()
+            }}
+            className="w-full rounded-2xl py-6 text-lg font-bold shadow-lg"
+            style={PLAY_CTA}
+          >
+            {t('fortune.daily')}
+          </Button>
+
+          <PointsInsufficientModal
+            isOpen={showPointsModal}
+            onClose={() => setShowPointsModal(false)}
+            currentPoints={points}
+            requiredPoints={ANALYSIS_COST}
+            hideAdOptions={skipPointCharge || premium.benefits.hideAds}
+            onWatchAd={() => {
+              setShowPointsModal(false)
+              window.location.href = '/user-profile#bonus'
+            }}
+            onBuyPi={() => {
+              setShowPointsModal(false)
+              window.location.href = '/points-shop'
+            }}
+          />
         </div>
       </div>
     )

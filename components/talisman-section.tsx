@@ -33,6 +33,7 @@ import {
 } from '@/lib/talisman-canvas'
 import { PointsInsufficientModal } from './points-insufficient-modal'
 import { useBackLayer } from '@/lib/back-nav'
+import { saveOrSharePngFile, shareSaveHint, shareCopyUrlLabel } from '@/lib/share-save'
 
 interface TalismanSectionProps {
   selectedProfile?: UserProfile | null
@@ -463,30 +464,35 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
     if (!cleanImage) return
     const filename = talismanFileName(cleanImage.item, cleanImage.serial)
     let remote = cleanRemote
+    if (!remote) {
+      remote = await Promise.race([
+        prepareCleanShareUrl(cleanImage.url, cleanImage.item, cleanImage.serial),
+        new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 4000)),
+      ])
+    }
+    // Android WebView(Play 앱)는 <a download> 가 씹힌다 → navigator.share(파일) 우선,
+    // 실패 시 ?dl=1 시도 + 길게 누르기/주소 복사 안내 토스트.
+    const outcome = await saveOrSharePngFile({
+      dataUrl: cleanImage.url,
+      downloadUrl: remote?.downloadUrl ?? null,
+      fileName: filename,
+    })
+    if (outcome === 'shared' || outcome === 'cancelled') return
+    showCleanNotice(isMobileUa ? shareSaveHint(language) : t('talisman.longPressHint'))
+  }, [cleanImage, cleanRemote, isMobileUa, prepareCleanShareUrl, showCleanNotice, t, language])
+
+  /** 원본 보기 페이지 주소를 복사 — WebView 에서 저장이 막힐 때 브라우저에서 열어 저장. */
+  const handleCopyCleanUrl = useCallback(async () => {
+    if (!cleanImage) return
+    let remote = cleanRemote
     if (!remote) remote = await prepareCleanShareUrl(cleanImage.url, cleanImage.item, cleanImage.serial)
     if (!remote) {
       showCleanNotice(t('talisman.urlError'))
       return
     }
-    // 서버가 https 주소를 주면 그 주소로 내려받는다. 준비가 늦으면 data URL을 blob으로 저장한다.
-    try {
-      clickDownloadAnchor(remote.downloadUrl, filename)
-      if (isMobileUa) showCleanNotice(t('talisman.longPressHint'))
-    } catch (error) {
-      console.error('[talisman] download failed', error)
-      try {
-        const response = await fetch(cleanImage.url)
-        const blob = await response.blob()
-        const objectUrl = URL.createObjectURL(blob)
-        clickDownloadAnchor(objectUrl, filename)
-        window.setTimeout(() => URL.revokeObjectURL(objectUrl), 5000)
-        if (isMobileUa) showCleanNotice(t('talisman.longPressHint'))
-      } catch (fallbackError) {
-        console.error('[talisman] download fallback failed', fallbackError)
-        setPayErrorKey('talisman.downloadError')
-      }
-    }
-  }, [cleanImage, cleanRemote, isMobileUa, prepareCleanShareUrl, showCleanNotice, t])
+    const copied = await copyTextToClipboard(remote.pageUrl)
+    showCleanNotice(copied ? shareSaveHint(language) : remote.pageUrl)
+  }, [cleanImage, cleanRemote, prepareCleanShareUrl, showCleanNotice, t, language])
 
   const priceLabel = selectedItem
     ? `${selectedItem.pricePoints}P`
@@ -928,6 +934,19 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
                 }}
               >
                 ⬇ {t('talisman.download')}
+              </button>
+              <button
+                type="button"
+                data-talisman-copy-url="1"
+                onClick={() => void handleCopyCleanUrl()}
+                className="w-full rounded-2xl px-4 py-2.5 text-[12.5px] font-extrabold transition-all active:scale-[0.985]"
+                style={{
+                  background: 'linear-gradient(180deg, rgba(26,38,96,0.72) 0%, rgba(10,16,48,0.86) 100%)',
+                  border: '1.3px solid rgba(212,175,55,0.6)',
+                  color: '#f7e7a8',
+                }}
+              >
+                ⧉ {shareCopyUrlLabel(language)}
               </button>
               <p className="text-center text-[10px] text-[#bfb3dd]">
                 {`📱 ${t('talisman.longPress')} · ${cleanImage.serial}`}

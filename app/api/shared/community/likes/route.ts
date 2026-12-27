@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server'
 import { createSupabaseAdmin, hasSupabaseServiceRole } from '@/lib/supabase-admin'
+import { PLAY_COMMUNITY } from '@/lib/play-community-tables'
 import {
   allowRequest,
   clientIp,
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const admin = createSupabaseAdmin()
-    let query = admin.from('community_post_likes').select('post_id')
+    let query = admin.from(PLAY_COMMUNITY.likes).select('post_id')
     query = userCode ? query.eq('user_code', userCode) : query.eq('nickname', nickname)
     const { data, error } = await query.limit(500)
 
@@ -75,7 +76,7 @@ export async function POST(request: NextRequest) {
     const admin = createSupabaseAdmin()
 
     const { data: post, error: postErr } = await admin
-      .from('community_posts')
+      .from(PLAY_COMMUNITY.posts)
       .select('id, likes')
       .eq('id', postId)
       .maybeSingle()
@@ -97,7 +98,7 @@ export async function POST(request: NextRequest) {
       return sharedError(502, 'Failed to like post', 'LIKE_FAILED')
     }
 
-    const { data: likes, error: rpcErr } = await admin.rpc('increment_community_post_likes', {
+    const { data: likes, error: rpcErr } = await admin.rpc(PLAY_COMMUNITY.incrementLikesRpc, {
       p_post_id: postId,
     })
     if (rpcErr) {

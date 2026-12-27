@@ -26,6 +26,7 @@ import { PointsInsufficientModal } from './points-insufficient-modal'
 import { useResultScroll } from '@/hooks/use-result-scroll'
 import { normalizeShareReferralCode, PENDING_REFERRAL_CODE_KEY } from '@/lib/referral-invite'
 import { isInAppBrowserEnvironment } from '@/lib/in-app-browser'
+import { saveOrSharePngFile, shareSaveHint } from '@/lib/share-save'
 import { PastLifeEmblem } from './past-life-emblem'
 import { replaceUrlPreservingState, useBackLayer } from '@/lib/back-nav'
 import {
@@ -780,28 +781,27 @@ export function PastLifeSection({
     if (!shareDataUrl || !result) return
     const filename = `destiny-tarot-past-life-${result.type.id}.png`
     let remote = shareRemote
-    if (!remote) remote = await prepareShareUrl(shareDataUrl, result.type)
+    if (!remote) {
+      remote = await Promise.race([
+        prepareShareUrl(shareDataUrl, result.type),
+        new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 4000)),
+      ])
+    }
 
-    if (isWebViewApp) {
-      // in-app WebView는 <a download>·이미지 길게 누르기를 막는 경우가 많다.
-      // https 주소로 실제 다운로드를 한 번 시도하고, 같은 주소를 클립보드에 복사해 둔다.
-      if (!remote) {
-        showShareNotice(t('pl.share.urlError'))
-        return
-      }
-      clickDownloadAnchor(remote.downloadUrl, filename)
-      const copied = await copyTextToClipboard(remote.downloadUrl)
-      showShareNotice(copied ? t('pl.share.urlCopied') : remote.downloadUrl)
+    // Android WebView(Play 앱)는 <a download> 가 씹힌다 → navigator.share(파일) 우선,
+    // 실패 시 ?dl=1 시도 + 길게 누르기/주소 복사 안내 토스트.
+    const outcome = await saveOrSharePngFile({
+      dataUrl: shareDataUrl,
+      downloadUrl: remote?.downloadUrl ?? null,
+      fileName: filename,
+    })
+    if (outcome === 'shared') {
+      showShareNotice(t('pl.copied'))
       return
     }
-
-    // 일반 브라우저 / Play 판: https 주소가 준비됐으면 그것으로(서버 PNG),
-    // 아직이면 기존처럼 data URL로 즉시 저장한다.
-    clickDownloadAnchor(remote?.downloadUrl ?? shareDataUrl, filename)
-    if (isMobileUa && !remote) {
-      showShareNotice(t('pl.share.hint'))
-    }
-  }, [shareDataUrl, shareRemote, result, isWebViewApp, isMobileUa, prepareShareUrl, clickDownloadAnchor, t, showShareNotice])
+    if (outcome === 'cancelled') return
+    showShareNotice(isWebViewApp || isMobileUa ? shareSaveHint(language) : t('pl.copied'))
+  }, [shareDataUrl, shareRemote, result, isWebViewApp, isMobileUa, prepareShareUrl, t, showShareNotice, language])
 
   /** 모달의 '주소 복사' 버튼 — https 저장 주소를 클립보드에 넣는다. */
   const handleCopyShareUrl = useCallback(async () => {
@@ -826,7 +826,8 @@ export function PastLifeSection({
       return
     }
     try {
-      window.open(remote.pageUrl, '_blank', 'noopener,noreferrer')
+      // Android WebView(Play 앱)는 새 창 대신 같은 창으로 이동해야 히스토리가 남는다.
+      window.location.href = remote.pageUrl
     } catch (error) {
       console.error('[past-life] open share url failed', error)
     }
@@ -1783,10 +1784,7 @@ export function PastLifeSection({
                     <a
                       data-pl="share-open-url"
                       href={shareRemote ? shareRemote.pageUrl : undefined}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       onClick={(e) => {
-                        if (shareRemote) return
                         e.preventDefault()
                         void handleOpenShareUrl()
                       }}

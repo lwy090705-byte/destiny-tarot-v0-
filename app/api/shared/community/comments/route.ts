@@ -2,6 +2,7 @@ import type { NextRequest } from 'next/server'
 import { createSupabaseAdmin, hasSupabaseServiceRole } from '@/lib/supabase-admin'
 import { createDeleteToken } from '@/lib/shared-delete-token'
 import { IS_PLAYSTORE } from '@/lib/platform'
+import { PLAY_COMMUNITY } from '@/lib/play-community-tables'
 import { isBlockedCommunityText } from '@/lib/community-content-filter'
 import {
   allowRequest,
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
   try {
     const admin = createSupabaseAdmin()
     let query = admin
-      .from('community_comments')
+      .from(PLAY_COMMUNITY.comments)
       .select(COMMENT_SELECT)
       .eq('post_id', postId)
       .order('created_at', { ascending: true })
@@ -108,14 +109,14 @@ export async function POST(request: NextRequest) {
     const admin = createSupabaseAdmin()
 
     const { data: post, error: postErr } = await admin
-      .from('community_posts')
+      .from(PLAY_COMMUNITY.posts)
       .select('id')
       .eq('id', postId)
       .maybeSingle()
     if (postErr || !post) return sharedError(404, 'Post not found', 'POST_NOT_FOUND')
 
     const { data, error } = await admin
-      .from('community_comments')
+      .from(PLAY_COMMUNITY.comments)
       .insert({ post_id: postId, author, content })
       .select(COMMENT_SELECT)
       .single()
@@ -125,7 +126,7 @@ export async function POST(request: NextRequest) {
       return sharedError(502, 'Failed to create comment', 'COMMENT_CREATE_FAILED')
     }
 
-    const { error: counterErr } = await admin.rpc('adjust_community_post_comments', {
+    const { error: counterErr } = await admin.rpc(PLAY_COMMUNITY.adjustCommentsRpc, {
       p_post_id: postId,
       p_delta: 1,
     })

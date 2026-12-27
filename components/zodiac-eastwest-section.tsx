@@ -45,6 +45,8 @@ import {
   type EastElement,
 } from '@/lib/zodiac-eastwest'
 import { isPiBrowserEnvironment } from '@/lib/pi-browser'
+import { isInAppBrowserEnvironment } from '@/lib/in-app-browser'
+import { saveOrSharePngFile, shareSaveHint } from '@/lib/share-save'
 import { replaceUrlPreservingState, useBackLayer } from '@/lib/back-nav'
 
 interface ZodiacEastWestSectionProps {
@@ -452,6 +454,8 @@ export function ZodiacEastWestSection({
   const isPointsExempt = usePointsExemption()
   const skipPointCharge = isPointsExempt || shouldSkipFortunePointCharge(premium, 'myungli')
   const { targetRef: resultRef, requestScroll: requestResultScroll } = useResultScroll()
+  /** 폼·궁합 화면 맨 위로 자동 스크롤 (step 전환 때 화면이 하단으로 떨어지는 것 방지) */
+  const { targetRef: formRef, requestScroll: requestFormScroll } = useResultScroll()
 
   const hourOptions = useMemo(() => getBirthHourOptions(language), [language])
   const isRtl = language === 'ar'
@@ -511,6 +515,7 @@ export function ZodiacEastWestSection({
   const [shareUploading, setShareUploading] = useState(false)
   /** Android WebView처럼 downloads 가 막힐 수 있는 환경인지(마운트 후 1회 판별) */
   const [isPiApp, setIsPiApp] = useState(false)
+  const [isWebViewApp, setIsWebViewApp] = useState(false)
   const [isMobileUa, setIsMobileUa] = useState(false)
   /** 같은 카드의 중복 업로드를 막고, 닫았다 다시 연 뒤 늦게 도착한 응답을 버리기 위한 값 */
   const shareUploadPromiseRef = useRef<Promise<ShareCardRemote | null> | null>(null)
@@ -520,6 +525,7 @@ export function ZodiacEastWestSection({
   useEffect(() => {
     try {
       setIsPiApp(isPiBrowserEnvironment())
+      setIsWebViewApp(isInAppBrowserEnvironment())
       setIsMobileUa(/Android|iPhone|iPad|iPod|Mobile|wv/i.test(navigator.userAgent || ''))
     } catch {
       /* ignore */
@@ -715,11 +721,12 @@ export function ZodiacEastWestSection({
       setFriendId(toIdentity(f))
       setFriendFromLink(false)
       setShowFriendForm(false)
+      requestFormScroll()
     } catch (error) {
       console.error('[zodiac-eastwest] friend chart failed', error)
       setFriendError(t('ew.form.needValidDate'))
     }
-  }, [friendYear, friendMonth, friendDay, friendHour, t])
+  }, [friendYear, friendMonth, friendDay, friendHour, t, requestFormScroll])
 
   // ── 초대 링크로 들어온 사람: 내 출생정보로 비교(무료) ──
   const handleOwnCompare = useCallback(() => {
@@ -744,11 +751,12 @@ export function ZodiacEastWestSection({
         isLunar: ownCompareCal === 'lunar',
       })
       setOwnCompareId(toIdentity(own))
+      requestFormScroll()
     } catch (error) {
       console.error('[zodiac-eastwest] own compare chart failed', error)
       setOwnCompareError(t('ew.form.needValidDate'))
     }
-  }, [ownCompareYear, ownCompareMonth, ownCompareDay, ownCompareHour, ownCompareCal, t])
+  }, [ownCompareYear, ownCompareMonth, ownCompareDay, ownCompareHour, ownCompareCal, t, requestFormScroll])
 
   // ── 초대 링크 ──
   const inviteUrl = useMemo(() => {
@@ -1242,33 +1250,31 @@ export function ZodiacEastWestSection({
     if (!shareDataUrl) return
     const filename = `destiny-tarot-east-west-${chart?.sunSign ?? 0}-${chart?.eastElement ?? 'x'}.png`
 
-    // 1) 서버에 준비된 https 주소가 있으면 그것으로 시도한다.
-    //    아직 준비 중이면(WebView는 기다렸다가 쓴다) 기다린다.
+    // 1) 서버 https 주소가 준비됐으면 쓰고, 아직이면 잠시(최대 4초) 기다린다.
     let remote = shareRemote
-    if (!remote && isPiApp) remote = await prepareShareUrl(shareDataUrl)
+    if (!remote) {
+      remote = await Promise.race([
+        prepareShareUrl(shareDataUrl),
+        new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 4000)),
+      ])
+    }
 
-    if (isPiApp) {
-      // Android WebView는 <a download>·이미지 길게 누르기를 막는 경우가 많다.
-      // · https 주소로 실제 다운로드를 한 번 시도하고
-      // · 같은 주소를 클립보드에 복사한 뒤, 외부 브라우저에서 열 수 있는 버튼을 함께 보여 준다.
-      if (!remote) {
-        showShareNotice(t('ew.share.urlError'))
-        return
-      }
-      clickDownloadAnchor(remote.downloadUrl, filename)
-      const copied = await copyTextToClipboard(remote.downloadUrl)
-      showShareNotice(copied ? t('ew.share.urlCopied') : remote.downloadUrl)
+    // 2) Android WebView(Play 앱)는 <a download> 가 씹힌다 → navigator.share(파일) 우선,
+    //    실패 시 ?dl=1 시도 + 길게 누르기/주소 복사 안내 토스트.
+    const outcome = await saveOrSharePngFile({
+      dataUrl: shareDataUrl,
+      downloadUrl: remote?.downloadUrl ?? null,
+      fileName: filename,
+    })
+
+    if (outcome === 'shared') {
+      showShareNotice(t('ew.share.copiedToast'))
       return
     }
-
-    // 일반 브라우저 / Play 판: https 주소가 준비됐으면 그것으로(서버 PNG),
-    // 아직이면 기존처럼 data URL로 즉시 저장한다.
-    clickDownloadAnchor(remote?.downloadUrl ?? shareDataUrl, filename)
-    if (isMobileUa && !remote) {
-      showShareNotice(t('ew.share.hint'))
-    }
+    if (outcome === 'cancelled') return
+    showShareNotice(isWebViewApp || isPiApp || isMobileUa ? shareSaveHint(language) : t('ew.share.copiedToast'))
   }, [
-    shareDataUrl, shareRemote, isPiApp, isMobileUa, chart, prepareShareUrl, clickDownloadAnchor, t, showShareNotice,
+    shareDataUrl, shareRemote, isWebViewApp, isPiApp, isMobileUa, chart, prepareShareUrl, t, showShareNotice, language,
   ])
 
   /** 모달의 '주소 복사' 버튼 — https 저장 주소를 클립보드에 넣는다. */
@@ -1295,7 +1301,9 @@ export function ZodiacEastWestSection({
       return
     }
     try {
-      window.open(remote.pageUrl, '_blank', 'noopener,noreferrer')
+      // Android WebView(Play 앱)는 새 창 대신 같은 창으로 이동해야 히스토리가 남는다
+      // (← 돌아가기 · 폰 뒤로가기가 앱 화면으로 돌아옴).
+      window.location.href = remote.pageUrl
     } catch (error) {
       console.error('[zodiac-eastwest] open share url failed', error)
     }
@@ -1548,7 +1556,7 @@ export function ZodiacEastWestSection({
   // ══ 렌더: 입력 폼 ══════════════════════════════════════════════════════════
 
   const formView = (
-    <div dir={textDir} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div ref={formRef} dir={textDir} className="scroll-mt-4" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ textAlign: 'center', marginTop: 2 }}>
         <div
           style={{
@@ -1695,6 +1703,7 @@ export function ZodiacEastWestSection({
           onClick={() => {
             setStep('form')
             setChart(null)
+            requestFormScroll()
           }}
           style={{
             borderRadius: 999, padding: '4px 10px', fontSize: 10.5, fontWeight: 700,
@@ -1980,6 +1989,7 @@ export function ZodiacEastWestSection({
             setStep('compare')
             setShowFriendForm(!friendId)
             if (friendId) setFriendFromLink(false)
+            requestFormScroll()
           }}
           style={{
             height: 42, borderRadius: 14,
@@ -2101,6 +2111,7 @@ export function ZodiacEastWestSection({
               setFriendId(null)
               setFriendFromLink(false)
               setFriendError(null)
+              requestFormScroll()
             }}
             style={{
               borderRadius: 999, padding: '4px 10px', fontSize: 10.5, fontWeight: 700,
@@ -2116,6 +2127,8 @@ export function ZodiacEastWestSection({
             onClick={() => {
               setStep(chart ? 'result' : 'form')
               setFriendFromLink(false)
+              requestResultScroll()
+              requestFormScroll()
             }}
             style={{
               borderRadius: 999, padding: '4px 10px', fontSize: 10.5, fontWeight: 700,
@@ -2380,7 +2393,7 @@ export function ZodiacEastWestSection({
   }
 
   const compareView = (
-    <div dir={textDir} className="space-y-3">
+    <div ref={formRef} dir={textDir} className="space-y-3 scroll-mt-4">
       {/* 제목 — 비교 결과 화면에서는 결과 머리에 자체 제목이 있으므로 한 번만 보여준다 */}
       {!compareReady && (
       <div style={{ textAlign: 'center' }}>
@@ -2659,7 +2672,7 @@ export function ZodiacEastWestSection({
                     ↗ {t('ew.share.share')}
                   </button>
                 </div>
-                {isPiApp && (
+                {(isPiApp || isWebViewApp) && (
                   <div style={{ display: 'flex', gap: 6, width: '100%' }}>
                     <button
                       type="button"
@@ -2676,10 +2689,7 @@ export function ZodiacEastWestSection({
                     <a
                       data-ew="share-open-url"
                       href={shareRemote ? shareRemote.pageUrl : undefined}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       onClick={(e) => {
-                        if (shareRemote) return
                         e.preventDefault()
                         void handleOpenShareUrl()
                       }}

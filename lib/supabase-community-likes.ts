@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { PLAY_COMMUNITY } from '@/lib/play-community-tables'
 
 /**
  * Required table: community_post_likes
@@ -35,7 +36,7 @@ export async function fetchLikedPostIdsForUser(
   if (!userCode && !nickname) return []
 
   try {
-    let query = supabase.from('community_post_likes').select('post_id')
+    let query = supabase.from(PLAY_COMMUNITY.likes).select('post_id')
 
     if (userCode) {
       query = query.eq('user_code', userCode)

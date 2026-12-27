@@ -54,6 +54,7 @@ import {
 } from '@/lib/face-reading-mediapipe'
 import { measurePhotoQuality } from '@/lib/vision-photo-utils'
 import { buildFaceReadingCardPng } from '@/lib/face-reading-share-card'
+import { saveOrSharePngFile, shareSaveHint } from '@/lib/share-save'
 import FaceCameraModal from './FaceCameraModal'
 import { useBackLayer } from '@/lib/back-nav'
 import {
@@ -647,8 +648,20 @@ export default function FaceReadingApp() {
         new Promise<null>((r) => window.setTimeout(() => r(null), 4000)),
       ])
     }
-    clickDownloadAnchor(remote?.downloadUrl ?? shareDataUrl, filename)
-  }, [shareDataUrl, shareRemote, shareUploadFailed, ensureRemote, result, clickDownloadAnchor])
+    // Android WebView(Play 앱)는 <a download> 가 씹힌다 → navigator.share(파일) 우선,
+    // 실패 시 ?dl=1 시도 + 길게 눌러 저장/주소 복사 안내 토스트.
+    const outcome = await saveOrSharePngFile({
+      dataUrl: shareDataUrl,
+      downloadUrl: remote?.downloadUrl ?? null,
+      fileName: filename,
+    })
+    if (outcome === 'shared') {
+      showNotice(copy.share.copied)
+      return
+    }
+    if (outcome === 'cancelled') return
+    showNotice(shareSaveHint(language))
+  }, [shareDataUrl, shareRemote, shareUploadFailed, ensureRemote, result, showNotice, copy, language])
 
   const handleOpenSharePage = useCallback(async () => {
     const remote = await ensureRemote()
@@ -657,7 +670,8 @@ export default function FaceReadingApp() {
       return
     }
     try {
-      window.open(remote.pageUrl, '_blank', 'noopener,noreferrer')
+      // Android WebView(Play 앱)는 새 창 대신 같은 창으로 이동해야 히스토리가 남는다.
+      window.location.href = remote.pageUrl
     } catch (err) {
       console.error('[face-reading] open share page failed', err)
     }

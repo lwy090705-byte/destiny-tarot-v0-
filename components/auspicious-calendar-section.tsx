@@ -23,6 +23,7 @@ import { shouldSkipFortunePointCharge } from '@/lib/premium-access'
 import { PointsInsufficientModal } from './points-insufficient-modal'
 import { toKstCalendarDate } from '@/lib/kst-date'
 import { isInAppBrowserEnvironment } from '@/lib/in-app-browser'
+import { saveOrSharePngFile, shareSaveHint } from '@/lib/share-save'
 import { useBackLayer } from '@/lib/back-nav'
 import {
   AUSPICIOUS_CALENDAR_COST,
@@ -1148,23 +1149,26 @@ export function AuspiciousCalendarSection({
     if (!shareDataUrl || !selectedInfo) return
     const filename = `destiny-tarot-calendar-${selectedInfo.ymd}.png`
     let remote = shareRemote
-    if (!remote && isWebViewApp) remote = await prepareShareUrl(shareDataUrl)
-
-    if (isWebViewApp) {
-      // in-app WebView는 data: 다운로드·길게 누르기를 막는 경우가 많다.
-      // 실제 https 주소로 내려받기를 시도하고, 주소를 복사해 외부 브라우저에서 열 수 있게 안내한다.
-      if (!remote) {
-        showShareNotice(t('cal.share.urlError'))
-        return
-      }
-      clickDownloadAnchor(remote.downloadUrl, filename)
-      const copied = await copyTextToClipboard(remote.downloadUrl)
-      showShareNotice(copied ? t('cal.share.urlCopied') : remote.downloadUrl)
-      return
+    if (!remote) {
+      remote = await Promise.race([
+        prepareShareUrl(shareDataUrl),
+        new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 4000)),
+      ])
     }
 
-    clickDownloadAnchor(remote?.downloadUrl ?? shareDataUrl, filename)
-    if (isMobileUa && !remote) showShareNotice(t('cal.share.hint'))
+    // Android WebView(Play 앱)는 <a download> 가 씹힌다 → navigator.share(파일) 우선,
+    // 실패 시 ?dl=1 시도 + 길게 누르기/주소 복사 안내 토스트.
+    const outcome = await saveOrSharePngFile({
+      dataUrl: shareDataUrl,
+      downloadUrl: remote?.downloadUrl ?? null,
+      fileName: filename,
+    })
+    if (outcome === 'shared') {
+      showShareNotice(t('cal.share.copiedToast'))
+      return
+    }
+    if (outcome === 'cancelled') return
+    showShareNotice(isWebViewApp || isMobileUa ? shareSaveHint(language) : t('cal.share.copiedToast'))
   }, [
     shareDataUrl,
     shareRemote,
@@ -1172,9 +1176,9 @@ export function AuspiciousCalendarSection({
     isWebViewApp,
     isMobileUa,
     prepareShareUrl,
-    clickDownloadAnchor,
     showShareNotice,
     t,
+    language,
   ])
 
   const handleCopyShareUrl = useCallback(async () => {
@@ -1198,7 +1202,8 @@ export function AuspiciousCalendarSection({
       return
     }
     try {
-      window.open(remote.pageUrl, '_blank', 'noopener,noreferrer')
+      // Android WebView(Play 앱)는 새 창 대신 같은 창으로 이동해야 히스토리가 남는다.
+      window.location.href = remote.pageUrl
     } catch (error) {
       console.error('[auspicious-calendar] open share url failed', error)
     }
@@ -2560,10 +2565,7 @@ export function AuspiciousCalendarSection({
                       <a
                         data-cal="share-open-url"
                         href={shareRemote ? shareRemote.pageUrl : undefined}
-                        target="_blank"
-                        rel="noopener noreferrer"
                         onClick={(e) => {
-                          if (shareRemote) return
                           e.preventDefault()
                           void handleOpenShareUrl()
                         }}

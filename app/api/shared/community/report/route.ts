@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server'
 import { createSupabaseAdmin, hasSupabaseServiceRole } from '@/lib/supabase-admin'
+import { PLAY_COMMUNITY } from '@/lib/play-community-tables'
 import {
   allowRequest,
   clientIp,
@@ -80,7 +81,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const admin = createSupabaseAdmin()
-    const { error } = await admin.from('community_reports').insert(entry)
+    const { error } = await admin.from(PLAY_COMMUNITY.reports).insert(entry)
 
     if (error) {
       // 테이블이 아직 없으면(마이그레이션 전) 로그만 남기고 접수는 성공으로 처리한다.

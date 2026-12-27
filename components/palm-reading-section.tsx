@@ -28,6 +28,7 @@ import { shouldSkipFortunePointCharge } from '@/lib/premium-access'
 import { PointsInsufficientModal } from './points-insufficient-modal'
 import { useResultScroll } from '@/hooks/use-result-scroll'
 import { isInAppBrowserEnvironment } from '@/lib/in-app-browser'
+import { saveOrSharePngFile, shareSaveHint } from '@/lib/share-save'
 import {
   PALM_OPTIONS_BY_LINE,
   PALM_READING_COST,
@@ -1809,23 +1810,26 @@ export function PalmReadingSection() {
     const filename = `destiny-tarot-palm-${result?.comboIndex ?? 0}.png`
 
     let remote = shareRemote
-    if (!remote && isWebViewApp) remote = await prepareShareUrl(shareDataUrl)
+    if (!remote) {
+      remote = await Promise.race([
+        prepareShareUrl(shareDataUrl),
+        new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 4000)),
+      ])
+    }
 
-    if (isWebViewApp) {
-      if (!remote) {
-        showShareNotice(t('palm.share.urlError'))
-        return
-      }
-      clickDownloadAnchor(remote.downloadUrl, filename)
-      const copied = await copyTextToClipboard(remote.downloadUrl)
-      showShareNotice(copied ? t('palm.share.urlCopied') : remote.downloadUrl)
+    // Android WebView(Play 앱)는 <a download> 가 씹힌다 → navigator.share(파일) 우선,
+    // 실패 시 ?dl=1 시도 + 길게 누르기/주소 복사 안내 토스트.
+    const outcome = await saveOrSharePngFile({
+      dataUrl: shareDataUrl,
+      downloadUrl: remote?.downloadUrl ?? null,
+      fileName: filename,
+    })
+    if (outcome === 'shared') {
+      showShareNotice(t('palm.share.copiedToast'))
       return
     }
-
-    clickDownloadAnchor(remote?.downloadUrl ?? shareDataUrl, filename)
-    if (isMobileUa && !remote) {
-      showShareNotice(t('palm.share.hint'))
-    }
+    if (outcome === 'cancelled') return
+    showShareNotice(isWebViewApp || isMobileUa ? shareSaveHint(language) : t('palm.share.copiedToast'))
   }, [
     shareDataUrl,
     shareRemote,
@@ -1833,9 +1837,9 @@ export function PalmReadingSection() {
     isMobileUa,
     result,
     prepareShareUrl,
-    clickDownloadAnchor,
     t,
     showShareNotice,
+    language,
   ])
 
   const handleCopyShareUrl = useCallback(async () => {
@@ -1859,7 +1863,8 @@ export function PalmReadingSection() {
       return
     }
     try {
-      window.open(remote.pageUrl, '_blank', 'noopener,noreferrer')
+      // Android WebView(Play 앱)는 새 창 대신 같은 창으로 이동해야 히스토리가 남는다.
+      window.location.href = remote.pageUrl
     } catch (error) {
       console.error('[palm-reading] open share url failed', error)
     }
@@ -4093,10 +4098,7 @@ export function PalmReadingSection() {
                     <a
                       data-palm="share-open-url"
                       href={shareRemote ? shareRemote.pageUrl : undefined}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       onClick={(e) => {
-                        if (shareRemote) return
                         e.preventDefault()
                         void handleOpenShareUrl()
                       }}

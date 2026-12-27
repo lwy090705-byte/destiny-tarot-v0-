@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase'
 import type { CommunityCategoryKey } from '@/lib/community-sample-posts'
 import { piAuthHeaders } from '@/lib/pi-session-client'
+import { PLAY_COMMUNITY } from '@/lib/play-community-tables'
 
 export type CommunityPostRow = {
   id: string
@@ -87,7 +88,7 @@ export async function fetchCommunityPosts(
 
   try {
     let query = supabase
-      .from('community_posts')
+      .from(PLAY_COMMUNITY.posts)
       .select(POST_SELECT)
       .order('created_at', { ascending: false })
       .order('id', { ascending: false })
@@ -127,7 +128,7 @@ export async function fetchRecommendedCommunityPosts(
 
   try {
     let query = supabase
-      .from('community_posts')
+      .from(PLAY_COMMUNITY.posts)
       .select(POST_SELECT)
       .gte('likes', 80)
       .order('likes', { ascending: false })

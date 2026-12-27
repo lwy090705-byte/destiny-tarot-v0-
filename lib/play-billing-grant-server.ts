@@ -174,6 +174,20 @@ export async function grantPlayBillingProduct(args: {
       console.warn('[play/grant] subscription marker insert failed', markerError.message)
     }
 
+    // /admin 대시보드용 Play 결제 기록 (best effort — 실패해도 지급은 유효).
+    const { error: purchaseError } = await admin.from('play_purchases').insert({
+      nickname: savedNickname,
+      product_id: product.productId,
+      product_kind: 'subs',
+      order_key: orderKey,
+      points_added: 0,
+      premium_type: premiumType,
+      status: 'granted',
+    })
+    if (purchaseError) {
+      console.warn('[play/grant] purchase record failed', purchaseError.code ?? purchaseError.message)
+    }
+
     console.log('[play/grant] premium granted', {
       nickname: savedNickname,
       productId: product.productId,
@@ -214,6 +228,19 @@ export async function grantPlayBillingProduct(args: {
     .ilike('nickname', nickPattern)
   if (totalError) {
     console.warn('[play/grant] total_points update failed', totalError.message)
+  }
+
+  // /admin 대시보드용 Play 결제 기록 (best effort — 실패해도 지급은 유효).
+  const { error: purchaseError } = await admin.from('play_purchases').insert({
+    nickname: savedNickname,
+    product_id: product.productId,
+    product_kind: 'inapp',
+    order_key: orderKey,
+    points_added: points,
+    status: 'granted',
+  })
+  if (purchaseError) {
+    console.warn('[play/grant] purchase record failed', purchaseError.code ?? purchaseError.message)
   }
 
   console.log('[play/grant] points granted', {

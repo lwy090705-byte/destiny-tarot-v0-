@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { PLAY_COMMUNITY } from '@/lib/play-community-tables'
 import { formatCommunityPostDate } from '@/lib/supabase-community-posts'
 import { piAuthHeaders } from '@/lib/pi-session-client'
 
@@ -74,7 +75,7 @@ export async function fetchCommunityCommentsByPostId(
 
   try {
     const { data, error } = await supabase
-      .from('community_comments')
+      .from(PLAY_COMMUNITY.comments)
       .select('id, created_at, post_id, author, content, is_hidden, hidden_by, hidden_at')
       .eq('post_id', id)
       .order('created_at', { ascending: true })

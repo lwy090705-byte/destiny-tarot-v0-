@@ -136,6 +136,8 @@ export function invalidateTodayVisitStatsCache(): void {
 export async function recordDailyVisit(params: {
   nickname: string
   user_code: string
+  /** 방문자가 앱에서 고른 언어 (Play 채널 국가·언어 통계용) */
+  lang?: string
 }): Promise<void> {
   const nick = params.nickname.trim()
   const code = params.user_code.trim().toUpperCase()
@@ -163,7 +165,7 @@ export async function recordDailyVisit(params: {
     const res = await fetch('/api/shared/visit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nickname: nick || null, userCode: code || null }),
+      body: JSON.stringify({ nickname: nick || null, userCode: code || null, lang: params.lang || undefined }),
     })
 
     if (!res.ok) {

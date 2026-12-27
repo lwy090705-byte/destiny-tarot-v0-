@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { useUser } from '@/lib/user-context'
+import { useLanguage } from '@/lib/language-context'
 import {
   getOrCreateAnonymousVisitorId,
   recordDailyVisit,
@@ -14,6 +15,7 @@ import {
  */
 export function VisitLogTracker() {
   const { user, isHydrated } = useUser()
+  const { language } = useLanguage()
   const recordedRef = useRef(false)
 
   useEffect(() => {
@@ -26,8 +28,8 @@ export function VisitLogTracker() {
     if (!nickname && !user_code) return
 
     recordedRef.current = true
-    void recordDailyVisit({ nickname, user_code })
-  }, [isHydrated, user?.nickname, user?.referralCode])
+    void recordDailyVisit({ nickname, user_code, lang: language })
+  }, [isHydrated, user?.nickname, user?.referralCode, language])
 
   return null
 }
