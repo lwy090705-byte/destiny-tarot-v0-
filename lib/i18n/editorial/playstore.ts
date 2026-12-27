@@ -27,6 +27,12 @@ export function withPlaystoreEditorial(
 
   return {
     ...content,
+    // Play 스토어 빌드에는 후원(결제)이 없다 — '함께 보면 좋은 안내'의 '후원 및 문의'
+    // 카드를 숨겨 Play 정책에 어긋나는 문구가 홈에 남지 않게 한다(문의는 푸터 고객지원에서).
+    related: {
+      ...content.related,
+      items: content.related.items.filter((item) => item.href !== '/support'),
+    },
     faq: {
       ...content.faq,
       items: content.faq.items.map((item) => {
