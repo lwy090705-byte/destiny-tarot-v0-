@@ -35,14 +35,11 @@ import {
   PALM_READING_COST,
   PALM_LINE_ORDER,
   PALM_STAT_KEYS,
-  PALM_ART,
   PALM_MAP_VIEWBOX,
   PALM_LINE_COLORS,
   computePalmResult,
-  getPalmOption,
   getPalmStatTier,
   getPalmRatioTier,
-  palmOptionColor,
   type PalmLineId,
   type PalmOptionId,
   type PalmStatKey,
@@ -299,55 +296,37 @@ function PalmMapSvg({ maxWidth }: { stage?: PalmLineId | null; sel?: PalmSelecti
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
- * 미니 손바닥 SVG (48×48) — 선택지 카드 4개에 각각 다른 선 강조
+ * 미니 손 아이콘 12종 (256×256 PNG) — 검정·금테 손 윤곽 + 옵션별 네온 선 1개
+ *  · 생명선 금빛 #fbbf24 · 감정선 분홍 #fb7185 · 두뇌선 보라 #a78bfa (오빠 승인본 그대로)
+ *  · 42×42 금테 박스 안에 꽉 채워 표시하고, 라운드·금테·✓ 배지는 바깥 span이 그대로 담당한다.
  * ───────────────────────────────────────────────────────────────────────────── */
 
-function PalmMiniSvg({ optionId, active }: { optionId: PalmOptionId; active: boolean }) {
-  const color = palmOptionColor(optionId)
-  const line = getPalmOption(optionId).line
-  const paths = PALM_ART.miniLines[optionId]
-  const width = PALM_ART.miniStrokeWidth[optionId]
-  const gradId = `palmMini-${optionId}`
+const PALM_OPT_ICON_SRC: Record<PalmOptionId, string> = {
+  'life-deep': '/images/palm-opt/palm-opt-life-deep.png',
+  'life-fine': '/images/palm-opt/palm-opt-life-fine.png',
+  'life-short': '/images/palm-opt/palm-opt-life-short.png',
+  'life-double': '/images/palm-opt/palm-opt-life-double.png',
+  'heart-curve': '/images/palm-opt/palm-opt-heart-curve.png',
+  'heart-straight': '/images/palm-opt/palm-opt-heart-straight.png',
+  'heart-short': '/images/palm-opt/palm-opt-heart-short.png',
+  'heart-wave': '/images/palm-opt/palm-opt-heart-wave.png',
+  'head-straight': '/images/palm-opt/palm-opt-head-straight.png',
+  'head-curve': '/images/palm-opt/palm-opt-head-curve.png',
+  'head-short': '/images/palm-opt/palm-opt-head-short.png',
+  'head-forked': '/images/palm-opt/palm-opt-head-forked.png',
+}
+
+function PalmOptIcon({ optionId }: { optionId: PalmOptionId }) {
   return (
-    <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true" style={{ display: 'block' }}>
-      <defs>
-        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={color.from} />
-          <stop offset="0.55" stopColor={color.mid} />
-          <stop offset="1" stopColor={color.to} />
-        </linearGradient>
-      </defs>
-      <path
-        d={PALM_ART.miniHand}
-        fill={active ? 'rgba(124,58,237,0.22)' : 'rgba(124,58,237,0.12)'}
-        stroke={active ? 'rgba(255,233,168,0.82)' : 'rgba(247,231,168,0.5)'}
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-      {/* 나머지 두 선은 흐리게 */}
-      {PALM_LINE_ORDER.filter((l) => l !== line).map((l) => (
-        <path
-          key={l}
-          d={l === 'life' ? 'M17 29 C15 35 17 39 22 42' : l === 'heart' ? 'M37 26 L17 25' : 'M18 29 L35 34'}
-          fill="none"
-          stroke="rgba(247,231,168,0.22)"
-          strokeWidth="1.1"
-          strokeLinecap="round"
-        />
-      ))}
-      {paths.map((d, i) => (
-        <path
-          key={i}
-          d={d}
-          fill="none"
-          stroke={`url(#${gradId})`}
-          strokeWidth={width}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          style={{ filter: active ? `drop-shadow(0 0 3px ${color.glow})` : 'none' }}
-        />
-      ))}
-    </svg>
+    <img
+      src={PALM_OPT_ICON_SRC[optionId]}
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      decoding="async"
+      data-palm-opt-icon={optionId}
+      style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover', borderRadius: 11 }}
+    />
   )
 }
 
@@ -2600,7 +2579,7 @@ export function PalmReadingSection() {
                     border: `1px solid ${isSel ? 'rgba(255,233,168,0.7)' : 'rgba(212,175,55,0.22)'}`,
                   }}
                 >
-                  <PalmMiniSvg optionId={opt.id} active={isSel} />
+                  <PalmOptIcon optionId={opt.id} />
                 </span>
                 <span
                   data-palm-opt-title
