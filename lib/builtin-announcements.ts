@@ -29,7 +29,7 @@ const KO: BuiltinAnnouncement[] = [
     content: `운명과 타로 v4.0 업데이트가 2027년 1월 1일에 열립니다. 이번 업데이트에서 새로 열리는 기능과 바뀌는 기준을 안내드립니다.
 
 1. v4.0 새 기능 5종
-• 손금 분석 — 사진 촬영·앨범으로 손형·손가락 비율·엄지 각도를 기기 안에서 분석하고, 생명선·감정선·두뇌선 세 선을 골라 풀이를 봅니다. 사진은 기기 안에서만 분석하며 서버로 보내지 않고, 원본 사진도 저장하지 않습니다.
+• 손금 분석 — 사진을 찍거나 앨범에서 고르면 기기 안에서 바로 분석해 손형·손가락 비율·엄지 각도와 생명선·감정선·두뇌선을 풀이해 보여 줍니다. 사진 없이 세 선을 직접 골라 볼 수도 있습니다. 사진은 기기 안에서만 분석하며 서버로 보내지 않고, 원본 사진도 저장하지 않습니다.
 • AI 관상 — 카메라 가이드에 맞춰 얼굴을 촬영하거나 얼굴형·눈매·코·입·턱선을 직접 골라 얼굴형과 오행상(목·화·토·금·수)을 봅니다. 사진은 기기 안에서만 분석합니다.
 • 길일(택일) 캘린더 — 정밀 만세력으로 내 사주를 반영해 계약·이사·개업·결혼·여행에 좋은 날의 점수와 이유를 알려 줍니다.
 • 전생 리포트 — 생년월일로 24종 전생 아르카나 중 나의 전생 유형을 찾아 이야기와 2027 조언을 보여 줍니다.
@@ -91,7 +91,7 @@ const EN: BuiltinAnnouncement[] = [
     content: `Destiny & Tarot v4.0 opens on 1 January 2027. Here is what is new and what changes.
 
 1. Five new v4.0 features
-• Palm Reading — a camera or album photo is analysed on your device for hand shape, finger ratio and thumb angle, then you pick the life, heart and head lines for your reading. Photos are analysed on your device only, never sent to a server, and the original photo is not stored.
+• Palm Reading — take a photo or choose one from your album, and it is analysed on your device right away to read your hand shape, finger ratio, thumb angle and the life, heart and head lines. You can also pick the three lines yourself without a photo. Photos are analysed on your device only, never sent to a server, and the original photo is not stored.
 • AI Face Reading — follow the camera guide or choose face shape, eyes, nose, mouth and jaw yourself to see your face type and five-element reading (wood, fire, earth, metal, water). Photos are analysed on your device only.
 • Auspicious Day Calendar — uses the precision lunar-calendar engine and your saju to score the best days for contracts, moving, opening a business, weddings and travel, with the reasons why.
 • Past Life Report — finds your past-life type among 24 arcana from your birth date and shows its story and 2027 advice.

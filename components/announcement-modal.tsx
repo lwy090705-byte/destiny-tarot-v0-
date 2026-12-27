@@ -22,6 +22,24 @@ function announcementDateLocale(language: string): string {
   return language
 }
 
+/**
+ * 아랍어처럼 RTL 로케일은 `toLocaleDateString`이 숫자 사이에 RTL 표시문자(U+200F)를
+ * 넣어 "4‏/12‏/2026"이 "42026/12/"처럼 뒤집혀 보인다.
+ * 날짜는 라틴 숫자 연-월-일로 고정해 어느 언어에서나 같게 보이도록 한다.
+ */
+function formatAnnouncementDate(language: string, iso: string): string {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ''
+  if (language === 'ko') return `${date.getFullYear()}. ${date.getMonth() + 1}. ${date.getDate()}.`
+  if (language === 'ar') {
+    const y = date.getFullYear()
+    const m = String(date.getMonth() + 1).padStart(2, '0')
+    const d = String(date.getDate()).padStart(2, '0')
+    return `${y}/${m}/${d}`
+  }
+  return date.toLocaleDateString(announcementDateLocale(language))
+}
+
 export function AnnouncementModal({ isOpen, onClose }: AnnouncementModalProps) {
   const { getLatestAnnouncement, markAnnouncementAsSeen } = useAnnouncement()
   const { t, language } = useLanguage()
@@ -61,20 +79,25 @@ export function AnnouncementModal({ isOpen, onClose }: AnnouncementModalProps) {
 
   return (
     <div
-      className={`fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 transition-opacity duration-300 ${
+      className={`fixed inset-0 bg-black/50 flex items-center justify-center z-[80] p-4 transition-opacity duration-300 ${
         isClosing ? 'opacity-0' : 'opacity-100'
       }`}
       onClick={handleClose}
       dir="ltr"
     >
       <div
-        className={`bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[80vh] overflow-y-auto transition-all duration-300 ${
+        data-announcement-modal="panel"
+        className={`bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[84dvh] flex flex-col overflow-hidden transition-all duration-300 ${
           isClosing ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
         }`}
         onClick={(e) => e.stopPropagation()}
         dir="ltr"
       >
-        <div className="bg-gradient-to-r from-violet-500 via-purple-500 to-pink-500 p-6 text-white relative">
+        {/* 상단 헤더 — shrink-0 고정 (스크롤과 무관하게 제목·이모지가 잘리지 않는다) */}
+        <div
+          data-announcement-modal="header"
+          className="bg-gradient-to-r from-violet-500 via-purple-500 to-pink-500 px-6 pt-6 pb-5 text-white relative shrink-0"
+        >
           <button
             onClick={handleClose}
             className="absolute top-4 right-4 p-1 hover:bg-white/20 rounded-lg transition-colors"
@@ -95,26 +118,31 @@ export function AnnouncementModal({ isOpen, onClose }: AnnouncementModalProps) {
           </div>
 
           <h2
-            className="text-lg sm:text-xl font-bold text-white break-words leading-snug"
-            dir="ltr"
+            className="text-lg sm:text-xl font-bold text-white break-words leading-snug pe-8"
+            dir="auto"
           >
             {title}
           </h2>
           <p className="text-sm text-white/80 mt-1" dir="ltr">
-            {new Date(announcement.createdAt).toLocaleDateString(announcementDateLocale(language))}
+            {formatAnnouncementDate(language, announcement.createdAt)}
           </p>
         </div>
 
-        <div className="p-6">
+        {/* 가운데 본문만 스크롤 — flex-1 min-h-0 */}
+        <div
+          data-announcement-modal="body"
+          className="px-6 py-5 flex-1 min-h-0 overflow-y-auto overscroll-contain"
+        >
           <div
             className="text-gray-700 text-sm leading-relaxed whitespace-pre-wrap break-words"
-            dir="ltr"
+            dir="auto"
           >
             {content}
           </div>
         </div>
 
-        <div className="bg-gray-50 px-6 py-4 border-t space-y-3">
+        {/* 하단 버튼 — shrink-0 고정 */}
+        <div data-announcement-modal="footer" className="bg-gray-50 px-6 py-4 border-t space-y-3 shrink-0">
           <label className="flex items-center gap-2 cursor-pointer select-none">
             <input
               type="checkbox"

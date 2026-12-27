@@ -39,6 +39,7 @@ import {
   talismanFileName,
 } from '@/lib/talisman-canvas'
 import { PointsInsufficientModal } from './points-insufficient-modal'
+import { saveOrSharePngFile, shareSaveHint } from '@/lib/share-save'
 
 interface TalismanSectionProps {
   selectedProfile?: UserProfile | null
@@ -58,21 +59,6 @@ interface CleanShareRemote {
   downloadUrl: string
   viewUrl: string
   pageUrl: string
-}
-
-/** 숨겨진 <a download>를 눌러 저장을 시도한다(일부 WebView는 이 클릭을 막는다). */
-function clickDownloadAnchor(href: string, filename: string): void {
-  try {
-    const a = document.createElement('a')
-    a.href = href
-    a.download = filename
-    a.rel = 'noopener'
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-  } catch (error) {
-    console.error('[talisman] download anchor failed', error)
-  }
 }
 
 /** 클립보드 복사 — 모바일 WebView에서도 clipboard API 실패 시 textarea+execCommand로 폴백. */
@@ -525,38 +511,22 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
     if (!cleanImage) return
     const filename = talismanFileName(cleanImage.item, cleanImage.serial)
     let remote = cleanRemote
-    if (!remote) remote = await prepareCleanShareUrl(cleanImage.url, cleanImage.item, cleanImage.serial)
-
-    if (isPiEnv) {
-      // WebView(Pi Browser)는 <a download>·이미지 길게 누르기를 막는 경우가 많다.
-      // https 주소로 실제 다운로드를 한 번 시도하고, 같은 주소를 클립보드에 복사해 둔다.
-      if (!remote) {
-        showCleanNotice(t('talisman.urlError'))
-        return
-      }
-      clickDownloadAnchor(remote.downloadUrl, filename)
-      const copied = await copyTextToClipboard(remote.downloadUrl)
-      showCleanNotice(copied ? t('talisman.urlCopied') : remote.downloadUrl)
-      return
+    if (!remote) {
+      remote = await Promise.race([
+        prepareCleanShareUrl(cleanImage.url, cleanImage.item, cleanImage.serial),
+        new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 4000)),
+      ])
     }
-
-    // Play 스토어·일반 웹: https 주소가 준비됐으면 그것으로, 아직이면 data URL을 blob으로 저장한다.
-    if (remote) {
-      clickDownloadAnchor(remote.downloadUrl, filename)
-      return
-    }
-    try {
-      const response = await fetch(cleanImage.url)
-      const blob = await response.blob()
-      const objectUrl = URL.createObjectURL(blob)
-      clickDownloadAnchor(objectUrl, filename)
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 5000)
-      if (isMobileUa) showCleanNotice(t('talisman.longPressHint'))
-    } catch (error) {
-      console.error('[talisman] download failed', error)
-      setPayErrorKey('talisman.downloadError')
-    }
-  }, [cleanImage, cleanRemote, isPiEnv, isMobileUa, prepareCleanShareUrl, showCleanNotice, t])
+    // Android WebView(Pi Browser 등)는 <a download> 가 씹힌다 → navigator.share(파일) 우선,
+    // 실패 시 ?dl=1 시도 + 길게 누르기/주소 복사 안내 토스트.
+    const outcome = await saveOrSharePngFile({
+      dataUrl: cleanImage.url,
+      downloadUrl: remote?.downloadUrl ?? null,
+      fileName: filename,
+    })
+    if (outcome === 'shared' || outcome === 'cancelled') return
+    showCleanNotice(isMobileUa ? shareSaveHint(language) : t('talisman.longPressHint'))
+  }, [cleanImage, cleanRemote, isMobileUa, prepareCleanShareUrl, showCleanNotice, t, language])
 
   /** 모달의 '주소 복사' 버튼 — https 저장 주소를 클립보드에 넣는다. */
   const handleCopyCleanUrl = useCallback(async () => {

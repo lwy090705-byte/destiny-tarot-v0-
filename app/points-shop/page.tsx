@@ -595,7 +595,7 @@ export default function PointsShopPage() {
 
       {/* 광고 선택 모달 */}
       {ENABLE_POINTS_SHOP_AD_REWARD && showAdReward && !isWatchingAd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4">
           <div
             className="w-full max-w-sm rounded-2xl p-5"
             style={{
@@ -655,7 +655,7 @@ export default function PointsShopPage() {
 
       {/* 광고 시청 중 */}
       {ENABLE_POINTS_SHOP_AD_REWARD && isWatchingAd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4">
           <div
             className="w-full max-w-sm rounded-2xl p-6 text-center"
             style={{

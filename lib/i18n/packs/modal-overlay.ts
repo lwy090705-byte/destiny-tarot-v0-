@@ -49,7 +49,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
   ko: {
     'updatePopup.title': "🎉 2027. 1. 1. v4.0 업데이트 — 손금 · AI 관상 · 길일 캘린더 · 전생 리포트 · 2027 행운 부적",
     'updatePopup.featuresTitle': "이번 업데이트에서 새로워진 점",
-    'updatePopup.feature1': "① 손금 분석 — 사진 촬영·앨범 사진으로 손형·손가락 비율·엄지 각도를 기기 안에서 분석하고, 생명선·감정선·두뇌선 세 선을 골라 풀이를 봅니다. 사진은 서버로 보내지 않습니다.",
+    'updatePopup.feature1': "① 손금 분석 — 사진을 찍거나 앨범에서 고르면 기기 안에서 바로 분석해 손형·손가락 비율·엄지 각도와 생명선·감정선·두뇌선을 풀이해 보여 드립니다. 사진 없이 세 선을 직접 골라 보거나 결과에서 선 3개를 직접 보정할 수도 있습니다. 사진은 서버로 보내지 않습니다.",
     'updatePopup.feature2': "② AI 관상 — 카메라 가이드에 맞춰 얼굴을 촬영하거나 얼굴형·눈매·코·입·턱선을 직접 골라 얼굴형과 오행상(목·화·토·금·수)을 봅니다. 사진은 기기 안에서만 분석합니다.",
     'updatePopup.feature3': "③ 길일(택일) 캘린더 — 내 사주를 반영해 계약·이사·개업·결혼·여행에 좋은 날을 점수와 이유로 알려 줍니다.",
     'updatePopup.feature4': "④ 전생 리포트 · 2027 맞춤 행운 부적 — 생년월일로 찾는 24종 전생 아르카나, 내 사주에 맞는 2027 행운 부적 12종(1080×1920 원본 저장).",
@@ -79,7 +79,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
   en: {
     'updatePopup.title': "🎉 Update of 1 January 2027 — v4.0: Palm Reading · AI Face Reading · Auspicious Day Calendar · Past Life Report · 2027 Lucky Talisman",
     'updatePopup.featuresTitle': "What’s new in this update",
-    'updatePopup.feature1': "① Palm Reading — a camera or album photo is analysed on your device for hand shape, finger ratio and thumb angle; then pick the life, heart and head lines for your reading. Photos are never sent to a server.",
+    'updatePopup.feature1': "① Palm Reading — take a photo or choose one from your album, and it is analysed on your device right away to read your hand shape, finger ratio, thumb angle and the life, heart and head lines. You can also pick the three lines yourself without a photo, or adjust them on the result screen. Photos are never sent to a server.",
     'updatePopup.feature2': "② AI Face Reading — follow the camera guide or choose face shape, eyes, nose, mouth and jaw yourself to see your face type and five-element reading (wood, fire, earth, metal, water). Photos are analysed on your device only.",
     'updatePopup.feature3': "③ Auspicious Day Calendar — scores the best days for contracts, moving, opening a business, weddings and travel based on your saju, with the reasons why.",
     'updatePopup.feature4': "④ Past Life Report · 2027 Lucky Talisman — 24 past-life arcana found from your birth date, and 12 personalized 2027 talismans matched to your saju (1080×1920 original).",
@@ -109,7 +109,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
   ja: {
     'updatePopup.title': "🎉 2027年1月1日 v4.0アップデート — 手相・AI観相・吉日カレンダー・前世レポート・2027開運お守り",
     'updatePopup.featuresTitle': "今回のアップデートの新ポイント",
-    'updatePopup.feature1': "① 手相占い — カメラやアルバムの写真から手の形・指の比率・親指の角度を端末内で分析し、生命線・感情線・頭脳線の3本を選んで占います。写真はサーバーに送信しません。",
+    'updatePopup.feature1': "① 手相占い — 写真を撮るかアルバムから選ぶと、端末内ですぐに分析し、手の形・指の比率・親指の角度と生命線・感情線・頭脳線を占って表示します。写真なしで3本の線を自分で選ぶことも、結果画面で3本の線を自分で補正することもできます。写真はサーバーに送信しません。",
     'updatePopup.feature2': "② AI観相 — カメラのガイドに合わせて顔を撮影するか、顔型・目つき・鼻・口・あごの線を自分で選び、顔型と五行相（木・火・土・金・水）を読みます。写真は端末内だけで分析します。",
     'updatePopup.feature3': "③ 吉日カレンダー — 自分の命式を反映して、契約・引っ越し・開業・結婚・旅行に良い日を点数と理由で教えます。",
     'updatePopup.feature4': "④ 前世レポート・2027年専用開運お守り — 生年月日から導く24種の前世アルカナ、自分の命式に合う2027年のお守り12種（1080×1920の原本保存）。",
@@ -138,7 +138,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
   zh: {
     'updatePopup.title': "🎉 2027年1月1日 v4.0 更新 — 手相 · AI面相 · 吉日日历 · 前世报告 · 2027开运符",
     'updatePopup.featuresTitle': "本次更新的新变化",
-    'updatePopup.feature1': "① 手相解读 — 用相机或相册照片在本机分析手型、手指比例与拇指角度，再选择生命线、感情线、智慧线三条线查看解读。照片不会发送到服务器。",
+    'updatePopup.feature1': "① 手相解读 — 用相机拍照或从相册选择照片后，会在本机立即分析手型、手指比例、拇指角度以及生命线、感情线、智慧线并给出解读。也可以不拍照直接选择三条线，或在结果中自行校正这三条线。照片不会发送到服务器。",
     'updatePopup.feature2': "② AI面相 — 按相机引导拍摄脸部，或直接选择脸型、眼神、鼻、口、下颌线，查看脸型与五行相（木·火·土·金·水）。照片只在本机分析。",
     'updatePopup.feature3': "③ 吉日日历 — 结合你的八字，为合同、搬家、开业、结婚、旅行推荐吉日，并显示分数与理由。",
     'updatePopup.feature4': "④ 前世报告 · 2027专属开运符 — 按出生日期找出24种前世原型，以及适合你八字的2027开运符12款（1080×1920原图保存）。",
@@ -167,7 +167,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
   es: {
     'updatePopup.title': "🎉 Actualización del 1 de enero de 2027 — v4.0: lectura de la mano · lectura de rostro con IA · calendario de días auspiciosos · informe de vidas pasadas · talismán de suerte 2027",
     'updatePopup.featuresTitle': "Novedades de esta actualización",
-    'updatePopup.feature1': "① Lectura de la mano — con una foto de la cámara o del álbum se analizan en tu dispositivo la forma de la mano, la proporción de los dedos y el ángulo del pulgar; luego elige las líneas de la vida, el corazón y la cabeza. Las fotos no se envían a ningún servidor.",
+    'updatePopup.feature1': "① Lectura de la mano — haz una foto o elígela del álbum y se analiza al instante en tu dispositivo para leer la forma de la mano, la proporción de los dedos, el ángulo del pulgar y las líneas de la vida, el corazón y la cabeza. También puedes elegir tú las tres líneas sin foto o corregirlas en la pantalla de resultado. Las fotos no se envían a ningún servidor.",
     'updatePopup.feature2': "② Lectura de rostro con IA — sigue la guía de la cámara o elige tú la forma del rostro, la mirada, la nariz, la boca y la mandíbula para ver tu tipo de rostro y tu elemento (madera, fuego, tierra, metal, agua). Las fotos se analizan solo en tu dispositivo.",
     'updatePopup.feature3': "③ Calendario de días auspiciosos — con tu saju, puntúa los mejores días para contratos, mudanzas, apertura de negocio, bodas y viajes, y explica el porqué.",
     'updatePopup.feature4': "④ Informe de vidas pasadas · Talismán de suerte 2027 — 24 arcanos de vidas pasadas según tu fecha de nacimiento y 12 talismanes 2027 según tu saju (original 1080×1920).",
@@ -196,7 +196,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
   fr: {
     'updatePopup.title': "🎉 Mise à jour du 1er janvier 2027 — v4.0 : lecture de la main · lecture du visage par IA · calendrier des jours fastes · rapport de vie antérieure · talisman de chance 2027",
     'updatePopup.featuresTitle': "Les nouveautés de cette mise à jour",
-    'updatePopup.feature1': "① Lecture de la main — une photo prise ou choisie dans l’album est analysée sur votre appareil (forme de la main, proportion des doigts, angle du pouce), puis vous choisissez les lignes de vie, de cœur et de tête. Les photos ne sont jamais envoyées à un serveur.",
+    'updatePopup.feature1': "① Lecture de la main — prenez une photo ou choisissez-en une dans l’album : elle est analysée immédiatement sur votre appareil pour lire la forme de la main, la proportion des doigts, l’angle du pouce et les lignes de vie, de cœur et de tête. Vous pouvez aussi choisir vous-même les trois lignes sans photo ou les corriger sur l’écran de résultat. Les photos ne sont jamais envoyées à un serveur.",
     'updatePopup.feature2': "② Lecture du visage par IA — suivez le guide de la caméra ou choisissez vous-même la forme du visage, le regard, le nez, la bouche et la mâchoire pour découvrir votre type et votre élément (bois, feu, terre, métal, eau). Les photos sont analysées uniquement sur l’appareil.",
     'updatePopup.feature3': "③ Calendrier des jours fastes — selon votre saju, note les meilleurs jours pour un contrat, un déménagement, une ouverture, un mariage ou un voyage, avec les raisons.",
     'updatePopup.feature4': "④ Rapport de vie antérieure · Talisman de chance 2027 — 24 arcanes de vie antérieure d’après votre date de naissance et 12 talismans 2027 adaptés à votre saju (original 1080×1920).",
@@ -225,7 +225,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
   de: {
     'updatePopup.title': "🎉 Update vom 1. Januar 2027 — v4.0: Handlesen · KI-Gesichtslesen · Kalender der günstigen Tage · Bericht aus dem früheren Leben · Glücks-Talisman 2027",
     'updatePopup.featuresTitle': "Das ist neu in diesem Update",
-    'updatePopup.feature1': "① Handlesen — ein Kamera- oder Galeriefoto wird auf dem Gerät auf Handform, Fingerverhältnis und Daumenwinkel ausgewertet; danach wählst du Lebens-, Herz- und Kopflinie. Fotos werden nie an einen Server gesendet.",
+    'updatePopup.feature1': "① Handlesen — ein Foto aufnehmen oder aus der Galerie wählen: Es wird sofort auf dem Gerät ausgewertet und zeigt Handform, Fingerverhältnis, Daumenwinkel sowie Lebens-, Herz- und Kopflinie. Du kannst die drei Linien auch ohne Foto selbst wählen oder im Ergebnis selbst korrigieren. Fotos werden nie an einen Server gesendet.",
     'updatePopup.feature2': "② KI-Gesichtslesen — folge der Kamera-Maske oder wähle Gesichtsform, Augen, Nase, Mund und Kinnlinie selbst, um Gesichtstyp und Element (Holz, Feuer, Erde, Metall, Wasser) zu sehen. Fotos werden nur auf dem Gerät ausgewertet.",
     'updatePopup.feature3': "③ Kalender der günstigen Tage — bewertet nach deinem Saju die besten Tage für Verträge, Umzüge, Geschäftseröffnung, Hochzeit und Reisen und nennt die Gründe.",
     'updatePopup.feature4': "④ Bericht aus dem früheren Leben · Glücks-Talisman 2027 — 24 Arkana aus dem Geburtsdatum und 12 Talismane 2027 passend zu deinem Saju (Original 1080×1920).",
@@ -254,7 +254,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
   pt: {
     'updatePopup.title': "🎉 Atualização de 1 de janeiro de 2027 — v4.0: leitura da mão · leitura facial com IA · calendário de dias auspiciosos · relatório de vida passada · talismã da sorte 2027",
     'updatePopup.featuresTitle': "Novidades desta atualização",
-    'updatePopup.feature1': "① Leitura da mão — uma foto da câmera ou do álbum é analisada no seu aparelho (formato da mão, proporção dos dedos e ângulo do polegar) e você escolhe as linhas da vida, do coração e da cabeça. As fotos nunca são enviadas a um servidor.",
+    'updatePopup.feature1': "① Leitura da mão — tire uma foto ou escolha uma do álbum e ela é analisada na hora no seu aparelho para ler o formato da mão, a proporção dos dedos, o ângulo do polegar e as linhas da vida, do coração e da cabeça. Você também pode escolher as três linhas sem foto ou ajustá-las na tela de resultado. As fotos nunca são enviadas a um servidor.",
     'updatePopup.feature2': "② Leitura facial com IA — siga a guia da câmera ou escolha o formato do rosto, o olhar, o nariz, a boca e o maxilar para ver seu tipo de rosto e elemento (madeira, fogo, terra, metal, água). As fotos são analisadas apenas no aparelho.",
     'updatePopup.feature3': "③ Calendário de dias auspiciosos — com base no seu saju, pontua os melhores dias para contratos, mudança, abertura de negócio, casamento e viagem, com os motivos.",
     'updatePopup.feature4': "④ Relatório de vida passada · Talismã da sorte 2027 — 24 arcanos de vida passada pela data de nascimento e 12 talismãs 2027 conforme seu saju (original 1080×1920).",
@@ -283,7 +283,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
   hi: {
     'updatePopup.title': "🎉 1 जनवरी 2027 अपडेट — v4.0: हस्तरेखा पाठ · AI फेस रीडिंग · शुभ दिन कैलेंडर · पिछले जन्म की रिपोर्ट · 2027 भाग्य ताबीज़",
     'updatePopup.featuresTitle': "इस अपडेट में क्या नया है",
-    'updatePopup.feature1': "① हस्तरेखा पाठ — कैमरा या एल्बम की फोटो से हाथ का आकार, उंगलियों का अनुपात और अंगूठे का कोण डिवाइस में ही विश्लेषित होता है; फिर जीवन रेखा, हृदय रेखा और मस्तिष्क रेखा चुनकर पाठ देखें। फोटो सर्वर पर नहीं भेजी जाती।",
+    'updatePopup.feature1': "① हस्तरेखा पाठ — फोटो खींचें या एल्बम से चुनें, और वह डिवाइस में ही तुरंत विश्लेषित होकर हाथ का आकार, उंगलियों का अनुपात, अंगूठे का कोण और जीवन रेखा, हृदय रेखा व मस्तिष्क रेखा का पाठ दिखाती है। आप बिना फोटो तीनों रेखाएँ स्वयं चुन सकते हैं या परिणाम स्क्रीन पर उन्हें स्वयं ठीक कर सकते हैं। फोटो सर्वर पर नहीं भेजी जाती।",
     'updatePopup.feature2': "② AI फेस रीडिंग — कैमरा गाइड के साथ चेहरा लें या चेहरे की बनावट, नेत्र, नाक, मुँह और जबड़ा खुद चुनें और चेहरा व पंच तत्व (काष्ठ, अग्नि, पृथ्वी, धातु, जल) देखें। फोटो केवल डिवाइस में ही विश्लेषित होती है।",
     'updatePopup.feature3': "③ शुभ दिन कैलेंडर — आपके साजू के अनुसार अनुबंध, घर बदलने, व्यवसाय शुरू करने, विवाह और यात्रा के लिए अच्छे दिनों को अंक और कारण के साथ बताता है।",
     'updatePopup.feature4': "④ पिछले जन्म की रिपोर्ट · 2027 भाग्य ताबीज़ — जन्मतिथि से 24 पिछले जन्म आर्काना, और आपके साजू के अनुसार 2027 के 12 ताबीज़ (1080×1920 मूल)।",
@@ -312,7 +312,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
   vi: {
     'updatePopup.title': "🎉 Cập nhật ngày 1 tháng 1 năm 2027 — v4.0: Xem chỉ tay · AI Tướng Số · Lịch ngày tốt · Báo cáo tiền kiếp · Bùa may mắn 2027",
     'updatePopup.featuresTitle': "Điểm mới trong bản cập nhật này",
-    'updatePopup.feature1': "① Xem chỉ tay — ảnh chụp hoặc từ thư viện được phân tích ngay trên thiết bị để đo dáng tay, tỉ lệ ngón và góc ngón cái; sau đó chọn ba đường sinh mệnh, tình cảm, trí tuệ để xem. Ảnh không gửi lên máy chủ.",
+    'updatePopup.feature1': "① Xem chỉ tay — chụp ảnh hoặc chọn ảnh từ thư viện, ảnh được phân tích ngay trên thiết bị để xem dáng tay, tỉ lệ ngón, góc ngón cái và ba đường sinh mệnh, tình cảm, trí tuệ. Bạn cũng có thể tự chọn ba đường không cần ảnh hoặc chỉnh lại ba đường ở màn hình kết quả. Ảnh không gửi lên máy chủ.",
     'updatePopup.feature2': "② AI Tướng Số — chụp mặt theo khung hướng dẫn hoặc tự chọn dáng mặt, ánh mắt, mũi, miệng, đường hàm để xem dáng mặt và ngũ hành (mộc, hỏa, thổ, kim, thủy). Ảnh chỉ phân tích trên thiết bị.",
     'updatePopup.feature3': "③ Lịch ngày tốt — dựa trên saju của bạn, chấm điểm ngày đẹp cho hợp đồng, chuyển nhà, khai trương, kết hôn và du lịch kèm lý do.",
     'updatePopup.feature4': "④ Báo cáo tiền kiếp · Bùa may mắn 2027 — 24 ẩn chính tiền kiếp theo ngày sinh và 12 bùa 2027 hợp saju (bản gốc 1080×1920).",
@@ -341,7 +341,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
   th: {
     'updatePopup.title': "🎉 อัปเดต 1 มกราคม 2027 — v4.0: ดูลายมือ · AI ดูโหงวเฮ้ง · ปฏิทินวันมงคล · รายงานชาติก่อน · เครื่องรางนำโชค 2027",
     'updatePopup.featuresTitle': "มีอะไรใหม่ในการอัปเดตนี้",
-    'updatePopup.feature1': "① ดูลายมือ — รูปถ่ายหรือรูปจากอัลบั้มจะถูกวิเคราะห์ในเครื่องเพื่อดูรูปมือ สัดส่วนนิ้ว และมุมนิ้วโป้ง แล้วเลือกเส้นชีวิต เส้นหัวใจ และเส้นศีรษะเพื่อดูคำทำนาย รูปไม่ถูกส่งไปเซิร์ฟเวอร์",
+    'updatePopup.feature1': "① ดูลายมือ — ถ่ายรูปหรือเลือกรูปจากอัลบั้ม ระบบจะวิเคราะห์ทันทีในเครื่องเพื่อดูรูปมือ สัดส่วนนิ้ว มุมนิ้วโป้ง และเส้นชีวิต เส้นหัวใจ เส้นศีรษะ คุณยังเลือกสามเส้นเองได้โดยไม่ต้องใช้รูป หรือแก้ไขสามเส้นในหน้าผลลัพธ์ได้ รูปไม่ถูกส่งไปเซิร์ฟเวอร์",
     'updatePopup.feature2': "② AI ดูโหงวเฮ้ง — ถ่ายหน้าตามกรอบนำ หรือเลือกโครงหน้า ดวงตา จมูก ปาก และแนวกรามเอง เพื่อดูโครงหน้าและธาตุห้าธาตุ (ไม้ ไฟ ดิน ทอง น้ำ) รูปวิเคราะห์ในเครื่องเท่านั้น",
     'updatePopup.feature3': "③ ปฏิทินวันมงคล — อ้างอิงซาจูของคุณ ให้คะแนนวันดีสำหรับทำสัญญา ย้ายบ้าน เปิดกิจการ แต่งงาน และเดินทาง พร้อมเหตุผล",
     'updatePopup.feature4': "④ รายงานชาติก่อน · เครื่องรางนำโชค 2027 — อาร์คานาชาติก่อน 24 แบบจากวันเกิด และเครื่องราง 2027 12 แบบที่เหมาะกับซาจู (ต้นฉบับ 1080×1920)",
@@ -370,7 +370,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
   id: {
     'updatePopup.title': "🎉 Pembaruan 1 Januari 2027 — v4.0: Baca Garis Tangan · Baca Wajah AI · Kalender Hari Baik · Laporan Kehidupan Lampau · Jimat Keberuntungan 2027",
     'updatePopup.featuresTitle': "Yang baru di pembaruan ini",
-    'updatePopup.feature1': "① Baca Garis Tangan — foto kamera atau album dianalisis di perangkat untuk bentuk tangan, rasio jari, dan sudut ibu jari; lalu pilih garis kehidupan, hati, dan kepala. Foto tidak pernah dikirim ke server.",
+    'updatePopup.feature1': "① Baca Garis Tangan — ambil foto atau pilih dari album, lalu langsung dianalisis di perangkat untuk membaca bentuk tangan, rasio jari, sudut ibu jari, serta garis kehidupan, hati, dan kepala. Anda juga bisa memilih ketiga garis sendiri tanpa foto atau mengoreksinya di layar hasil. Foto tidak pernah dikirim ke server.",
     'updatePopup.feature2': "② Baca Wajah AI — foto wajah mengikuti panduan kamera atau pilih sendiri bentuk wajah, mata, hidung, mulut, dan garis rahang untuk melihat bentuk wajah dan elemen (kayu, api, tanah, logam, air). Foto hanya dianalisis di perangkat.",
     'updatePopup.feature3': "③ Kalender Hari Baik — berdasarkan saju Anda, memberi skor hari terbaik untuk kontrak, pindah rumah, buka usaha, pernikahan, dan perjalanan beserta alasannya.",
     'updatePopup.feature4': "④ Laporan Kehidupan Lampau · Jimat Keberuntungan 2027 — 24 arkana kehidupan lampau dari tanggal lahir dan 12 jimat 2027 sesuai saju (asli 1080×1920).",

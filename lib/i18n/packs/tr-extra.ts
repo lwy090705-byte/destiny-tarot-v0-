@@ -128,7 +128,7 @@ export const trExtraMessages: Record<string, string> = {
   'updatePopup.title': "🎉 1 Ocak 2027 Güncellemesi — v4.0: El Falı · Yapay Zekâ Yüz Okuma · Uğurlu Gün Takvimi · Geçmiş Yaşam Raporu · 2027 Şans Tılsımı",
   'updatePopup.featuresTitle': "Bu güncellemede yeni neler var",
   'updatePopup.feature1':
-    "① El Falı — kamera veya galeri fotoğrafı cihazda el şekli, parmak oranı ve başparmak açısı için analiz edilir; ardından yaşam, kalp ve baş çizgisini seçip okursunuz. Fotoğraf sunucuya gönderilmez.",
+    "① El Falı — fotoğraf çekin ya da galeriden seçin; cihazda hemen analiz edilip el şekli, parmak oranı, başparmak açısı ve yaşam, kalp, baş çizgileri okunur. Üç çizgiyi fotoğraf olmadan kendiniz de seçebilir veya sonuç ekranında düzeltebilirsiniz. Fotoğraf sunucuya gönderilmez.",
   'updatePopup.feature2':
     "② Yapay Zekâ Yüz Okuma — kamera rehberine göre yüz çekin ya da yüz şekli, bakış, burun, ağız ve çene çizgisini kendiniz seçin; yüz tipinizi ve beş elementi (odun, ateş, toprak, metal, su) görün. Fotoğraflar yalnızca cihazda analiz edilir.",
   'updatePopup.feature3':

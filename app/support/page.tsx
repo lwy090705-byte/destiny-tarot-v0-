@@ -254,7 +254,7 @@ export default function SupportPage() {
 
         {/* 성공 메시지 */}
         {showSuccess && (
-          <div className="lg-overlay fixed inset-0 flex items-center justify-center z-50 p-4">
+          <div className="lg-overlay fixed inset-0 flex items-center justify-center z-[70] p-4">
             <div className="lg-modal-card rounded-3xl p-8 text-center shadow-2xl animate-in zoom-in duration-200 max-w-sm w-full">
               <CheckCircle
                 className="h-16 w-16 mx-auto mb-4"

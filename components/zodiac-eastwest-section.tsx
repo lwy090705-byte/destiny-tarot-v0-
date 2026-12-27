@@ -461,6 +461,8 @@ export function ZodiacEastWestSection({
   const isPointsExempt = usePointsExemption()
   const skipPointCharge = isPointsExempt || shouldSkipFortunePointCharge(premium, 'myungli')
   const { targetRef: resultRef, requestScroll: requestResultScroll } = useResultScroll()
+  /** 폼·궁합 화면 맨 위로 자동 스크롤 (단계 전환 때 화면이 하단으로 떨어지는 것 방지) */
+  const { targetRef: formRef, requestScroll: requestFormScroll } = useResultScroll()
 
   const hourOptions = useMemo(() => getBirthHourOptions(language), [language])
   const isRtl = language === 'ar'
@@ -724,11 +726,12 @@ export function ZodiacEastWestSection({
       setFriendId(toIdentity(f))
       setFriendFromLink(false)
       setShowFriendForm(false)
+      requestFormScroll()
     } catch (error) {
       console.error('[zodiac-eastwest] friend chart failed', error)
       setFriendError(t('ew.form.needValidDate'))
     }
-  }, [friendYear, friendMonth, friendDay, friendHour, t])
+  }, [friendYear, friendMonth, friendDay, friendHour, t, requestFormScroll])
 
   // ── 초대 링크로 들어온 사람: 내 출생정보로 비교(무료) ──
   const handleOwnCompare = useCallback(() => {
@@ -753,11 +756,12 @@ export function ZodiacEastWestSection({
         isLunar: ownCompareCal === 'lunar',
       })
       setOwnCompareId(toIdentity(own))
+      requestFormScroll()
     } catch (error) {
       console.error('[zodiac-eastwest] own compare chart failed', error)
       setOwnCompareError(t('ew.form.needValidDate'))
     }
-  }, [ownCompareYear, ownCompareMonth, ownCompareDay, ownCompareHour, ownCompareCal, t])
+  }, [ownCompareYear, ownCompareMonth, ownCompareDay, ownCompareHour, ownCompareCal, t, requestFormScroll])
 
   // ── 초대 링크 ──
   const inviteUrl = useMemo(() => {
@@ -1558,7 +1562,7 @@ export function ZodiacEastWestSection({
   // ══ 렌더: 입력 폼 ══════════════════════════════════════════════════════════
 
   const formView = (
-    <div dir={textDir} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div ref={formRef} dir={textDir} className="scroll-mt-4" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ textAlign: 'center', marginTop: 2 }}>
         <div
           style={{
@@ -1705,6 +1709,7 @@ export function ZodiacEastWestSection({
           onClick={() => {
             setStep('form')
             setChart(null)
+            requestFormScroll()
           }}
           style={{
             borderRadius: 999, padding: '4px 10px', fontSize: 10.5, fontWeight: 700,
@@ -1990,6 +1995,7 @@ export function ZodiacEastWestSection({
             setStep('compare')
             setShowFriendForm(!friendId)
             if (friendId) setFriendFromLink(false)
+            requestFormScroll()
           }}
           style={{
             height: 42, borderRadius: 14,
@@ -2111,6 +2117,7 @@ export function ZodiacEastWestSection({
               setFriendId(null)
               setFriendFromLink(false)
               setFriendError(null)
+              requestFormScroll()
             }}
             style={{
               borderRadius: 999, padding: '4px 10px', fontSize: 10.5, fontWeight: 700,
@@ -2126,6 +2133,8 @@ export function ZodiacEastWestSection({
             onClick={() => {
               setStep(chart ? 'result' : 'form')
               setFriendFromLink(false)
+              requestResultScroll()
+              requestFormScroll()
             }}
             style={{
               borderRadius: 999, padding: '4px 10px', fontSize: 10.5, fontWeight: 700,
@@ -2390,7 +2399,7 @@ export function ZodiacEastWestSection({
   }
 
   const compareView = (
-    <div dir={textDir} className="space-y-3">
+    <div ref={formRef} dir={textDir} className="space-y-3 scroll-mt-4">
       {/* 제목 — 비교 결과 화면에서는 결과 머리에 자체 제목이 있으므로 한 번만 보여준다 */}
       {!compareReady && (
       <div style={{ textAlign: 'center' }}>
@@ -2510,7 +2519,11 @@ export function ZodiacEastWestSection({
 
           <button
             type="button"
-            onClick={() => setStep(chart ? 'result' : 'form')}
+            onClick={() => {
+              setStep(chart ? 'result' : 'form')
+              requestResultScroll()
+              requestFormScroll()
+            }}
             style={{
               width: '100%', height: 38, borderRadius: 13,
               background: 'linear-gradient(180deg, rgba(26,38,96,0.72) 0%, rgba(10,16,48,0.86) 100%)',

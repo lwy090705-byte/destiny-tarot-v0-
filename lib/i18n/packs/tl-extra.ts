@@ -131,7 +131,7 @@ export const tlExtraMessages: Record<string, string> = {
   'updatePopup.title': "🎉 Update ng Enero 1, 2027 — v4.0: Hula sa Palad · AI Face Reading · Kalendaryo ng Masuwerteng Araw · Ulat ng Nakaraang Buhay · Lucky Talisman 2027",
   'updatePopup.featuresTitle': "Ano ang bago sa update na ito",
   'updatePopup.feature1':
-    "① Hula sa Palad — sinusuri sa device ang litrato mula sa camera o album para sa hugis ng palad, proporsyon ng daliri at anggulo ng hinlalaki; pipiliin ang linya ng buhay, puso at ulo. Hindi ipinapadala ang litrato sa server.",
+    "① Hula sa Palad — kumuha ng litrato o pumili mula sa album, at agad itong sinusuri sa device para sa hugis ng palad, proporsiyon ng daliri, anggulo ng hinlalaki at mga linya ng buhay, puso at ulo. Maaari ka ring pumili ng tatlong linya nang walang litrato o iwasto ang mga ito sa screen ng resulta. Hindi ipinapadala ang litrato sa server.",
   'updatePopup.feature2':
     "② AI Face Reading — sundan ang gabay ng camera o piliin mismo ang hugis ng mukha, mata, ilong, bibig at panga para makita ang uri ng mukha at elemento (kahoy, apoy, lupa, metal, tubig). Sinusuri ang litrato sa device lamang.",
   'updatePopup.feature3':

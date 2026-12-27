@@ -181,7 +181,7 @@ export default function AnnouncementsPage() {
                     <div>
                       <h3 className="font-bold text-gray-800 text-lg">{announcement.title}</h3>
                       <p className="text-sm text-gray-500 mt-1">
-                        {new Date(announcement.createdAt).toLocaleDateString(dateLocale)}
+                        {new Date(announcement.createdAt).toLocaleDateString(dateLocale, { timeZone: 'Asia/Seoul' })}
                       </p>
                     </div>
                   </div>
