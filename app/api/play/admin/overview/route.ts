@@ -6,7 +6,7 @@ import { countryFlag, countryNameKo, languageNameKo } from '@/lib/country-names-
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-type SourceWindowStats = { daily: number; weekly: number; monthly: number; total: number }
+type SourceWindowStats = { daily: number; yesterday: number; weekly: number; monthly: number; total: number }
 type WindowKey = keyof SourceWindowStats
 
 const MAIN_SOURCES = ['play', '7161', '2286', 'web'] as const
@@ -32,7 +32,7 @@ let cache: { at: number; payload: unknown } | null = null
 const CACHE_MS = 60_000
 
 function emptySets(): Record<WindowKey, Set<string>> {
-  return { daily: new Set(), weekly: new Set(), monthly: new Set(), total: new Set() }
+  return { daily: new Set(), yesterday: new Set(), weekly: new Set(), monthly: new Set(), total: new Set() }
 }
 
 function addToWindows(sets: Record<WindowKey, Set<string>>, key: string, visitDate: string, b: ReturnType<typeof kstBounds>) {
@@ -40,10 +40,49 @@ function addToWindows(sets: Record<WindowKey, Set<string>>, key: string, visitDa
   if (visitDate >= b.monthStart && visitDate <= b.today) sets.monthly.add(key)
   if (visitDate >= b.weekStart && visitDate <= b.today) sets.weekly.add(key)
   if (visitDate === b.today) sets.daily.add(key)
+  if (visitDate === b.yesterday) sets.yesterday.add(key)
 }
 
 function toStats(sets: Record<WindowKey, Set<string>>): SourceWindowStats {
-  return { daily: sets.daily.size, weekly: sets.weekly.size, monthly: sets.monthly.size, total: sets.total.size }
+  return { daily: sets.daily.size, yesterday: sets.yesterday.size, weekly: sets.weekly.size, monthly: sets.monthly.size, total: sets.total.size }
+}
+
+/**
+ * visit_logs 에서 하루(KST) 고유 방문자 수를 센다.
+ * get_shared_visit_stats RPC 와 같은 방문자 키 규칙을 그대로 쓴다:
+ *   user_code 가 있으면 'code:' + upper(trim(user_code)), 없으면 'nick:' + lower(trim(nickname)).
+ */
+async function countVisitLogsDay(admin: ReturnType<typeof createSupabaseAdmin>, ymd: string): Promise<number> {
+  const keys = new Set<string>()
+  let from = 0
+  for (;;) {
+    const pages = await Promise.all(
+      Array.from({ length: PAGE_CONCURRENCY }, (_, i) => {
+        const start = from + i * PAGE_SIZE
+        return admin
+          .from('visit_logs')
+          .select('user_code, nickname')
+          .eq('visit_date', ymd)
+          .order('id', { ascending: true })
+          .range(start, start + PAGE_SIZE - 1)
+      })
+    )
+    let reachedEnd = false
+    for (const page of pages) {
+      if (page.error) throw new Error(page.error.message)
+      const data = (page.data ?? []) as { user_code: string | null; nickname: string | null }[]
+      for (const row of data) {
+        const code = String(row.user_code ?? '').trim()
+        const nick = String(row.nickname ?? '').trim()
+        if (code) keys.add(`code:${code.toUpperCase()}`)
+        else if (nick) keys.add(`nick:${nick.toLowerCase()}`)
+      }
+      if (data.length < PAGE_SIZE) reachedEnd = true
+    }
+    if (reachedEnd) break
+    from += PAGE_CONCURRENCY * PAGE_SIZE
+  }
+  return keys.size
 }
 
 function shiftDate(ymd: string, days: number): string {
@@ -152,17 +191,25 @@ export async function GET(request: NextRequest) {
       p_week_start: bounds.weekStart,
       p_month_start: bounds.monthStart,
     })
-    let visitLogs = { daily: 0, weekly: 0, monthly: 0, total: 0 }
+    let visitLogs = { daily: 0, yesterday: 0, weekly: 0, monthly: 0, total: 0 }
     if (!statsRes.error && statsRes.data) {
       const row = (Array.isArray(statsRes.data) ? statsRes.data[0] : statsRes.data) as Record<string, unknown>
       visitLogs = {
         daily: Number(row?.daily) || 0,
+        yesterday: 0,
         weekly: Number(row?.weekly) || 0,
         monthly: Number(row?.monthly) || 0,
         total: Number(row?.total) || 0,
       }
     } else if (statsRes.error) {
       console.warn('[play/admin/overview] visit stats rpc failed', statsRes.error.message)
+    }
+
+    // 1-b) 전일(어제, KST) 전체 고유 방문자 — RPC 는 오늘만 돌려주므로 visit_logs 를 같은 키 규칙으로 센다.
+    try {
+      visitLogs.yesterday = await countVisitLogsDay(admin, bounds.yesterday)
+    } catch (err) {
+      console.warn('[play/admin/overview] yesterday visit_logs count failed', err instanceof Error ? err.message : 'error')
     }
 
     // 2) visit_source_logs 전체 행 → 채널별·추이·국가·언어 집계 (service_role)
@@ -245,6 +292,7 @@ export async function GET(request: NextRequest) {
     const payload = {
       generatedAt: new Date().toISOString(),
       today: bounds.today,
+      yesterday: bounds.yesterday,
       weekStart: bounds.weekStart,
       monthStart: bounds.monthStart,
       visitLogs,

@@ -12,19 +12,21 @@ export function requirePlayAdmin(request: NextRequest): NextResponse | null {
   return adminJson({ error: 'Unauthorized', code: 'UNAUTHORIZED' }, 401)
 }
 
-/** KST 기준 오늘/주 시작(월요일)/월 시작 날짜(YYYY-MM-DD). */
+/** KST 기준 어제/오늘/주 시작(월요일)/월 시작 날짜(YYYY-MM-DD). */
 export function kstBounds(now: Date = new Date()): {
+  yesterday: string
   today: string
   weekStart: string
   monthStart: string
 } {
   const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000)
   const today = kst.toISOString().slice(0, 10)
+  const yesterday = new Date(kst.getTime() - 86400000).toISOString().slice(0, 10)
   const day = kst.getUTCDay() // 0=Sun
   const isoDow = day === 0 ? 7 : day
   const weekStart = new Date(kst.getTime() - (isoDow - 1) * 86400000).toISOString().slice(0, 10)
   const monthStart = `${today.slice(0, 7)}-01`
-  return { today, weekStart, monthStart }
+  return { yesterday, today, weekStart, monthStart }
 }
 
 /** KST 날짜의 00:00:00 → UTC ISO 문자열 (created_at 비교용). */

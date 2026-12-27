@@ -11,11 +11,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 
 type TabKey = 'overview' | 'ads' | 'community' | 'grant'
 
-type WindowStats = { daily: number; weekly: number; monthly: number; total: number }
+type WindowStats = { daily: number; yesterday?: number; weekly: number; monthly: number; total: number }
 
 type OverviewData = {
   generatedAt: string
   today: string
+  yesterday?: string
   weekStart: string
   monthStart: string
   visitLogs: WindowStats
@@ -183,6 +184,8 @@ export default function PlayAdminPage() {
 
   const [tab, setTab] = useState<TabKey>('overview')
   const [overview, setOverview] = useState<OverviewData | null>(null)
+  /** 최근 14일 추이에서 눌러서 고른 날짜 — null 이면 오늘(마지막 막대). */
+  const [selectedDay, setSelectedDay] = useState<string | null>(null)
   const [ads, setAds] = useState<AdsData | null>(null)
   const [payments, setPayments] = useState<PaymentsData | null>(null)
   const [community, setCommunity] = useState<CommunityData | null>(null)
@@ -392,6 +395,12 @@ export default function PlayAdminPage() {
     return Math.max(1, ...overview.series.map((d) => d.total))
   }, [overview])
 
+  /** 추이 그래프에서 지금 고른 날(기본 = 마지막 막대 = 오늘). */
+  const selectedPoint = useMemo(() => {
+    if (!overview || overview.series.length === 0) return null
+    return overview.series.find((d) => d.date === selectedDay) ?? overview.series[overview.series.length - 1]
+  }, [overview, selectedDay])
+
   /* ── 로그인 화면 ─────────────────────────────────────────────── */
   if (authState === 'loading') {
     return (
@@ -541,16 +550,17 @@ export default function PlayAdminPage() {
         <>
           <section style={S.card} data-admin="visit-totals">
             <h2 style={S.h2}>👥 방문자 현황 <span style={{ ...S.small, fontWeight: 600 }}>({overview.today} KST)</span></h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 4 }} data-admin="visit-totals-grid">
               {([
                 ['오늘', overview.visitLogs.daily],
+                ['전일', overview.visitLogs.yesterday ?? 0],
                 ['주간', overview.visitLogs.weekly],
                 ['월간', overview.visitLogs.monthly],
                 ['누적', overview.visitLogs.total],
               ] as const).map(([label, value]) => (
-                <div key={label} style={{ textAlign: 'center', padding: '8px 2px', borderRadius: 12, background: 'rgba(255,255,255,0.05)' }}>
-                  <div style={{ fontSize: 10, color: '#b9add6', fontWeight: 700 }}>{label}</div>
-                  <div style={{ ...S.big, fontSize: 16 }}>{fmtNum(value)}</div>
+                <div key={label} data-admin={`visit-total-${label}`} style={{ textAlign: 'center', padding: '8px 1px', borderRadius: 12, background: label === '전일' ? 'rgba(251,191,36,0.10)' : 'rgba(255,255,255,0.05)', minWidth: 0 }}>
+                  <div style={{ fontSize: 9.5, color: label === '전일' ? '#ffe9a8' : '#b9add6', fontWeight: 700 }}>{label}</div>
+                  <div style={{ ...S.big, fontSize: 'clamp(11.5px, 3.3vw, 16px)', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em', overflow: 'hidden', textOverflow: 'ellipsis' }}>{fmtNum(value)}</div>
                 </div>
               ))}
             </div>
@@ -561,12 +571,13 @@ export default function PlayAdminPage() {
             <h2 style={S.h2}>📡 채널별 유입 (고유 방문자)</h2>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11.5 }}>
               <thead>
-                <tr style={{ color: '#b9add6', fontSize: 10.5 }}>
-                  <th style={{ textAlign: 'left', padding: '4px 2px', fontWeight: 700 }}>채널</th>
-                  <th style={{ textAlign: 'right', padding: '4px 2px', fontWeight: 700 }}>오늘</th>
-                  <th style={{ textAlign: 'right', padding: '4px 2px', fontWeight: 700 }}>주간</th>
-                  <th style={{ textAlign: 'right', padding: '4px 2px', fontWeight: 700 }}>월간</th>
-                  <th style={{ textAlign: 'right', padding: '4px 2px', fontWeight: 700 }}>누적</th>
+                <tr style={{ color: '#b9add6', fontSize: 10 }}>
+                  <th style={{ textAlign: 'left', padding: '4px 1px', fontWeight: 700 }}>채널</th>
+                  <th style={{ textAlign: 'right', padding: '4px 1px', fontWeight: 700 }}>오늘</th>
+                  <th style={{ textAlign: 'right', padding: '4px 1px', fontWeight: 700, color: '#ffe9a8' }}>전일</th>
+                  <th style={{ textAlign: 'right', padding: '4px 1px', fontWeight: 700 }}>주간</th>
+                  <th style={{ textAlign: 'right', padding: '4px 1px', fontWeight: 700 }}>월간</th>
+                  <th style={{ textAlign: 'right', padding: '4px 1px', fontWeight: 700 }}>누적</th>
                 </tr>
               </thead>
               <tbody>
@@ -577,11 +588,12 @@ export default function PlayAdminPage() {
                   ['web', '· 일반 웹'],
                 ] as const).map(([key, label]) => (
                   <tr key={key} style={{ borderTop: '1px solid rgba(212,175,55,0.16)' }}>
-                    <td style={{ padding: '5px 2px', fontWeight: 800, color: key === 'play' ? '#ffe9a8' : '#e6dcff' }}>{label}</td>
-                    <td style={{ textAlign: 'right', padding: '5px 2px' }}>{fmtNum(overview.bySource[key]?.daily)}</td>
-                    <td style={{ textAlign: 'right', padding: '5px 2px' }}>{fmtNum(overview.bySource[key]?.weekly)}</td>
-                    <td style={{ textAlign: 'right', padding: '5px 2px' }}>{fmtNum(overview.bySource[key]?.monthly)}</td>
-                    <td style={{ textAlign: 'right', padding: '5px 2px' }}>{fmtNum(overview.bySource[key]?.total)}</td>
+                    <td style={{ padding: '5px 1px', fontWeight: 800, color: key === 'play' ? '#ffe9a8' : '#e6dcff', whiteSpace: 'nowrap' }}>{label}</td>
+                    <td style={{ textAlign: 'right', padding: '5px 1px', fontVariantNumeric: 'tabular-nums' }}>{fmtNum(overview.bySource[key]?.daily)}</td>
+                    <td style={{ textAlign: 'right', padding: '5px 1px', fontVariantNumeric: 'tabular-nums', color: '#ffe9a8', fontWeight: 800 }}>{fmtNum(overview.bySource[key]?.yesterday ?? 0)}</td>
+                    <td style={{ textAlign: 'right', padding: '5px 1px', fontVariantNumeric: 'tabular-nums' }}>{fmtNum(overview.bySource[key]?.weekly)}</td>
+                    <td style={{ textAlign: 'right', padding: '5px 1px', fontVariantNumeric: 'tabular-nums' }}>{fmtNum(overview.bySource[key]?.monthly)}</td>
+                    <td style={{ textAlign: 'right', padding: '5px 1px', fontVariantNumeric: 'tabular-nums' }}>{fmtNum(overview.bySource[key]?.total)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -594,38 +606,85 @@ export default function PlayAdminPage() {
           </section>
 
           <section style={S.card} data-admin="visit-series">
-            <h2 style={S.h2}>📈 최근 {overview.seriesDays}일 추이 <span style={{ ...S.small, fontWeight: 600 }}>(전체·Play)</span></h2>
-            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 120, padding: '4px 0' }}>
-              {overview.series.map((d) => (
-                <div key={d.date} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, minWidth: 0 }}>
-                  <div
-                    title={`${d.date}: 전체 ${d.total} · Play ${d.play}`}
+            <h2 style={S.h2}>📈 최근 {overview.seriesDays}일 추이 <span style={{ ...S.small, fontWeight: 600 }}>(전체·Play · 막대를 눌러 날짜 선택)</span></h2>
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 3, padding: '4px 0' }} data-admin="visit-series-bars">
+              {overview.series.map((d) => {
+                const isSel = selectedPoint?.date === d.date
+                return (
+                  <button
+                    key={d.date}
+                    type="button"
+                    data-admin-day={d.date}
+                    aria-pressed={isSel}
+                    aria-label={`${d.date} 전체 ${d.total} · Play ${d.play}`}
+                    onClick={() => setSelectedDay(d.date)}
                     style={{
-                      width: '100%',
-                      height: Math.max(2, Math.round((d.total / maxSeries) * 92)),
-                      borderRadius: '4px 4px 0 0',
-                      background: 'linear-gradient(180deg, #ffe9a8 0%, #d4af37 100%)',
-                      position: 'relative',
-                      overflow: 'hidden',
+                      flex: 1,
+                      minWidth: 0,
+                      height: 108,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'flex-end',
+                      alignItems: 'center',
+                      gap: 2,
+                      margin: 0,
+                      padding: 0,
+                      background: 'transparent',
+                      border: 'none',
+                      cursor: 'pointer',
+                      color: 'inherit',
+                      font: 'inherit',
+                      WebkitTapHighlightColor: 'transparent',
                     }}
                   >
-                    <span
+                    <div
                       style={{
-                        position: 'absolute',
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        height: d.total > 0 ? `${Math.round((d.play / d.total) * 100)}%` : 0,
-                        background: '#8b5cf6',
+                        width: '100%',
+                        height: Math.max(2, Math.round((d.total / maxSeries) * 90)),
+                        borderRadius: '4px 4px 0 0',
+                        background: isSel
+                          ? 'linear-gradient(180deg, #fff9e3 0%, #f7d774 60%, #e2b73a 100%)'
+                          : 'linear-gradient(180deg, #ffe9a8 0%, #d4af37 100%)',
+                        position: 'relative',
+                        overflow: 'hidden',
+                        boxSizing: 'border-box',
+                        outline: isSel ? '1.5px solid #fff3c4' : 'none',
+                        outlineOffset: isSel ? -1.5 : 0,
+                        boxShadow: isSel ? '0 0 10px rgba(251,191,36,0.55)' : 'none',
+                        opacity: isSel ? 1 : 0.78,
                       }}
-                    />
-                  </div>
-                  <span style={{ fontSize: 8, color: '#a99cd0' }}>{d.date.slice(8)}</span>
-                </div>
-              ))}
+                    >
+                      <span
+                        style={{
+                          position: 'absolute',
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          height: d.total > 0 ? `${Math.round((d.play / d.total) * 100)}%` : 0,
+                          background: isSel ? '#b79cff' : '#8b5cf6',
+                        }}
+                      />
+                    </div>
+                    <span style={{ fontSize: 8.5, lineHeight: 1.2, fontWeight: isSel ? 900 : 600, color: isSel ? '#ffe9a8' : '#a99cd0' }}>
+                      {d.date.slice(8)}
+                    </span>
+                  </button>
+                )
+              })}
             </div>
-            <div style={{ ...S.row, fontSize: 10.5, color: '#b9add6' }}>
-              <span>오늘 전체 <b style={{ color: GOLD }}>{fmtNum(overview.series[overview.series.length - 1]?.total ?? 0)}</b> · Play <b style={{ color: '#c4b5fd' }}>{fmtNum(overview.series[overview.series.length - 1]?.play ?? 0)}</b></span>
+            <div style={{ ...S.row, fontSize: 10.5, color: '#b9add6' }} data-admin="visit-series-selected">
+              <span>
+                {selectedPoint ? (
+                  <>
+                    {selectedPoint.date === overview.today
+                      ? `오늘 (${Number(selectedPoint.date.slice(5, 7))}/${Number(selectedPoint.date.slice(8, 10))})`
+                      : `${Number(selectedPoint.date.slice(5, 7))}/${Number(selectedPoint.date.slice(8, 10))}`}{' '}
+                    전체 <b style={{ color: GOLD }}>{fmtNum(selectedPoint.total)}</b> · Play <b style={{ color: '#c4b5fd' }}>{fmtNum(selectedPoint.play)}</b>
+                  </>
+                ) : (
+                  '—'
+                )}
+              </span>
               <span>■ 보라 = Play 비중</span>
             </div>
           </section>
