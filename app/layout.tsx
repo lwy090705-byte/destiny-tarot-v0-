@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Noto_Sans_KR } from 'next/font/google'
+import { Noto_Sans_KR, Playfair_Display } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { OnboardingGate } from '@/components/onboarding-gate'
 import { IntroGate } from '@/components/intro-gate'
@@ -26,6 +26,16 @@ const notoSansKR = Noto_Sans_KR({
   variable: "--font-sans",
   display: "swap",
   preload: true,
+});
+
+// 럭셔리 입장 화면(언어 선택 · 닉네임)의 금빛 타이틀 전용 세리프.
+// 기존 화면의 --font-playfair 폴백은 건드리지 않도록 별도 변수명을 쓴다.
+const playfairOnb = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-onb-display",
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -91,7 +101,7 @@ export default function RootLayout({
           ></script>
         )}
       </head>
-      <body className={`${notoSansKR.variable} font-sans antialiased`} suppressHydrationWarning>
+      <body className={`${notoSansKR.variable} ${playfairOnb.variable} font-sans antialiased`} suppressHydrationWarning>
         <LanguageProvider>
           <PiAuthProvider>
           <UserProvider>
