@@ -2,6 +2,12 @@ import type { NextRequest } from 'next/server'
 import { createSupabaseAdmin, hasSupabaseServiceRole } from '@/lib/supabase-admin'
 import { createDeleteToken } from '@/lib/shared-delete-token'
 import {
+  autoHideInsertFields,
+  decideCommunityAutoHide,
+  maskAutoHiddenRow,
+  pickRequestPiUid,
+} from '@/lib/community-auto-hide'
+import {
   allowRequest,
   clientIp,
   sharedError,
@@ -112,6 +118,9 @@ type CreateBody = {
   postId?: string
   author?: string
   content?: string
+  pi_uid?: string
+  piUid?: string
+  uid?: string
 }
 
 /** POST /api/shared/community/comments — create a shared comment; returns a delete token. */
@@ -152,15 +161,27 @@ export async function POST(request: NextRequest) {
       .maybeSingle()
     if (postErr || !post) return sharedError(404, 'Post not found', 'POST_NOT_FOUND')
 
+    // 실시간 자동 숨김(섀도우): li7503·@li7503·pi_uid·V46SVA 프로필이면 is_hidden=true 로 저장.
+    const autoHide = await decideCommunityAutoHide(admin, {
+      author,
+      piUid: pickRequestPiUid(body as Record<string, unknown>),
+    })
     const { data, error } = await admin
       .from('community_comments')
-      .insert({ post_id: postId, author, content })
+      .insert({ post_id: postId, author, content, ...autoHideInsertFields(autoHide) })
       .select(COMMENT_SELECT)
       .single()
 
     if (error || !data) {
       console.error('[shared/comments] insert failed', error?.message)
       return sharedError(502, 'Failed to create comment', 'COMMENT_CREATE_FAILED')
+    }
+
+    if (autoHide.hide) {
+      console.warn('[shared/comments] auto-hidden comment (shadow)', {
+        id: String(data.id),
+        reason: autoHide.reason,
+      })
     }
 
     const { error: counterErr } = await admin.rpc('adjust_community_post_comments', {
@@ -173,7 +194,7 @@ export async function POST(request: NextRequest) {
 
     const id = String(data.id)
     return sharedJson({
-      comment: data,
+      comment: maskAutoHiddenRow(data as Record<string, unknown>, autoHide),
       deleteToken: createDeleteToken('comment', id),
     })
   } catch (err) {
