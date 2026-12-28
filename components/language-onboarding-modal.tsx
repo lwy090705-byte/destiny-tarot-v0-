@@ -1,12 +1,12 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Languages } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Check } from 'lucide-react'
 import { languages, translations, koTranslations, loadLanguagePack, ALL_LANGUAGES, type Language } from '@/lib/i18n'
 import { resolveTranslation } from '@/lib/i18n/resolve-translation'
 import { useLanguage } from '@/lib/language-context'
 import { getLocalizedTextDir } from '@/lib/language-typography'
+import { OnboardingCtaButton, OnboardingLuxuryModal, OnboardingOrnament } from '@/components/onboarding-luxury'
 
 type LanguageOnboardingModalProps = {
   isOpen: boolean
@@ -85,65 +85,62 @@ export function LanguageOnboardingModal({ isOpen, onComplete }: LanguageOnboardi
   }
 
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[61] p-4" dir="ltr">
-      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden" dir="ltr">
-        <div className="bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-600 p-8 text-white text-center relative overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.15),transparent_60%)]" />
-          <div className="relative z-10">
-            <div className="mx-auto w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mb-4">
-              <Languages className="h-8 w-8 text-white" />
-            </div>
-            <h2
-              className="text-lg sm:text-xl font-bold mb-1 break-words leading-snug"
-              dir={previewTextDir}
-            >
-              {previewT('onboarding.selectLanguage')}
-            </h2>
-            <p className="text-white/80 text-sm break-words" dir={previewTextDir}>
-              {previewT('onboarding.selectLanguageHint')}
-            </p>
-          </div>
-        </div>
-
-        <div className="p-4 space-y-3 max-h-[50vh] overflow-y-auto">
-          {languages.map((lang) => {
-            const isSelected = lang.id === selected
-            return (
-              <button
-                key={lang.id}
-                type="button"
-                onClick={() => setSelected(lang.id)}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-start text-sm font-medium transition-colors border-2"
-                style={{
-                  color: isSelected ? '#6c2bd9' : '#2d1b4e',
-                  borderColor: isSelected ? 'rgba(108,43,217,0.45)' : 'rgba(0,0,0,0.06)',
-                  background: isSelected
-                    ? 'linear-gradient(90deg, #f3eeff, #ede9f8)'
-                    : '#fff',
-                  boxShadow: isSelected ? '0 4px 14px rgba(108,43,217,0.12)' : 'none',
-                }}
-              >
-                <span className="text-xl shrink-0">{lang.flag}</span>
-                <span className="truncate flex-1">{lang.label}</span>
-                {isSelected && (
-                  <span className="text-xs font-bold text-violet-600 shrink-0">✓</span>
-                )}
-              </button>
-            )
-          })}
-        </div>
-
-        <div className="p-4 pt-0">
-          <Button
-            type="button"
+    <OnboardingLuxuryModal
+      zIndex={61}
+      icon="languages"
+      appTitle={previewT('app.title')}
+      heading={previewT('onboarding.selectLanguage')}
+      hint={previewT('onboarding.selectLanguageHint')}
+      headingDir={previewTextDir}
+      hintDir={previewTextDir}
+      footer={
+        <>
+          <OnboardingCtaButton
             onClick={handleContinue}
-            className="w-full bg-gradient-to-r from-violet-500 to-fuchsia-500 hover:from-violet-600 hover:to-fuchsia-600 text-white py-3 rounded-xl font-semibold text-base"
-          >
-
-            <span dir={previewTextDir}>{previewT('onboarding.continue')}</span>
-          </Button>
-        </div>
+            label={previewT('onboarding.continue')}
+            dir={previewTextDir}
+            trailing="chevron"
+            testId="onboarding-language-continue"
+          />
+          <OnboardingOrnament />
+        </>
+      }
+    >
+      <div className="onb-body onb-lang-list" data-testid="onboarding-language-list">
+        {languages.map((lang) => {
+          const isSelected = lang.id === selected
+          return (
+            <button
+              key={lang.id}
+              type="button"
+              data-lang-id={lang.id}
+              aria-pressed={isSelected}
+              onClick={() => setSelected(lang.id)}
+              className={`onb-lang-item${isSelected ? ' onb-lang-item--selected' : ''}`}
+            >
+              <span className="onb-flag-wrap shrink-0" aria-hidden="true">
+                <img
+                  src={`/onboarding/flags/${lang.id}.svg`}
+                  alt=""
+                  draggable={false}
+                  className="onb-flag-img select-none"
+                />
+              </span>
+              <span
+                className="min-w-0 flex-1 truncate text-start text-[15px] font-semibold"
+                dir={getLocalizedTextDir(lang.id)}
+              >
+                {lang.label}
+              </span>
+              {isSelected && (
+                <span className="onb-lang-check" aria-hidden="true">
+                  <Check className="h-[14px] w-[14px]" strokeWidth={3.5} />
+                </span>
+              )}
+            </button>
+          )
+        })}
       </div>
-    </div>
+    </OnboardingLuxuryModal>
   )
 }
