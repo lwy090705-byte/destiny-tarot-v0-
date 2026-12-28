@@ -1,6 +1,12 @@
 import type { NextRequest } from 'next/server'
 import { createSupabaseAdmin, hasSupabaseServiceRole } from '@/lib/supabase-admin'
 import { createDeleteToken } from '@/lib/shared-delete-token'
+import {
+  autoHideInsertFields,
+  decideCommunityAutoHide,
+  maskAutoHiddenRow,
+  pickRequestPiUid,
+} from '@/lib/community-auto-hide'
 import { IS_PLAYSTORE } from '@/lib/platform'
 import { PLAY_COMMUNITY } from '@/lib/play-community-tables'
 import { isBlockedCommunityText } from '@/lib/community-content-filter'
@@ -151,6 +157,9 @@ type CreateBody = {
   content?: string
   category?: string
   author?: string
+  pi_uid?: string
+  piUid?: string
+  uid?: string
 }
 
 /** POST /api/shared/community/posts — create a shared post; returns a delete token. */
@@ -185,9 +194,22 @@ export async function POST(request: NextRequest) {
 
   try {
     const admin = createSupabaseAdmin()
+    // 실시간 자동 숨김(섀도우): li7503·@li7503·pi_uid·V46SVA 프로필이면 is_hidden=true 로 저장.
+    const autoHide = await decideCommunityAutoHide(admin, {
+      author,
+      piUid: pickRequestPiUid(body as Record<string, unknown>),
+    })
     const { data, error } = await admin
       .from(PLAY_COMMUNITY.posts)
-      .insert({ title, content, category, author, likes: 0, comments_count: 0 })
+      .insert({
+        title,
+        content,
+        category,
+        author,
+        likes: 0,
+        comments_count: 0,
+        ...autoHideInsertFields(autoHide),
+      })
       .select(POST_SELECT)
       .single()
 
@@ -197,7 +219,13 @@ export async function POST(request: NextRequest) {
     }
 
     const id = String(data.id)
-    return sharedJson({ post: data, deleteToken: createDeleteToken('post', id) })
+    if (autoHide.hide) {
+      console.warn('[shared/posts] auto-hidden post (shadow)', { id, reason: autoHide.reason })
+    }
+    return sharedJson({
+      post: maskAutoHiddenRow(data as Record<string, unknown>, autoHide),
+      deleteToken: createDeleteToken('post', id),
+    })
   } catch (err) {
     console.error('[shared/posts] insert error', err instanceof Error ? err.message : 'error')
     return sharedError(500, 'Failed to create post')
