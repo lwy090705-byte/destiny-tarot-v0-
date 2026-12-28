@@ -41,11 +41,12 @@ import {
 import { IS_PLAYSTORE } from "@/lib/platform"
 import { useAdMobRewarded } from "@/hooks/use-admob-rewarded"
 import { AdPreviewOverlay } from "@/components/ad-preview-overlay"
-import { useBackLayer } from "@/lib/back-nav"
+import { useBackLayer, replaceUrlPreservingState } from "@/lib/back-nav"
 import {
   computeAchievements,
   computeLevelFromPoints,
   createDefaultProgress,
+  isAttendanceCheckedToday,
   loadAttendanceDates,
   recordAttendanceCheck,
   recordProfileVisit,
@@ -89,11 +90,13 @@ const ROULETTE_SEGMENTS: { label: string; points: number }[] = [
 ]
 
 const ROULETTE_SPIN_MS = 4000
+/** 홈 상단 「출석 +20P」 칩으로 들어왔을 때 출석 카드 반짝임 유지 시간(약 3초). */
+const ATTENDANCE_HIGHLIGHT_MS = 3060
 
 export default function UserProfilePage() {
   const { t, language } = useLanguage()
   const { points: contextPoints, addPoints, isUnlimitedPoints } = usePoints()
-  const { user } = useUser()
+  const { user, isHydrated: userHydrated } = useUser()
   const { premium } = usePremium()
   const { isMaster } = useMasterAccess()
   const [profileFields, setProfileFields] = useState<AuthorProfileFields | null>(null)
@@ -225,6 +228,8 @@ export default function UserProfilePage() {
   const [showAttendance, setShowAttendance] = useState(false)
   const [attendanceData, setAttendanceData] = useState<string[]>([])
   const [todayChecked, setTodayChecked] = useState(false)
+  /** ?highlight=attendance 로 들어왔을 때 출석체크 카드를 금빛으로 잠깐 반짝인다. */
+  const [highlightAttendance, setHighlightAttendance] = useState(false)
   
   // 보너스 받기 강조 상태
   const [highlightBonus, setHighlightBonus] = useState(false)
@@ -279,6 +284,38 @@ export default function UserProfilePage() {
       clearTimeout(resetTimer)
     }
   }, [isHydrated])
+
+  // 홈 상단 「출석 +20P」 칩으로 들어오면(?highlight=attendance)
+  // 출석 모달은 자동으로 열지 않고, 출석체크 카드로 스크롤해 금빛 반짝임을 약 3초 보여 준다.
+  // 아래 보너스 룰렛 카드도 한눈에 함께 보이도록 카드를 화면 중앙에 맞춘다.
+  useEffect(() => {
+    if (!userHydrated || typeof window === 'undefined') return
+    let params: URLSearchParams
+    try {
+      params = new URLSearchParams(window.location.search)
+    } catch {
+      return
+    }
+    if (params.get('highlight') !== 'attendance') return
+
+    // 쿼리는 조용히 지워 새로고침·뒤로가기 때 다시 번쩍이지 않게 한다.
+    replaceUrlPreservingState(APP_ROUTES.userProfile)
+
+    const alreadyChecked = isAttendanceCheckedToday(user?.referralCode)
+    const scrollTimer = window.setTimeout(() => {
+      document.getElementById('attendance-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 260)
+    if (alreadyChecked) {
+      // 이미 오늘 출석을 마쳤으면 반짝임은 건너뛴다.
+      return () => window.clearTimeout(scrollTimer)
+    }
+    setHighlightAttendance(true)
+    const offTimer = window.setTimeout(() => setHighlightAttendance(false), ATTENDANCE_HIGHLIGHT_MS)
+    return () => {
+      window.clearTimeout(scrollTimer)
+      window.clearTimeout(offTimer)
+    }
+  }, [userHydrated])
 
   useEffect(() => {
     const syncAdRewardFromStorage = () => {
@@ -756,18 +793,30 @@ export default function UserProfilePage() {
 
           {/* 출석체크 카드 */}
           <button
+            id="attendance-card"
+            data-testid="attendance-card"
             onClick={() => setShowAttendance(true)}
-            className="w-full text-white transition-all active:scale-[0.98]"
+            className={`w-full text-white transition-all active:scale-[0.98] ${highlightAttendance ? 'attendance-card-highlight' : ''}`}
             style={{
               borderRadius: 20,
             background: 'linear-gradient(135deg, #111c52 0%, #1c3480 40%, #1f3a8e 68%, #0b1240 100%)',
-            border: '1px solid rgba(245,208,111,0.5)',
-            boxShadow: '0 10px 32px rgba(8,14,48,0.55), 0 0 26px rgba(212,175,55,0.14), inset 0 1px 0 rgba(255,240,200,0.2)',
+            border: highlightAttendance ? '1px solid #ffe38f' : '1px solid rgba(245,208,111,0.5)',
+            boxShadow: highlightAttendance
+              ? '0 10px 32px rgba(8,14,48,0.55), 0 0 34px rgba(251,191,36,0.72), 0 0 0 2px rgba(251,191,36,0.35), inset 0 1px 0 rgba(255,246,214,0.45)'
+              : '0 10px 32px rgba(8,14,48,0.55), 0 0 26px rgba(212,175,55,0.14), inset 0 1px 0 rgba(255,240,200,0.2)',
             padding: '18px 16px 16px',
             position: 'relative',
             overflow: 'hidden',
           }}
         >
+          {highlightAttendance && (
+            <>
+              <span aria-hidden="true" className="attendance-card-sheen" />
+              <span aria-hidden="true" className="attendance-card-spark attendance-card-spark-a">✦</span>
+              <span aria-hidden="true" className="attendance-card-spark attendance-card-spark-b">✦</span>
+              <span aria-hidden="true" className="attendance-card-spark attendance-card-spark-c">✧</span>
+            </>
+          )}
           {/* sparkle bg dots */}
           <div style={{ position: 'absolute', top: 10, right: 60, width: 4, height: 4, borderRadius: '50%', background: 'rgba(255,255,255,0.5)' }} />
           <div style={{ position: 'absolute', top: 30, right: 100, width: 3, height: 3, borderRadius: '50%', background: 'rgba(255,255,255,0.35)' }} />

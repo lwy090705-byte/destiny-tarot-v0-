@@ -27,6 +27,7 @@ type Pack = Record<string, string>
 const KO: Pack = {
   'playstore.badge': 'Google Play 버전',
   'playstore.headerProfile': '내 프로필',
+  'home.attendanceChip': '출석 +20P',
   'playstore.premiumPriceLabel': 'Google Play 결제',
   'playstore.subscribeCta': 'Google Play로 구독',
   'playstore.buyCta': 'Google Play로 충전',
@@ -67,6 +68,7 @@ const KO: Pack = {
 const EN: Pack = {
   'playstore.badge': 'Google Play edition',
   'playstore.headerProfile': 'My profile',
+  'home.attendanceChip': '+20P',
   'playstore.premiumPriceLabel': 'Google Play billing',
   'playstore.subscribeCta': 'Subscribe with Google Play',
   'playstore.buyCta': 'Buy with Google Play',
@@ -107,6 +109,7 @@ const EN: Pack = {
 const JA: Pack = {
   'playstore.badge': 'Google Play版',
   'playstore.headerProfile': 'マイプロフィール',
+  'home.attendanceChip': '出席 +20P',
   'playstore.premiumPriceLabel': 'Google Play 決済',
   'playstore.subscribeCta': 'Google Play で登録',
   'playstore.buyCta': 'Google Play で購入',
@@ -147,6 +150,7 @@ const JA: Pack = {
 const ZH: Pack = {
   'playstore.badge': 'Google Play 版本',
   'playstore.headerProfile': '我的资料',
+  'home.attendanceChip': '签到 +20P',
   'playstore.premiumPriceLabel': 'Google Play 支付',
   'playstore.subscribeCta': '用 Google Play 订阅',
   'playstore.buyCta': '用 Google Play 充值',
@@ -186,6 +190,7 @@ const ZH: Pack = {
 const ES: Pack = {
   'playstore.badge': 'Edición Google Play',
   'playstore.headerProfile': 'Mi perfil',
+  'home.attendanceChip': '+20P',
   'playstore.premiumPriceLabel': 'Pago con Google Play',
   'playstore.subscribeCta': 'Suscribirse con Google Play',
   'playstore.buyCta': 'Comprar con Google Play',
@@ -226,6 +231,7 @@ const ES: Pack = {
 const FR: Pack = {
   'playstore.badge': 'Édition Google Play',
   'playstore.headerProfile': 'Mon profil',
+  'home.attendanceChip': '+20P',
   'playstore.premiumPriceLabel': 'Paiement Google Play',
   'playstore.subscribeCta': "S'abonner avec Google Play",
   'playstore.buyCta': 'Acheter avec Google Play',
@@ -266,6 +272,7 @@ const FR: Pack = {
 const DE: Pack = {
   'playstore.badge': 'Google Play-Version',
   'playstore.headerProfile': 'Mein Profil',
+  'home.attendanceChip': '+20P',
   'playstore.premiumPriceLabel': 'Google Play-Zahlung',
   'playstore.subscribeCta': 'Mit Google Play abonnieren',
   'playstore.buyCta': 'Mit Google Play kaufen',
@@ -306,6 +313,7 @@ const DE: Pack = {
 const PT: Pack = {
   'playstore.badge': 'Edição Google Play',
   'playstore.headerProfile': 'Meu perfil',
+  'home.attendanceChip': '+20P',
   'playstore.premiumPriceLabel': 'Pagamento Google Play',
   'playstore.subscribeCta': 'Assinar com o Google Play',
   'playstore.buyCta': 'Comprar com o Google Play',
@@ -346,6 +354,7 @@ const PT: Pack = {
 const HI: Pack = {
   'playstore.badge': 'Google Play संस्करण',
   'playstore.headerProfile': 'मेरी प्रोफ़ाइल',
+  'home.attendanceChip': '+20P',
   'playstore.premiumPriceLabel': 'Google Play भुगतान',
   'playstore.subscribeCta': 'Google Play से सदस्यता लें',
   'playstore.buyCta': 'Google Play से खरीदें',
@@ -386,6 +395,7 @@ const HI: Pack = {
 const VI: Pack = {
   'playstore.badge': 'Bản Google Play',
   'playstore.headerProfile': 'Hồ sơ của tôi',
+  'home.attendanceChip': '+20P',
   'playstore.premiumPriceLabel': 'Thanh toán Google Play',
   'playstore.subscribeCta': 'Đăng ký bằng Google Play',
   'playstore.buyCta': 'Mua bằng Google Play',
@@ -426,6 +436,7 @@ const VI: Pack = {
 const TH: Pack = {
   'playstore.badge': 'ฉบับ Google Play',
   'playstore.headerProfile': 'โปรไฟล์ของฉัน',
+  'home.attendanceChip': '+20P',
   'playstore.premiumPriceLabel': 'ชำระผ่าน Google Play',
   'playstore.subscribeCta': 'สมัครผ่าน Google Play',
   'playstore.buyCta': 'ซื้อผ่าน Google Play',
@@ -465,6 +476,7 @@ const TH: Pack = {
 const ID: Pack = {
   'playstore.badge': 'Edisi Google Play',
   'playstore.headerProfile': 'Profil saya',
+  'home.attendanceChip': '+20P',
   'playstore.premiumPriceLabel': 'Pembayaran Google Play',
   'playstore.subscribeCta': 'Berlangganan lewat Google Play',
   'playstore.buyCta': 'Beli lewat Google Play',

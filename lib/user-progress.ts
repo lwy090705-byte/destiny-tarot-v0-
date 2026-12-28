@@ -50,6 +50,23 @@ function attendanceStorageKey(referralCode: string): string {
   return `fortune-attendance:${referralCode.trim().toUpperCase()}`
 }
 
+/**
+ * 출석체크가 기록될 때 이 창(같은 탭)에 알리는 이벤트.
+ * 홈 상단 「출석 +20P」 칩이 프로필 화면에서 출석을 마치자마자 숨는다.
+ */
+export const ATTENDANCE_UPDATED_EVENT = 'fortune-attendance-updated'
+
+function notifyAttendanceUpdated(referralCode: string): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.dispatchEvent(
+      new CustomEvent(ATTENDANCE_UPDATED_EVENT, { detail: { referralCode } })
+    )
+  } catch {
+    /* CustomEvent 를 막은 환경에서는 조용히 넘어간다 */
+  }
+}
+
 export function getWeekKey(d = new Date()): string {
   const date = new Date(d)
   date.setHours(0, 0, 0, 0)
@@ -148,6 +165,18 @@ export function saveAttendanceDates(referralCode: string, dates: string[]): void
   }
 }
 
+/**
+ * 오늘 날짜가 이미 출석 기록에 있는지.
+ * 프로필 화면의 `todayChecked` 와 홈 상단 출석 칩이 **같은 키·같은 기준**을 쓴다
+ * (`fortune-attendance:<REFERRAL_CODE>` 에 `new Date().toDateString()` 문자열 배열).
+ */
+export function isAttendanceCheckedToday(
+  referralCode: string | null | undefined
+): boolean {
+  if (!referralCode) return false
+  return loadAttendanceDates(referralCode).includes(new Date().toDateString())
+}
+
 /** Check in today; updates week streak (resets when calendar week changes). */
 export function computeWeekStreakFromDates(dates: string[]): number {
   const currentWeek = getWeekKey()
@@ -181,6 +210,7 @@ export function recordAttendanceCheck(referralCode: string): {
 
   const newDates = [...dates, today].slice(-7)
   saveAttendanceDates(referralCode, newDates)
+  notifyAttendanceUpdated(referralCode)
 
   const progress = loadUserProgress(referralCode)
   const currentWeek = getWeekKey()

@@ -2,7 +2,8 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { useState, useRef, useEffect } from "react"
+import { useState, useRef, useEffect, useCallback } from "react"
+import { usePathname } from "next/navigation"
 import { languages, type Language } from "@/lib/i18n"
 
 import { useLanguage } from "@/lib/language-context"
@@ -10,7 +11,11 @@ import { usePoints } from "@/lib/points-context"
 import { useUser } from "@/lib/user-context"
 import { PiSignInButton } from "@/components/pi-sign-in-button"
 import { IS_PLAYSTORE } from "@/lib/platform"
-import { useBackLayer } from "@/lib/back-nav"
+import { navigateApp, useBackLayer } from "@/lib/back-nav"
+import {
+  ATTENDANCE_UPDATED_EVENT,
+  isAttendanceCheckedToday,
+} from "@/lib/user-progress"
 
 /** 왕관 장식 — 타이틀 위의 황금 왕관 */
 function Crown({ size = 22 }: { size?: number }) {
@@ -83,10 +88,51 @@ export function Header() {
   const { language, setLanguage, t } = useLanguage()
   const { displayPoints, isHydrated } = usePoints()
   const { user } = useUser()
+  const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
   // 폰 뒤로가기 → 열린 언어 목록만 닫는다.
   useBackLayer(open, () => setOpen(false))
+
+  // ── Play 판 상단 「출석 +20P」 미니 칩 ─────────────────────────────
+  // 프로필 화면의 출석체크와 **같은 저장 키·같은 기준**(isAttendanceCheckedToday)으로
+  // 오늘 미출석일 때만 홈 화면 상단에 보이고, 출석을 마치면 바로 숨는다.
+  const [showAttendanceChip, setShowAttendanceChip] = useState(false)
+  const syncAttendanceChip = useCallback(() => {
+    if (!IS_PLAYSTORE || pathname !== "/") {
+      setShowAttendanceChip(false)
+      return
+    }
+    const code = user?.referralCode
+    setShowAttendanceChip(Boolean(code) && !isAttendanceCheckedToday(code))
+  }, [pathname, user?.referralCode])
+
+  useEffect(() => {
+    syncAttendanceChip()
+    if (!IS_PLAYSTORE) return
+    const onVisible = () => {
+      if (document.visibilityState === "visible") syncAttendanceChip()
+    }
+    // 프로필에서 출석하고 홈으로 돌아오면 라우트 이동(마운트)뿐 아니라
+    // 탭 전환·뒤로가기 캐시 복원에서도 즉시 최신 상태로 맞춘다.
+    window.addEventListener("focus", syncAttendanceChip)
+    window.addEventListener("pageshow", syncAttendanceChip)
+    window.addEventListener("storage", syncAttendanceChip)
+    window.addEventListener(ATTENDANCE_UPDATED_EVENT, syncAttendanceChip)
+    document.addEventListener("visibilitychange", onVisible)
+    return () => {
+      window.removeEventListener("focus", syncAttendanceChip)
+      window.removeEventListener("pageshow", syncAttendanceChip)
+      window.removeEventListener("storage", syncAttendanceChip)
+      window.removeEventListener(ATTENDANCE_UPDATED_EVENT, syncAttendanceChip)
+      document.removeEventListener("visibilitychange", onVisible)
+    }
+  }, [syncAttendanceChip])
+
+  const openAttendanceCheck = useCallback(() => {
+    // 출석 모달을 자동으로 열지 않는다 — 출석체크 카드로 이동해 반짝임만 보여 준다.
+    navigateApp("/user-profile?highlight=attendance")
+  }, [])
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -199,11 +245,11 @@ export function Header() {
         </div>
       </div>
 
-      {/* 2행: 유리 캡슐(포인트 · 로그인/닉네임 · 언어) */}
-      <div className="mt-2.5 flex items-center gap-2">
+      {/* 2행: 유리 캡슐(포인트 · 로그인/닉네임 · 언어 · Play 출석 +20P) */}
+      <div className="mt-2.5 flex items-center gap-2 min-w-0">
         {isHydrated && (
           <div
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-black self-start"
+            className="inline-flex shrink-0 items-center gap-1.5 px-3 py-1.5 rounded-full font-black self-start"
             style={{
               background:
                 "linear-gradient(180deg, rgba(21,32,82,0.72) 0%, rgba(9,14,42,0.78) 100%)",
@@ -250,8 +296,8 @@ export function Header() {
             }}
             title={user?.nickname ? `@${user.nickname}` : t('playstore.headerProfile')}
           >
-            <span style={{ fontSize: 10, opacity: 0.9 }}>☆</span>
-            <span className="truncate max-w-[96px]">
+            <span style={{ fontSize: 10, opacity: 0.9, flexShrink: 0 }}>☆</span>
+            <span className="truncate min-w-0 max-w-[96px]">
               {user?.nickname || t('playstore.headerProfile')}
             </span>
           </Link>
@@ -260,7 +306,7 @@ export function Header() {
         )}
 
         {/* 언어 선택 — 유리 캡슐 */}
-        <div className="relative" ref={dropdownRef}>
+        <div className="relative shrink-0" ref={dropdownRef}>
           <button
             onClick={() => setOpen((v) => !v)}
             className="flex items-center gap-1.5 rounded-full font-bold transition-all active:scale-95"
@@ -338,6 +384,34 @@ export function Header() {
             </div>
           )}
         </div>
+
+        {/* Play 판 전용: 오늘 미출석일 때만 보이는 「출석 +20P」 미니 칩.
+            누르면 출석 모달을 열지 않고 프로필의 출석체크 카드로 이동한다. */}
+        {IS_PLAYSTORE && pathname === "/" && showAttendanceChip && (
+          <button
+            type="button"
+            data-testid="attendance-chip"
+            onClick={openAttendanceCheck}
+            aria-label={t("attendance.checkButton")}
+            title={t("attendance.checkButton")}
+            className="play-attendance-chip inline-flex shrink-0 items-center gap-1 rounded-full font-black whitespace-nowrap transition-all active:scale-95"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(82,40,16,0.86) 0%, rgba(36,20,50,0.9) 100%)",
+              border: "1px solid rgba(245,208,111,0.92)",
+              color: "#ffe9a8",
+              padding: "6px 9px",
+              fontSize: 11.5,
+              letterSpacing: "0.01em",
+              textShadow: "0 0 9px rgba(251,191,36,0.6), 0 1px 2px rgba(0,0,0,0.55)",
+              backdropFilter: "blur(10px)",
+              lineHeight: 1.35,
+            }}
+          >
+            <span className="play-attendance-chip-dot" aria-hidden="true" />
+            <span>{t("home.attendanceChip")}</span>
+          </button>
+        )}
       </div>
       </div>
     </header>
