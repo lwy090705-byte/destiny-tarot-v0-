@@ -519,7 +519,7 @@ export default function UnifiedAdminTarotTab({
             <section className="uaSec" data-admin="tarot-visits-series">
               <div className="uaSecHead">
                 <h2>📈 최근 {visits.seriesDays}일 추이</h2>
-                <small>막대를 눌러 날짜 선택 · 보라 = Play 비중</small>
+                <small>막대 눌러 날짜 선택 · 보라=Play</small>
               </div>
               <div className="uaChart" role="group" aria-label="최근 14일 방문 추이">
                 {visits.series.map((d) => {
@@ -732,7 +732,7 @@ export default function UnifiedAdminTarotTab({
                   <ul className="uaRankList">
                     {ads.byType.map((t: TarotPointTypeRow) => (
                       <li key={t.type} data-admin-type={t.type}>
-                        <div className="uaRankTop">
+                        <div className="uaRankTop uaRankTopWide">
                           <span className="uaRankName">{t.label}</span>
                           <span className="uaRankVal">{fmt(t.totalCount)}건</span>
                           <span className="uaRankPct">{fmtSigned(t.totalSum)}P</span>

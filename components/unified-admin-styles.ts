@@ -189,9 +189,9 @@ export const UNIFIED_ADMIN_STYLES = `
   box-shadow: 0 10px 30px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.04);
   padding: 14px; min-width: 0;
 }
-.uaSecHead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 10px; }
-.uaSecHead h2 { margin: 0; font-size: 13.5px; font-weight: 800; color: #f0c75e; letter-spacing: .01em; }
-.uaSecHead small { font-size: 10.5px; color: #9aa7bd; font-weight: 600; text-align: right; }
+.uaSecHead { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin: 0 0 10px; }
+.uaSecHead h2 { margin: 0; font-size: 13.5px; font-weight: 800; color: #f0c75e; letter-spacing: .01em; white-space: nowrap; }
+.uaSecHead small { font-size: 10.5px; color: #9aa7bd; font-weight: 600; text-align: right; margin-left: auto; }
 .uaSub2 { font-size: 11px; color: #9aa7bd; margin: 8px 0 0; line-height: 1.5; }
 .uaSub2 b { color: #f5f1e6; }
 .uaGenLine { font-size: 10.5px; color: #7d8aa3; margin: 0; text-align: right; }
@@ -250,6 +250,7 @@ export const UNIFIED_ADMIN_STYLES = `
 .uaRankName { flex: 1; min-width: 0; font-weight: 700; color: #e8edf6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .uaRankVal { color: #f0c75e; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .uaRankPct { width: 42px; text-align: right; color: #9aa7bd; font-size: 10.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.uaRankTopWide .uaRankPct { width: auto; min-width: 42px; }
 .uaRankBar { height: 5px; border-radius: 99px; background: rgba(255,255,255,.07); overflow: hidden; margin-top: 3px; }
 .uaRankBar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, rgba(240,199,94,.95), rgba(240,199,94,.35)); }
 .uaRankBar.blue i { background: linear-gradient(90deg, rgba(56,189,248,.95), rgba(56,189,248,.3)); }

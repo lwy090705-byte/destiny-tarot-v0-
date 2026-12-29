@@ -112,7 +112,7 @@ export default function UnifiedAdminRobotTab({
         <>
           <section className="uaSec" data-admin="robot-visits">
             <div className="uaSecHead">
-              <h2>👥 방문자 현황 (UV · PV)</h2>
+              <h2>👥 방문자 현황 (UV/PV)</h2>
               <small>gr_get_stats · KST</small>
             </div>
             <div className="uaGrid2">
