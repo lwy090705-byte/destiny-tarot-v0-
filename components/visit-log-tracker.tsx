@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { usePathname } from 'next/navigation'
 import { useUser } from '@/lib/user-context'
 import { useLanguage } from '@/lib/language-context'
 import { ALL_LANGUAGES } from '@/lib/i18n'
@@ -44,6 +45,8 @@ function explicitSelectedLanguage(): string | null {
  * Runs in Chrome and Pi Browser (localStorage + insert).
  */
 export function VisitLogTracker() {
+  const pathname = usePathname()
+  const isAdminPath = Boolean(pathname && (pathname === '/admin' || pathname.startsWith('/admin/')))
   const { user, isHydrated } = useUser()
   const { language, hasCompletedLanguageOnboarding } = useLanguage()
   const recordedRef = useRef(false)
@@ -51,6 +54,8 @@ export function VisitLogTracker() {
 
   useEffect(() => {
     if (!isHydrated) return
+    // 운영자 전용 화면(/admin, /admin/all)은 방문 통계에 넣지 않는다.
+    if (isAdminPath) return
 
     const nickname = user?.nickname?.trim() ?? ''
     const referral = user?.referralCode?.trim() ?? ''
@@ -92,6 +97,7 @@ export function VisitLogTracker() {
     }
   }, [
     isHydrated,
+    isAdminPath,
     user?.nickname,
     user?.referralCode,
     language,
