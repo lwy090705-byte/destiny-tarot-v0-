@@ -277,7 +277,7 @@ export const UNIFIED_ADMIN_STYLES = `
 .uaFilterBtn.on { background: rgba(240,199,94,.18); border-color: rgba(240,199,94,.7); color: #ffe9a8; }
 .uaPostList { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .uaPost { padding: 9px 10px; border-radius: 12px; background: rgba(255,255,255,.035); border: 1px solid rgba(212,175,55,.16); min-width: 0; }
-.uaPost.hidden { border-color: rgba(248,113,113,.42); background: rgba(248,113,113,.06); }
+.uaPost.uaPostHidden { border-color: rgba(248,113,113,.42); background: rgba(248,113,113,.06); }
 .uaPostTop { display: flex; align-items: center; gap: 6px; }
 .uaPostTitle { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 800; color: #ffe9a8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .uaPostWhen { font-size: 10px; color: #9aa7bd; white-space: nowrap; }
@@ -297,7 +297,7 @@ export const UNIFIED_ADMIN_STYLES = `
 .uaBtnMini:disabled { opacity: .5; }
 .uaComments { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(212,175,55,.22); display: flex; flex-direction: column; gap: 6px; }
 .uaComment { padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.03); font-size: 11px; min-width: 0; }
-.uaComment.hidden { border: 1px solid rgba(248,113,113,.35); }
+.uaComment.uaCommentHidden { border: 1px solid rgba(248,113,113,.35); }
 .uaCommentTop { display: flex; align-items: center; gap: 6px; }
 .uaCommentTop b { font-size: 11px; color: #e8edf6; }
 .uaCommentTop time { flex: 1; font-size: 9.5px; color: #7d8aa3; }

@@ -944,7 +944,7 @@ export default function UnifiedAdminTarotTab({
                   const cs = comments[p.id]
                   const cLoading = Boolean(commentsLoading[p.id])
                   return (
-                    <li key={p.id} className={`uaPost${p.is_hidden ? ' hidden' : ''}`} data-post-id={p.id}>
+                    <li key={p.id} className={`uaPost${p.is_hidden ? ' uaPostHidden' : ''}`} data-post-id={p.id} data-post-hidden={p.is_hidden ? '1' : '0'}>
                       <div className="uaPostTop">
                         <span className="uaPostTitle">{p.title || '(제목 없음)'}</span>
                         <span className="uaPostWhen">{kstDateTime(p.created_at)}</span>
@@ -1025,7 +1025,7 @@ export default function UnifiedAdminTarotTab({
                             ? cs.map((c) => (
                                 <div
                                   key={c.id}
-                                  className={`uaComment${c.is_hidden ? ' hidden' : ''}`}
+                                  className={`uaComment${c.is_hidden ? ' uaCommentHidden' : ''}`}
                                   data-comment-id={c.id}
                                 >
                                   <div className="uaCommentTop">
