@@ -46,7 +46,7 @@ const CORNER_IMAGE = { src: '/images/mm9-corner-bl.png', w: 198, h: 200 } as con
  * (`components/year-end-teaser.tsx`)와 같은 날짜다. 날짜를 바꿀 때는 두 곳을 함께 고친다.
  * (2탄 전생 리포트는 2026-12-25 00:00 KST 공개와 함께 NEW 새 기능 줄로 승격했다.)
  */
-const LUCKY_TALISMAN_OPEN = { year: 2026, month: 12, day: 31 }
+const LUCKY_TALISMAN_OPEN = { year: 2027, month: 1, day: 1 }
 
 type StarDot = { x: number; y: number; r: number; fill: string; o: number }
 type Sparkle = { x: number; y: number; r: number; o: number }

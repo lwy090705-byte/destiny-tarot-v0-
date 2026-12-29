@@ -58,7 +58,7 @@ const TIER_CONFIG: TierConfig[] = [
     taglineKey: 'teaser.t3.tagline',
     dateFullKey: 'teaser.t3.dateFull',
     descKey: 'teaser.t3.desc',
-    openDate: { year: 2026, month: 12, day: 31 },
+    openDate: { year: 2027, month: 1, day: 1 },
     tone: 'amber',
   },
 ]
@@ -462,7 +462,7 @@ export function YearEndTeaser() {
           {t('teaser.vote.resultDateNote')}
         </p>
       </div>
-      {/* ── 3탄 · 2027 맞춤 행운 부적 — 가로 전체 배너 (12.31 공개 예정 · 잠금) ──
+      {/* ── 3탄 · 2027 맞춤 행운 부적 — 가로 전체 배너 (1.1 공개 예정 · 잠금) ──
           카테고리 선택 바로 위. 기존 2칸 작은 카드 대신 가로 전체로 큼직하게 옮기되,
           부적 예고 아트와 황금 자물쇠 스타일은 그대로 유지한다(오픈된 것처럼 꾸미지 않는다). */}
       {TIER_CONFIG.map((cfg) => {
@@ -506,7 +506,7 @@ export function YearEndTeaser() {
               <TierArt tier={cfg.tier} tone={cfg.tone} />
             </span>
 
-            {/* 텍스트 — 3탄 칩 · 12.31 공개 · D-day · 제목 · 한 줄 설명 · 공개 예정 */}
+            {/* 텍스트 — 3탄 칩 · 1.1 공개 · D-day · 제목 · 한 줄 설명 · 공개 예정 */}
             <span className="relative z-10 flex min-w-0 flex-1 flex-col">
               <span className="flex w-full items-center gap-1">
                 <span

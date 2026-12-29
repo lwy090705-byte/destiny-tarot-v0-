@@ -16,11 +16,11 @@ export const ko: Record<string, string> = {
   'teaser.t2.desc':
     '별이 가장 깊어지는 밤, 잠긴 문이 열립니다. 전생의 인연과 업을 풀어 지금의 습관과 관계의 뿌리를 살펴봅니다.',
   'teaser.t3.title': '2027 맞춤 행운 부적',
-  'teaser.t3.date': '12.31',
+  'teaser.t3.date': '1.1',
   'teaser.t3.tagline': '2027년을 지켜 줄 단 하나의 소장품',
-  'teaser.t3.dateFull': '2026년 12월 31일',
+  'teaser.t3.dateFull': '2027년 1월 1일',
   'teaser.t3.desc':
-    '한 해의 마지막 밤, 2027년을 여는 문이 열립니다. 사주와 오행에 맞춘 나만의 행운 부적이 공개됩니다.',
+    '1월 1일, v4.0 대형 업데이트와 함께 열립니다. 사주와 오행에 맞춘 나만의 행운 부적이 공개됩니다.',
   'teaser.openOn': '{date} 공개',
   'teaser.cardAria': '{title} 티저 보기',
   'teaser.modal.tierTag': '✦ {n}탄 ✦',
@@ -56,11 +56,11 @@ export const en: Record<string, string> = {
   'teaser.t2.desc':
     'On the deepest night of the year, a locked door opens. Trace the bonds and karma of your past lives to see the roots of your habits and relationships today.',
   'teaser.t3.title': '2027 Personal Lucky Talisman',
-  'teaser.t3.date': '12.31',
+  'teaser.t3.date': '1.1',
   'teaser.t3.tagline': 'The one keepsake that guards your 2027',
-  'teaser.t3.dateFull': 'December 31, 2026',
+  'teaser.t3.dateFull': 'January 1, 2027',
   'teaser.t3.desc':
-    'On the last night of the year, a door to 2027 opens. Your own lucky talisman, matched to your saju and five elements, is revealed.',
+    'On January 1, it opens alongside the big v4.0 update. Your own lucky talisman, matched to your saju and five elements, is revealed.',
   'teaser.openOn': 'Opens {date}',
   'teaser.cardAria': 'Peek at {title}',
   'teaser.modal.tierTag': '✦ Part {n} ✦',

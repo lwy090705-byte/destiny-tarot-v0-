@@ -15,11 +15,11 @@ export const vi: Record<string, string> = {
   'teaser.t2.desc':
     'Vào đêm sâu nhất năm, cánh cửa khép lại sẽ mở ra. Giải mã duyên nợ và nghiệp của tiền kiếp để nhìn về gốc rễ của thói quen và các mối quan hệ hôm nay.',
   'teaser.t3.title': 'Bùa may mắn 2027 riêng bạn',
-  'teaser.t3.date': '12.31',
+  'teaser.t3.date': '1.1',
   'teaser.t3.tagline': 'Kỷ vật duy nhất che chở năm 2027 của bạn',
-  'teaser.t3.dateFull': '31 tháng 12 năm 2026',
+  'teaser.t3.dateFull': '1 tháng 1 năm 2027',
   'teaser.t3.desc':
-    'Đêm cuối cùng của năm, cánh cửa bước vào 2027 mở ra. Lá bùa may mắn được may đo theo saju và ngũ hành của riêng bạn sẽ được hé lộ.',
+    'Ngày 1 tháng 1, mở ra cùng bản cập nhật lớn v4.0. Lá bùa may mắn được may đo theo saju và ngũ hành của riêng bạn sẽ được hé lộ.',
   'teaser.openOn': 'Mở ngày {date}',
   'teaser.cardAria': 'Xem hé lộ {title}',
   'teaser.modal.tierTag': '✦ Phần {n} ✦',
@@ -55,11 +55,11 @@ export const th: Record<string, string> = {
   'teaser.t2.desc':
     'คืนที่ดาวลึกที่สุด ประตูที่ปิดล็อกจะเปิดออก ถอดปมบุญวาสนาและกรรมจากชาติก่อน เพื่อมองรากของนิสัยและความสัมพันธ์ในวันนี้',
   'teaser.t3.title': 'เครื่องรางนำโชคปี 2027 แบบเฉพาะตัว',
-  'teaser.t3.date': '12.31',
+  'teaser.t3.date': '1.1',
   'teaser.t3.tagline': 'สิ่งเดียวที่คอยปกป้องปี 2027 ของคุณ',
-  'teaser.t3.dateFull': '31 ธันวาคม 2026',
+  'teaser.t3.dateFull': '1 มกราคม 2027',
   'teaser.t3.desc':
-    'คืนสุดท้ายของปี ประตูสู่ปี 2027 จะเปิดออก เครื่องรางนำโชคเฉพาะคุณที่ปรับตามซาจูและธาตุทั้งห้าจะถูกเปิดเผย',
+    '1 มกราคม เปิดพร้อมอัปเดตใหญ่ v4.0 เครื่องรางนำโชคเฉพาะคุณที่ปรับตามซาจูและธาตุทั้งห้าจะถูกเปิดเผย',
   'teaser.openOn': 'เปิด {date}',
   'teaser.cardAria': 'ดูตัวอย่าง {title}',
   'teaser.modal.tierTag': '✦ ระลอกที่ {n} ✦',
@@ -95,11 +95,11 @@ export const id: Record<string, string> = {
   'teaser.t2.desc':
     'Di malam paling dalam tahun ini, pintu yang terkunci akan terbuka. Uraikan ikatan dan karma kehidupan lampau untuk melihat akar kebiasaan dan hubungan Anda hari ini.',
   'teaser.t3.title': 'Jimat keberuntungan 2027 khusus',
-  'teaser.t3.date': '12.31',
+  'teaser.t3.date': '1.1',
   'teaser.t3.tagline': 'Kenang-kenangan yang menjaga tahun 2027 Anda',
-  'teaser.t3.dateFull': '31 Desember 2026',
+  'teaser.t3.dateFull': '1 Januari 2027',
   'teaser.t3.desc':
-    'Di malam terakhir tahun ini, pintu menuju 2027 terbuka. Jimat keberuntungan pribadi Anda, disesuaikan dengan saju dan lima elemen, akan diungkap.',
+    'Pada 1 Januari, terbuka bersama pembaruan besar v4.0. Jimat keberuntungan pribadi Anda, disesuaikan dengan saju dan lima elemen, akan diungkap.',
   'teaser.openOn': 'Dibuka {date}',
   'teaser.cardAria': 'Intip {title}',
   'teaser.modal.tierTag': '✦ Bagian {n} ✦',
@@ -135,11 +135,11 @@ export const tl: Record<string, string> = {
   'teaser.t2.desc':
     'Sa pinakamalalim na gabi ng taon, bubukas ang naka-lock na pinto. Tuklasin ang ugnayan at karma ng nakaraang buhay para makita ang ugat ng ugali at relasyon mo ngayon.',
   'teaser.t3.title': 'Personal na anting-anting ng swerte 2027',
-  'teaser.t3.date': '12.31',
+  'teaser.t3.date': '1.1',
   'teaser.t3.tagline': 'Ang tanging handog na magbabantay sa 2027 mo',
-  'teaser.t3.dateFull': 'Disyembre 31, 2026',
+  'teaser.t3.dateFull': 'Enero 1, 2027',
   'teaser.t3.desc':
-    'Sa huling gabi ng taon, bubukas ang pinto tungo sa 2027. Ilalantad ang sarili mong anting-anting ng swerte na akma sa iyong saju at limang elemento.',
+    'Sa Enero 1, bubukas kasabay ng malaking v4.0 update. Ilalantad ang sarili mong anting-anting ng swerte na akma sa iyong saju at limang elemento.',
   'teaser.openOn': 'Bubukas {date}',
   'teaser.cardAria': 'Silipin ang {title}',
   'teaser.modal.tierTag': '✦ Bahagi {n} ✦',

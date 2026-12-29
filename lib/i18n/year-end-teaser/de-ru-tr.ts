@@ -15,11 +15,11 @@ export const de: Record<string, string> = {
   'teaser.t2.desc':
     'In der tiefsten Nacht des Jahres öffnet sich eine verschlossene Tür. Entschlüssele Bande und Karma deiner früheren Leben und erkenne die Wurzel deiner heutigen Gewohnheiten und Beziehungen.',
   'teaser.t3.title': 'Persönliches Glücksamulett 2027',
-  'teaser.t3.date': '12.31',
+  'teaser.t3.date': '1.1',
   'teaser.t3.tagline': 'Das eine Andenken, das dein 2027 schützt',
-  'teaser.t3.dateFull': '31. Dezember 2026',
+  'teaser.t3.dateFull': '1. Januar 2027',
   'teaser.t3.desc':
-    'In der letzten Nacht des Jahres öffnet sich die Tür zu 2027. Dein eigenes Glücksamulett, abgestimmt auf dein Saju und die fünf Elemente, wird enthüllt.',
+    'Am 1. Januar öffnet es zusammen mit dem großen v4.0-Update. Dein eigenes Glücksamulett, abgestimmt auf dein Saju und die fünf Elemente, wird enthüllt.',
   'teaser.openOn': 'Öffnet am {date}',
   'teaser.cardAria': 'Vorschau von {title}',
   'teaser.modal.tierTag': '✦ Teil {n} ✦',
@@ -55,11 +55,11 @@ export const ru: Record<string, string> = {
   'teaser.t2.desc':
     'В самую глубокую ночь года откроется запертая дверь. Распутайте связи и карму прошлых жизней и загляните в корни сегодняшних привычек и отношений.',
   'teaser.t3.title': 'Личный талисман удачи 2027',
-  'teaser.t3.date': '12.31',
+  'teaser.t3.date': '1.1',
   'teaser.t3.tagline': 'Талисман, который защитит ваш 2027 год',
-  'teaser.t3.dateFull': '31 декабря 2026',
+  'teaser.t3.dateFull': '1 января 2027',
   'teaser.t3.desc':
-    'В последнюю ночь года откроется дверь в 2027 год. Ваш личный талисман удачи, подобранный по саджу и пяти элементам, будет представлен.',
+    '1 января откроется вместе с большим обновлением v4.0. Ваш личный талисман удачи, подобранный по саджу и пяти элементам, будет представлен.',
   'teaser.openOn': 'Откроется {date}',
   'teaser.cardAria': 'Заглянуть в {title}',
   'teaser.modal.tierTag': '✦ Часть {n} ✦',
@@ -95,11 +95,11 @@ export const tr: Record<string, string> = {
   'teaser.t2.desc':
     'Yılın en derin gecesinde kilitli bir kapı açılır. Geçmiş yaşamlarının bağlarını ve karmasını çözerek bugünkü alışkanlıklarının ve ilişkilerinin köküne bak.',
   'teaser.t3.title': '2027 kişiye özel şans tılsımı',
-  'teaser.t3.date': '12.31',
+  'teaser.t3.date': '1.1',
   'teaser.t3.tagline': '2027’ni koruyacak tek hatıra',
-  'teaser.t3.dateFull': '31 Aralık 2026',
+  'teaser.t3.dateFull': '1 Ocak 2027',
   'teaser.t3.desc':
-    'Yılın son gecesinde 2027’ye açılan kapı aralanır. Saju’na ve beş elemente göre hazırlanan kendi şans tılsımın ortaya çıkar.',
+    '1 Ocak’ta büyük v4.0 güncellemesiyle birlikte açılır. Saju’na ve beş elemente göre hazırlanan kendi şans tılsımın ortaya çıkar.',
   'teaser.openOn': '{date} tarihinde açılır',
   'teaser.cardAria': '{title} önizlemesini gör',
   'teaser.modal.tierTag': '✦ {n}. bölüm ✦',

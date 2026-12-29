@@ -26,8 +26,8 @@ export const YEAR_END_VOTE_API_PATH = '/api/shared/year-end-vote'
 export const TEASER_VOTE_CHOICES = ['palm', 'calendar', 'gwan'] as const
 export type TeaserVoteChoice = (typeof TEASER_VOTE_CHOICES)[number]
 
-/** 결과(득표수)를 간략히 여는 날 — 2026-12-31 (KST). */
-export const YEAR_END_VOTE_REVEAL_DATE = { year: 2026, month: 12, day: 31 }
+/** 결과(득표수)를 간략히 여는 날 — 2027-01-01 (KST) · 1/1 통합(대형) 업데이트 공개일. */
+export const YEAR_END_VOTE_REVEAL_DATE = { year: 2027, month: 1, day: 1 }
 
 export interface YearEndVoteRecord {
   choice: TeaserVoteChoice
@@ -272,7 +272,7 @@ export async function fetchYearEndVoteStats(): Promise<YearEndVoteStats | null> 
   }
 }
 
-/** 2026-12-31(KST)부터 득표수를 간략히 공개할지. */
+/** 2027-01-01(KST)부터 득표수를 간략히 공개할지. */
 export function isYearEndVoteResultOpen(now: Date = new Date()): boolean {
   return daysUntilKst(YEAR_END_VOTE_REVEAL_DATE, now) <= 0
 }

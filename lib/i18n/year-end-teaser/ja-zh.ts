@@ -15,11 +15,11 @@ export const ja: Record<string, string> = {
   'teaser.t2.desc':
     '星が最も深まる夜、閉ざされた扉が開きます。前世の縁とカルマを解きほぐし、今の習慣と関係のルーツをたどります。',
   'teaser.t3.title': '2027 あなただけの開運お守り',
-  'teaser.t3.date': '12.31',
+  'teaser.t3.date': '1.1',
   'teaser.t3.tagline': '2027年を見守るただ一つの一品',
-  'teaser.t3.dateFull': '2026年12月31日',
+  'teaser.t3.dateFull': '2027年1月1日',
   'teaser.t3.desc':
-    '一年の最後の夜、2027年へ続く扉が開きます。四柱推命と五行に合わせたあなただけの開運お守りが公開されます。',
+    '1月1日、v4.0 大型アップデートと同時に公開。四柱推命と五行に合わせたあなただけの開運お守りが登場します。',
   'teaser.openOn': '{date} 公開',
   'teaser.cardAria': '{title} をのぞく',
   'teaser.modal.tierTag': '✦ 第{n}弾 ✦',
@@ -55,11 +55,11 @@ export const zh: Record<string, string> = {
   'teaser.t2.desc':
     '星光最深的夜晚，紧锁的门将打开。解读前世的缘分与业力，回看今日习惯与人际关系的根源。',
   'teaser.t3.title': '2027 专属开运符',
-  'teaser.t3.date': '12.31',
+  'teaser.t3.date': '1.1',
   'teaser.t3.tagline': '守护 2027 年的唯一珍藏',
-  'teaser.t3.dateFull': '2026年12月31日',
+  'teaser.t3.dateFull': '2027年1月1日',
   'teaser.t3.desc':
-    '一年的最后一夜，通往 2027 的门将打开。依据八字与五行打造属于你的开运符即将上线。',
+    '1月1日，与 v4.0 大型更新同步上线。依据八字与五行打造属于你的开运符即将公开。',
   'teaser.openOn': '{date} 上线',
   'teaser.cardAria': '预览{title}',
   'teaser.modal.tierTag': '✦ 第{n}弹 ✦',

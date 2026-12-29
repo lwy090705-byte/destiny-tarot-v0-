@@ -15,11 +15,11 @@ export const es: Record<string, string> = {
   'teaser.t2.desc':
     'En la noche más profunda del año, se abre una puerta cerrada. Desentraña los lazos y el karma de tus vidas pasadas para ver la raíz de tus hábitos y relaciones de hoy.',
   'teaser.t3.title': 'Amuleto de suerte 2027 a medida',
-  'teaser.t3.date': '12.31',
+  'teaser.t3.date': '1.1',
   'teaser.t3.tagline': 'La única pieza que protegerá tu 2027',
-  'teaser.t3.dateFull': '31 de diciembre de 2026',
+  'teaser.t3.dateFull': '1 de enero de 2027',
   'teaser.t3.desc':
-    'En la última noche del año se abre la puerta a 2027. Se revelará tu propio amuleto de la suerte, ajustado a tu saju y tus cinco elementos.',
+    'El 1 de enero se abre junto con la gran actualización v4.0. Se revelará tu propio amuleto de la suerte, ajustado a tu saju y tus cinco elementos.',
   'teaser.openOn': 'Se abre el {date}',
   'teaser.cardAria': 'Ver avance de {title}',
   'teaser.modal.tierTag': '✦ Parte {n} ✦',
@@ -55,11 +55,11 @@ export const fr: Record<string, string> = {
   'teaser.t2.desc':
     'La nuit la plus profonde de l’année, une porte verrouillée s’ouvre. Démêlez les liens et le karma de vos vies antérieures pour éclairer la racine de vos habitudes et de vos relations d’aujourd’hui.',
   'teaser.t3.title': 'Talisman porte-bonheur 2027 sur mesure',
-  'teaser.t3.date': '12.31',
+  'teaser.t3.date': '1.1',
   'teaser.t3.tagline': 'L’unique pièce qui veillera sur votre 2027',
-  'teaser.t3.dateFull': '31 décembre 2026',
+  'teaser.t3.dateFull': '1er janvier 2027',
   'teaser.t3.desc':
-    'La dernière nuit de l’année, la porte vers 2027 s’ouvre. Votre talisman porte-bonheur personnel, accordé à votre saju et à vos cinq éléments, sera dévoilé.',
+    'Le 1er janvier, ouverture en même temps que la grande mise à jour v4.0. Votre talisman porte-bonheur personnel, accordé à votre saju et à vos cinq éléments, sera dévoilé.',
   'teaser.openOn': 'Ouverture le {date}',
   'teaser.cardAria': 'Aperçu de {title}',
   'teaser.modal.tierTag': '✦ Volet {n} ✦',
@@ -95,11 +95,11 @@ export const pt: Record<string, string> = {
   'teaser.t2.desc':
     'Na noite mais profunda do ano, uma porta trancada se abre. Desvende os laços e o carma das suas vidas passadas para ver a raiz dos seus hábitos e relações de hoje.',
   'teaser.t3.title': 'Talismã da sorte 2027 personalizado',
-  'teaser.t3.date': '12.31',
+  'teaser.t3.date': '1.1',
   'teaser.t3.tagline': 'A única lembrança que vai proteger seu 2027',
-  'teaser.t3.dateFull': '31 de dezembro de 2026',
+  'teaser.t3.dateFull': '1º de janeiro de 2027',
   'teaser.t3.desc':
-    'Na última noite do ano, a porta para 2027 se abre. Seu próprio talismã da sorte, ajustado ao seu saju e aos cinco elementos, será revelado.',
+    'Em 1º de janeiro, abre junto com a grande atualização v4.0. Seu próprio talismã da sorte, ajustado ao seu saju e aos cinco elementos, será revelado.',
   'teaser.openOn': 'Abre em {date}',
   'teaser.cardAria': 'Ver prévia de {title}',
   'teaser.modal.tierTag': '✦ Parte {n} ✦',
