@@ -3013,3 +3013,85 @@ select.lg-input option {
 
 /* RTL(아랍어) 보정 — 글자 간격은 좁히지 않는다 */
 [dir="rtl"] .pia-ribbon, [dir="rtl"] .pia-chip-mainnet { letter-spacing: normal; }
+
+/* 신청 모달 2탭 스위처 (신청하기 | 이용방법) — 다크 네이비·골드 유리 톤 */
+.pia-tabs {
+  background: rgba(6,10,40,0.8);
+  border: 1px solid rgba(226,190,120,0.34);
+  box-shadow: inset 0 1px 0 rgba(255,236,180,0.08), 0 4px 14px rgba(2,5,22,0.35);
+}
+.pia-tab {
+  border-radius: 14px;
+  padding: 9px 10px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #aab3dd;
+  background: transparent;
+  border: 1px solid transparent;
+  transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.pia-tab:hover { color: #e6dcff; }
+.pia-tab-on {
+  color: #2a1404;
+  background: linear-gradient(180deg, #ffef9e 0%, #fbd769 32%, #f3be49 64%, #e59d2b 100%);
+  border-color: rgba(255,244,200,0.95);
+  box-shadow: 0 6px 16px rgba(233,160,44,0.36), inset 0 1px 0 rgba(255,255,255,0.75);
+}
+.pia-tab-on:hover { color: #2a1404; }
+
+/* 이용방법 탭 — 다크 네이비 유리 카드 + 골드 제목 */
+.pia-guide-card {
+  background: linear-gradient(160deg, rgba(24,32,92,0.78) 0%, rgba(10,14,50,0.88) 100%);
+  border: 1px solid rgba(226,190,120,0.28);
+  box-shadow: inset 0 1px 0 rgba(255,232,170,0.08);
+}
+.pia-guide-cost {
+  background: linear-gradient(150deg, rgba(112,72,20,0.5) 0%, rgba(28,22,74,0.88) 100%);
+  border-color: rgba(245,208,111,0.6);
+  box-shadow: inset 0 1px 0 rgba(255,236,180,0.16), 0 0 20px rgba(233,160,44,0.14);
+}
+.pia-guide-h {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #fbe8ad;
+}
+.pia-guide-strong {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #f4f6ff;
+}
+.pia-guide-sub {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #aab3dd;
+}
+.pia-guide-body {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: #c8cfee;
+}
+.pia-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 1px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #2a1404;
+  background: linear-gradient(180deg, #ffef9e 0%, #e9b342 100%);
+  box-shadow: 0 0 10px rgba(251,191,36,0.35), inset 0 1px 0 rgba(255,255,255,0.7);
+}
+
+/* 목록 카드 작은 신고 링크 — 카드 안쪽 흐름 + 밝은 배경 위에서도 읽히게 그림자 */
+.pia-report-link {
+  text-shadow: 0 1px 3px rgba(3,5,24,0.95), 0 0 6px rgba(3,5,24,0.85);
+}

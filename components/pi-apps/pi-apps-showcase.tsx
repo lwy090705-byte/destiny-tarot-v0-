@@ -40,6 +40,21 @@ const HERO_TITLE_PX: Record<string, number> = {
   ru: 14,
 }
 
+/**
+ * FEATURED 섹션 제목 글자 크기 — 오른쪽 캡션(`고정 1칸 · 오픈 무료` 등)이 길어진 언어는
+ * 제목이 두 줄로 꺾이지 않도록 제목 글자만 살짝 줄인다(기본 20px · `h2` 전역 타이포 clamp).
+ */
+const FEATURED_TITLE_PX: Record<string, number> = {
+  ko: 18,
+  ja: 17,
+  es: 17,
+  fr: 15.5,
+  de: 17,
+  pt: 17.5,
+  id: 18.5,
+  tl: 15,
+}
+
 /** 보라 스트립의 체크 표시(삼돌이 시안의 노란 체크 원) */
 function CheckDot() {
   return (
@@ -54,6 +69,7 @@ export function PiAppsShowcase({ initial }: { initial: PiShowcasePayload }) {
   const { t, language } = useLanguage()
   const isRtl = language === "ar"
   const heroTitlePx = HERO_TITLE_PX[language] ?? 20
+  const featuredTitlePx = FEATURED_TITLE_PX[language] ?? 20
   // 금빛 배지(주간 10칸 · 선착순)는 언어마다 길이가 달라 — 길면 글자만 살짝 줄여 수정구슬 밑으로 들어가지 않게 한다.
   const heroBadgeText = t("piApps.weeklyChip")
   // + 홍보 신청 버튼 — 긴 번역(ru·fr 등)은 글자만 살짝 줄여 한 줄을 유지한다.
@@ -208,22 +224,24 @@ export function PiAppsShowcase({ initial }: { initial: PiShowcasePayload }) {
 
         {/* ── FEATURED (이번 주 대표 1칸) ── */}
         <section className="mb-4" data-testid="pi-apps-featured-section">
-          <div className="mb-2.5 flex items-center justify-between gap-2 px-0.5">
+          <div className="mb-2.5 flex items-center justify-between gap-1 px-0.5">
             <h2 className="flex min-w-0 items-center gap-1.5 text-[14.5px] font-extrabold" style={{ color: "#fbe8ad" }}>
               <Crown
                 className="h-[18px] w-[18px] shrink-0"
                 style={{ color: "#f5d06f", filter: "drop-shadow(0 0 6px rgba(251,191,36,0.8))" }}
               />
-              <span className="min-w-0">{t("piApps.featuredTitle")}</span>
+              <span className="min-w-0" style={{ fontSize: featuredTitlePx }}>
+                {t("piApps.featuredTitle")}
+              </span>
             </h2>
-            <span className="shrink-0 whitespace-nowrap text-[11px] font-semibold" style={{ color: "#8f98c6" }}>
+            <span className="shrink-0 whitespace-nowrap text-[10.5px] font-semibold" style={{ color: "#8f98c6" }}>
               {t("piApps.featuredPaid")}
             </span>
           </div>
 
           {featured && (
             <div
-              className="pia-featured-frame relative rounded-[24px] p-[1.6px]"
+              className="pia-featured-frame relative mt-6 rounded-[24px] p-[1.6px]"
               data-testid="pi-apps-featured"
               data-app-id={featured.id}
             >
@@ -418,17 +436,28 @@ export function PiAppsShowcase({ initial }: { initial: PiShowcasePayload }) {
                     data-testid="pi-apps-card"
                     data-app-id={app.id}
                   >
-                    {/* World Travel with Pi: 오른쪽 야자수 해변 스트립 (시안 원본 크롭) */}
+                    {/* World Travel with Pi: 오른쪽 야자수 해변 스트립 (시안 원본 크롭) + 하단 다크 네이비 비네트 */}
                     {isTravel && (
-                      <span
-                        aria-hidden
-                        data-testid="pi-apps-card-beach"
-                        className="pointer-events-none absolute bottom-0 end-0 top-0 z-0 w-[88px] bg-right-center bg-no-repeat"
-                        style={{
-                          backgroundImage: `url(${PI_SHOWCASE_ART.travelBeach})`,
-                          backgroundSize: "100% auto",
-                        }}
-                      />
+                      <>
+                        <span
+                          aria-hidden
+                          data-testid="pi-apps-card-beach"
+                          className="pointer-events-none absolute bottom-0 end-0 top-0 z-0 w-[88px] bg-right-center bg-no-repeat"
+                          style={{
+                            backgroundImage: `url(${PI_SHOWCASE_ART.travelBeach})`,
+                            backgroundSize: "100% auto",
+                          }}
+                        />
+                        <span
+                          aria-hidden
+                          data-testid="pi-apps-card-beach-vignette"
+                          className="pointer-events-none absolute bottom-0 end-0 z-0 h-[52px] w-[88px]"
+                          style={{
+                            background:
+                              "linear-gradient(to top, rgba(6,10,40,0.96) 0%, rgba(8,12,46,0.76) 38%, rgba(8,12,46,0.28) 70%, rgba(8,12,46,0) 100%)",
+                          }}
+                        />
+                      </>
                     )}
                     {/* 카드 전체 클릭 → 해당 Pi 앱(.pinet.com) 새 탭 이동 + 클릭 수 기록 */}
                     <a
@@ -461,24 +490,26 @@ export function PiAppsShowcase({ initial }: { initial: PiShowcasePayload }) {
                           {taglineOf(app)}
                         </p>
                       </div>
-                      <span
-                        className="pia-open-btn inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-[12px] font-extrabold"
-                        aria-hidden
-                      >
-                        {t("piApps.open")}
-                        <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
-                      </span>
+                      <div className="flex shrink-0 flex-col items-end gap-1">
+                        <span
+                          className="pia-open-btn inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-[12px] font-extrabold"
+                          aria-hidden
+                        >
+                          {t("piApps.open")}
+                          <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
+                        </span>
+                        {/* 작은 신고 버튼 (운영팀 메일 접수) — 카드 안쪽 흐름에 배치해 테두리와 겹치지 않는다 */}
+                        <a
+                          href={reportHref(app)}
+                          data-testid="pi-apps-report-link"
+                          onClick={(e) => e.stopPropagation()}
+                          className="pia-report-link pointer-events-auto relative z-[3] inline-flex items-center rounded-md px-1 py-[1px] text-[9px] font-semibold leading-[1.3] underline decoration-[rgba(143,152,198,0.6)] underline-offset-2 transition hover:text-[#ffd0c6]"
+                          style={{ color: "#b9c1e8" }}
+                        >
+                          {t("piApps.report")}
+                        </a>
+                      </div>
                     </div>
-                    {/* 작은 신고 버튼 (운영팀 메일 접수) */}
-                    <a
-                      href={reportHref(app)}
-                      data-testid="pi-apps-report-link"
-                      onClick={(e) => e.stopPropagation()}
-                      className="absolute bottom-1 end-2.5 z-[3] text-[9px] font-semibold underline decoration-[rgba(143,152,198,0.6)] underline-offset-2 transition hover:text-[#ffd0c6]"
-                      style={{ color: "#8f98c6" }}
-                    >
-                      {t("piApps.report")}
-                    </a>
                   </div>
                 </li>
               )

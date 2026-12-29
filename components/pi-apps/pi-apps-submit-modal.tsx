@@ -58,10 +58,11 @@ export function PiAppsSubmitModal({
   const [submitting, setSubmitting] = useState(false)
   const [errorKey, setErrorKey] = useState<FieldErrorKey | null>(null)
   const [success, setSuccess] = useState(false)
+  const [tab, setTab] = useState<"apply" | "guide">("apply")
   const nameRef = useRef<HTMLInputElement | null>(null)
   const dialogRef = useRef<HTMLDivElement | null>(null)
 
-  // 열릴 때마다 새 폼으로 초기화
+  // 열릴 때마다 새 폼 + `신청하기` 탭으로 초기화
   useEffect(() => {
     if (!open) return
     setAppName("")
@@ -72,6 +73,7 @@ export function PiAppsSubmitModal({
     setSubmitting(false)
     setErrorKey(null)
     setSuccess(false)
+    setTab("apply")
     const timer = window.setTimeout(() => nameRef.current?.focus(), 60)
     return () => window.clearTimeout(timer)
   }, [open])
@@ -236,7 +238,150 @@ export function PiAppsSubmitModal({
             </button>
           </div>
         ) : (
-          <form className="relative mt-4 space-y-3.5" onSubmit={handleSubmit} noValidate>
+          <>
+            {/* 탭 스위처: 신청하기 | 이용방법 */}
+            <div
+              role="tablist"
+              aria-label={t("piApps.modalTitle")}
+              data-testid="pi-apps-modal-tabs"
+              className="pia-tabs relative mt-3.5 grid grid-cols-2 gap-1 rounded-2xl p-1"
+            >
+              <button
+                type="button"
+                role="tab"
+                id="pi-apps-tab-apply"
+                aria-selected={tab === "apply"}
+                aria-controls="pi-apps-panel-apply"
+                onClick={() => setTab("apply")}
+                data-testid="pi-apps-modal-tab-apply"
+                className={`pia-tab ${tab === "apply" ? "pia-tab-on" : ""}`}
+              >
+                {t("piApps.tabApply")}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="pi-apps-tab-guide"
+                aria-selected={tab === "guide"}
+                aria-controls="pi-apps-panel-guide"
+                onClick={() => setTab("guide")}
+                data-testid="pi-apps-modal-tab-guide"
+                className={`pia-tab ${tab === "guide" ? "pia-tab-on" : ""}`}
+              >
+                {t("piApps.tabGuide")}
+              </button>
+            </div>
+
+            {tab === "guide" ? (
+              <div
+                id="pi-apps-panel-guide"
+                role="tabpanel"
+                aria-labelledby="pi-apps-tab-guide"
+                data-testid="pi-apps-guide-panel"
+                className="relative mt-3 space-y-2"
+              >
+                {/* 신청·게시 절차 (3단계) */}
+                <section className="pia-guide-card rounded-2xl px-3.5 py-2.5" data-testid="pi-apps-guide-steps">
+                  <h3 className="pia-guide-h">{t("piApps.guideStepsTitle")}</h3>
+                  <ol className="mt-2 space-y-2">
+                    <li className="flex items-start gap-2.5">
+                      <span className="pia-step-num" aria-hidden>
+                        1
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="pia-guide-strong">{t("piApps.guideStep1")}</p>
+                        <p className="pia-guide-sub">{t("piApps.guideStep1Sub")}</p>
+                      </div>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="pia-step-num" aria-hidden>
+                        2
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="pia-guide-strong">{t("piApps.guideStep2")}</p>
+                      </div>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="pia-step-num" aria-hidden>
+                        3
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="pia-guide-strong">{t("piApps.guideStep3")}</p>
+                      </div>
+                    </li>
+                  </ol>
+                </section>
+
+                {/* 준비물 */}
+                <section className="pia-guide-card rounded-2xl px-3.5 py-2.5" data-testid="pi-apps-guide-prep">
+                  <h3 className="pia-guide-h">{t("piApps.guidePrepTitle")}</h3>
+                  <p className="pia-guide-body mt-1.5">{t("piApps.guidePrepBody")}</p>
+                </section>
+
+                {/* 노출 방식 */}
+                <section className="pia-guide-card rounded-2xl px-3.5 py-2.5" data-testid="pi-apps-guide-exposure">
+                  <h3 className="pia-guide-h">{t("piApps.guideExposureTitle")}</h3>
+                  <ul className="mt-1.5 space-y-1">
+                    <li className="flex items-start gap-1.5">
+                      <span aria-hidden className="mt-[1px] shrink-0 text-[9px]" style={{ color: "#f5d06f" }}>
+                        ◆
+                      </span>
+                      <span className="pia-guide-body min-w-0 flex-1">{t("piApps.guideExposureFeatured")}</span>
+                    </li>
+                    <li className="flex items-start gap-1.5">
+                      <span aria-hidden className="mt-[1px] shrink-0 text-[9px]" style={{ color: "#f5d06f" }}>
+                        ◆
+                      </span>
+                      <span className="pia-guide-body min-w-0 flex-1">{t("piApps.guideExposureList")}</span>
+                    </li>
+                  </ul>
+                </section>
+
+                {/* 비용 안내 (오픈 무료 + 자율 후원) */}
+                <section className="pia-guide-card pia-guide-cost rounded-2xl px-3.5 py-2.5" data-testid="pi-apps-guide-cost">
+                  <h3 className="pia-guide-h">
+                    <span aria-hidden style={{ color: "#f5d06f" }}>
+                      ✦
+                    </span>{" "}
+                    {t("piApps.guideCostTitle")}
+                  </h3>
+                  <p className="pia-guide-body mt-1.5" style={{ color: "#fdeac0" }}>
+                    {t("piApps.guideCostBody")}
+                  </p>
+                </section>
+
+                {/* 게재 불가 기준 */}
+                <section className="pia-guide-card rounded-2xl px-3.5 py-2.5" data-testid="pi-apps-guide-reject">
+                  <h3 className="pia-guide-h">{t("piApps.guideRejectTitle")}</h3>
+                  <p className="pia-guide-body mt-1.5">{t("piApps.guideRejectBody")}</p>
+                </section>
+
+                <div
+                  className="sticky bottom-0 z-[4] -mx-5 mt-2 px-5 pb-5 pt-3"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, rgba(8,12,46,0) 0%, rgba(8,12,46,0.94) 34%, rgba(7,11,48,0.99) 100%)",
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setTab("apply")}
+                    data-testid="pi-apps-guide-cta"
+                    className="lg-btn-gold w-full rounded-2xl px-4 py-3 text-[14px] font-extrabold"
+                  >
+                    {t("piApps.guideCta")}
+                  </button>
+                </div>
+              </div>
+            ) : (
+          <form
+            id="pi-apps-panel-apply"
+            role="tabpanel"
+            aria-labelledby="pi-apps-tab-apply"
+            className="relative mt-4 space-y-3.5"
+            onSubmit={handleSubmit}
+            noValidate
+          >
             {/* 앱 이름 */}
             <div>
               <label htmlFor="pi-apps-name" className="mb-1.5 block text-[12px] font-bold" style={{ color: "#fbe8ad" }}>
@@ -415,6 +560,8 @@ export function PiAppsSubmitModal({
               </button>
             </div>
           </form>
+            )}
+          </>
         )}
       </div>
     </div>
