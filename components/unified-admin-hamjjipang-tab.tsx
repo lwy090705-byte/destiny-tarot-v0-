@@ -84,7 +84,7 @@ export default function UnifiedAdminHamTab({
   return (
     <div className="uaTabWrap" data-admin-tab="hamjjipang">
       <p className="uaGenLine">
-        최종 갱신 {kstTime(data.generatedAt)} KST · 오늘 {data.today} (UTC)
+        최종 갱신 {kstTime(data.generatedAt)} KST · 오늘 {data.today} (KST)
       </p>
       {err ? (
         <section className="uaSec">
@@ -93,16 +93,18 @@ export default function UnifiedAdminHamTab({
       ) : null}
 
       <section className="uaSec" data-admin="ham-info">
-        <div className="uaNotice" role="note" style={{ marginTop: 0 }}>
+        <div className="uaNotice uaNoticeInfo" role="note" style={{ marginTop: 0 }}>
           <div className="uaNoticeHead">
             <span className="uaNoticeIc" aria-hidden="true">
               i
             </span>
-            <b>날짜 기준: {data.dayBasis} (한국 시간 아님)</b>
+            <b>날짜 기준: 한국 시간(KST)</b>
           </div>
           <p>
-            hp_daily_stats.day 는 UTC 날짜입니다. 한국 시간(KST)과는 9시간 차이가 나므로 자정 무렵 수치가 KST 날짜와
-            다를 수 있습니다. 오늘({data.dayBasis}) {data.today} · 이번 달 시작 {data.monthStart} ({data.dayBasis})
+            {data.kstSince ?? '2026-12-30'}부터 KST 자정 기준으로 집계됩니다. ({data.kstSince ?? '2026-12-30'} 이전 행은 기존 UTC
+            집계분 그대로 유지)
+            <br />
+            오늘(KST) {data.today} · 이번 달 시작 {data.monthStart} (KST)
           </p>
         </div>
       </section>
@@ -110,11 +112,11 @@ export default function UnifiedAdminHamTab({
       <section className="uaSec" data-admin="ham-totals">
         <div className="uaSecHead">
           <h2>🐹 햄찌팡! 방문·플레이</h2>
-          <small>UTC · hp_daily_stats / hp_totals</small>
+          <small>{data.dayBasis} · hp_daily_stats / hp_totals</small>
         </div>
         <div className="uaGrid2">
           <div className="uaStat" data-admin="ham-today">
-            <span>오늘 ({data.today.slice(5)} UTC)</span>
+            <span>오늘 ({data.today.slice(5)} {data.dayBasis})</span>
             <b>{fmt(data.todayVisitors)}</b>
             <em>방문 · 플레이 {fmt(data.todayPlays)}</em>
           </div>
@@ -124,7 +126,7 @@ export default function UnifiedAdminHamTab({
             <em>방문 · 플레이 {fmt(data.weekPlays)}</em>
           </div>
           <div className="uaStat" data-admin="ham-month">
-            <span>이번 달 ({data.monthStart.slice(0, 7)} UTC)</span>
+            <span>이번 달 ({data.monthStart.slice(0, 7)} {data.dayBasis})</span>
             <b>{fmt(data.monthVisitors)}</b>
             <em>방문 · 플레이 {fmt(data.monthPlays)}</em>
           </div>
@@ -177,7 +179,7 @@ export default function UnifiedAdminHamTab({
           </span>
           {selected ? (
             <span data-admin="ham-selected" style={{ marginLeft: 'auto', color: '#ffe9a8', fontWeight: 700 }}>
-              {mdLabel(selected.day)} (UTC) · 방문 {fmt(selected.visitors)} · 플레이 {fmt(selected.plays)}
+              {mdLabel(selected.day)} ({data.dayBasis}) · 방문 {fmt(selected.visitors)} · 플레이 {fmt(selected.plays)}
             </span>
           ) : null}
         </div>
@@ -186,13 +188,13 @@ export default function UnifiedAdminHamTab({
       <section className="uaSec" data-admin="ham-table">
         <div className="uaSecHead">
           <h2>📋 날짜별 표</h2>
-          <small>최근 31일 · 최신순 (UTC)</small>
+          <small>최근 31일 · 최신순 ({data.dayBasis})</small>
         </div>
         <div className="uaScrollBox">
           <table className="uaTable tight">
             <thead>
               <tr>
-                <th>날짜 (UTC)</th>
+                <th>날짜 ({data.dayBasis})</th>
                 <th>방문자</th>
                 <th>플레이</th>
               </tr>

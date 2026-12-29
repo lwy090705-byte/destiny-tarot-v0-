@@ -6,7 +6,7 @@ import { createSupabaseAdmin } from '@/lib/supabase-admin'
  * 모든 수치는 Supabase(service role)에서 실제로 읽은 값만 돌려준다.
  *  - 운명과 타로(www.destiny-tarot.kr): get_shared_visit_stats + pi_payments(메인넷 completed 필터)
  *  - Global Robot Hub: gr_get_stats + gr_pi_payments
- *  - 햄찌팡!: hp_daily_stats + hp_totals (일자 키는 UTC — 하루 통계 API 와 같은 기준)
+ *  - 햄찌팡!: hp_daily_stats + hp_totals (일자 키는 KST — 2026-12-30부터. 그 이전 행은 UTC 기준 그대로)
  *  - 신내린 AI: DB 미연동(집계 전) — 수치 없음
  */
 
@@ -303,7 +303,8 @@ export async function loadRobotPayments(admin: SupabaseAdmin, bounds: KstBounds,
 /* ---------------------------------- 햄찌팡! ---------------------------------- */
 
 type HamjjipangStats = {
-  dayBasis: 'UTC'
+  dayBasis: 'KST'
+  kstSince: string
   today: string
   todayVisitors: number
   todayPlays: number
@@ -314,10 +315,11 @@ type HamjjipangStats = {
 }
 
 async function loadHamjjipangStats(admin: SupabaseAdmin): Promise<HamjjipangStats> {
-  const utcToday = new Date().toISOString().slice(0, 10)
-  const since = new Date(Date.parse(`${utcToday}T00:00:00Z`) - 29 * 86400000).toISOString().slice(0, 10)
+  const todayKst = kstBounds().today
+  const todayMs = Date.parse(`${todayKst}T00:00:00Z`)
+  const since = new Date(todayMs - 29 * 86400000).toISOString().slice(0, 10)
   const [dailyRes, totalsRes] = await Promise.all([
-    admin.from('hp_daily_stats').select('day, visitors, plays').gte('day', since).order('day', { ascending: false }).limit(40),
+    admin.from('hp_daily_stats').select('day, visitors, plays').gte('day', since).lte('day', todayKst).order('day', { ascending: false }).limit(40),
     admin.from('hp_totals').select('id, visitors, plays').eq('id', 1).maybeSingle(),
   ])
   if (dailyRes.error) throw new Error(dailyRes.error.message)
@@ -334,17 +336,18 @@ async function loadHamjjipangStats(admin: SupabaseAdmin): Promise<HamjjipangStat
   const last7: HamjjipangStats['last7'] = []
   let weekVisitors = 0
   for (let i = 0; i < 7; i += 1) {
-    const day = new Date(Date.parse(`${utcToday}T00:00:00Z`) - i * 86400000).toISOString().slice(0, 10)
+    const day = new Date(todayMs - i * 86400000).toISOString().slice(0, 10)
     const v = byDay.get(day) ?? { visitors: 0, plays: 0 }
     weekVisitors += v.visitors
     last7.push({ day, visitors: v.visitors, plays: v.plays })
   }
-  const todayRow = byDay.get(utcToday) ?? { visitors: 0, plays: 0 }
+  const todayRow = byDay.get(todayKst) ?? { visitors: 0, plays: 0 }
   const totals = asRecord(totalsRes.data) ?? {}
 
   return {
-    dayBasis: 'UTC',
-    today: utcToday,
+    dayBasis: 'KST',
+    kstSince: '2026-12-30',
+    today: todayKst,
     todayVisitors: todayRow.visitors,
     todayPlays: todayRow.plays,
     weekVisitors,
@@ -457,7 +460,7 @@ export async function loadUnifiedAdminData() {
     summary: {
       todayVisitsTotal,
       todayVisitsLinkedApps,
-      todayBasisNote: '운명과 타로·로봇 KST 기준 · 햄찌팡 UTC 기준',
+      todayBasisNote: '운명과 타로·로봇·햄찌팡 모두 KST 기준 (햄찌팡은 2026-12-30부터 · 이전 행은 UTC 집계분 그대로)',
       completedPayments: {
         count: tarotCompletedCount + robotMainnetCount,
         totalPi: toPi(tarotCompletedPi + robotMainnetPi),

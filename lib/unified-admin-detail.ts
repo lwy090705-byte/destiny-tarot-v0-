@@ -24,7 +24,8 @@ import { countryFlag, countryNameKo, languageNameKo } from '@/lib/visit-geo'
  *      - 커뮤니티: community_posts / community_comments 숨김·해제(Play /admin 숨김과 같은 컬럼·RPC)
  *      - 포인트 지급: profiles 조회(닉네임·Pi username·추천 코드·ID) + points 원장 + master_grant 지급
  *  · 로봇 탭: gr_get_stats(last14 포함) + gr_pi_payments(최근 30건)
- *  · 햄찌팡 탭: hp_daily_stats(최근 31일 · UTC) + hp_totals
+ *  · 햄찌팡 탭: hp_daily_stats(최근 31일 · KST, 2026-12-30부터) + hp_totals
+ *      (2026-12-29 이전 행은 UTC 날짜로 적립된 기존 집계분 그대로)
  *
  * service_role 키 등 비밀값은 절대 응답에 넣지 않는다. 모든 함수는 서버 라우트에서만 호출한다.
  */
@@ -1401,15 +1402,19 @@ export async function loadRobotTab(): Promise<RobotTab> {
 }
 
 /* ============================================================================
- * 햄찌팡 탭 — hp_daily_stats 최근 31일 (UTC 날짜 기준) + hp_totals
+ * 햄찌팡 탭 — hp_daily_stats 최근 31일 (KST 날짜 기준 · 2026-12-30 전환) + hp_totals
  * ========================================================================== */
 
 export type HamDayPoint = { day: string; visitors: number; plays: number }
 
+/** hp_daily_stats.day 가 KST(UTC+9) 날짜로 적립되기 시작한 날 — 이전 행은 UTC 기준 그대로. */
+export const HAM_KST_SINCE = '2026-12-30'
+
 export type HamTab = {
   ok: true
   generatedAt: string
-  dayBasis: 'UTC'
+  dayBasis: 'KST'
+  kstSince: string
   today: string
   monthStart: string
   todayVisitors: number
@@ -1425,25 +1430,26 @@ export type HamTab = {
   tableReady: true
 }
 
-function utcYmd(d: Date): string {
-  return d.toISOString().slice(0, 10)
+/** KST(UTC+9) 날짜 YYYY-MM-DD — 서버 타임존과 무관하게 항상 KST. */
+function kstYmd(d: Date): string {
+  return new Date(d.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10)
 }
 
 export async function loadHamjjipangTab(): Promise<HamTab> {
   const admin = createSupabaseAdmin()
   const now = new Date()
-  const utcToday = utcYmd(now)
-  const todayStartMs = Date.parse(`${utcToday}T00:00:00Z`)
-  const dayKey = (offsetDays: number) => utcYmd(new Date(todayStartMs - offsetDays * 86400000))
+  const todayKst = kstYmd(now)
+  const todayStartMs = Date.parse(`${todayKst}T00:00:00Z`)
+  const dayKey = (offsetDays: number) => new Date(todayStartMs - offsetDays * 86400000).toISOString().slice(0, 10)
   const since = dayKey(30) // 최근 31일 (오늘 포함)
-  const monthStart = `${utcToday.slice(0, 7)}-01`
+  const monthStart = `${todayKst.slice(0, 7)}-01`
 
   const [dailyRes, totalsRes] = await Promise.all([
     admin
       .from('hp_daily_stats')
       .select('day, visitors, plays')
       .gte('day', since)
-      .lte('day', utcToday)
+      .lte('day', todayKst)
       .order('day', { ascending: false })
       .limit(40),
     admin.from('hp_totals').select('id, visitors, plays').eq('id', 1).maybeSingle(),
@@ -1474,7 +1480,7 @@ export async function loadHamjjipangTab(): Promise<HamTab> {
   let monthVisitors = 0
   let monthPlays = 0
   for (const day of last31) {
-    if (day.day >= monthStart && day.day <= utcToday) {
+    if (day.day >= monthStart && day.day <= todayKst) {
       monthVisitors += day.visitors
       monthPlays += day.plays
     }
@@ -1486,8 +1492,9 @@ export async function loadHamjjipangTab(): Promise<HamTab> {
   return {
     ok: true,
     generatedAt: new Date().toISOString(),
-    dayBasis: 'UTC',
-    today: utcToday,
+    dayBasis: 'KST',
+    kstSince: HAM_KST_SINCE,
+    today: todayKst,
     monthStart,
     todayVisitors: todayRow.visitors,
     todayPlays: todayRow.plays,

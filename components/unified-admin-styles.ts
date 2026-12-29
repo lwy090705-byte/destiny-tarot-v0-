@@ -1,9 +1,14 @@
 /* APPWORKS 통합 현황(/admin/all) 공용 스타일 — 다크 + 골드 (#0b1220 바탕) */
 export const UNIFIED_ADMIN_STYLES = `
+.uaRoot, .uaRoot *, .uaRoot *::before, .uaRoot *::after { box-sizing: border-box; }
 .uaRoot {
   position: fixed;
   inset: 0;
+  width: 100%;
+  max-width: 100vw;
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
   -webkit-overflow-scrolling: touch;
   background:
     radial-gradient(120% 60% at 50% -10%, rgba(212,175,55,.16), transparent 60%),
@@ -14,7 +19,9 @@ export const UNIFIED_ADMIN_STYLES = `
   padding: calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 24px);
   z-index: 9999;
 }
-.uaShell { max-width: 430px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+/* 이 화면이 떠 있을 때 문서(body)가 가로로 넓어져 안드로이드 크롬 레이아웃 폭이 늘어나는 것을 막는다. */
+html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
+.uaShell { max-width: 430px; width: 100%; min-width: 0; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
 .uaTopRow { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .uaKicker { font-size: 11px; letter-spacing: .18em; color: #f0c75e; font-weight: 700; }
 .uaTop h1 { font-size: 26px; font-weight: 800; margin: 2px 0 0; letter-spacing: -.02em; color: #fff; }
@@ -108,8 +115,13 @@ export const UNIFIED_ADMIN_STYLES = `
   width: 16px; height: 16px; border-radius: 50%; background: #fbbf24; color: #1b1300;
   font-size: 11px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
 }
-.uaNotice p { margin: 6px 0 0; font-size: 11.5px; line-height: 1.5; color: #fde68a; }
+.uaNotice p { margin: 6px 0 0; font-size: 11.5px; line-height: 1.5; color: #fde68a; overflow-wrap: anywhere; }
 .uaNotice em { font-style: normal; color: #9aa7bd; font-size: 11px; }
+/* KST 안내 — 경고가 아닌 정보 박스(차분한 하늘색) */
+.uaNotice.uaNoticeInfo { border-color: rgba(125,211,252,.32); background: rgba(56,189,248,.07); }
+.uaNotice.uaNoticeInfo .uaNoticeHead { color: #bae6fd; }
+.uaNotice.uaNoticeInfo .uaNoticeIc { background: #7dd3fc; color: #06202e; }
+.uaNotice.uaNoticeInfo p { color: #cfe8fb; }
 
 .uaBars { display: flex; align-items: flex-end; gap: 5px; height: 44px; margin-top: 10px; }
 .uaBars i { flex: 1; background: linear-gradient(180deg, rgba(251,146,60,.95), rgba(251,146,60,.35)); border-radius: 4px 4px 2px 2px; min-height: 4px; }
@@ -155,17 +167,20 @@ export const UNIFIED_ADMIN_STYLES = `
 
 /* ── 탭 바 (요약 · 타로 · 로봇 · 햄찌팡) ─────────────────────────── */
 .uaTabBar {
-  position: sticky; top: 0; z-index: 40;
+  position: sticky; top: 4px; z-index: 40;
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
-  margin: 0 -14px; padding: 8px 14px;
+  margin: 0; padding: 7px;
   background: rgba(11,18,32,.94);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(212,175,55,.22);
+  border: 1px solid rgba(212,175,55,.22);
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(0,0,0,.35);
 }
 .uaTabBtn {
-  height: 36px; border-radius: 11px; padding: 0 2px;
+  height: 36px; border-radius: 11px; padding: 0 2px; min-width: 0;
   border: 1px solid rgba(212,175,55,.32); background: rgba(255,255,255,.045);
   color: #cdd6e6; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
 }
 .uaTabBtn.on {
   background: linear-gradient(135deg, #fbe7a0 0%, #f0c75e 45%, #c99a24 100%);
@@ -191,10 +206,10 @@ export const UNIFIED_ADMIN_STYLES = `
 }
 .uaSecHead { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin: 0 0 10px; }
 .uaSecHead h2 { margin: 0; font-size: 13.5px; font-weight: 800; color: #f0c75e; letter-spacing: .01em; white-space: nowrap; }
-.uaSecHead small { font-size: 10.5px; color: #9aa7bd; font-weight: 600; text-align: right; margin-left: auto; }
-.uaSub2 { font-size: 11px; color: #9aa7bd; margin: 8px 0 0; line-height: 1.5; }
+.uaSecHead small { font-size: 10.5px; color: #9aa7bd; font-weight: 600; text-align: right; margin-left: auto; min-width: 0; overflow-wrap: anywhere; }
+.uaSub2 { font-size: 11px; color: #9aa7bd; margin: 8px 0 0; line-height: 1.5; overflow-wrap: anywhere; }
 .uaSub2 b { color: #f5f1e6; }
-.uaGenLine { font-size: 10.5px; color: #7d8aa3; margin: 0; text-align: right; }
+.uaGenLine { font-size: 10.5px; color: #7d8aa3; margin: 0; text-align: right; overflow-wrap: anywhere; }
 
 .uaGrid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .uaGrid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
@@ -220,7 +235,7 @@ export const UNIFIED_ADMIN_STYLES = `
 .uaTable td.dim { color: #7d8aa3; }
 .uaTable.tight { font-size: 10.5px; }
 .uaTable.tight th, .uaTable.tight td { padding-left: 1px; padding-right: 1px; }
-.uaScrollBox { max-height: 270px; overflow-y: auto; -webkit-overflow-scrolling: touch; border: 1px solid rgba(212,175,55,.16); border-radius: 10px; }
+.uaScrollBox { max-height: 270px; overflow-y: auto; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid rgba(212,175,55,.16); border-radius: 10px; }
 .uaScrollBox table thead th { position: sticky; top: 0; background: #101a2e; z-index: 1; }
 .uaScrollBox table td, .uaScrollBox table th { padding-left: 7px; padding-right: 7px; }
 .uaCardTap { cursor: pointer; }
@@ -228,8 +243,8 @@ export const UNIFIED_ADMIN_STYLES = `
 .uaTapHint { font-size: 10.5px; color: #9aa7bd; white-space: nowrap; }
 
 /* ── 막대 차트 ───────────────────────────────────────────────────── */
-.uaChart { display: flex; align-items: flex-end; gap: 3px; height: 118px; margin-top: 8px; }
-.uaChartCol { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; background: transparent; border: none; padding: 0; color: inherit; font: inherit; }
+.uaChart { display: flex; align-items: flex-end; gap: 3px; height: 118px; margin-top: 8px; overflow: hidden; }
+.uaChartCol { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; background: transparent; border: none; padding: 0; color: inherit; font: inherit; overflow: hidden; }
 .uaChartBars { display: flex; align-items: flex-end; justify-content: center; gap: 1px; width: 100%; height: 96px; }
 .uaChartBars i { flex: 1; max-width: 12px; border-radius: 3px 3px 1px 1px; min-height: 2px; }
 .uaChartBars i.gold { background: linear-gradient(180deg, #ffe9a8 0%, #d4af37 100%); }
@@ -355,5 +370,21 @@ export const UNIFIED_ADMIN_STYLES = `
   z-index: 130; max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: 999px;
   background: linear-gradient(135deg, #fff6cf 0%, #ffe184 32%, #f0c23c 68%, #c99a24 100%);
   color: #2a1a03; font-size: 12.5px; font-weight: 800; text-align: center; box-shadow: 0 10px 26px rgba(251,191,36,.38);
+}
+
+/* ── 좁은 안드로이드 폭(≤380px) · 설치형(PWA) 안전 여백 ───────────── */
+@media (max-width: 380px) {
+  .uaRoot { padding-left: 10px; padding-right: 10px; }
+  .uaSec { padding: 12px; }
+  .uaHero, .uaPayHero, .uaCard { padding: 14px; }
+  .uaTop h1 { font-size: 24px; }
+  .uaTabBar { gap: 4px; padding: 6px; }
+  .uaTabBtn { font-size: 12px; }
+  .uaStat span { font-size: 10px; }
+  .uaStat b { font-size: 17px; }
+  .uaSecHead h2 { font-size: 13px; }
+}
+@media (display-mode: standalone) {
+  .uaRoot { padding-top: calc(max(env(safe-area-inset-top), 26px) + 10px); }
 }
 `
