@@ -56,6 +56,13 @@ const RESULT_ROWS: { id: TeaserVoteChoice; nameKey: string; emblem: string }[] =
   { id: 'calendar', nameKey: 'voteThanks.opt.calendar', emblem: '/images/vote/emblem-calendar.webp' },
 ]
 
+/**
+ * 🌅 새해 인사 2줄이 본문 끝에 더해진 뒤, 390×844 에서도 하단 `다시 보지 않기 · 닫기`가
+ * 탭바에 걸리지 않도록 조밀 레이아웃(`data-vt-compact`)을 쓰는 언어.
+ * (ko·zh·hi·th·ar·bn 은 기본 크기로도 여유가 있어 그대로 둔다.)
+ */
+const COMPACT_LANGUAGES = new Set(['en', 'es', 'fr', 'pt', 'de', 'vi', 'id', 'tl', 'tr', 'ja', 'ru'])
+
 /** `{palm}`·`{gwan}`·`{calendar}` 를 실시간 % 로 바꾼다. */
 function fillPct(template: string, pct: Record<TeaserVoteChoice, number>, isolate = false): string {
   // 아랍어(RTL) 본문에서 `48%` 가 `%48` 로 뒤집히지 않도록 숫자+% 를 LTR 격리문자로 감싼다.
@@ -119,7 +126,7 @@ const CSS = `
   background:linear-gradient(160deg,#fff6cf 0%,#e8c25a 18%,#8a6a22 42%,#f3d67f 64%,#b8860b 86%,#fff0b8 100%);
   box-shadow:0 0 0 1px rgba(255,246,208,0.22),0 0 48px rgba(212,175,55,0.40),0 32px 80px rgba(0,0,0,0.8);
   animation:vtPop .26s cubic-bezier(.2,.9,.3,1.15) both;}
-.vt-overlay .vt-inner{position:relative;overflow:hidden;border-radius:28px;padding:19px 15px 13px;
+.vt-overlay .vt-inner{position:relative;overflow:hidden;border-radius:28px;padding:16px 15px 12px;
   background:
     radial-gradient(120% 50% at 50% 0%, rgba(72,86,186,0.55) 0%, rgba(12,18,56,0) 62%),
     radial-gradient(80% 40% at 50% 100%, rgba(104,58,170,0.26) 0%, rgba(12,18,56,0) 72%),
@@ -144,8 +151,8 @@ const CSS = `
   text-shadow:0 0 18px rgba(251,191,36,0.35),0 2px 4px rgba(0,0,0,0.6);letter-spacing:-0.01em;
   margin:0 0 8px;word-break:keep-all;overflow-wrap:break-word;}
 .vt-overlay .vt-sub{font-size:12px;line-height:1.55;color:#cbbfe8;font-weight:600;word-break:keep-all;
-  overflow-wrap:break-word;margin:0 0 10px;letter-spacing:-0.015em;}
-.vt-overlay .vt-res{margin:0 0 12px;padding:11px 12px 12px;border-radius:18px;background:rgba(8,11,36,0.55);
+  overflow-wrap:break-word;margin:0 0 8px;letter-spacing:-0.015em;}
+.vt-overlay .vt-res{margin:0 0 10px;padding:11px 12px 12px;border-radius:18px;background:rgba(8,11,36,0.55);
   border:1px solid rgba(212,175,55,0.32);box-shadow:inset 0 1px 0 rgba(255,255,255,0.05);text-align:left;}
 .vt-overlay .vt-res-head{display:flex;align-items:center;gap:6px;margin-bottom:9px;font-size:10px;font-weight:900;
   letter-spacing:0.16em;color:#f6d365;line-height:1.2;}
@@ -167,11 +174,21 @@ const CSS = `
   background:linear-gradient(90deg,#a8771a 0%,#e8c25a 55%,#fff6cf 100%);
   box-shadow:0 0 10px rgba(251,191,36,0.55);}
 .vt-overlay .vt-body{font-size:12.4px;line-height:1.72;color:#e3d8f7;font-weight:500;word-break:keep-all;
-  overflow-wrap:break-word;margin:0 0 11px;letter-spacing:-0.015em;}
+  overflow-wrap:break-word;margin:0 0 8px;letter-spacing:-0.015em;}
 .vt-overlay .vt-body b{color:#ffe9a8;font-weight:900;}
 .vt-overlay .vt-line{display:block;}
+/* 🌅 2027 새해 인사 2줄 — 본문 끝과 날짜 리본 사이 */
+.vt-overlay .vt-ny{margin:0 0 10px;padding:8px 10px 9px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(251,191,36,0.17) 0%,rgba(251,191,36,0.05) 55%,rgba(8,12,38,0.32) 100%);
+  border:1px solid rgba(240,201,74,0.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.10),0 6px 16px rgba(0,0,0,0.22);
+  word-break:keep-all;overflow-wrap:break-word;}
+.vt-overlay .vt-ny-thanks{display:block;font-size:12px;font-weight:700;line-height:1.5;color:#f3e6c4;
+  letter-spacing:-0.015em;text-shadow:0 1px 2px rgba(0,0,0,0.35);}
+.vt-overlay .vt-ny-wish{display:block;margin-top:3px;font-size:13.2px;font-weight:900;line-height:1.35;
+  color:#ffe9a8;letter-spacing:-0.01em;text-shadow:0 0 12px rgba(251,191,36,0.55),0 1px 2px rgba(0,0,0,0.4);}
 .vt-overlay .vt-date{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 9px;padding:10px 10px;
-  margin:0 0 10px;border-radius:15px;
+  margin:0 0 9px;border-radius:15px;
   background:linear-gradient(180deg,rgba(212,175,55,0.24) 0%,rgba(8,12,38,0.62) 100%);
   border:1px solid rgba(212,175,55,0.62);
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.1),0 6px 16px rgba(0,0,0,0.28);}
@@ -189,7 +206,7 @@ const CSS = `
   box-shadow:0 10px 24px rgba(251,191,36,0.42),0 0 30px rgba(212,175,55,0.38),inset 0 1px 0 rgba(255,255,255,0.8);}
 .vt-overlay .vt-cta:active{transform:scale(0.985);}
 .vt-overlay .vt-cta .vt-arrow{font-size:16px;line-height:1;}
-.vt-overlay .vt-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:0 2px;}
+.vt-overlay .vt-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:0 2px;}
 .vt-overlay .vt-check{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:#cbbfe8;line-height:1.2;cursor:pointer;user-select:none;}
 .vt-overlay .vt-check-input{appearance:none;-webkit-appearance:none;width:15px;height:15px;flex:0 0 15px;border-radius:4px;
   border:1px solid rgba(212,175,55,0.7);background:rgba(8,12,38,0.6);position:relative;cursor:pointer;margin:0;}
@@ -202,26 +219,31 @@ const CSS = `
 .vt-overlay[dir="rtl"] .vt-arrow{transform:scaleX(-1);}
 .vt-overlay[dir="rtl"] .vt-title,.vt-overlay[dir="rtl"] .vt-sub,.vt-overlay[dir="rtl"] .vt-body,.vt-overlay[dir="rtl"] .vt-res-name,.vt-overlay[dir="rtl"] .vt-res-head{letter-spacing:normal;}
 .vt-overlay[dir="rtl"] .vt-body{line-height:1.95;}
+.vt-overlay[dir="rtl"] .vt-ny-thanks,.vt-overlay[dir="rtl"] .vt-ny-wish{letter-spacing:normal;}
+.vt-overlay[dir="rtl"] .vt-ny-thanks{line-height:1.75;}
 .vt-overlay[dir="rtl"] .vt-res-head::after{background:linear-gradient(270deg,rgba(212,175,55,0.5),transparent);}
 .vt-overlay[dir="rtl"] .vt-res-fill{background:linear-gradient(270deg,#a8771a 0%,#e8c25a 55%,#fff6cf 100%);}
 @keyframes vtFade{from{opacity:0}to{opacity:1}}
 @keyframes vtPop{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
 @media (prefers-reduced-motion: reduce){.vt-overlay,.vt-overlay .vt-frame{animation:none;}}
-/* 단어가 길고 문장이 긴 독일어·러시아어 — 390×844 에서도 하단 탭바를 가리지 않게 살짝 조밀하게 */
-.vt-overlay[data-vt-compact="true"] .vt-inner{padding:15px 13px 11px;}
-.vt-overlay[data-vt-compact="true"] .vt-title{font-size:19px;line-height:1.2;margin-bottom:6px;}
-.vt-overlay[data-vt-compact="true"] .vt-sub{font-size:11.4px;line-height:1.45;margin-bottom:8px;}
-.vt-overlay[data-vt-compact="true"] .vt-res{padding:9px 10px 10px;margin-bottom:9px;}
-.vt-overlay[data-vt-compact="true"] .vt-res-head{margin-bottom:7px;}
-.vt-overlay[data-vt-compact="true"] .vt-res-row + .vt-res-row{margin-top:6px;}
-.vt-overlay[data-vt-compact="true"] .vt-res-emblem{width:34px;height:34px;flex-basis:34px;}
-.vt-overlay[data-vt-compact="true"] .vt-res-name{font-size:11.8px;}
-.vt-overlay[data-vt-compact="true"] .vt-res-pct{font-size:13px;}
-.vt-overlay[data-vt-compact="true"] .vt-body{font-size:11.4px;line-height:1.55;margin-bottom:9px;}
-.vt-overlay[data-vt-compact="true"] .vt-date{padding:7px 9px;margin-bottom:8px;}
-.vt-overlay[data-vt-compact="true"] .vt-date-num{font-size:17px;}
-.vt-overlay[data-vt-compact="true"] .vt-cta{min-height:44px;font-size:13.5px;}
-.vt-overlay[data-vt-compact="true"] .vt-foot{margin-top:7px;}
+/* 단어가 길고 문장이 긴 언어 — 390×844 에서도 하단 탭바를 가리지 않게 살짝 조밀하게 */
+.vt-overlay[data-vt-compact="true"] .vt-inner{padding:12px 12px 9px;}
+.vt-overlay[data-vt-compact="true"] .vt-title{font-size:18px;line-height:1.2;margin-bottom:5px;}
+.vt-overlay[data-vt-compact="true"] .vt-sub{font-size:10.8px;line-height:1.42;margin-bottom:6px;}
+.vt-overlay[data-vt-compact="true"] .vt-res{padding:7px 9px 8px;margin-bottom:7px;}
+.vt-overlay[data-vt-compact="true"] .vt-res-head{margin-bottom:5px;}
+.vt-overlay[data-vt-compact="true"] .vt-res-row + .vt-res-row{margin-top:5px;}
+.vt-overlay[data-vt-compact="true"] .vt-res-emblem{width:32px;height:32px;flex-basis:32px;}
+.vt-overlay[data-vt-compact="true"] .vt-res-name{font-size:11.4px;}
+.vt-overlay[data-vt-compact="true"] .vt-res-pct{font-size:12.5px;}
+.vt-overlay[data-vt-compact="true"] .vt-body{font-size:10.8px;line-height:1.5;margin-bottom:7px;}
+.vt-overlay[data-vt-compact="true"] .vt-ny{padding:6px 8px 7px;margin-bottom:7px;border-radius:12px;}
+.vt-overlay[data-vt-compact="true"] .vt-ny-thanks{font-size:10.6px;line-height:1.42;}
+.vt-overlay[data-vt-compact="true"] .vt-ny-wish{font-size:11.8px;margin-top:2px;}
+.vt-overlay[data-vt-compact="true"] .vt-date{padding:6px 8px;margin-bottom:7px;}
+.vt-overlay[data-vt-compact="true"] .vt-date-num{font-size:16px;}
+.vt-overlay[data-vt-compact="true"] .vt-cta{min-height:42px;font-size:13px;}
+.vt-overlay[data-vt-compact="true"] .vt-foot{margin-top:6px;}
 `
 
 export function VoteThanksModal({ isOpen, onClose, onCta }: VoteThanksModalProps) {
@@ -319,7 +341,7 @@ export function VoteThanksModal({ isOpen, onClose, onCta }: VoteThanksModalProps
       data-testid="vote-thanks-modal"
       data-vote-thanks-variant="B-v2"
       data-vote-thanks-state={status}
-      data-vt-compact={language === 'de' || language === 'ru' ? 'true' : undefined}
+      data-vt-compact={COMPACT_LANGUAGES.has(language) ? 'true' : undefined}
       role="dialog"
       aria-modal="true"
       aria-label={t('voteThanks.ariaLabel')}
@@ -411,6 +433,15 @@ export function VoteThanksModal({ isOpen, onClose, onCta }: VoteThanksModalProps
               ))
             )}
           </p>
+
+          <div className="vt-ny" data-testid="vote-thanks-newyear">
+            <span className="vt-ny-thanks" data-testid="vote-thanks-newyear-1">
+              {t('voteThanks.newYear1')}
+            </span>
+            <span className="vt-ny-wish" data-testid="vote-thanks-newyear-2">
+              {t('voteThanks.newYear2')}
+            </span>
+          </div>
 
           <div className="vt-date">
             <span className="vt-date-num" dir="ltr">{t('voteThanks.date')}</span>
