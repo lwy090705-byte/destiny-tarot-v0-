@@ -8,10 +8,15 @@
 //  4) 값이 키 문자열 그대로인 경우 0
 //  5) aria-label/title 에 재사용하는 'attendance.checkButton' 이 koTranslations 와
 //     나머지 16개 언어 팩에 모두 존재한다
+//  6) ko 외 16개 언어는 보상 숫자만 남기고 단어가 없는 플레이스홀더 금지
+//     (예: '+20P' / '20P' / '+20P!' → 실패, 'Check in +20P' → 통과).
+//     '+20P' 토큰을 떼어낸 나머지에 유니코드 글자가 하나 이상 있어야 한다.
 import fs from 'node:fs'
 import path from 'node:path'
 
 const HANGUL_RE = /[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]/
+const REWARD_TOKEN_RE = /[+±]?\s*20\s*P/gi
+const LETTER_RE = /\p{L}/u
 const errors = []
 
 function extractPacks(file) {
@@ -57,6 +62,12 @@ for (const lang of LANGS) {
     errors.push(`[${lang}] contains Hangul -> ${JSON.stringify(value)}`)
   }
   if (!value.includes('+20P')) errors.push(`[${lang}] expected '+20P' reward in chip label -> ${JSON.stringify(value)}`)
+  if (lang !== 'ko') {
+    const wordPart = value.replace(REWARD_TOKEN_RE, '').replace(/[()（）\s·.,!！]/g, '')
+    if (!LETTER_RE.test(wordPart)) {
+      errors.push(`[${lang}] reward-only placeholder (no translated word) -> ${JSON.stringify(value)}`)
+    }
+  }
 }
 
 // aria-label/title 재사용 키 'attendance.checkButton' 이 17개 언어에 모두 있는지 확인

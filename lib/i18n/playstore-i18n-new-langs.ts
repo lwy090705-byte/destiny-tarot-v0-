@@ -11,7 +11,7 @@ type Pack = Record<string, string>
 const TL: Pack = {
   'playstore.badge': 'Bersyon ng Google Play',
   'playstore.headerProfile': 'Aking profile',
-  'home.attendanceChip': '+20P',
+  'home.attendanceChip': 'Mag-check in +20P',
   'playstore.premiumPriceLabel': 'Bayad sa Google Play',
   'playstore.subscribeCta': 'Mag-subscribe gamit ang Google Play',
   'playstore.buyCta': 'Mag-top up gamit ang Google Play',
@@ -52,7 +52,7 @@ const TL: Pack = {
 const TR: Pack = {
   'playstore.badge': 'Google Play sürümü',
   'playstore.headerProfile': 'Profilim',
-  'home.attendanceChip': '+20P',
+  'home.attendanceChip': 'Giriş yap +20P',
   'playstore.premiumPriceLabel': 'Google Play ödemesi',
   'playstore.subscribeCta': 'Google Play ile abone ol',
   'playstore.buyCta': 'Google Play ile yükle',
@@ -93,7 +93,7 @@ const TR: Pack = {
 const AR: Pack = {
   'playstore.badge': 'إصدار Google Play',
   'playstore.headerProfile': 'ملفي الشخصي',
-  'home.attendanceChip': '+20P',
+  'home.attendanceChip': 'سجّل الحضور \u2066+20P\u2069',
   'playstore.premiumPriceLabel': 'الدفع عبر Google Play',
   'playstore.subscribeCta': 'اشترك عبر Google Play',
   'playstore.buyCta': 'اشحن عبر Google Play',
@@ -134,7 +134,7 @@ const AR: Pack = {
 const BN: Pack = {
   'playstore.badge': 'Google Play সংস্করণ',
   'playstore.headerProfile': 'আমার প্রোফাইল',
-  'home.attendanceChip': '+20P',
+  'home.attendanceChip': 'চেক-ইন +20P',
   'playstore.premiumPriceLabel': 'Google Play পেমেন্ট',
   'playstore.subscribeCta': 'Google Play দিয়ে সাবস্ক্রাইব করুন',
   'playstore.buyCta': 'Google Play দিয়ে রিচার্জ করুন',
@@ -175,7 +175,7 @@ const BN: Pack = {
 const RU: Pack = {
   'playstore.badge': 'Версия Google Play',
   'playstore.headerProfile': 'Мой профиль',
-  'home.attendanceChip': '+20P',
+  'home.attendanceChip': 'Отметиться +20P',
   'playstore.premiumPriceLabel': 'Оплата через Google Play',
   'playstore.subscribeCta': 'Подписаться через Google Play',
   'playstore.buyCta': 'Пополнить через Google Play',
