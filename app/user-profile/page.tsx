@@ -36,6 +36,8 @@ import { OPERATOR_LEVEL, getLevelTitleKo, translateLevelTitle } from "@/lib/leve
 import { fetchProfileMasterFields } from "@/lib/supabase-profile-master"
 import { fetchYearEndVoteStats, type YearEndVoteStats } from "@/lib/year-end-vote"
 import { APP_ROUTES } from "@/lib/app-routes"
+import { isPiAppsShowcaseEnabled } from "@/lib/pi-showcase"
+import { BottomNav } from "@/components/bottom-nav"
 import { useBackLayer } from "@/lib/back-nav"
 import {
   canWatchAdReward,
@@ -105,6 +107,8 @@ export default function UserProfilePage() {
   const { user } = useUser()
   const { premium } = usePremium()
   const { isMaster } = useMasterAccess()
+  // ✨ Pi 앱 쇼케이스 플래그(기본 OFF) — ON일 때만 `친구 초대 · 추천` 카드와 `Pi 앱` 하단바가 보인다.
+  const showPiAppsShowcase = isPiAppsShowcaseEnabled()
   const [profileFields, setProfileFields] = useState<AuthorProfileFields | null>(null)
   // 타입 전용 수정: profileIndicatesMaster는 undefined만 받으므로 null을 undefined로 정규화한다.
   const showMasterUi = isMaster || profileIndicatesMaster(profileFields ?? undefined)
@@ -491,7 +495,7 @@ export default function UserProfilePage() {
   ], [language, t])
 
   return (
-    <div className="lg-page min-h-screen pb-12">
+    <div className="lg-page min-h-screen pb-12" style={showPiAppsShowcase ? { paddingBottom: 108 } : undefined}>
       {/* 헤더 */}
       <header className="lg-header sticky top-0 z-40">
         <div className="max-w-lg mx-auto px-4 py-4 flex items-center justify-between">
@@ -954,6 +958,106 @@ export default function UserProfilePage() {
           </span>
         </Link>
 
+        {/* ✨ Pi 앱 쇼케이스 플래그 ON일 때만: 친구 초대 · 추천 카드 (기존 /share 페이지 그대로 연결) */}
+        {showPiAppsShowcase && (
+          <Link
+            href={APP_ROUTES.share}
+            prefetch={false}
+            translate="no"
+            data-testid="pi-apps-refer-card"
+            aria-label={t('piApps.referTitle')}
+            className="notranslate relative flex w-full items-center gap-3 overflow-hidden rounded-[20px] px-4 py-3 text-left transition-all duration-300 hover:brightness-110 active:scale-[0.985]"
+            style={{
+              background:
+                'linear-gradient(120deg, rgba(88,58,180,0.92) 0%, rgba(46,34,120,0.92) 42%, rgba(14,20,58,0.96) 100%)',
+              border: '1.5px solid rgba(245,208,111,0.62)',
+              boxShadow:
+                '0 10px 30px rgba(2,6,24,0.55), 0 0 22px rgba(139,92,246,0.24), inset 0 1px 0 rgba(255,255,255,0.16)',
+              backdropFilter: 'blur(12px) saturate(120%)',
+            }}
+          >
+            {/* 금빛 후광 */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute -left-8 -top-8 h-28 w-28 rounded-full"
+              style={{ background: 'radial-gradient(circle, rgba(251,191,36,0.38) 0%, transparent 68%)' }}
+            />
+            {/* 상단 유리 반사 */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 h-1/2"
+              style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 100%)' }}
+            />
+            {/* 내부 금테 라인 */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-[3px] rounded-[17px]"
+              style={{ border: '1px solid rgba(247,231,168,0.2)' }}
+            />
+
+            {/* 선물 엠블램 */}
+            <span
+              aria-hidden
+              className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+              style={{
+                background:
+                  'linear-gradient(150deg, rgba(255,240,190,0.28) 0%, rgba(139,92,246,0.32) 60%, rgba(88,40,168,0.22) 100%)',
+                border: '1px solid rgba(251,191,36,0.72)',
+                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.3), 0 0 14px rgba(251,191,36,0.28)',
+              }}
+            >
+              <Gift
+                className="h-6 w-6"
+                style={{ color: '#ffe9a8', filter: 'drop-shadow(0 0 8px rgba(251,191,36,0.85))' }}
+              />
+            </span>
+
+            <span className="relative min-w-0 flex-1">
+              <span className="flex min-w-0 items-center gap-1.5">
+                <span
+                  className="truncate text-[15px] font-extrabold leading-tight"
+                  style={{ color: '#fff6d6', letterSpacing: '0.01em', textShadow: '0 1px 4px rgba(0,0,0,0.5)' }}
+                >
+                  {t('piApps.referTitle')}
+                </span>
+                <span
+                  className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-1.5 py-px text-[9.5px] font-black leading-[1.45]"
+                  data-testid="pi-apps-refer-count"
+                  style={{
+                    color: '#2a1a03',
+                    background:
+                      'linear-gradient(140deg, #fff6cf 0%, #ffe184 38%, #f0c23c 68%, #c99a24 100%)',
+                    boxShadow:
+                      'inset 0 0 0 1px rgba(255,252,236,0.7), inset 0 -1px 0 rgba(120,84,12,0.35), 0 1px 7px rgba(251,191,36,0.45)',
+                  }}
+                >
+                  {t('piApps.referCount').replace('{n}', String(user?.referralCount ?? 0))}
+                </span>
+              </span>
+              <span
+                className="mt-1 line-clamp-1 text-[11.5px] font-semibold leading-tight"
+                style={{ color: '#e7dcff', textShadow: '0 1px 4px rgba(0,0,0,0.55)' }}
+              >
+                {t('piApps.referSubtitle')}
+              </span>
+            </span>
+
+            {/* 이동 버튼 */}
+            <span
+              aria-hidden
+              className="relative inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-3 py-2 text-[12.5px] font-extrabold"
+              style={{
+                color: '#ffffff',
+                background: 'linear-gradient(180deg, #b266ee 0%, #8a44d8 48%, #5a26a8 100%)',
+                border: '1px solid rgba(232,200,255,0.7)',
+                boxShadow: '0 6px 16px rgba(70,40,160,0.45), inset 0 1px 0 rgba(255,255,255,0.25)',
+              }}
+            >
+              {t('piApps.referGo')} ›
+            </span>
+          </Link>
+        )}
+
         {/* 출석체크 · 보너스 받기 섹션 — flex-col gap-4로 완전 독립 분리 */}
         <div className="flex flex-col gap-4">
 
@@ -1314,6 +1418,9 @@ export default function UserProfilePage() {
           })}
         </div>
       </main>
+
+      {/* ✨ Pi 앱 쇼케이스 플래그 ON일 때만 프로필에도 `Pi 앱` 하단바 표시 */}
+      {showPiAppsShowcase && <BottomNav />}
 
       {/* Pick Draw 모달 */}
       {showPickDraw && (

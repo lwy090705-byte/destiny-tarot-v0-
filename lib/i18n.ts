@@ -30,6 +30,8 @@ import { getAuspiciousCalendarMessages, loadAuspiciousCalendarMessages } from '.
 import { getHomeV4CardsMessages } from './i18n/home-v4-cards-i18n'
 // 🎁 1/1 완성본 투표 결과 감사 팝업(B안 v2) — 17개국어
 import { getVoteThanksMessages } from './i18n/vote-thanks-i18n'
+// ✨ Pi 앱 쇼케이스(/pi-apps) · 하단바 `Pi 앱` · 프로필 추천 카드 — 17개국어
+import { getPiAppsMessages } from './i18n/pi-apps-i18n'
 
 export { resolveTranslation } from './i18n/resolve-translation'
 
@@ -813,6 +815,8 @@ function buildLangPack(language: Language, pack: Record<string, string>): Record
     ...getHomeV4CardsMessages(language),
     // 🎁 1/1 완성본 투표 결과 감사 팝업 — 17개국어
     ...getVoteThanksMessages(language),
+    // ✨ Pi 앱 쇼케이스(/pi-apps) — 17개국어
+    ...getPiAppsMessages(language),
   }
 }
 
@@ -849,6 +853,7 @@ export const translations: Record<Language, Record<string, string>> = {
     ...getAuspiciousCalendarMessages('ko'),
     ...getHomeV4CardsMessages('ko'),
     ...getVoteThanksMessages('ko'),
+    ...getPiAppsMessages('ko'),
   },
   en: {},
   ja: {},

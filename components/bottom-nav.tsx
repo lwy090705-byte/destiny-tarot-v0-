@@ -2,8 +2,10 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import type { ReactNode } from "react"
 import { useLanguage } from "@/lib/language-context"
 import { APP_ROUTES } from "@/lib/app-routes"
+import { isPiAppsShowcaseEnabled } from "@/lib/pi-showcase"
 
 // ── Icon components ──────────────────────────────────────────────
 
@@ -130,7 +132,46 @@ const NAV_ITEMS = [
     id: 'profile', href: APP_ROUTES.userProfile, Icon: IconProfile,
     label: { ko: '프로필', en: 'Profile', ja: 'プロフィール', zh: '个人资料', es: 'Perfil', fr: 'Profil', de: 'Profil', pt: 'Perfil', hi: 'प्रोफाइल', vi: 'Hồ sơ', th: 'โปรไฟล์', id: 'Profil', tl: 'Profile', tr: 'Profil', ar: 'الملف', bn: 'প্রোফাইল', ru: 'Профиль' },
   },
-] as const
+]
+
+/** Pi 앱 쇼케이스 — 4칸 그리드 글리프 (플래그 ON일 때만 하단바에 표시) */
+function IconPiApps({ active }: { active: boolean }) {
+  const c = active ? '#ffe9a8' : 'rgba(245,208,111,0.88)'
+  const fill = active ? 'rgba(251,191,36,0.18)' : 'none'
+  const w = 1.9
+  return (
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+      <rect x="4" y="4" width="7.6" height="7.6" rx="2" stroke={c} strokeWidth={w} fill={fill} />
+      <rect x="14.4" y="4" width="7.6" height="7.6" rx="2" stroke={c} strokeWidth={w} fill={fill} />
+      <rect x="4" y="14.4" width="7.6" height="7.6" rx="2" stroke={c} strokeWidth={w} fill={fill} />
+      <rect x="14.4" y="14.4" width="7.6" height="7.6" rx="2" stroke={c} strokeWidth={w} fill={fill} />
+    </svg>
+  )
+}
+
+type NavItem = {
+  id: string
+  href: string
+  Icon: (props: { active: boolean }) => ReactNode
+  label: Record<string, string>
+  /** 아이콘 우상단에 작은 금색 점 표시 */
+  dot?: boolean
+}
+
+const BASE_NAV_ITEMS: NavItem[] = NAV_ITEMS
+
+/**
+ * 플래그 ON일 때 하단바 4번째에 들어가는 `Pi 앱` 탭.
+ * (플래그 OFF면 기존 `추천` 탭이 그대로 남는다.)
+ */
+const PI_APPS_NAV_ITEM: NavItem = {
+  id: 'pi-apps', href: APP_ROUTES.piApps, Icon: IconPiApps, dot: true,
+  label: {
+    ko: 'Pi 앱', en: 'Pi Apps', ja: 'Piアプリ', zh: 'Pi 应用', es: 'Apps Pi', fr: 'Apps Pi',
+    de: 'Pi-Apps', pt: 'Apps Pi', hi: 'Pi ऐप्स', vi: 'Ứng dụng Pi', th: 'แอป Pi', id: 'Aplikasi Pi',
+    tl: 'Mga Pi App', tr: 'Pi Uygulamaları', ar: 'تطبيقات Pi', bn: 'Pi অ্যাপ', ru: 'Pi-приложения',
+  },
+}
 
 const ACTIVE_GOLD = '#f8d66a'
 const ACTIVE_GLOW = 'rgba(248,214,106,0.5)'
@@ -144,6 +185,12 @@ const ACTIVE_GLOW = 'rgba(248,214,106,0.5)'
 export function BottomNav() {
   const pathname = usePathname()
   const { language } = useLanguage()
+
+  // NEXT_PUBLIC_ENABLE_PI_APPS_SHOWCASE=true 일 때만 `추천` → `Pi 앱` 탭 교체.
+  // OFF면 기존 5탭(홈화면·커뮤니티·후원·추천·프로필)과 100% 동일하다.
+  const navItems: NavItem[] = isPiAppsShowcaseEnabled()
+    ? [BASE_NAV_ITEMS[0], BASE_NAV_ITEMS[1], BASE_NAV_ITEMS[2], PI_APPS_NAV_ITEM, BASE_NAV_ITEMS[4]]
+    : BASE_NAV_ITEMS
 
   return (
     <nav
@@ -173,7 +220,7 @@ export function BottomNav() {
           style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 100%)' }}
         />
         <div className="relative flex items-stretch" style={{ height: 62 }}>
-          {NAV_ITEMS.map(({ id, href, Icon, label }) => {
+          {navItems.map(({ id, href, Icon, label, dot }) => {
             const isActive = pathname === href
             const text = (label as Record<string, string>)[language] ?? label['ko']
 
@@ -183,6 +230,8 @@ export function BottomNav() {
                   href={href}
                   prefetch={false}
                   translate="no"
+                  data-testid={`bottom-nav-${id}`}
+                  data-active={isActive ? 'true' : 'false'}
                   className="notranslate flex flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5"
                   style={{ textDecoration: 'none', minHeight: 62 }}
                 >
@@ -214,6 +263,22 @@ export function BottomNav() {
                     >
                       <Icon active={isActive} />
                     </div>
+                    {dot && (
+                      <span
+                        aria-hidden
+                        data-testid={`bottom-nav-${id}-dot`}
+                        style={{
+                          position: 'absolute',
+                          top: 1,
+                          insetInlineEnd: 4,
+                          width: 7,
+                          height: 7,
+                          borderRadius: 9999,
+                          background: 'linear-gradient(180deg, #fff3b0 0%, #f5b932 100%)',
+                          boxShadow: '0 0 8px rgba(251,191,36,0.95)',
+                        }}
+                      />
+                    )}
                   </div>
 
                   {/* Label */}
