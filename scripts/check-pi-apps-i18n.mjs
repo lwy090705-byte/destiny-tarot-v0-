@@ -32,7 +32,7 @@ const LANGS = ['ko', 'en', 'ja', 'zh', 'es', 'fr', 'de', 'pt', 'hi', 'vi', 'th',
 const HANGUL = /[\uAC00-\uD7A3\u1100-\u11FF\u3130-\u318F]/
 const PLACEHOLDER_RE = /\{[a-zA-Z0-9_]+\}/g
 /** 언어와 무관하게 같은 표기가 자연스러운 키 */
-const SAME_AS_KO_OK = new Set(['piApps.mainnet', 'piApps.fieldUrlPh'])
+const SAME_AS_KO_OK = new Set(['piApps.mainnet', 'piApps.selfBadge', 'piApps.fieldUrlPh'])
 // piApps.fieldUrlPh 는 예시 URL(https://myapp1234.pinet.com)이라 모든 언어가 같다.
 /** 플레이스홀더/미번역 의심 패턴 */
 const TODO_RE = /\b(TODO|FIXME|placeholder|lorem ipsum|translation)\b/i

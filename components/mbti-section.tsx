@@ -28,6 +28,18 @@ import { PointsInsufficientModal } from "./points-insufficient-modal"
 import { useBackLayer } from "@/lib/back-nav"
 import { useResultScroll } from "@/hooks/use-result-scroll"
 import { Brain, Heart, Briefcase, Users, Lock, Sparkles, ChevronRight, Check } from "lucide-react"
+import { PLAY_CARD, PLAY_CHIP, PLAY_CHIP_ON, PLAY_CTA, PLAY_INSET, PLAY_SOFT, PLAY_TINTS } from "./play-dark-theme"
+
+/** 결과 헤더 — 보라 그라데이션 대신 딥네이비×골드 */
+const MBTI_HEADER = {
+  background:
+    'linear-gradient(135deg, rgba(36,52,107,0.96) 0%, rgba(14,23,52,0.97) 55%, rgba(66,48,14,0.94) 100%)',
+  border: '1px solid rgba(232,199,115,0.55)',
+  boxShadow: '0 12px 30px rgba(2,6,20,0.5), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 22px rgba(232,199,115,0.12)',
+} as const
+
+const MBTI_OUTER = { ...PLAY_CARD, borderRadius: 24 } as const
+const MBTI_SECTION = { ...PLAY_CARD, borderRadius: 16 } as const
 
 export function MbtiSection() {
   const { t, language } = useLanguage()
@@ -250,13 +262,20 @@ export function MbtiSection() {
   if (step === 'start') {
     return (
       <>
-        <div className="space-y-6 bg-gradient-to-br from-violet-50/30 via-white to-fuchsia-100/20 rounded-3xl p-4 pb-3">
+        <div className="space-y-6 rounded-3xl p-4 pb-3" style={MBTI_OUTER}>
           <div className="text-center space-y-4">
-            <div className="mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center">
-              <Brain className="h-10 w-10 text-white" />
+            <div
+              className="mx-auto w-20 h-20 rounded-full flex items-center justify-center"
+              style={{
+                background: 'linear-gradient(135deg, #fbeab6 0%, #f3d98b 34%, #e4be60 64%, #c99733 100%)',
+                border: '1.5px solid rgba(255,246,214,0.95)',
+                boxShadow: '0 8px 24px rgba(232,199,115,0.40), inset 0 1px 0 rgba(255,255,255,0.6)',
+              }}
+            >
+              <Brain className="h-10 w-10" style={{ color: '#231906' }} />
             </div>
-            <h2 className="text-2xl font-bold text-gray-800">{t('mbti.title')}</h2>
-            <p className="text-gray-500 text-sm">
+            <h2 className="text-2xl font-bold" style={{ color: '#f3d98b' }}>{t('mbti.title')}</h2>
+            <p className="text-sm" style={{ color: '#b8c0d9' }}>
               {t('mbti.subtitle')}<br />
               {t('mbti.features')}
             </p>
@@ -264,10 +283,10 @@ export function MbtiSection() {
 
           <div className="grid grid-cols-2 gap-3">
             {[
-              { icon: Brain, labelKey: 'mbti.featurePersonality', color: "text-violet-500", action: 'personality' },
-              { icon: Heart, labelKey: 'mbti.featureLoveStyle', color: "text-pink-500", action: 'love' },
-              { icon: Briefcase, labelKey: 'mbti.featureCareer', color: "text-blue-500", action: 'career' },
-              { icon: Users, labelKey: 'mbti.featureCompatibilityShort', color: "text-emerald-500", action: 'compatibility' },
+              { icon: Brain, labelKey: 'mbti.featurePersonality', color: "#d8c7ff", action: 'personality' },
+              { icon: Heart, labelKey: 'mbti.featureLoveStyle', color: "#fda4af", action: 'love' },
+              { icon: Briefcase, labelKey: 'mbti.featureCareer', color: "#bfdbfe", action: 'career' },
+              { icon: Users, labelKey: 'mbti.featureCompatibilityShort', color: "#86efac", action: 'compatibility' },
             ].map((item, idx) => (
               <button
                 key={idx}
@@ -275,10 +294,11 @@ export function MbtiSection() {
                   if (!canUsePoints(ANALYSIS_COST)) return
                   handleFeatureClick(item.action)
                 }}
-                className="bg-white rounded-xl p-4 shadow-sm flex flex-col items-center gap-2 hover:shadow-md hover:bg-gray-50 transition-all"
+                className="rounded-xl p-4 flex flex-col items-center gap-2 transition-all hover:brightness-110 active:scale-[0.98]"
+                style={PLAY_CHIP}
               >
-                <item.icon className={`h-6 w-6 ${item.color}`} />
-                <span className="text-sm font-medium text-gray-700">{t(item.labelKey)}</span>
+                <item.icon className="h-6 w-6" style={{ color: item.color }} />
+                <span className="text-sm font-medium" style={{ color: '#f4f1e6' }}>{t(item.labelKey)}</span>
               </button>
             ))}
           </div>
@@ -288,7 +308,8 @@ export function MbtiSection() {
               if (!canUsePoints(ANALYSIS_COST)) return
               setStep('test')
             }}
-            className="w-full bg-gradient-to-r from-violet-500 to-fuchsia-500 hover:from-violet-600 hover:to-fuchsia-600 text-white py-6 rounded-xl text-lg font-bold"
+            className="w-full py-6 rounded-xl text-lg font-bold"
+            style={PLAY_CTA}
           >
             {t('mbti.start')}
             <ChevronRight className="ml-2 h-5 w-5" />
@@ -307,41 +328,43 @@ export function MbtiSection() {
 
     return (
       <>
-        <div ref={resultRef} className="space-y-6 scroll-mt-4 bg-gradient-to-br from-violet-50/30 via-white to-fuchsia-100/20 rounded-3xl p-4 pb-3">
+        <div ref={resultRef} className="space-y-6 scroll-mt-4 rounded-3xl p-4 pb-3" style={MBTI_OUTER}>
           {/* Progress */}
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
-              <span className="text-gray-500">{t('mbti.question')} {currentQuestion + 1}/{questions.length}</span>
-              <span className="text-violet-600 font-semibold">{Math.round(progress)}%</span>
+              <span style={{ color: '#b8c0d9' }}>{t('mbti.question')} {currentQuestion + 1}/{questions.length}</span>
+              <span className="font-semibold" style={{ color: '#f3d98b' }}>{Math.round(progress)}%</span>
             </div>
-            <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+            <div className="h-2 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.12)' }}>
               <div 
-                className="h-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all duration-300"
-                style={{ width: `${progress}%` }}
+                className="h-full rounded-full transition-all duration-300"
+                style={{ width: `${progress}%`, background: 'linear-gradient(90deg,#f3d98b,#c99733)' }}
               />
             </div>
           </div>
 
           {/* Question */}
-          <div className="bg-white rounded-2xl p-6 shadow-sm">
-            <h3 className="text-lg font-bold text-gray-800 text-center mb-6">
+          <div className="rounded-2xl p-6" style={MBTI_SECTION}>
+            <h3 className="text-lg font-bold text-center mb-6" style={{ color: '#f4f1e6' }}>
               {question.text}
             </h3>
 
             <div className="space-y-3">
               <button
                 onClick={() => handleAnswer('A')}
-                className="w-full p-4 rounded-xl border-2 border-violet-200 bg-violet-50 hover:bg-violet-100 hover:border-violet-400 transition-all text-left"
+                className="w-full p-4 rounded-xl transition-all text-left hover:brightness-110 active:scale-[0.99]"
+                style={PLAY_CHIP}
               >
-                <span className="font-semibold text-violet-700">A. </span>
-                <span className="text-gray-700">{question.optionA}</span>
+                <span className="font-semibold" style={{ color: '#f3d98b' }}>A. </span>
+                <span style={{ color: '#e9ecf5' }}>{question.optionA}</span>
               </button>
               <button
                 onClick={() => handleAnswer('B')}
-                className="w-full p-4 rounded-xl border-2 border-fuchsia-200 bg-fuchsia-50 hover:bg-fuchsia-100 hover:border-fuchsia-400 transition-all text-left"
+                className="w-full p-4 rounded-xl transition-all text-left hover:brightness-110 active:scale-[0.99]"
+                style={PLAY_CHIP}
               >
-                <span className="font-semibold text-fuchsia-700">B. </span>
-                <span className="text-gray-700">{question.optionB}</span>
+                <span className="font-semibold" style={{ color: '#f3d98b' }}>B. </span>
+                <span style={{ color: '#e9ecf5' }}>{question.optionB}</span>
               </button>
             </div>
           </div>
@@ -358,41 +381,41 @@ export function MbtiSection() {
 
     return (
       <>
-        <div ref={resultRef} className="space-y-4 scroll-mt-4 bg-gradient-to-br from-violet-50/30 via-white to-fuchsia-100/20 rounded-3xl p-4 pb-3">
+        <div ref={resultRef} className="space-y-4 scroll-mt-4 rounded-3xl p-4 pb-3" style={MBTI_OUTER}>
         {/* Result Header */}
-        <div className={`bg-gradient-to-br ${data.color} rounded-2xl p-6 text-white text-center`}>
+        <div className="rounded-2xl p-6 text-center" style={MBTI_HEADER}>
           <div className="text-4xl mb-2">{data.emoji}</div>
-          <div className="text-sm opacity-80 mb-1">{t('mbti.yourType')}</div>
-          <div className="text-4xl font-black mb-2">{result}</div>
-          <div className="text-xl font-bold">{data.title}</div>
+          <div className="text-sm mb-1" style={{ color: '#b8c0d9' }}>{t('mbti.yourType')}</div>
+          <div className="text-4xl font-black mb-2" style={{ color: '#f3d98b', textShadow: '0 2px 10px rgba(232,199,115,0.35)' }}>{result}</div>
+          <div className="text-xl font-bold" style={{ color: '#f4f1e6' }}>{data.title}</div>
         </div>
 
         {/* Personality Description */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm">
-          <h4 className="font-bold text-gray-800 mb-3 flex items-center gap-2">
-            <Brain className="h-5 w-5 text-violet-500" />
+        <div className="rounded-2xl p-5" style={MBTI_SECTION}>
+          <h4 className="font-bold mb-3 flex items-center gap-2" style={{ color: '#f3d98b' }}>
+            <Brain className="h-5 w-5" style={{ color: '#e8c773' }} />
             {t('mbti.personality')}
           </h4>
-          <p className="text-gray-600 text-sm leading-relaxed">{data.description}</p>
+          <p className="text-sm leading-relaxed" style={{ color: '#e9ecf5' }}>{data.description}</p>
         </div>
 
         {/* Strengths & Weaknesses */}
         <div className="grid grid-cols-2 gap-3">
-          <div className="bg-emerald-50 rounded-2xl p-4 border border-emerald-200">
-            <h4 className="font-bold text-emerald-700 mb-2 text-sm">{t('mbti.strengths')}</h4>
+          <div className="rounded-2xl p-4" style={{ background: PLAY_TINTS.green.bg, border: PLAY_TINTS.green.border }}>
+            <h4 className="font-bold mb-2 text-sm" style={{ color: PLAY_TINTS.green.title }}>{t('mbti.strengths')}</h4>
             <ul className="space-y-1">
               {data.strengths.map((s, i) => (
-                <li key={i} className="text-xs text-emerald-600 flex items-center gap-1">
-                  <Check className="h-3 w-3" /> {s}
+                <li key={i} className="text-xs flex items-center gap-1" style={{ color: PLAY_TINTS.green.text }}>
+                  <Check className="h-3 w-3" style={{ color: PLAY_TINTS.green.dot }} /> {s}
                 </li>
               ))}
             </ul>
           </div>
-          <div className="bg-rose-50 rounded-2xl p-4 border border-rose-200">
-            <h4 className="font-bold text-rose-700 mb-2 text-sm">{t('mbti.weaknesses')}</h4>
+          <div className="rounded-2xl p-4" style={{ background: PLAY_TINTS.rose.bg, border: PLAY_TINTS.rose.border }}>
+            <h4 className="font-bold mb-2 text-sm" style={{ color: PLAY_TINTS.rose.title }}>{t('mbti.weaknesses')}</h4>
             <ul className="space-y-1">
               {data.weaknesses.map((w, i) => (
-                <li key={i} className="text-xs text-rose-600 flex items-center gap-1">
+                <li key={i} className="text-xs flex items-center gap-1" style={{ color: PLAY_TINTS.rose.text }}>
                   <span className="w-3 h-3 text-center">-</span> {w}
                 </li>
               ))}
@@ -401,23 +424,27 @@ export function MbtiSection() {
         </div>
 
         {/* Love Style */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm">
-          <h4 className="font-bold text-gray-800 mb-3 flex items-center gap-2">
-            <Heart className="h-5 w-5 text-pink-500" />
+        <div className="rounded-2xl p-5" style={MBTI_SECTION}>
+          <h4 className="font-bold mb-3 flex items-center gap-2" style={{ color: '#f3d98b' }}>
+            <Heart className="h-5 w-5" style={{ color: '#fda4af' }} />
             {t('mbti.loveStyle')}
           </h4>
-          <p className="text-gray-600 text-sm leading-relaxed">{data.loveStyle}</p>
+          <p className="text-sm leading-relaxed" style={{ color: '#e9ecf5' }}>{data.loveStyle}</p>
         </div>
 
         {/* Career */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm">
-          <h4 className="font-bold text-gray-800 mb-3 flex items-center gap-2">
-            <Briefcase className="h-5 w-5 text-blue-500" />
+        <div className="rounded-2xl p-5" style={MBTI_SECTION}>
+          <h4 className="font-bold mb-3 flex items-center gap-2" style={{ color: '#f3d98b' }}>
+            <Briefcase className="h-5 w-5" style={{ color: '#bfdbfe' }} />
             {t('mbti.career')}
           </h4>
           <div className="flex flex-wrap gap-2">
             {data.career.map((c, i) => (
-              <span key={i} className="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-medium">
+              <span
+                key={i}
+                className="px-3 py-1 rounded-full text-xs font-medium"
+                style={{ background: 'rgba(232,199,115,0.12)', border: '1px solid rgba(232,199,115,0.34)', color: '#f3d98b' }}
+              >
                 {c}
               </span>
             ))}
@@ -425,27 +452,36 @@ export function MbtiSection() {
         </div>
 
         {/* Best Match */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm">
-          <h4 className="font-bold text-gray-800 mb-3 flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-amber-500" />
+        <div className="rounded-2xl p-5" style={MBTI_SECTION}>
+          <h4 className="font-bold mb-3 flex items-center gap-2" style={{ color: '#f3d98b' }}>
+            <Sparkles className="h-5 w-5" style={{ color: '#e8c773' }} />
             {t('mbti.compatibility')}
           </h4>
           <div className="space-y-3">
             <div>
-              <span className="text-xs text-gray-500">{t('mbti.bestMatch')}</span>
+              <span className="text-xs" style={{ color: '#b8c0d9' }}>{t('mbti.bestMatch')}</span>
               <div className="flex gap-2 mt-1">
                 {data.bestMatch.map(type => (
-                  <span key={type} className="px-3 py-1.5 bg-gradient-to-r from-amber-100 to-yellow-100 text-amber-700 rounded-lg text-sm font-bold border border-amber-200">
+                  <span
+                    key={type}
+                    className="px-3 py-1.5 rounded-lg text-sm font-bold"
+                    style={{
+                      background: 'linear-gradient(135deg, #fbeab6 0%, #f3d98b 34%, #e4be60 64%, #c99733 100%)',
+                      color: '#231906',
+                      border: '1px solid rgba(255,246,214,0.95)',
+                      boxShadow: '0 4px 14px rgba(232,199,115,0.30)',
+                    }}
+                  >
                     {type}
                   </span>
                 ))}
               </div>
             </div>
             <div>
-              <span className="text-xs text-gray-500">{t('mbti.goodMatch')}</span>
+              <span className="text-xs" style={{ color: '#b8c0d9' }}>{t('mbti.goodMatch')}</span>
               <div className="flex flex-wrap gap-2 mt-1">
                 {data.goodMatch.map(type => (
-                  <span key={type} className="px-3 py-1 bg-gray-100 text-gray-600 rounded-lg text-sm font-medium">
+                  <span key={type} className="px-3 py-1 rounded-lg text-sm font-medium" style={PLAY_CHIP}>
                     {type}
                   </span>
                 ))}
@@ -456,36 +492,50 @@ export function MbtiSection() {
 
         {/* Premium: Detailed Report */}
         {!isSectionUnlocked('detailed') ? (
-          <div className="relative bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-5 border-2 border-dashed border-gray-300">
-            <div className="absolute inset-0 backdrop-blur-[1px] bg-white/50 rounded-2xl flex flex-col items-center justify-center">
-              <Lock className="h-8 w-8 text-gray-400 mb-2" />
-              <span className="font-bold text-gray-600">{t('mbti.detailedReport')}</span>
+          <div
+            className="relative rounded-2xl p-5"
+            style={{
+              background: 'linear-gradient(180deg, rgba(20,30,62,0.72) 0%, rgba(10,16,40,0.80) 100%)',
+              border: '1.5px dashed rgba(232,199,115,0.50)',
+            }}
+          >
+            <div
+              className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center"
+              style={{ background: 'rgba(6,10,26,0.72)', backdropFilter: 'blur(2px)' }}
+            >
+              <Lock className="h-8 w-8 mb-2" style={{ color: '#e8c773' }} />
+              <span className="font-bold" style={{ color: '#f4f1e6' }}>{t('mbti.detailedReport')}</span>
               <Button 
                 onClick={() => unlockPremium('detailed')}
-                className="mt-3 bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white text-sm"
+                className="mt-3 text-sm font-bold"
+                style={{
+                  background: 'linear-gradient(135deg, #fbeab6 0%, #f3d98b 34%, #e4be60 64%, #c99733 100%)',
+                  color: '#231906',
+                  border: '1px solid rgba(255,246,214,0.95)',
+                }}
               >
                 {t('mbti.unlockForPoints')}
               </Button>
             </div>
-            <div className="opacity-20">
-              <h4 className="font-bold text-gray-800 mb-2">{t('mbti.detailedTeaserTitle')}</h4>
-              <p className="text-sm text-gray-600">{t('mbti.detailedTeaserDesc')}</p>
+            <div className="opacity-30">
+              <h4 className="font-bold mb-2" style={{ color: '#f4f1e6' }}>{t('mbti.detailedTeaserTitle')}</h4>
+              <p className="text-sm" style={{ color: '#b8c0d9' }}>{t('mbti.detailedTeaserDesc')}</p>
             </div>
           </div>
         ) : (
-          <div className="bg-gradient-to-br from-violet-50 to-fuchsia-50 rounded-2xl p-5 border border-violet-200">
-            <h4 className="font-bold text-violet-800 mb-3">{t('mbti.detailedFullTitle')}</h4>
-            <div className="space-y-3 text-sm text-gray-700">
+          <div className="rounded-2xl p-5" style={{ background: 'rgba(232,199,115,0.10)', border: '1px solid rgba(232,199,115,0.36)' }}>
+            <h4 className="font-bold mb-3" style={{ color: '#f3d98b' }}>{t('mbti.detailedFullTitle')}</h4>
+            <div className="space-y-3 text-sm" style={{ color: '#e9ecf5' }}>
               <p>
-                <strong>{t('mbti.detailedHidden')}</strong>{' '}
+                <strong style={{ color: '#f3d98b' }}>{t('mbti.detailedHidden')}</strong>{' '}
                 {t('mbti.detailedHiddenBody').replace('{type}', result)}
               </p>
               <p>
-                <strong>{t('mbti.detailedGrowth')}</strong>{' '}
+                <strong style={{ color: '#f3d98b' }}>{t('mbti.detailedGrowth')}</strong>{' '}
                 {t('mbti.detailedGrowthBody')}
               </p>
               <p>
-                <strong>{t('mbti.detailedStress')}</strong>{' '}
+                <strong style={{ color: '#f3d98b' }}>{t('mbti.detailedStress')}</strong>{' '}
                 {t('mbti.detailedStressBody').replace('{type}', result)}
               </p>
             </div>
@@ -493,9 +543,9 @@ export function MbtiSection() {
         )}
 
         {/* MBTI Compatibility Checker */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm">
-          <h4 className="font-bold text-gray-800 mb-3 flex items-center gap-2">
-            <Users className="h-5 w-5 text-emerald-500" />
+        <div className="rounded-2xl p-5" style={MBTI_SECTION}>
+          <h4 className="font-bold mb-3 flex items-center gap-2" style={{ color: '#f3d98b' }}>
+            <Users className="h-5 w-5" style={{ color: '#86efac' }} />
             {t('mbti.checkCompatibility')}
           </h4>
           
@@ -504,11 +554,8 @@ export function MbtiSection() {
               <button
                 key={type}
                 onClick={() => setPartnerType(type)}
-                className={`p-2 rounded-lg text-xs font-bold transition-all ${
-                  partnerType === type
-                    ? 'bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}
+                className="p-2 rounded-lg text-xs font-bold transition-all"
+                style={partnerType === type ? PLAY_CHIP_ON : PLAY_CHIP}
               >
                 {type}
               </button>
@@ -516,26 +563,31 @@ export function MbtiSection() {
           </div>
 
           {partnerType && (
-            <div className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl p-4 border border-emerald-200">
+            <div className="rounded-xl p-4" style={{ background: PLAY_TINTS.green.bg, border: PLAY_TINTS.green.border }}>
               <div className="flex items-center justify-center gap-3 mb-3">
-                <span className="text-2xl font-black text-violet-600">{result}</span>
-                <Heart className="h-6 w-6 text-pink-500" />
-                <span className="text-2xl font-black text-fuchsia-600">{partnerType}</span>
+                <span className="text-2xl font-black" style={{ color: '#f3d98b' }}>{result}</span>
+                <Heart className="h-6 w-6" style={{ color: '#fda4af' }} />
+                <span className="text-2xl font-black" style={{ color: '#f3d98b' }}>{partnerType}</span>
               </div>
               
               {!isSectionUnlocked(`compat-${partnerType}`) ? (
                 <div className="text-center">
-                  <p className="text-gray-500 text-sm mb-3">{t('mbti.compatPremiumTeaser')}</p>
+                  <p className="text-sm mb-3" style={{ color: '#b8c0d9' }}>{t('mbti.compatPremiumTeaser')}</p>
                   <Button 
                     onClick={() => unlockPremium(`compat-${partnerType}`)}
-                    className="bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-sm"
+                    className="text-sm font-bold"
+                    style={{
+                      background: 'linear-gradient(135deg, #fbeab6 0%, #f3d98b 34%, #e4be60 64%, #c99733 100%)',
+                      color: '#231906',
+                      border: '1px solid rgba(255,246,214,0.95)',
+                    }}
                   >
                     {t('mbti.unlockForPoints')}
                   </Button>
                 </div>
               ) : (
                 <div className="space-y-2 text-sm">
-                  <p className="text-emerald-700">
+                  <p style={{ color: PLAY_TINTS.green.title }}>
                     <strong>{t('mbti.compatScoreStrong')}</strong>{' '}
                     {mbtiResultCompatScoreLine(
                       language,
@@ -545,7 +597,7 @@ export function MbtiSection() {
                       )
                     )}
                   </p>
-                  <p className="text-gray-600">
+                  <p style={{ color: '#e9ecf5' }}>
                     {t('mbti.compatPairPrefix').replace('{a}', result).replace('{b}', partnerType)}{' '}
                     {mbtiCompatResultParagraph(
                       language,
@@ -565,7 +617,8 @@ export function MbtiSection() {
         <Button
           onClick={restartTest}
           variant="outline"
-          className="w-full border-violet-300 text-violet-600 hover:bg-violet-50"
+          className="w-full font-semibold"
+          style={PLAY_CHIP}
         >
           {t('mbti.restart')}
         </Button>
@@ -581,7 +634,7 @@ export function MbtiSection() {
     const data = getMbtiTypeDisplay(savedResult, language)
     return (
       <>
-        <div ref={resultRef} className="space-y-4 scroll-mt-4 bg-gradient-to-br from-violet-50/30 via-white to-fuchsia-100/20 rounded-3xl p-4 pb-3">
+        <div ref={resultRef} className="space-y-4 scroll-mt-4 rounded-3xl p-4 pb-3" style={MBTI_OUTER}>
         <Button
           variant="ghost"
           onClick={() => setStep(result ? 'result' : 'start')}
@@ -590,34 +643,34 @@ export function MbtiSection() {
           {`← ${t('button.back')}`}
         </Button>
 
-        <div className={`bg-gradient-to-br ${data.color} rounded-2xl p-6 text-white text-center`}>
+        <div className="rounded-2xl p-6 text-center" style={MBTI_HEADER}>
           <div className="text-4xl mb-2">{data.emoji}</div>
-          <div className="text-3xl font-black">{savedResult}</div>
-          <div className="text-xl font-bold">{data.title}</div>
+          <div className="text-3xl font-black" style={{ color: '#f3d98b' }}>{savedResult}</div>
+          <div className="text-xl font-bold" style={{ color: '#f4f1e6' }}>{data.title}</div>
         </div>
 
         <div className="space-y-4">
-          <div className="bg-white rounded-2xl p-5 shadow-sm">
-            <h4 className="font-bold text-gray-800 mb-3">{t('mbti.personalityCoreTitle')}</h4>
-            <p className="text-gray-600 text-sm leading-relaxed">{data.description}</p>
+          <div className="rounded-2xl p-5" style={MBTI_SECTION}>
+            <h4 className="font-bold mb-3" style={{ color: '#f3d98b' }}>{t('mbti.personalityCoreTitle')}</h4>
+            <p className="text-sm leading-relaxed" style={{ color: '#e9ecf5' }}>{data.description}</p>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-emerald-50 rounded-2xl p-4 border border-emerald-200">
-              <h4 className="font-bold text-emerald-700 mb-3">{t('mbti.strengths')}</h4>
+            <div className="rounded-2xl p-4" style={{ background: PLAY_TINTS.green.bg, border: PLAY_TINTS.green.border }}>
+              <h4 className="font-bold mb-3" style={{ color: PLAY_TINTS.green.title }}>{t('mbti.strengths')}</h4>
               <ul className="space-y-2">
                 {data.strengths.map((s, i) => (
-                  <li key={i} className="text-sm text-emerald-600 flex items-center gap-2">
-                    <Check className="h-4 w-4" /> {s}
+                  <li key={i} className="text-sm flex items-center gap-2" style={{ color: PLAY_TINTS.green.text }}>
+                    <Check className="h-4 w-4" style={{ color: PLAY_TINTS.green.dot }} /> {s}
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="bg-rose-50 rounded-2xl p-4 border border-rose-200">
-              <h4 className="font-bold text-rose-700 mb-3">{t('mbti.weaknesses')}</h4>
+            <div className="rounded-2xl p-4" style={{ background: PLAY_TINTS.rose.bg, border: PLAY_TINTS.rose.border }}>
+              <h4 className="font-bold mb-3" style={{ color: PLAY_TINTS.rose.title }}>{t('mbti.weaknesses')}</h4>
               <ul className="space-y-2">
                 {data.weaknesses.map((w, i) => (
-                  <li key={i} className="text-sm text-rose-600 flex items-center gap-2">
+                  <li key={i} className="text-sm flex items-center gap-2" style={{ color: PLAY_TINTS.rose.text }}>
                     <span>-</span> {w}
                   </li>
                 ))}
@@ -625,16 +678,16 @@ export function MbtiSection() {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl p-5 shadow-sm">
-            <h4 className="font-bold text-gray-800 mb-3">{t('mbti.commStyleTitle')}</h4>
-            <p className="text-gray-600 text-sm">
+          <div className="rounded-2xl p-5" style={MBTI_SECTION}>
+            <h4 className="font-bold mb-3" style={{ color: '#f3d98b' }}>{t('mbti.commStyleTitle')}</h4>
+            <p className="text-sm" style={{ color: '#e9ecf5' }}>
               {mbtiPersonalityCommStyle(language, savedResult.startsWith('E'))}
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl p-5 shadow-sm">
-            <h4 className="font-bold text-gray-800 mb-3">{t('mbti.growthDirectionTitle')}</h4>
-            <p className="text-gray-600 text-sm">{t('mbti.growthDirectionBody')}</p>
+          <div className="rounded-2xl p-5" style={MBTI_SECTION}>
+            <h4 className="font-bold mb-3" style={{ color: '#f3d98b' }}>{t('mbti.growthDirectionTitle')}</h4>
+            <p className="text-sm" style={{ color: '#e9ecf5' }}>{t('mbti.growthDirectionBody')}</p>
           </div>
         </div>
         </div>
@@ -649,7 +702,7 @@ export function MbtiSection() {
     const data = getMbtiTypeDisplay(savedResult, language)
     return (
       <>
-        <div ref={resultRef} className="space-y-4 scroll-mt-4 bg-gradient-to-br from-pink-50/30 via-white to-rose-100/20 rounded-3xl p-4 pb-3">
+        <div ref={resultRef} className="space-y-4 scroll-mt-4 rounded-3xl p-4 pb-3" style={MBTI_OUTER}>
         <Button
           variant="ghost"
           onClick={() => setStep(result ? 'result' : 'start')}
@@ -658,39 +711,39 @@ export function MbtiSection() {
           {`← ${t('button.back')}`}
         </Button>
 
-        <div className="bg-gradient-to-br from-pink-500 to-rose-600 rounded-2xl p-6 text-white text-center">
+        <div className="rounded-2xl p-6 text-center" style={MBTI_HEADER}>
           <div className="text-4xl mb-2">💕</div>
-          <div className="text-3xl font-bold">{t('mbti.lovePageTitle').replace('{type}', savedResult)}</div>
+          <div className="text-3xl font-bold" style={{ color: '#f4f1e6' }}>{t('mbti.lovePageTitle').replace('{type}', savedResult)}</div>
         </div>
 
         <div className="space-y-4">
-          <div className="bg-white rounded-2xl p-5 shadow-sm">
-            <h4 className="font-bold text-rose-700 mb-2 flex items-center gap-2">
-              <Heart className="h-5 w-5" />
+          <div className="rounded-2xl p-5" style={MBTI_SECTION}>
+            <h4 className="font-bold mb-2 flex items-center gap-2" style={{ color: '#f3d98b' }}>
+              <Heart className="h-5 w-5" style={{ color: '#fda4af' }} />
               {t('mbti.loveTendencyTitle')}
             </h4>
-            <p className="text-gray-600 text-sm">{data.loveStyle}</p>
+            <p className="text-sm" style={{ color: '#e9ecf5' }}>{data.loveStyle}</p>
           </div>
 
-          <div className="bg-rose-50 rounded-2xl p-5 border border-rose-200">
-            <h4 className="font-bold text-rose-700 mb-3">{t('mbti.emotionExpressTitle')}</h4>
-            <p className="text-gray-600 text-sm">
+          <div className="rounded-2xl p-5" style={{ background: PLAY_TINTS.rose.bg, border: PLAY_TINTS.rose.border }}>
+            <h4 className="font-bold mb-3" style={{ color: PLAY_TINTS.rose.title }}>{t('mbti.emotionExpressTitle')}</h4>
+            <p className="text-sm" style={{ color: PLAY_TINTS.rose.text }}>
               {mbtiLoveExpressStyle(language, savedResult.includes('F'))}
             </p>
           </div>
 
-          <div className="bg-pink-50 rounded-2xl p-5 border border-pink-200">
-            <h4 className="font-bold text-pink-700 mb-3">{t('mbti.relationshipStrengthTitle')}</h4>
-            <p className="text-gray-600 text-sm">
+          <div className="rounded-2xl p-5" style={{ background: PLAY_TINTS.violet.bg, border: PLAY_TINTS.violet.border }}>
+            <h4 className="font-bold mb-3" style={{ color: PLAY_TINTS.violet.title }}>{t('mbti.relationshipStrengthTitle')}</h4>
+            <p className="text-sm" style={{ color: PLAY_TINTS.violet.text }}>
               {t('mbti.relationshipStrengthBody')
                 .replace('{type}', savedResult)
                 .replace('{match}', data.bestMatch[0])}
             </p>
           </div>
 
-          <div className="bg-amber-50 rounded-2xl p-5 border border-amber-200">
-            <h4 className="font-bold text-amber-700 mb-3">{t('mbti.cautionTitle')}</h4>
-            <p className="text-gray-600 text-sm">{t('mbti.cautionBody')}</p>
+          <div className="rounded-2xl p-5" style={{ background: PLAY_TINTS.gold.bg, border: PLAY_TINTS.gold.border }}>
+            <h4 className="font-bold mb-3" style={{ color: PLAY_TINTS.gold.title }}>{t('mbti.cautionTitle')}</h4>
+            <p className="text-sm" style={{ color: PLAY_TINTS.gold.text }}>{t('mbti.cautionBody')}</p>
           </div>
         </div>
         </div>
@@ -705,7 +758,7 @@ export function MbtiSection() {
     const data = getMbtiTypeDisplay(savedResult, language)
     return (
       <>
-        <div ref={resultRef} className="space-y-4 scroll-mt-4 bg-gradient-to-br from-blue-50/30 via-white to-indigo-100/20 rounded-3xl p-4 pb-3">
+        <div ref={resultRef} className="space-y-4 scroll-mt-4 rounded-3xl p-4 pb-3" style={MBTI_OUTER}>
         <Button
           variant="ghost"
           onClick={() => setStep(result ? 'result' : 'start')}
@@ -714,43 +767,47 @@ export function MbtiSection() {
           {`← ${t('button.back')}`}
         </Button>
 
-        <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl p-6 text-white text-center">
+        <div className="rounded-2xl p-6 text-center" style={MBTI_HEADER}>
           <div className="text-4xl mb-2">💼</div>
-          <div className="text-3xl font-bold">{t('mbti.careerPageTitle').replace('{type}', savedResult)}</div>
+          <div className="text-3xl font-bold" style={{ color: '#f4f1e6' }}>{t('mbti.careerPageTitle').replace('{type}', savedResult)}</div>
         </div>
 
         <div className="space-y-4">
-          <div className="bg-white rounded-2xl p-5 shadow-sm">
-            <h4 className="font-bold text-blue-700 mb-3 flex items-center gap-2">
-              <Briefcase className="h-5 w-5" />
+          <div className="rounded-2xl p-5" style={MBTI_SECTION}>
+            <h4 className="font-bold mb-3 flex items-center gap-2" style={{ color: '#f3d98b' }}>
+              <Briefcase className="h-5 w-5" style={{ color: '#bfdbfe' }} />
               {t('mbti.recommendedJobsTitle')}
             </h4>
             <div className="flex flex-wrap gap-2">
               {data.career.map((c, i) => (
-                <span key={i} className="px-3 py-1.5 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">
+                <span
+                  key={i}
+                  className="px-3 py-1.5 rounded-full text-sm font-medium"
+                  style={{ background: 'rgba(232,199,115,0.12)', border: '1px solid rgba(232,199,115,0.34)', color: '#f3d98b' }}
+                >
                   {c}
                 </span>
               ))}
             </div>
           </div>
 
-          <div className="bg-blue-50 rounded-2xl p-5 border border-blue-200">
-            <h4 className="font-bold text-blue-700 mb-3">{t('mbti.workStyleTitle')}</h4>
-            <p className="text-gray-600 text-sm">
+          <div className="rounded-2xl p-5" style={{ background: PLAY_TINTS.blue.bg, border: PLAY_TINTS.blue.border }}>
+            <h4 className="font-bold mb-3" style={{ color: PLAY_TINTS.blue.title }}>{t('mbti.workStyleTitle')}</h4>
+            <p className="text-sm" style={{ color: PLAY_TINTS.blue.text }}>
               {mbtiCareerWorkStyle(language, savedResult.includes('J'))}
             </p>
           </div>
 
-          <div className="bg-indigo-50 rounded-2xl p-5 border border-indigo-200">
-            <h4 className="font-bold text-indigo-700 mb-3">{t('mbti.leadershipStyleTitle')}</h4>
-            <p className="text-gray-600 text-sm">
+          <div className="rounded-2xl p-5" style={{ background: PLAY_TINTS.violet.bg, border: PLAY_TINTS.violet.border }}>
+            <h4 className="font-bold mb-3" style={{ color: PLAY_TINTS.violet.title }}>{t('mbti.leadershipStyleTitle')}</h4>
+            <p className="text-sm" style={{ color: PLAY_TINTS.violet.text }}>
               {mbtiCareerLeadership(language, savedResult.startsWith('E'))}
             </p>
           </div>
 
-          <div className="bg-amber-50 rounded-2xl p-5 border border-amber-200">
-            <h4 className="font-bold text-amber-700 mb-3">{t('mbti.careerAdviceTitle')}</h4>
-            <p className="text-gray-600 text-sm">{t('mbti.careerAdviceBody')}</p>
+          <div className="rounded-2xl p-5" style={{ background: PLAY_TINTS.gold.bg, border: PLAY_TINTS.gold.border }}>
+            <h4 className="font-bold mb-3" style={{ color: PLAY_TINTS.gold.title }}>{t('mbti.careerAdviceTitle')}</h4>
+            <p className="text-sm" style={{ color: PLAY_TINTS.gold.text }}>{t('mbti.careerAdviceBody')}</p>
           </div>
         </div>
         </div>
@@ -771,7 +828,7 @@ export function MbtiSection() {
 
     return (
       <>
-        <div ref={resultRef} className="space-y-4 scroll-mt-4 bg-gradient-to-br from-emerald-50/30 via-white to-teal-100/20 rounded-3xl p-4 pb-3">
+        <div ref={resultRef} className="space-y-4 scroll-mt-4 rounded-3xl p-4 pb-3" style={MBTI_OUTER}>
         <Button
           variant="ghost"
           onClick={() => setStep(result ? 'result' : 'start')}
@@ -780,24 +837,21 @@ export function MbtiSection() {
           {`← ${t('button.back')}`}
         </Button>
 
-        <div className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-6 text-white text-center">
+        <div className="rounded-2xl p-6 text-center" style={MBTI_HEADER}>
           <div className="text-4xl mb-2">💞</div>
-          <div className="text-3xl font-bold">{t('mbti.compatPageTitle')}</div>
+          <div className="text-3xl font-bold" style={{ color: '#f4f1e6' }}>{t('mbti.compatPageTitle')}</div>
         </div>
 
         <div className="space-y-4">
-          <div className="bg-white rounded-2xl p-5 shadow-sm">
-            <h4 className="font-bold text-gray-800 mb-4">{t('mbti.selectPartnerTitle')}</h4>
+          <div className="rounded-2xl p-5" style={MBTI_SECTION}>
+            <h4 className="font-bold mb-4" style={{ color: '#f3d98b' }}>{t('mbti.selectPartnerTitle')}</h4>
             <div className="grid grid-cols-4 gap-2">
               {MBTI_TYPES.map(type => (
                 <button
                   key={type}
                   onClick={() => setPartnerType(type)}
-                  className={`p-3 rounded-lg text-xs font-bold transition-all ${
-                    partnerType === type
-                      ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                  }`}
+                  className="p-3 rounded-lg text-xs font-bold transition-all"
+                  style={partnerType === type ? PLAY_CHIP_ON : PLAY_CHIP}
                 >
                   {type}
                 </button>
@@ -807,19 +861,19 @@ export function MbtiSection() {
 
           {partnerType && (
             <div className="space-y-4">
-              <div className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl p-5 border border-emerald-200">
+              <div className="rounded-2xl p-5" style={{ background: PLAY_TINTS.green.bg, border: PLAY_TINTS.green.border }}>
                 <div className="flex items-center justify-center gap-3 mb-4">
-                  <span className="text-3xl font-black text-violet-600">{savedResult}</span>
-                  <Heart className="h-8 w-8 text-pink-500" />
-                  <span className="text-3xl font-black text-fuchsia-600">{partnerType}</span>
+                  <span className="text-3xl font-black" style={{ color: '#f3d98b' }}>{savedResult}</span>
+                  <Heart className="h-8 w-8" style={{ color: '#fda4af' }} />
+                  <span className="text-3xl font-black" style={{ color: '#f3d98b' }}>{partnerType}</span>
                 </div>
                 
                 <div className="text-center">
-                  <div className="text-4xl font-black text-emerald-600">
+                  <div className="text-4xl font-black" style={{ color: '#f3d98b' }}>
                     {compatibilityScore()}
                     {t('mbti.scoreUnit')}
                   </div>
-                  <p className="text-emerald-700 font-bold mt-1">
+                  <p className="font-bold mt-1" style={{ color: PLAY_TINTS.green.title }}>
                     {mbtiCompatTabScoreLabel(
                       language,
                       mbtiCompatTier(
@@ -832,21 +886,27 @@ export function MbtiSection() {
               </div>
 
               {!isSectionUnlocked(`compat-${partnerType}`) ? (
-                <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl p-5 border border-amber-200 text-center">
-                  <Lock className="h-8 w-8 text-amber-500 mx-auto mb-2" />
-                  <p className="text-amber-700 font-semibold mb-3">{t('mbti.compatPremiumLockedTitle')}</p>
+                <div className="rounded-2xl p-5 text-center" style={{ background: PLAY_TINTS.gold.bg, border: PLAY_TINTS.gold.border }}>
+                  <Lock className="h-8 w-8 mx-auto mb-2" style={{ color: '#e8c773' }} />
+                  <p className="font-semibold mb-3" style={{ color: PLAY_TINTS.gold.title }}>{t('mbti.compatPremiumLockedTitle')}</p>
                   <Button 
                     onClick={() => unlockPremium(`compat-${partnerType}`)}
-                    className="bg-gradient-to-r from-amber-500 to-orange-500 text-white w-full"
+                    className="w-full font-bold"
+                    style={{
+                      background: 'linear-gradient(135deg, #fbeab6 0%, #f3d98b 34%, #e4be60 64%, #c99733 100%)',
+                      color: '#231906',
+                      border: '1px solid rgba(255,246,214,0.95)',
+                      boxShadow: '0 6px 20px rgba(232,199,115,0.34)',
+                    }}
                   >
                     {t('mbti.unlockForPoints')}
                   </Button>
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <div className="bg-emerald-50 rounded-2xl p-5 border border-emerald-200">
-                    <h4 className="font-bold text-emerald-700 mb-2">{t('mbti.strengthsTogetherTitle')}</h4>
-                    <p className="text-gray-600 text-sm">
+                  <div className="rounded-2xl p-5" style={{ background: PLAY_TINTS.green.bg, border: PLAY_TINTS.green.border }}>
+                    <h4 className="font-bold mb-2" style={{ color: PLAY_TINTS.green.title }}>{t('mbti.strengthsTogetherTitle')}</h4>
+                    <p className="text-sm" style={{ color: PLAY_TINTS.green.text }}>
                       {t('mbti.strengthsTogetherLead')}{' '}
                       {mbtiCompatUnlockedDetail(
                         language,
@@ -858,14 +918,14 @@ export function MbtiSection() {
                     </p>
                   </div>
 
-                  <div className="bg-rose-50 rounded-2xl p-5 border border-rose-200">
-                    <h4 className="font-bold text-rose-700 mb-2">{t('mbti.conflictRiskTitle')}</h4>
-                    <p className="text-gray-600 text-sm">{t('mbti.conflictRiskBody')}</p>
+                  <div className="rounded-2xl p-5" style={{ background: PLAY_TINTS.rose.bg, border: PLAY_TINTS.rose.border }}>
+                    <h4 className="font-bold mb-2" style={{ color: PLAY_TINTS.rose.title }}>{t('mbti.conflictRiskTitle')}</h4>
+                    <p className="text-sm" style={{ color: PLAY_TINTS.rose.text }}>{t('mbti.conflictRiskBody')}</p>
                   </div>
 
-                  <div className="bg-blue-50 rounded-2xl p-5 border border-blue-200">
-                    <h4 className="font-bold text-blue-700 mb-2">{t('mbti.communicationTipsTitle')}</h4>
-                    <p className="text-gray-600 text-sm">{t('mbti.communicationTipsBody')}</p>
+                  <div className="rounded-2xl p-5" style={{ background: PLAY_TINTS.blue.bg, border: PLAY_TINTS.blue.border }}>
+                    <h4 className="font-bold mb-2" style={{ color: PLAY_TINTS.blue.title }}>{t('mbti.communicationTipsTitle')}</h4>
+                    <p className="text-sm" style={{ color: PLAY_TINTS.blue.text }}>{t('mbti.communicationTipsBody')}</p>
                   </div>
                 </div>
               )}

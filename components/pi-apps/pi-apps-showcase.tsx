@@ -330,7 +330,11 @@ export function PiAppsShowcase({ initial }: { initial: PiShowcasePayload }) {
                       >
                         {nameOf(featured)}
                       </h3>
-                      <span className="pia-chip-mainnet shrink-0 whitespace-nowrap">{t("piApps.mainnet")}</span>
+                      {featured.isSeed ? (
+                        <span className="pia-chip-self shrink-0 whitespace-nowrap" data-testid="pi-apps-featured-badge" data-badge="official">{t("piApps.selfBadge")}</span>
+                      ) : (
+                        <span className="pia-chip-mainnet shrink-0 whitespace-nowrap" data-testid="pi-apps-featured-badge" data-badge="mainnet">{t("piApps.mainnet")}</span>
+                      )}
                     </div>
                     <p
                       className="mt-1 line-clamp-1 text-[11.5px] font-semibold"
@@ -481,7 +485,11 @@ export function PiAppsShowcase({ initial }: { initial: PiShowcasePayload }) {
                           >
                             {nameOf(app)}
                           </h3>
-                          <span className="pia-chip-mainnet shrink-0 whitespace-nowrap">{t("piApps.mainnet")}</span>
+                          {app.isSeed ? (
+                            <span className="pia-chip-self shrink-0 whitespace-nowrap" data-testid="pi-apps-card-badge" data-badge="official">{t("piApps.selfBadge")}</span>
+                          ) : (
+                            <span className="pia-chip-mainnet shrink-0 whitespace-nowrap" data-testid="pi-apps-card-badge" data-badge="mainnet">{t("piApps.mainnet")}</span>
+                          )}
                         </div>
                         <p
                           className="mt-1 line-clamp-1 text-[11.5px] font-semibold"

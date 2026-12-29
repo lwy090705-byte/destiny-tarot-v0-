@@ -2929,6 +2929,15 @@ select.lg-input option {
   box-shadow: 0 0 10px rgba(52,211,153,0.25), inset 0 1px 0 rgba(255,255,255,0.14);
 }
 
+/* 자사 공식(시드) 앱 배지 — 외부 심사 통과 앱의 MAINNET(초록)과 구분되는 샴페인 골드 */
+.pia-chip-self {
+  display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 6px;
+  font-size: 8.5px; font-weight: 900; letter-spacing: 0.05em; line-height: 1.35;
+  color: #fbe3a0; background: rgba(120,80,20,0.58);
+  border: 1px solid rgba(245,208,111,0.66);
+  box-shadow: 0 0 10px rgba(245,208,111,0.22), inset 0 1px 0 rgba(255,240,200,0.20);
+}
+
 .pia-featured-frame {
   background: linear-gradient(135deg, #fff3b0 0%, #f0c23c 24%, #b98a22 50%, #ffe184 76%, #f0c23c 100%);
   box-shadow: 0 14px 38px rgba(2,5,22,0.6), 0 0 26px rgba(251,191,36,0.30), 0 0 44px rgba(139,92,246,0.32);
@@ -3012,7 +3021,7 @@ select.lg-input option {
 }
 
 /* RTL(아랍어) 보정 — 글자 간격은 좁히지 않는다 */
-[dir="rtl"] .pia-ribbon, [dir="rtl"] .pia-chip-mainnet { letter-spacing: normal; }
+[dir="rtl"] .pia-ribbon, [dir="rtl"] .pia-chip-mainnet, [dir="rtl"] .pia-chip-self { letter-spacing: normal; }
 
 /* 신청 모달 2탭 스위처 (신청하기 | 이용방법) — 다크 네이비·골드 유리 톤 */
 .pia-tabs {
