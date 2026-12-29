@@ -31,27 +31,27 @@ export function kstBounds(now: Date = new Date()): KstBounds {
   return { today, weekStart, monthStart, yesterday }
 }
 
-function toCount(value: unknown): number {
+export function toCount(value: unknown): number {
   const n = typeof value === 'number' ? value : Number(value)
   return Number.isFinite(n) && n > 0 ? Math.trunc(n) : 0
 }
 
-function toPi(value: unknown): number {
+export function toPi(value: unknown): number {
   const n = typeof value === 'number' ? value : Number(value)
   return Number.isFinite(n) && n > 0 ? Math.round(n * 1_000_000) / 1_000_000 : 0
 }
 
-function asRecord(value: unknown): Record<string, unknown> | null {
+export function asRecord(value: unknown): Record<string, unknown> | null {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : null
 }
 
-function errMsg(err: unknown): string {
+export function errMsg(err: unknown): string {
   return err instanceof Error ? err.message : 'unknown error'
 }
 
-function isMissingRelationError(error: { code?: string; message?: string } | null): boolean {
+export function isMissingRelationError(error: { code?: string; message?: string } | null): boolean {
   if (!error) return false
   if (error.code === 'PGRST205' || error.code === '42P01') return true
   const msg = error.message ?? ''
@@ -151,7 +151,9 @@ async function loadTarotPayments(admin: SupabaseAdmin) {
 
 /* ------------------------------ Global Robot Hub ----------------------------- */
 
-type RobotVisits = {
+export type RobotDayPoint = { date: string; uv: number; pv: number }
+
+export type RobotVisits = {
   daily: number
   weekly: number
   monthly: number
@@ -160,9 +162,11 @@ type RobotVisits = {
   pvTotal: number
   today: string
   bySource: Record<string, { daily: number; weekly: number; monthly: number; total: number }>
+  /** 오늘 포함 최근 14일 [{date, uv, pv}] — gr_get_stats.last14 */
+  last14: RobotDayPoint[]
 }
 
-async function loadRobotVisits(admin: SupabaseAdmin, bounds: KstBounds): Promise<RobotVisits> {
+export async function loadRobotVisits(admin: SupabaseAdmin, bounds: KstBounds): Promise<RobotVisits> {
   const { data, error } = await admin.rpc('gr_get_stats', { p_today: bounds.today })
   if (error) throw new Error(error.message)
   const row = asRecord(Array.isArray(data) ? data[0] : data) ?? {}
@@ -177,6 +181,18 @@ async function loadRobotVisits(admin: SupabaseAdmin, bounds: KstBounds): Promise
       total: toCount(s.total),
     }
   }
+  const rawSeries = Array.isArray(row.last14) ? row.last14 : []
+  const last14: RobotDayPoint[] = rawSeries
+    .map((item) => {
+      const r = asRecord(item) ?? {}
+      return {
+        date: typeof r.date === 'string' ? r.date.slice(0, 10) : '',
+        uv: toCount(r.uv),
+        pv: toCount(r.pv),
+      }
+    })
+    .filter((p) => p.date)
+
   return {
     daily: toCount(row.daily),
     weekly: toCount(row.weekly),
@@ -186,6 +202,7 @@ async function loadRobotVisits(admin: SupabaseAdmin, bounds: KstBounds): Promise
     pvTotal: toCount(row.pv_total),
     today: typeof row.today === 'string' ? row.today : bounds.today,
     bySource,
+    last14,
   }
 }
 
@@ -203,7 +220,7 @@ type RobotPaymentRow = {
   already_completed: boolean | null
 }
 
-async function loadRobotPayments(admin: SupabaseAdmin, bounds: KstBounds) {
+export async function loadRobotPayments(admin: SupabaseAdmin, bounds: KstBounds, recentLimit: number = 12) {
   const { data, error } = await admin
     .from('gr_pi_payments')
     .select('payment_id, network, host, txid, amount, product_id, memo, pi_uid, pi_created_at, completed_at, already_completed')
@@ -278,7 +295,7 @@ async function loadRobotPayments(admin: SupabaseAdmin, bounds: KstBounds) {
     testnet,
     today,
     byProduct: Array.from(byProduct.values()).sort((a, b) => b.count - a.count),
-    recent: rows.slice(0, 12),
+    recent: rows.slice(0, recentLimit),
     unrecorded,
   }
 }
@@ -351,13 +368,13 @@ export type UnifiedRecentPayment = {
   txid: string | null
 }
 
-const TAROT_KIND_LABEL: Record<string, string> = {
+export const TAROT_KIND_LABEL: Record<string, string> = {
   donation: '후원',
   points: '포인트 충전',
   premium: '프리미엄 이용권',
 }
 
-const ROBOT_PRODUCT_LABEL: Record<string, string> = {
+export const ROBOT_PRODUCT_LABEL: Record<string, string> = {
   premium_pass_2pi: '프리미엄 패스',
   supporter_1pi: '후원',
   custom_report_05pi: '맞춤 추천 리포트',
