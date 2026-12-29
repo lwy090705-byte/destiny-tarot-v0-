@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type {
   CommunityCommentRow,
   CommunityPostRow,
@@ -68,8 +68,9 @@ export default function UnifiedAdminTarotTab({
   const { toast, showToast } = useToast()
 
   const getJson = useCallback(
-    async (url: string): Promise<Record<string, unknown>> => {
-      const res = await fetch(url, { cache: 'no-store' })
+    async (url: string, fresh = false): Promise<Record<string, unknown>> => {
+      const target = fresh ? (url.includes('?') ? `${url}&fresh=1` : `${url}?fresh=1`) : url
+      const res = await fetch(target, { cache: 'no-store' })
       if (res.status === 401) {
         onUnauthorized()
         throw new Error('unauthorized')
@@ -89,16 +90,20 @@ export default function UnifiedAdminTarotTab({
   const [visitsErr, setVisitsErr] = useState<string | null>(null)
   const [visitsLoading, setVisitsLoading] = useState(false)
   const [selDay, setSelDay] = useState<string | null>(null)
+  /** 새로고침 버튼(refreshKey 증가)으로 인한 로드일 때만 캐시를 건너뛴다 (fresh=1) */
+  const freshRef = useRef(refreshKey)
 
   useEffect(() => {
     if (sub !== 'visits') return
     let cancelled = false
+    const fresh = refreshKey !== freshRef.current
+    if (fresh) freshRef.current = refreshKey
     setVisitsLoading(true)
     setVisitsErr(null)
     onBusy?.(true)
     void (async () => {
       try {
-        const d = (await getJson('/api/admin/all/tarot/visits')) as unknown as TarotVisitsTab
+        const d = (await getJson('/api/admin/all/tarot/visits', fresh)) as unknown as TarotVisitsTab
         if (!cancelled) setVisits(d)
       } catch (e) {
         if (!cancelled && (e as Error).message !== 'unauthorized') {
@@ -134,13 +139,15 @@ export default function UnifiedAdminTarotTab({
   useEffect(() => {
     if (sub !== 'ads') return
     let cancelled = false
+    const fresh = refreshKey !== freshRef.current
+    if (fresh) freshRef.current = refreshKey
     setAdsLoading(true)
     setAdsErr(null)
     setPayErr(null)
     onBusy?.(true)
     void (async () => {
       const [adsRes, payRes] = await Promise.allSettled([
-        getJson('/api/admin/all/tarot/ads'),
+        getJson('/api/admin/all/tarot/ads', fresh),
         getJson('/api/admin/all/tarot/payments'),
       ])
       if (cancelled) return
@@ -1197,8 +1204,18 @@ export default function UnifiedAdminTarotTab({
               <div className="uaUserCard">
                 <div className="uaUserRow">
                   <span>가입일</span>
-                  <b>{kstFullDateTime(gDetail.profile.created_at)} KST</b>
+                  <b>
+                    {gDetail.profile.created_at
+                      ? `${kstFullDateTime(gDetail.profile.created_at)} KST`
+                      : '기록 없음'}
+                  </b>
                 </div>
+                {gDetail.profile.created_at == null && gDetail.firstLedgerAt ? (
+                  <div className="uaUserRow">
+                    <span>첫 원장 기록 (참고)</span>
+                    <b>{kstFullDateTime(gDetail.firstLedgerAt)} KST</b>
+                  </div>
+                ) : null}
                 <div className="uaUserRow">
                   <span>현재 포인트 (원장 합계)</span>
                   <b className="gold">{fmt(gDetail.balance)} P</b>

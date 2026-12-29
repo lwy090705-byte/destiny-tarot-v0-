@@ -536,7 +536,7 @@ export async function loadTarotAdsTab(): Promise<TarotAdsTab> {
   let byType: TarotPointTypeRow[] = []
   let byTypeError: string | null = null
   try {
-    const perType = await runPool(POINT_TYPE_LIST, 4, async (type) => {
+    const perType = await runPool(POINT_TYPE_LIST, 6, async (type) => {
       const res = await admin.rpc('play_admin_points_summary', { p_types: [type] })
       if (res.error) throw new Error(res.error.message)
       return { type, s: mapPointsSummary(res.data) }
@@ -879,14 +879,17 @@ export async function loadTarotCommunityTab(filterRaw: string, qRaw: string): Pr
 
   const postsTotal = totalRes.count ?? 0
   const hiddenTotal = hiddenRes.count ?? 0
+  const visibleTotal = Math.max(0, postsTotal - hiddenTotal)
+  // 검색어가 없으면 전체 건수를 정확히 쓰고, 검색어가 있으면 상위 300건 안에서 매칭된 수를 쓴다.
+  const matched = q ? filtered.length : filter === 'hidden' ? hiddenTotal : filter === 'visible' ? visibleTotal : postsTotal
 
   return {
     ok: true,
     generatedAt: new Date().toISOString(),
     filter,
     q,
-    counts: { posts: postsTotal, hiddenPosts: hiddenTotal, visiblePosts: Math.max(0, postsTotal - hiddenTotal) },
-    matched: filtered.length,
+    counts: { posts: postsTotal, hiddenPosts: hiddenTotal, visiblePosts: visibleTotal },
+    matched,
     posts,
   }
 }
@@ -1129,6 +1132,8 @@ export type TarotUserDetail = {
   /** points 원장 합계 (앱이 보여 주는 잔액과 같은 값) */
   balance: number
   ledgerRows: number
+  /** 원장의 가장 오래된 기록 시각 — 프로필 created_at 이 비어 있을 때 참고용 */
+  firstLedgerAt: string | null
   ledger: { id: string; created_at: string; point_type: string; typeLabel: string; amount: number; description: string | null }[]
 }
 
@@ -1150,6 +1155,16 @@ export async function getTarotUserDetail(nicknameRaw: string): Promise<TarotUser
     .limit(30)
   if (error) throw new Error(error.message)
 
+  const { data: firstRow, error: firstErr } = await admin
+    .from('points')
+    .select('created_at')
+    .eq('nickname', profile.nickname)
+    .order('created_at', { ascending: true })
+    .limit(1)
+  if (firstErr) throw new Error(firstErr.message)
+  const firstLedgerAt =
+    (firstRow as { created_at?: string | null }[] | null)?.[0]?.created_at ?? null
+
   const ledger = ((data ?? []) as Record<string, unknown>[]).map((r) => ({
     id: String(r.id),
     created_at: String(r.created_at ?? ''),
@@ -1159,7 +1174,7 @@ export async function getTarotUserDetail(nicknameRaw: string): Promise<TarotUser
     description: r.description == null ? null : String(r.description),
   }))
 
-  return { ok: true, profile, balance, ledgerRows: rows, ledger }
+  return { ok: true, profile, balance, ledgerRows: rows, firstLedgerAt, ledger }
 }
 
 export type TarotGrantResult =
