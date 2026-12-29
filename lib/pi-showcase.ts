@@ -89,7 +89,7 @@ export const PI_SHOWCASE_SEED_APPS: PiShowcaseApp[] = [
     nameKey: null,
     tagline: '전세계 로봇 33종 비교 · 뉴스 · ROI 분석',
     taglineKey: 'piApps.seed.robot',
-    iconUrl: '/pi-apps/global-robot-hub.webp',
+    iconUrl: '/pi-apps/icon-robot-v2.webp',
     appUrl: 'https://globalrobothub7090.pinet.com',
     isSeed: true,
     clickCount: 0,
@@ -100,7 +100,7 @@ export const PI_SHOWCASE_SEED_APPS: PiShowcaseApp[] = [
     nameKey: null,
     tagline: '12개국어 AI 여행 플래너 · 항공 · 숙소',
     taglineKey: 'piApps.seed.travel',
-    iconUrl: '/pi-apps/world-travel-pi.webp',
+    iconUrl: '/pi-apps/icon-travel-v2.webp',
     appUrl: 'https://worldtravelwithp8180.pinet.com',
     isSeed: true,
     clickCount: 0,
@@ -111,7 +111,7 @@ export const PI_SHOWCASE_SEED_APPS: PiShowcaseApp[] = [
     nameKey: null,
     tagline: 'Pi 앱 · 웹 빠르게 제작해 드립니다',
     taglineKey: 'piApps.seed.piworks',
-    iconUrl: '/pi-apps/piworks-studio.webp',
+    iconUrl: '/pi-apps/icon-studio-v2.webp',
     appUrl: 'https://apppiworksstudio0106.pinet.com',
     isSeed: true,
     clickCount: 0,
@@ -120,6 +120,24 @@ export const PI_SHOWCASE_SEED_APPS: PiShowcaseApp[] = [
 
 /** 유료 대표 앱이 없는 주에 자동 로테이션되는 자사 앱. */
 export const PI_SHOWCASE_SEED_FEATURED_ID = 'seed-hamjjipang'
+
+/**
+ * 쇼케이스 아트 에셋(삼돌이 시안에서 크롭한 원본 비주얼).
+ * - hero: 수정구슬·타로카드 3장·확성기·월계수·보라 네온 파동 (가운데 한글은 제거 → 살아 있는 17개국어 타이틀을 올린다)
+ * - hamArt / hamBg: FEATURED `햄찌팡!` 전용 — 왼쪽 체커기 레이싱 햄스터 / 오른쪽 체커기·속도선 배경
+ * - travelBeach: World Travel with Pi 카드 오른쪽 야자수 해변 스트립
+ */
+export const PI_SHOWCASE_ART = {
+  hero: '/pi-apps/hero-bg.webp',
+  hamArt: '/pi-apps/ham-featured-art.webp',
+  hamBg: '/pi-apps/ham-featured-bg.webp',
+  travelBeach: '/pi-apps/bg-travel-beach.webp',
+} as const
+
+/** FEATURED 전용 아트(햄찌팡)를 쓰는 앱 id. */
+export const PI_SHOWCASE_HAM_ART_ID = 'seed-hamjjipang'
+/** 오른쪽 해변 스트립을 쓰는 앱 id. */
+export const PI_SHOWCASE_TRAVEL_BEACH_ID = 'seed-travel'
 
 /** 카드 아이콘이 없거나 로드에 실패했을 때 쓰는 금빛 π 기본 배지. */
 export const PI_SHOWCASE_DEFAULT_ICON = '/pi-apps/pi-default.svg'

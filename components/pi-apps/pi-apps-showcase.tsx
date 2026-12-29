@@ -1,18 +1,13 @@
 "use client"
 
 import { useCallback, useMemo, useState } from "react"
-import {
-  ChevronLeft,
-  ChevronRight,
-  Crown,
-  Plus,
-  Rocket,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react"
+import { ChevronLeft, ChevronRight, Crown, Plus, Rocket } from "lucide-react"
 import { useLanguage } from "@/lib/language-context"
 import {
+  PI_SHOWCASE_ART,
+  PI_SHOWCASE_HAM_ART_ID,
   PI_SHOWCASE_REPORT_EMAIL,
+  PI_SHOWCASE_TRAVEL_BEACH_ID,
   type PiShowcaseApp,
   type PiShowcaseFeatured,
   type PiShowcasePayload,
@@ -21,23 +16,36 @@ import { PiAppIcon } from "@/components/pi-apps/pi-app-icon"
 import { PiAppsSubmitModal } from "@/components/pi-apps/pi-apps-submit-modal"
 import { BottomNav } from "@/components/bottom-nav"
 
-/** 금빛 월계수 가지 장식(헤더 타이틀 아래 좌우 대칭) */
-function LaurelSprig({ flip = false }: { flip?: boolean }) {
+/**
+ * 히어로 타이틀(=Pi 앱 쇼케이스) 글자 크기 — 가운데 빈 공간(확성기 ↔ 타로카드 사이)에
+ * 아랍어·영어 등 어떤 언어도 잘리거나 겹치지 않게 언어별로 미세 조정한다.
+ */
+const HERO_TITLE_PX: Record<string, number> = {
+  ko: 24,
+  en: 19,
+  ja: 17,
+  zh: 23,
+  es: 19,
+  fr: 19,
+  de: 20,
+  pt: 19,
+  hi: 20,
+  vi: 16,
+  th: 21,
+  id: 17,
+  tl: 18,
+  tr: 18,
+  ar: 23,
+  bn: 20,
+  ru: 14,
+}
+
+/** 보라 스트립의 체크 표시(삼돌이 시안의 노란 체크 원) */
+function CheckDot() {
   return (
-    <svg
-      width="54"
-      height="12"
-      viewBox="0 0 54 12"
-      fill="none"
-      aria-hidden
-      style={flip ? { transform: "scaleX(-1)" } : undefined}
-    >
-      <path d="M1 6.5C14 4.2 31 3.6 53 6" stroke="rgba(245,208,111,0.55)" strokeWidth="1" strokeLinecap="round" />
-      <path d="M8 5.4C10.4 2.8 13.6 1.9 16 2.5C14.8 4.7 12 5.9 8 5.4Z" fill="rgba(245,208,111,0.62)" />
-      <path d="M17 4.2C19.4 2 22.6 1.3 24.8 1.9C23.6 3.8 20.8 4.8 17 4.2Z" fill="rgba(245,208,111,0.5)" />
-      <path d="M10 7.2C12.4 9.8 15.6 10.7 18 10.1C16.8 7.9 14 6.7 10 7.2Z" fill="rgba(245,208,111,0.42)" />
-      <path d="M20 8C22.2 10.2 25 10.9 27 10.4C25.9 8.6 23.4 7.6 20 8Z" fill="rgba(245,208,111,0.34)" />
-      <circle cx="31" cy="4.8" r="1.1" fill="rgba(255,233,168,0.8)" />
+    <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden className="shrink-0">
+      <circle cx="9" cy="9" r="8" fill="rgba(245,208,111,0.16)" stroke="rgba(245,208,111,0.9)" strokeWidth="1.3" />
+      <path d="M5.2 9.3L7.8 11.8L12.8 6.4" stroke="#ffe184" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -45,6 +53,13 @@ function LaurelSprig({ flip = false }: { flip?: boolean }) {
 export function PiAppsShowcase({ initial }: { initial: PiShowcasePayload }) {
   const { t, language } = useLanguage()
   const isRtl = language === "ar"
+  const heroTitlePx = HERO_TITLE_PX[language] ?? 20
+  // 금빛 배지(주간 10칸 · 선착순)는 언어마다 길이가 달라 — 길면 글자만 살짝 줄여 수정구슬 밑으로 들어가지 않게 한다.
+  const heroBadgeText = t("piApps.weeklyChip")
+  // + 홍보 신청 버튼 — 긴 번역(ru·fr 등)은 글자만 살짝 줄여 한 줄을 유지한다.
+  const submitCta = t("piApps.submitCta")
+  const submitPx = submitCta.length > 18 ? 11 : submitCta.length > 14 ? 12 : 13
+  const heroBadgePx = Math.max(9.4, Math.min(11, 208 / Math.max(1, heroBadgeText.length * 0.56)))
 
   const [page, setPage] = useState(0)
   const [submitOpen, setSubmitOpen] = useState(false)
@@ -54,9 +69,12 @@ export function PiAppsShowcase({ initial }: { initial: PiShowcasePayload }) {
   const totalPages = Math.max(1, Math.ceil(totalSlots / pageSize))
 
   // 10칸 슬롯: 승인 앱(무작위 순서) 뒤는 모두 `Your Pi App Here` 신청 CTA
+  // (FEATURED 에 나온 앱은 API 단계에서 이미 빠져 있지만, 화면에서도 한 번 더 거른다)
   const slots = useMemo<(PiShowcaseApp | null)[]>(() => {
+    const featId = initial.featured?.id
+    const list = initial.apps.filter((a) => a.id !== featId)
     const arr: (PiShowcaseApp | null)[] = []
-    for (let i = 0; i < totalSlots; i++) arr.push(initial.apps[i] ?? null)
+    for (let i = 0; i < totalSlots; i++) arr.push(list[i] ?? null)
     return arr
   }, [initial, totalSlots])
 
@@ -102,6 +120,7 @@ export function PiAppsShowcase({ initial }: { initial: PiShowcasePayload }) {
   )
 
   const featured: PiShowcaseFeatured | null = initial.featured
+  const isHamFeatured = featured?.id === PI_SHOWCASE_HAM_ART_ID
   const openSubmit = useCallback(() => setSubmitOpen(true), [])
 
   return (
@@ -112,81 +131,79 @@ export function PiAppsShowcase({ initial }: { initial: PiShowcasePayload }) {
       data-lang={language}
       style={{ overflowX: "clip" }}
     >
-      <main className="relative mx-auto w-full max-w-lg px-4 pb-[calc(env(safe-area-inset-bottom,0px)+104px)] pt-2.5">
-        {/* ── 헤더 (다크 네이비·보라·골드 글로우 + 월계수 장식) ── */}
-        <header className="relative pb-2" data-testid="pi-apps-header">
-          <span aria-hidden className="pia-glow pia-glow-gold" />
-          <span aria-hidden className="pia-glow pia-glow-violet" />
+      <main className="relative mx-auto w-full max-w-lg px-4 pb-[calc(env(safe-area-inset-bottom,0px)+104px)] pt-0">
+        {/* ── 히어로 헤더 (삼돌이 시안 상단 아트 + 살아 있는 17개국어 타이틀) ── */}
+        <header className="pia-hero relative -mx-4" data-testid="pi-apps-header">
+          {/* 금빛 배지 (상단 중앙 — 구워진 '운명과 타로' 자리) */}
+          <span
+            data-testid="pi-apps-hero-badge"
+            className="pia-badge-pill absolute left-1/2 top-[5.2%] z-10 inline-flex max-w-[74%] -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-[3px] font-extrabold leading-[1.35]"
+            style={{ fontSize: heroBadgePx }}
+          >
+            <span aria-hidden style={{ color: "#2a1404" }}>
+              ✦
+            </span>
+            <span className="truncate">{heroBadgeText}</span>
+          </span>
 
-          <div className="relative">
-            {/* 신뢰 배지 (상단) */}
-            <div
-              data-testid="pi-apps-trust-badge"
-              className="pia-badge-pill inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold"
-            >
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0" style={{ color: "#2a1404" }} strokeWidth={2.6} />
-              <span className="truncate">{t("piApps.badge")}</span>
-            </div>
+          <h1
+            data-testid="pi-apps-title"
+            className="pia-hero-title lg-gold-text absolute left-1/2 top-[37.5%] z-10 -translate-x-1/2 whitespace-nowrap text-center font-black leading-none"
+            style={{
+              fontSize: heroTitlePx,
+              letterSpacing: "-0.01em",
+              filter:
+                "drop-shadow(0 2px 4px rgba(3,5,24,0.95)) drop-shadow(0 0 14px rgba(251,191,36,0.30))",
+            }}
+          >
+            {t("piApps.title")}
+          </h1>
 
-            {/* 타이틀 + 홍보 신청 버튼 */}
-            <div className="mt-3 flex items-end justify-between gap-3">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <Sparkles
-                    className="h-5 w-5 shrink-0"
-                    style={{ color: "#ffe184", filter: "drop-shadow(0 0 8px rgba(251,191,36,0.85))" }}
-                  />
-                  <h1
-                    className="lg-gold-text truncate text-[26px] font-black leading-tight"
-                    style={{ letterSpacing: "-0.015em", paddingBottom: 2 }}
-                  >
-                    {t("piApps.title")}
-                  </h1>
-                </div>
-                <div className="mt-0.5 flex items-center gap-1.5" aria-hidden>
-                  <LaurelSprig />
-                  <span style={{ color: "rgba(255,233,168,0.85)", fontSize: 9 }}>✦</span>
-                  <LaurelSprig flip />
-                </div>
-                <p
-                  className="mt-1 text-[11.5px] font-semibold leading-snug"
-                  style={{ color: "#b9c1e8" }}
-                >
-                  {t("piApps.subtitle")}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={openSubmit}
-                data-testid="pi-apps-submit-open"
-                className="pia-submit-btn shrink-0 whitespace-nowrap rounded-2xl px-3.5 py-3 text-[13.5px] font-black leading-none transition active:scale-[0.97]"
-              >
-                {t("piApps.submitCta")}
-              </button>
-            </div>
-          </div>
+          <p
+            data-testid="pi-apps-subtitle"
+            className="pia-hero-sub absolute left-1/2 top-[68%] z-10 mx-auto w-max max-w-[55%] -translate-x-1/2 text-balance text-center text-[11px] font-semibold leading-[1.3]"
+            style={{
+              color: "#d9defa",
+              textShadow: "0 1px 3px rgba(3,5,24,0.95), 0 0 10px rgba(8,8,40,0.9)",
+            }}
+          >
+            {t("piApps.subtitle")}
+          </p>
         </header>
 
-        {/* ── 랜덤 노출 안내 스트립 ── */}
+        {/* ── 보라 유리 스트립 (체크 2줄 + 노란 pill 버튼 '+ 홍보 신청') ── */}
         <section
-          className="lg-glass-soft mb-3 flex items-center justify-between gap-2 px-3.5 py-2.5"
-          style={{ borderRadius: 18 }}
+          className="pia-strip relative z-10 -mt-1 mb-4 flex items-center justify-between gap-2.5 px-3.5 py-3"
+          style={{ borderRadius: 22 }}
           data-testid="pi-apps-random-strip"
         >
-          <div className="flex min-w-0 items-center gap-2">
-            <span
-              aria-hidden
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[13px]"
-              style={{ background: "rgba(139,92,246,0.28)", border: "1px solid rgba(196,181,253,0.35)" }}
+          <div className="flex min-w-0 flex-1 flex-col gap-[5px]">
+            <p
+              className="flex items-start gap-1.5 text-[11.5px] font-bold leading-tight"
+              style={{ color: "#f4f0ff" }}
+              data-testid="pi-apps-random-note"
             >
-              🎲
-            </span>
-            <p className="min-w-0 truncate text-[12px] font-bold" style={{ color: "#e4e8ff" }}>
-              {t("piApps.randomNote")}
+              <CheckDot />
+              <span className="min-w-0">{t("piApps.randomNote")}</span>
+            </p>
+            <p
+              className="flex items-start gap-1.5 text-[11.5px] font-bold leading-tight"
+              style={{ color: "#e6dcff" }}
+              data-testid="pi-apps-trust-badge"
+            >
+              <CheckDot />
+              <span className="min-w-0">{t("piApps.badge")}</span>
             </p>
           </div>
-          <span className="pia-chip shrink-0 whitespace-nowrap">{t("piApps.weeklyChip")}</span>
+          <button
+            type="button"
+            onClick={openSubmit}
+            data-testid="pi-apps-submit-open"
+            className="pia-submit-btn shrink-0 whitespace-nowrap rounded-full px-4 py-2.5 font-black leading-none transition active:scale-[0.97]"
+            style={{ fontSize: submitPx }}
+          >
+            {submitCta}
+          </button>
         </section>
 
         {/* ── FEATURED (이번 주 대표 1칸) ── */}
@@ -197,7 +214,7 @@ export function PiAppsShowcase({ initial }: { initial: PiShowcasePayload }) {
                 className="h-[18px] w-[18px] shrink-0"
                 style={{ color: "#f5d06f", filter: "drop-shadow(0 0 6px rgba(251,191,36,0.8))" }}
               />
-              <span className="truncate">{t("piApps.featuredTitle")}</span>
+              <span className="min-w-0">{t("piApps.featuredTitle")}</span>
             </h2>
             <span className="shrink-0 whitespace-nowrap text-[11px] font-semibold" style={{ color: "#8f98c6" }}>
               {t("piApps.featuredPaid")}
@@ -220,21 +237,39 @@ export function PiAppsShowcase({ initial }: { initial: PiShowcasePayload }) {
               <div
                 className="relative overflow-hidden rounded-[22.5px] px-3.5 pb-3.5 pt-4"
                 style={{
-                  background:
-                    "linear-gradient(135deg, rgba(40,28,110,0.96) 0%, rgba(16,20,72,0.97) 48%, rgba(8,12,44,0.98) 100%)",
+                  background: isHamFeatured
+                    ? "linear-gradient(115deg, rgba(24,22,78,0.98) 0%, rgba(20,22,76,0.98) 46%, rgba(44,26,104,0.98) 100%)"
+                    : "linear-gradient(135deg, rgba(40,28,110,0.96) 0%, rgba(16,20,72,0.97) 48%, rgba(8,12,44,0.98) 100%)",
                 }}
               >
-                {/* 후광 */}
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute -left-10 -top-12 h-36 w-36 rounded-full"
-                  style={{ background: "radial-gradient(circle, rgba(251,191,36,0.28) 0%, transparent 68%)" }}
-                />
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-x-0 top-0 h-1/2"
-                  style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.1) 0%, transparent 100%)" }}
-                />
+                {/* 햄찌팡 전용: 오른쪽 체커기·파란 속도선 배경 (시안 원본 크롭) */}
+                {isHamFeatured && (
+                  <span
+                    aria-hidden
+                    data-testid="pi-apps-featured-art-bg"
+                    className="pointer-events-none absolute bottom-0 end-0 top-0 z-0 w-[104px] bg-right-top bg-no-repeat"
+                    style={{
+                      backgroundImage: `url(${PI_SHOWCASE_ART.hamBg})`,
+                      backgroundSize: "100% 100%",
+                    }}
+                  />
+                )}
+
+                {/* 후광 (다른 앱이 FEATURED 일 때의 기본 유리 틀) */}
+                {!isHamFeatured && (
+                  <>
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute -left-10 -top-12 h-36 w-36 rounded-full"
+                      style={{ background: "radial-gradient(circle, rgba(251,191,36,0.28) 0%, transparent 68%)" }}
+                    />
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute inset-x-0 top-0 h-1/2"
+                      style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.1) 0%, transparent 100%)" }}
+                    />
+                  </>
+                )}
 
                 {/* 카드 전체 클릭 이동 */}
                 <a
@@ -247,13 +282,32 @@ export function PiAppsShowcase({ initial }: { initial: PiShowcasePayload }) {
                   className="absolute inset-0 z-[1] rounded-[22.5px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ffe184]"
                 />
 
-                <div className="pointer-events-none relative z-[2] flex items-center gap-3">
-                  <PiAppIcon src={featured.iconUrl} alt={nameOf(featured)} size={68} radius={18} glow eager />
+                {/* 햄찌팡 전용: 왼쪽 체커기 든 레이싱 햄스터 (시안 원본 크롭) */}
+                {isHamFeatured && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={PI_SHOWCASE_ART.hamArt}
+                    alt=""
+                    aria-hidden
+                    draggable={false}
+                    data-testid="pi-apps-featured-art"
+                    className="pointer-events-none absolute bottom-0 start-0 z-[1] h-[78px] w-auto select-none rtl:-scale-x-100"
+                  />
+                )}
+
+                <div
+                  className={`pointer-events-none relative z-[2] flex items-center gap-3 ${
+                    isHamFeatured ? "ps-[84px]" : ""
+                  }`}
+                >
+                  {!isHamFeatured && (
+                    <PiAppIcon src={featured.iconUrl} alt={nameOf(featured)} size={68} radius={18} glow eager />
+                  )}
                   <div className="min-w-0 flex-1">
                     <div className="flex min-w-0 items-center gap-1.5">
                       <h3
                         dir="auto"
-                        className="truncate text-[17px] font-black leading-tight"
+                        className="break-words text-[17px] font-black leading-tight"
                         style={{ color: "#ffffff", textShadow: "0 1px 8px rgba(0,0,0,0.45)" }}
                       >
                         {nameOf(featured)}
@@ -262,14 +316,14 @@ export function PiAppsShowcase({ initial }: { initial: PiShowcasePayload }) {
                     </div>
                     <p
                       className="mt-1 line-clamp-1 text-[11.5px] font-semibold"
-                      style={{ color: "#d3daf8" }}
+                      style={{ color: "#d3daf8", textShadow: "0 1px 3px rgba(3,5,24,0.85)" }}
                     >
                       {taglineOf(featured)}
                     </p>
                     {featured.autoRotate && (
                       <p
                         className="mt-0.5 line-clamp-1 text-[10.5px] font-bold"
-                        style={{ color: "#fbe3a0" }}
+                        style={{ color: "#fbe3a0", textShadow: "0 1px 3px rgba(3,5,24,0.85)" }}
                         data-testid="pi-apps-featured-rotate-note"
                       >
                         {t("piApps.featuredFallbackNote")}
@@ -297,7 +351,7 @@ export function PiAppsShowcase({ initial }: { initial: PiShowcasePayload }) {
                 className="h-[17px] w-[17px] shrink-0"
                 style={{ color: "#f5d06f", filter: "drop-shadow(0 0 6px rgba(251,191,36,0.7))" }}
               />
-              <span className="truncate">
+              <span className="pia-section-title min-w-0" data-testid="pi-apps-list-title">
                 {t("piApps.listTitle")} · {t("piApps.listPageLabel").replace("{n}", String(page + 1))}
               </span>
             </h2>
@@ -329,14 +383,15 @@ export function PiAppsShowcase({ initial }: { initial: PiShowcasePayload }) {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span
-                          className="block truncate text-[15px] font-extrabold leading-tight"
+                          className="block text-[15px] font-extrabold leading-tight"
                           style={{ color: "#fbe3a0" }}
                         >
                           {t("piApps.emptySlotTitle")}
                         </span>
                         <span
-                          className="mt-1 line-clamp-1 text-[11.5px] font-semibold"
+                          className="mt-1 block text-[11.5px] font-semibold leading-snug"
                           style={{ color: "#b9c1e8" }}
+                          data-testid="pi-apps-empty-slot-desc"
                         >
                           {t("piApps.emptySlotDesc")}
                         </span>
@@ -353,14 +408,28 @@ export function PiAppsShowcase({ initial }: { initial: PiShowcasePayload }) {
                 )
               }
 
+              const isTravel = app.id === PI_SHOWCASE_TRAVEL_BEACH_ID
+
               return (
                 <li key={app.id}>
                   <div
                     className="pia-app-card lg-glass relative flex items-center gap-3 px-3 py-3"
-                    style={{ borderRadius: 20 }}
+                    style={{ borderRadius: 20, overflow: "hidden" }}
                     data-testid="pi-apps-card"
                     data-app-id={app.id}
                   >
+                    {/* World Travel with Pi: 오른쪽 야자수 해변 스트립 (시안 원본 크롭) */}
+                    {isTravel && (
+                      <span
+                        aria-hidden
+                        data-testid="pi-apps-card-beach"
+                        className="pointer-events-none absolute bottom-0 end-0 top-0 z-0 w-[88px] bg-right-center bg-no-repeat"
+                        style={{
+                          backgroundImage: `url(${PI_SHOWCASE_ART.travelBeach})`,
+                          backgroundSize: "100% auto",
+                        }}
+                      />
+                    )}
                     {/* 카드 전체 클릭 → 해당 Pi 앱(.pinet.com) 새 탭 이동 + 클릭 수 기록 */}
                     <a
                       href={app.appUrl}
@@ -376,12 +445,19 @@ export function PiAppsShowcase({ initial }: { initial: PiShowcasePayload }) {
                       <PiAppIcon src={app.iconUrl} alt={nameOf(app)} size={54} radius={15} />
                       <div className="min-w-0 flex-1">
                         <div className="flex min-w-0 items-center gap-1.5">
-                          <h3 dir="auto" className="truncate text-[14.5px] font-extrabold leading-tight" style={{ color: "#ffffff" }}>
+                          <h3
+                            dir="auto"
+                            className="break-words text-[14.5px] font-extrabold leading-tight"
+                            style={{ color: "#ffffff", textShadow: "0 1px 4px rgba(3,5,24,0.8)" }}
+                          >
                             {nameOf(app)}
                           </h3>
                           <span className="pia-chip-mainnet shrink-0 whitespace-nowrap">{t("piApps.mainnet")}</span>
                         </div>
-                        <p className="mt-1 line-clamp-1 text-[11.5px] font-semibold" style={{ color: "#c4cbf0" }}>
+                        <p
+                          className="mt-1 line-clamp-1 text-[11.5px] font-semibold"
+                          style={{ color: "#c4cbf0", textShadow: isTravel ? "0 1px 4px rgba(3,5,24,0.9)" : undefined }}
+                        >
                           {taglineOf(app)}
                         </p>
                       </div>

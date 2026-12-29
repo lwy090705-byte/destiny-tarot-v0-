@@ -131,7 +131,11 @@ function seedFeatured(): PiShowcaseFeatured {
 
 function seedPayload(): PiShowcasePayload {
   const featured = seedFeatured()
-  const apps = shufflePiShowcase(PI_SHOWCASE_SEED_APPS).slice(0, PI_SHOWCASE_SLOTS)
+  // FEATURED 에 나온 앱은 아래 목록(10칸)에 중복으로 다시 나오지 않게 제외한다.
+  const apps = shufflePiShowcase(PI_SHOWCASE_SEED_APPS.filter((a) => a.id !== featured.id)).slice(
+    0,
+    PI_SHOWCASE_SLOTS
+  )
   return {
     ok: true,
     source: 'seed',
@@ -186,14 +190,14 @@ export async function loadPiAppsShowcase(opts: { shuffle?: boolean } = {}): Prom
 
   if (!rows || rows.length === 0) {
     const payload = seedPayload()
-    if (!doShuffle) payload.apps = [...PI_SHOWCASE_SEED_APPS]
+    if (!doShuffle) {
+      payload.apps = PI_SHOWCASE_SEED_APPS.filter((a) => a.id !== payload.featured?.id)
+    }
     return payload
   }
 
   const today = kstDate().ymd
   const publicApps = rows.map(toPublicApp)
-  const pool = doShuffle ? shufflePiShowcase(publicApps) : publicApps
-  const apps = pool.slice(0, PI_SHOWCASE_SLOTS)
 
   const featuredRow =
     rows.find(
@@ -213,6 +217,10 @@ export async function loadPiAppsShowcase(opts: { shuffle?: boolean } = {}): Prom
   } else {
     featured = seedFeatured()
   }
+
+  // FEATURED 에 나온 앱은 아래 목록에서 제외(중복 노출 0건).
+  const pool = (doShuffle ? shufflePiShowcase(publicApps) : publicApps).filter((a) => a.id !== featured.id)
+  const apps = pool.slice(0, PI_SHOWCASE_SLOTS)
 
   return {
     ok: true,

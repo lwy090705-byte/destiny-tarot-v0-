@@ -2870,14 +2870,28 @@ select.lg-input option {
 /* ═══════════════════════════════════════════════════════════════
    ✨ Pi 앱 쇼케이스 (/pi-apps) — 플래그 ON일 때만 렌더되는 화면 전용 스타일
    ═══════════════════════════════════════════════════════════════ */
-.pia-glow { position: absolute; pointer-events: none; border-radius: 9999px; z-index: 0; }
-.pia-glow-gold {
-  top: -78px; inset-inline-start: -64px; width: 230px; height: 230px;
-  background: radial-gradient(circle, rgba(245,208,111,0.30) 0%, rgba(245,208,111,0.07) 44%, transparent 70%);
+/* 히어로 헤더 — 삼돌이 시안 상단 아트(수정구슬·타로카드·확성기·월계수·보라 파동)를 그대로 깔고
+   가운데 구워진 한글 자리에는 살아 있는 17개국어 타이틀을 올린다. */
+.pia-hero {
+  aspect-ratio: 853 / 262;
+  background: #0b0e33 url('/pi-apps/hero-bg.webp') center top / 100% 100% no-repeat;
+  isolation: isolate;
 }
-.pia-glow-violet {
-  top: -64px; inset-inline-end: -72px; width: 250px; height: 250px;
-  background: radial-gradient(circle, rgba(139,92,246,0.36) 0%, rgba(99,72,220,0.1) 46%, transparent 72%);
+.pia-hero-title {
+  max-width: 100%;
+}
+
+/* 보라 유리 스트립 (삼돌이 시안의 체크 2줄 + 노란 pill 버튼 영역) */
+.pia-strip {
+  background: linear-gradient(135deg, rgba(92,58,208,0.82) 0%, rgba(58,34,150,0.86) 46%, rgba(34,24,104,0.9) 100%);
+  border: 1px solid rgba(186,160,255,0.5);
+  box-shadow:
+    0 12px 30px rgba(4,6,30,0.55),
+    0 0 26px rgba(124,92,255,0.28),
+    inset 0 1px 0 rgba(255,255,255,0.22),
+    inset 0 -14px 24px rgba(12,8,52,0.35);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .pia-badge-pill {
@@ -2917,20 +2931,21 @@ select.lg-input option {
 
 .pia-featured-frame {
   background: linear-gradient(135deg, #fff3b0 0%, #f0c23c 24%, #b98a22 50%, #ffe184 76%, #f0c23c 100%);
-  box-shadow: 0 14px 38px rgba(2,5,22,0.6), 0 0 26px rgba(251,191,36,0.28);
+  box-shadow: 0 14px 38px rgba(2,5,22,0.6), 0 0 26px rgba(251,191,36,0.30), 0 0 44px rgba(139,92,246,0.32);
   animation: piaFeaturedPulse 4.6s ease-in-out infinite;
 }
 @keyframes piaFeaturedPulse {
-  0%, 100% { box-shadow: 0 14px 38px rgba(2,5,22,0.6), 0 0 22px rgba(251,191,36,0.24); }
-  50% { box-shadow: 0 14px 38px rgba(2,5,22,0.6), 0 0 34px rgba(251,191,36,0.46); }
+  0%, 100% { box-shadow: 0 14px 38px rgba(2,5,22,0.6), 0 0 22px rgba(251,191,36,0.26), 0 0 40px rgba(139,92,246,0.26); }
+  50% { box-shadow: 0 14px 38px rgba(2,5,22,0.6), 0 0 34px rgba(251,191,36,0.48), 0 0 56px rgba(139,92,246,0.42); }
 }
 
 .pia-ribbon {
-  color: #2a1404;
-  background: linear-gradient(180deg, #fff6c9 0%, #fbd769 38%, #efa93a 100%);
-  border: 1px solid rgba(255,244,200,0.95);
-  box-shadow: 0 5px 14px rgba(233,160,44,0.45), inset 0 1px 0 rgba(255,255,255,0.8), 0 0 0 2px rgba(12,14,52,0.9);
+  color: #ffffff;
+  background: linear-gradient(90deg, #ff4f8b 0%, #ff7a59 52%, #ffab3d 100%);
+  border: 1px solid rgba(255,224,200,0.85);
+  box-shadow: 0 5px 16px rgba(255,80,90,0.45), inset 0 1px 0 rgba(255,255,255,0.45), 0 0 0 2px rgba(12,14,52,0.92);
   letter-spacing: 0.04em;
+  text-shadow: 0 1px 2px rgba(120,20,20,0.45);
 }
 
 .pia-open-btn {
@@ -2940,10 +2955,10 @@ select.lg-input option {
   box-shadow: inset 0 1px 0 rgba(255,236,180,0.22), 0 4px 12px rgba(2,5,22,0.4);
 }
 .pia-open-btn-gold {
-  color: #fbe3a0;
-  background: linear-gradient(180deg, rgba(90,62,16,0.88) 0%, rgba(34,24,48,0.92) 100%);
-  border: 1px solid rgba(245,208,111,0.75);
-  box-shadow: inset 0 1px 0 rgba(255,236,180,0.28), 0 4px 12px rgba(2,5,22,0.4);
+  color: #2a1404;
+  background: linear-gradient(180deg, #ffe98f 0%, #fbd24f 42%, #f0a92f 100%);
+  border: 1px solid rgba(255,240,200,0.95);
+  box-shadow: 0 4px 14px rgba(233,160,44,0.45), inset 0 1px 0 rgba(255,255,255,0.7);
 }
 
 .pia-app-card { transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
@@ -2953,11 +2968,14 @@ select.lg-input option {
 }
 
 .pia-empty-slot {
-  background: linear-gradient(160deg, rgba(16,20,58,0.72) 0%, rgba(8,12,42,0.8) 100%);
-  border: 1.5px dashed rgba(245,208,111,0.6);
-  box-shadow: inset 0 1px 0 rgba(255,236,180,0.08);
+  background: linear-gradient(135deg, rgba(46,30,116,0.55) 0%, rgba(12,16,52,0.86) 60%, rgba(8,12,42,0.9) 100%);
+  border: 1.5px dashed rgba(245,208,111,0.68);
+  box-shadow: inset 0 1px 0 rgba(255,236,180,0.12), 0 0 18px rgba(251,191,36,0.10);
 }
-.pia-empty-slot:hover { border-color: rgba(245,208,111,0.85); }
+.pia-empty-slot:hover {
+  border-color: rgba(245,208,111,0.95);
+  box-shadow: inset 0 1px 0 rgba(255,236,180,0.16), 0 0 22px rgba(251,191,36,0.22);
+}
 
 .pia-pager-btn {
   color: #d6dcf8;
@@ -2985,6 +3003,12 @@ select.lg-input option {
 
 @media (prefers-reduced-motion: reduce) {
   .pia-submit-btn, .pia-featured-frame, .pia-modal-overlay, .pia-modal-card { animation: none; }
+}
+
+/* RTL(아랍어) 섹션 제목 — 한 줄에 다 들어가도록 글자만 살짝 줄임 */
+[dir="rtl"] .pia-section-title {
+  font-size: 13.5px;
+  line-height: 1.25;
 }
 
 /* RTL(아랍어) 보정 — 글자 간격은 좁히지 않는다 */
