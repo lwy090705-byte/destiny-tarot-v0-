@@ -101,7 +101,7 @@ export default function UnifiedAdminHamTab({
             <b>날짜 기준: 한국 시간(KST)</b>
           </div>
           <p>
-            {data.kstSince ?? '2026-12-30'}부터 KST 자정 기준으로 집계됩니다. ({data.kstSince ?? '2026-12-30'} 이전 행은 기존 UTC
+            {data.kstSince ?? '2026-12-30'}부터 KST 자정 기준으로 집계됩니다. (2026-12-29 이전 행은 기존 UTC
             집계분 그대로 유지)
             <br />
             오늘(KST) {data.today} · 이번 달 시작 {data.monthStart} (KST)

@@ -607,7 +607,7 @@ export default function UnifiedAdminDashboard() {
                     todayLabel="오늘 (KST)"
                   />
                   <p className="uaMiniNote">
-                    오늘 플레이 {fmt(ham.visits.todayPlays)} · 누적 플레이 {fmt(ham.visits.totalPlays)} · 일자 기준 {ham.visits.dayBasis} ({ham.visits.today}) · {ham.visits.kstSince ?? '2026-12-30'}부터 KST 자정 기준
+                    오늘 플레이 {fmt(ham.visits.todayPlays)} · 누적 플레이 {fmt(ham.visits.totalPlays)} · 일자 기준 {ham.visits.dayBasis} ({ham.visits.today}) · {ham.visits.kstSince ?? '2026-12-30'}부터 KST 자정, 이전 행은 UTC
                   </p>
                   <div className="uaBars" aria-hidden="true">
                     {[...ham7].reverse().map((d) => {

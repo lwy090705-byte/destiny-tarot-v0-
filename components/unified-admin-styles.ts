@@ -243,8 +243,8 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
 .uaTapHint { font-size: 10.5px; color: #9aa7bd; white-space: nowrap; }
 
 /* ── 막대 차트 ───────────────────────────────────────────────────── */
-.uaChart { display: flex; align-items: flex-end; gap: 3px; height: 118px; margin-top: 8px; overflow: hidden; }
-.uaChartCol { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; background: transparent; border: none; padding: 0; color: inherit; font: inherit; overflow: hidden; }
+.uaChart { display: flex; align-items: flex-end; gap: 2px; height: 118px; margin-top: 8px; padding: 0 2px; overflow: hidden; }
+.uaChartCol { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; background: transparent; border: none; padding: 0; color: inherit; font: inherit; }
 .uaChartBars { display: flex; align-items: flex-end; justify-content: center; gap: 1px; width: 100%; height: 96px; }
 .uaChartBars i { flex: 1; max-width: 12px; border-radius: 3px 3px 1px 1px; min-height: 2px; }
 .uaChartBars i.gold { background: linear-gradient(180deg, #ffe9a8 0%, #d4af37 100%); }
@@ -254,7 +254,7 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
 .uaChartBars i.sky { background: rgba(125,211,252,.45); }
 .uaChartBars i.orange { background: linear-gradient(180deg, #fdba74 0%, #fb923c 100%); }
 .uaChartBars i.orangeSoft { background: rgba(253,186,116,.45); }
-.uaChartLab { font-size: 8px; color: #7d8aa3; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.uaChartLab { font-size: 7.5px; color: #7d8aa3; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .uaChartCol.on .uaChartLab { color: #ffe9a8; font-weight: 800; }
 .uaLegend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 10px; color: #9aa7bd; }
 .uaLegend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
