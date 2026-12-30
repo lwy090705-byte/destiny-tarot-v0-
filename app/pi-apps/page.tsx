@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic"
 export const metadata: Metadata = {
   title: "Pi 앱 쇼케이스 | 운명과 타로",
   description:
-    "Pi 메인넷 확인 완료 앱만 게시되는 Pi 앱 쇼케이스. 매일 1,400+ 파이오니어에게 랜덤 순서로 노출됩니다.",
+    "Pi 메인넷 확인 완료 앱만 게시되는 Pi 앱 쇼케이스. 순위·스테이킹 없어도 OK, 함께 크는 Pi 앱을 랜덤 순서로 소개합니다.",
 }
 
 export default async function PiAppsPage() {
