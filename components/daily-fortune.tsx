@@ -13,8 +13,6 @@ import { loadDailyFortuneBundle, type DailyFortuneBundle } from "@/lib/fortune-d
 import { peekFortuneResult } from "@/lib/fortune-cache"
 import { buildSajuSeedKey, formatTodayKey, userProfileToFortuneContext } from "@/lib/fortune"
 import { useResultScroll } from "@/hooks/use-result-scroll"
-import { NewYearFortuneSection } from "./new-year-fortune-section"
-import type { FortuneView } from "./fortune-view-toggle"
 import { useBackLayer } from "@/lib/back-nav"
 import { getBirthHourOptions } from "@/lib/i18n/birth-hour-labels"
 import { formatBirthDateLabel } from "@/lib/date-label-i18n"
@@ -45,8 +43,6 @@ function dailyManualHint(language: string): string {
 import { PLAY_CARD, PLAY_CHIP, PLAY_CHIP_ON, PLAY_CTA, PLAY_INSET, PLAY_SOFT, PLAY_TINTS } from "./play-dark-theme"
 
 interface DailyFortuneSectionProps {
-  /** '오늘 운세' ↔ '2027 신년운세' 전환 상태 — 화면 맨 위 탭이 부모(home-client)에 있다. */
-  view: FortuneView
   profileId?: string
   userCode?: string
   nickname?: string
@@ -78,7 +74,6 @@ const TIME_SLOT_ICON: Record<'morning' | 'afternoon' | 'night', string> = {
 
 // v3 - uses useLanguage() context, no language prop
 export function DailyFortuneSection({
-  view,
   profileId,
   userCode,
   nickname,
@@ -239,26 +234,6 @@ export function DailyFortuneSection({
     setBundle(next)
     setShowResult(true)
     requestResultScroll()
-  }
-
-  if (view === 'year2027') {
-    return (
-      <div className="space-y-3">
-        <NewYearFortuneSection
-          profileId={profileId}
-          userCode={userCode}
-          nickname={nickname}
-          hasProfile={profileReady}
-          birthYear={year}
-          birthMonth={month}
-          birthDay={day}
-          birthHour={hour}
-          gender={gender}
-          name={name}
-          calendarType={calendarType}
-        />
-      </div>
-    )
   }
 
   if (showResult) {

@@ -15,7 +15,6 @@ import { HomeV4FeatureCards, type HomeV4CardId } from "@/components/home-v4-feat
 // 구버전(8위 App Studio · 7161) 셸 전용 잠금 — 신버전 전용 6종(전생 리포트 · 별자리 × 오행 · 손금 풀이 · 길일 캘린더 · AI 관상 · 2027 맞춤 행운 부적).
 import { LegacyLockCard } from "@/components/legacy-lock-card"
 import { isLegacyAppStudioShell, openMigrationModal } from "@/lib/legacy-shell"
-import { FortuneViewToggle, type FortuneView } from "@/components/fortune-view-toggle"
 
 /**
  * 카테고리별 계산 화면은 **누른 뒤에** 받는다(코드 스플리팅).
@@ -126,9 +125,6 @@ export function HomeClient({ children }: HomeClientProps) {
   const [profiles, setProfiles] = useState<UserProfile[]>([])
   const [selectedProfile, setSelectedProfile] = useState<UserProfile | null>(null)
   const [activeCategory, setActiveCategory] = useState<HomeCategory>('daily')
-  // 사주·운세 화면 안의 '오늘 운세' ↔ '2027 신년운세' 전환.
-  // 전환 탭이 생년월일 입력/저장 영역보다 위에 있어야 해서 상태를 여기서 들고 있다.
-  const [fortuneView, setFortuneView] = useState<FortuneView>('today')
   // 카테고리 카드를 직접 누른 횟수. 0에서 시작하므로 최초 로드 시에는 스크롤하지 않는다.
   const [categoryScrollCount, setCategoryScrollCount] = useState(0)
   // 사용자가 카테고리 카드를 직접 누른 뒤에만 하단 안내글을 숨긴다.
@@ -165,15 +161,14 @@ export function HomeClient({ children }: HomeClientProps) {
   const { shouldShowAnnouncement } = useAnnouncement()
   const { user, isHydrated: userHydrated, needsNickname } = useUser()
 
-  // ── 폰 뒤로가기: 홈(기본 화면) ↔ 카테고리·프리미엄·행운번호·2027 신년운세 ──
+  // ── 폰 뒤로가기: 홈(기본 화면) ↔ 카테고리·프리미엄·행운번호 ──
   // 기본 화면(오늘의 운세 · 카테고리 기본 · 행운번호 닫힘)일 때는 겹을 쌓지 않아
   // 홈에서 뒤로가기를 누르면 앱이 정상 종료된다. 카테고리끼리 옮겨 다닐 때는
   // 같은 겹을 유지하므로 뒤로가기 한 번이면 홈으로 돌아온다.
-  const homeSubViewActive = showLucky || activeCategory !== 'daily' || fortuneView === 'year2027'
+  const homeSubViewActive = showLucky || activeCategory !== 'daily'
   const resetHomeView = useCallback(() => {
     setShowLucky(false)
     setActiveCategory('daily')
-    setFortuneView('today')
     // 초대·테스트 바로가기 쿼리(?ew= · ?pl= · ?palm=1 · ?cal=1)가 남아 있으면
     // 뒤로가기로 홈에 돌아온 뒤 새로고침 때 다시 그 화면이 열리므로 지운다.
     if (typeof window !== 'undefined') {
@@ -391,9 +386,6 @@ export function HomeClient({ children }: HomeClientProps) {
     if (category === 'face') return
     setShowLucky(false)
     setActiveCategory(category)
-    // 카테고리를 직접 고르면 사주·운세 화면은 그 카테고리의 기본 보기로 돌린다.
-    // ('2027 신년운세' 배너로 열어 둔 상태에서 '오늘의 운세' 카드를 눌러도 신년운세가 남던 문제)
-    if (category === 'daily') setFortuneView('today')
     // 초대 코드(?pl=·?ew=)로 각 화면에 들어온 뒤 다른 카테고리를 고르면 주소의 코드를 지운다.
     if (typeof window !== 'undefined') {
       try {
@@ -622,7 +614,7 @@ export function HomeClient({ children }: HomeClientProps) {
         {/* v4.0 ‘✦ 프리미엄’ 박스 — Play 판 8733bc5 홈 구조 이식 (2027-01-01 공개).
             정사각 2×2: 전생 리포트(10P) · 길일 캘린더(무료) / 손금 풀이(무료) · AI 관상(무료)
             + 하단 가로 배너: 2027 맞춤 행운 부적 (Pi Browser 5·10 Pi / 일반 웹 50P·100P).
-            홈 상단 신년운세 배너·연말 3연타 티저는 제거됐다(신년운세는 아래 ‘오늘 운세 | 2027 신년운세’ 탭). */}
+            홈 상단 신년운세 배너·연말 3연타 티저는 제거됐다(2027 신년운세 탭도 제거). */}
         <HomeV4FeatureCards onSelect={handleV4FeatureSelect} legacyLocked={legacyLocked} />
 
         {/* 카테고리 선택 — 바깥 흰 박스 대신 은은한 다크 유리 */}
@@ -692,13 +684,6 @@ export function HomeClient({ children }: HomeClientProps) {
             </div>
           ) : (
           <>
-          {/* 사주·운세 화면 맨 꼭대기의 전환 탭 — 생년월일 입력카드·저장 목록보다 위. */}
-          {activeCategory === 'daily' && (
-            <div className="mb-3">
-              <FortuneViewToggle view={fortuneView} onChange={setFortuneView} />
-            </div>
-          )}
-
           {/* 기본정보 + 결과 영역 - 타로/MBTI/별자리×오행은 자체 입력 폼을 쓴다. 부적은 생년월일 저장 영역을 쓴다. */}
           {(activeCategory === 'myungli' || activeCategory === 'daily' || activeCategory === 'compatibility' || activeCategory === 'talisman') && (
             <div className="mb-4">
@@ -748,7 +733,6 @@ export function HomeClient({ children }: HomeClientProps) {
               {activeCategory === 'daily' && (
                 <DailyFortuneSection
                   key={`${language}-${selectedProfile?.id ?? 'default'}`}
-                  view={fortuneView}
                   profileId={selectedProfile?.id}
                   userCode={user?.referralCode}
                   nickname={user?.nickname}
