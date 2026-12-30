@@ -13,6 +13,7 @@ import { CategoryTabs } from "@/components/category-tabs"
 import { HomeV4FeatureCards } from "@/components/home-v4-feature-cards"
 import type { PlayV4CardId } from "@/lib/i18n/play-v4-cards"
 import { FortuneViewToggle, type FortuneView } from "@/components/fortune-view-toggle"
+import { NewYear2027Banner } from "@/components/new-year-2027-banner"
 
 /**
  * 카테고리별 계산 화면은 **누른 뒤에** 받는다(코드 스플리팅).
@@ -333,6 +334,15 @@ export function HomeClient({ children }: HomeClientProps) {
     }
   }, [categoryScrollCount])
 
+  // 홈 상단 신년운세 배너 → 사주·운세 화면의 '2027 신년운세' 탭을 열린 상태로 이동.
+  const handleOpenNewYear2027 = useCallback(() => {
+    setShowLucky(false)
+    setFortuneView('year2027')
+    setActiveCategory('daily')
+    setCategoryScrollCount((count) => count + 1)
+    setHasClickedCategory(true)
+  }, [])
+
   // Play v4.0 ‘프리미엄’ 카드 → 해당 섹션을 열고 그 영역으로 이동한다.
   // AI 관상만 독립 라우트(`/face-reading`)로 이동한다.
   const handleV4FeatureSelect = useCallback((id: PlayV4CardId) => {
@@ -432,6 +442,11 @@ export function HomeClient({ children }: HomeClientProps) {
           onUsageGuideClick={() => setShowUsageGuide(true)}
           onAnnouncementsClick={() => setShowAnnouncementsView(true)}
         />
+
+        {/* 2027 정미년 신년운세 — 이번 주 행운번호 3D 바로 위 황금 배너.
+            누르면 사주·운세 화면의 '2027 신년운세' 탭이 열린 상태로 이동한다.
+            지정일(KST) 이후에는 배너 컴포넌트가 스스로 렌더링을 멈춘다. */}
+        <NewYear2027Banner onOpen={handleOpenNewYear2027} />
 
         {/* 이번 주 행운번호 — 3D 로또 추첨기 입구 (8위 App Studio 앱과 동일) */}
         <button
