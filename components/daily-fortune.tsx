@@ -584,14 +584,6 @@ export function DailyFortuneSection({
             currentPoints={points}
             requiredPoints={ANALYSIS_COST}
             hideAdOptions={skipPointCharge || premium.benefits.hideAds}
-            onWatchAd={() => {
-              setShowPointsModal(false)
-              window.location.href = '/user-profile#bonus'
-            }}
-            onBuyPi={() => {
-              setShowPointsModal(false)
-              window.location.href = '/points-shop'
-            }}
           />
         </div>
       </div>
@@ -663,14 +655,6 @@ export function DailyFortuneSection({
         currentPoints={points}
         requiredPoints={ANALYSIS_COST}
         hideAdOptions={skipPointCharge || premium.benefits.hideAds}
-        onWatchAd={() => {
-          setShowPointsModal(false)
-          window.location.href = '/user-profile#bonus'
-        }}
-        onBuyPi={() => {
-          setShowPointsModal(false)
-          window.location.href = '/user-profile#pi-charge'
-        }}
       />
     </div>
   )

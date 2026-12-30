@@ -121,13 +121,13 @@ export default function AdRegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-indigo-900 to-purple-800 pb-10">
-      <header className="sticky top-0 bg-white/10 backdrop-blur-md border-b border-white/20 z-40">
+    <div className="lg-page min-h-screen pb-10">
+      <header className="lg-header sticky top-0 z-40">
         <div className="max-w-lg mx-auto px-4 py-4 flex items-center gap-3">
-          <Link href="/ad-sponsor" className="text-white hover:text-purple-200 transition">
+          <Link href="/ad-sponsor" className="text-[#f6d879] hover:text-white transition">
             <ArrowLeft className="h-6 w-6" />
           </Link>
-          <h1 className="text-xl font-bold text-white">광고 등록하기</h1>
+          <h1 className="text-xl font-extrabold lg-gold-text">광고 등록하기</h1>
         </div>
       </header>
 
@@ -142,8 +142,8 @@ export default function AdRegisterPage() {
               <div key={s} className="flex items-center gap-2">
                 <div className="flex flex-col items-center gap-0.5">
                   <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition ${
-                    step === s ? 'bg-sky-500 text-white' :
-                    currentIdx > i ? 'bg-sky-300 text-white' :
+                    step === s ? 'bg-[#f0c23c] text-[#2a1a03]' :
+                    currentIdx > i ? 'bg-[#a8873f] text-[#2a1a03]' :
                     'bg-white/20 text-white/50'
                   }`}>
                     {i + 1}
@@ -159,29 +159,29 @@ export default function AdRegisterPage() {
         {/* STEP 1: 광고 정보 입력 */}
         {step === "form" && (
           <div className="space-y-4">
-            <div className="bg-white rounded-2xl p-5 shadow-lg space-y-4">
-              <h2 className="font-bold text-gray-800 text-base">광고 정보 입력</h2>
+            <div className="lg-glass rounded-2xl p-5 shadow-lg space-y-4">
+              <h2 className="font-bold text-[#f3f5ff] text-base">광고 정보 입력</h2>
 
               {/* 이미지 업로드 */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">광고 이미지 (배너)</label>
+                <label className="block text-sm font-medium text-[#dbe1f7] mb-2">광고 이미지 (배너)</label>
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full h-36 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center gap-2 hover:border-sky-400 hover:bg-sky-50 transition overflow-hidden"
+                  className="w-full h-36 border-2 border-dashed rounded-xl flex flex-col items-center justify-center gap-2 transition overflow-hidden border-[rgba(232,199,115,0.4)] bg-[rgba(6,11,28,0.45)] hover:brightness-110 text-[#c6cdf0]"
                 >
                   {imagePreview ? (
                     <img src={imagePreview} alt="preview" className="w-full h-full object-cover" />
                   ) : (
                     <>
-                      <Upload className="h-8 w-8 text-gray-400" />
-                      <span className="text-sm text-gray-500">클릭하여 이미지 업로드</span>
-                      <span className="text-xs text-gray-400">JPG, PNG, GIF 권장</span>
+                      <Upload className="h-8 w-8 text-[#98a0cb]" />
+                      <span className="text-sm text-[#b8c0d9]">클릭하여 이미지 업로드</span>
+                      <span className="text-xs text-[#98a0cb]">JPG, PNG, GIF 권장</span>
                     </>
                   )}
                 </button>
                 <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
                 {imagePreview && (
-                  <button onClick={() => setImagePreview(null)} className="mt-1 text-xs text-red-500 flex items-center gap-1">
+                  <button onClick={() => setImagePreview(null)} className="mt-1 text-xs text-[#ff9db0] flex items-center gap-1">
                     <X className="h-3 w-3" /> 이미지 제거
                   </button>
                 )}
@@ -189,36 +189,36 @@ export default function AdRegisterPage() {
 
               {/* 제목 */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  광고 제목 <span className="text-red-500">*</span>
+                <label className="block text-sm font-medium text-[#dbe1f7] mb-2">
+                  광고 제목 <span className="text-[#ff9db0]">*</span>
                 </label>
                 <input
                   type="text"
                   value={title}
                   onChange={e => setTitle(e.target.value)}
                   placeholder="광고 제목을 입력하세요"
-                  className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 bg-white text-gray-800"
+                  className="lg-input w-full px-4 py-2.5 text-sm"
                 />
               </div>
 
               {/* 링크 */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">광고 링크 (URL)</label>
-                <div className="flex items-center gap-2 border border-gray-300 rounded-xl px-3 bg-white">
-                  <Link2 className="h-4 w-4 text-gray-400 flex-shrink-0" />
+                <label className="block text-sm font-medium text-[#dbe1f7] mb-2">광고 링크 (URL)</label>
+                <div className="lg-input flex items-center gap-2 px-3">
+                  <Link2 className="h-4 w-4 text-[#98a0cb] flex-shrink-0" />
                   <input
                     type="url"
                     value={linkUrl}
                     onChange={e => setLinkUrl(e.target.value)}
                     placeholder="https://example.com"
-                    className="flex-1 py-2.5 text-sm focus:outline-none bg-transparent text-gray-800"
+                    className="flex-1 py-2.5 text-sm focus:outline-none bg-transparent text-[#f3f5ff] placeholder:text-[#7f88b3]"
                   />
                 </div>
               </div>
 
               {/* 노출 기간 */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-[#dbe1f7] mb-2">
                   <Clock className="inline h-4 w-4 mr-1" />노출 기간
                 </label>
                 <div className="grid grid-cols-2 gap-3">
@@ -228,23 +228,23 @@ export default function AdRegisterPage() {
                       onClick={() => setSelectedDuration(opt)}
                       className={`border-2 rounded-xl p-3 text-center transition ${
                         selectedDuration.label === opt.label
-                          ? 'border-sky-500 bg-sky-50'
-                          : 'border-gray-200 hover:border-sky-300'
+                          ? 'border-[#f0c23c] bg-[rgba(246,216,121,0.14)]'
+                          : 'border-[rgba(232,199,115,0.24)] hover:border-[rgba(246,216,121,0.6)]'
                       }`}
                     >
-                      <p className="font-bold text-gray-800">{opt.label}</p>
-                      <p className="text-sm text-sky-600 font-medium">{opt.price}</p>
+                      <p className="font-bold text-[#f3f5ff]">{opt.label}</p>
+                      <p className="text-sm text-[#f3d98b] font-semibold">{opt.price}</p>
                     </button>
                   ))}
                 </div>
               </div>
 
-              {error && <p className="text-red-500 text-sm">{error}</p>}
+              {error && <p className="text-[#ff9db0] text-sm">{error}</p>}
             </div>
 
             <Button
               onClick={handleSubmitForm}
-              className="w-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-bold py-3 rounded-xl"
+              className="lg-btn-gold w-full font-black py-3 rounded-xl"
             >
               다음 - 신청하기
             </Button>
@@ -256,28 +256,28 @@ export default function AdRegisterPage() {
           <div className="space-y-4">
             {/* 승인 대기 중 */}
             {(!draft || draft.status === "pending") && !resubmitted && (
-              <div className="bg-white rounded-2xl p-6 shadow-lg text-center space-y-4">
-                <Hourglass className="h-14 w-14 text-amber-500 mx-auto animate-pulse" />
-                <h2 className="text-lg font-bold text-gray-900">개발자 승인 대기 중</h2>
-                <p className="text-gray-500 text-sm leading-relaxed">
+              <div className="lg-glass rounded-2xl p-6 shadow-lg text-center space-y-4">
+                <Hourglass className="h-14 w-14 text-[#f6d879] mx-auto animate-pulse" />
+                <h2 className="text-lg font-bold text-[#f7e7a8]">개발자 승인 대기 중</h2>
+                <p className="text-[#b8c0d9] text-sm leading-relaxed">
                   광고 신청이 완료되었습니다.<br />
                   검토 후 승인까지 <strong>1~2일</strong>이 소요될 수 있습니다.<br />
                   승인 완료 시 결제를 진행하실 수 있습니다.
                 </p>
-                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-left space-y-1 text-sm">
-                  <p className="text-amber-800 font-medium">신청 정보</p>
-                  <p className="text-gray-600">제목: <span className="font-medium text-gray-800">{draft?.title}</span></p>
-                  <p className="text-gray-600">기간: <span className="font-medium text-gray-800">{draft?.duration.label}</span></p>
+                <div className="rounded-xl p-3 text-left space-y-1 text-sm bg-[rgba(251,191,36,0.12)] border border-[rgba(251,191,36,0.4)]">
+                  <p className="text-[#f7e7a8] font-semibold">신청 정보</p>
+                  <p className="text-[#c6cdf0]">제목: <span className="font-medium text-[#f3f5ff]">{draft?.title}</span></p>
+                  <p className="text-[#c6cdf0]">기간: <span className="font-medium text-[#f3f5ff]">{draft?.duration.label}</span></p>
                 </div>
 
                 {/* 개발/테스트 시뮬레이션 버튼 */}
-                <div className="border-t border-gray-100 pt-4 space-y-2">
-                  <p className="text-xs text-gray-400">[테스트] 개발자 승인 시뮬레이션</p>
+                <div className="border-t border-[rgba(232,199,115,0.16)] pt-4 space-y-2">
+                  <p className="text-xs text-[#98a0cb]">[테스트] 개발자 승인 시뮬레이션</p>
                   <div className="flex gap-2">
-                    <button onClick={simulateApprove} className="flex-1 text-xs bg-green-100 text-green-700 rounded-lg py-2 hover:bg-green-200 transition">
+                    <button onClick={simulateApprove} className="flex-1 text-xs bg-[rgba(52,211,153,0.14)] text-[#86efac] border border-[rgba(110,231,183,0.4)] rounded-lg py-2 transition hover:brightness-110">
                       승인 처리
                     </button>
-                    <button onClick={simulateReject} className="flex-1 text-xs bg-red-100 text-red-700 rounded-lg py-2 hover:bg-red-200 transition">
+                    <button onClick={simulateReject} className="flex-1 text-xs bg-[rgba(244,63,94,0.14)] text-[#fda4af] border border-[rgba(253,164,175,0.4)] rounded-lg py-2 transition hover:brightness-110">
                       거절 처리
                     </button>
                   </div>
@@ -287,37 +287,37 @@ export default function AdRegisterPage() {
 
             {/* 재제출 완료 */}
             {resubmitted && (
-              <div className="bg-white rounded-2xl p-6 shadow-lg text-center space-y-4">
-                <Hourglass className="h-14 w-14 text-amber-500 mx-auto animate-pulse" />
-                <h2 className="text-lg font-bold text-gray-900">수정 내용 재제출 완료</h2>
-                <p className="text-gray-500 text-sm">수정된 내용으로 다시 검토 중입니다. 1~2일 내에 결과를 확인해 주세요.</p>
+              <div className="lg-glass rounded-2xl p-6 shadow-lg text-center space-y-4">
+                <Hourglass className="h-14 w-14 text-[#f6d879] mx-auto animate-pulse" />
+                <h2 className="text-lg font-bold text-[#f7e7a8]">수정 내용 재제출 완료</h2>
+                <p className="text-[#b8c0d9] text-sm">수정된 내용으로 다시 검토 중입니다. 1~2일 내에 결과를 확인해 주세요.</p>
               </div>
             )}
 
             {/* 승인 완료 */}
             {draft?.status === "approved" && (
               <div className="space-y-4">
-                <div className="bg-white rounded-2xl p-6 shadow-lg text-center space-y-4">
-                  <BadgeCheck className="h-14 w-14 text-green-500 mx-auto" />
-                  <h2 className="text-lg font-bold text-gray-900">승인 완료!</h2>
-                  <p className="text-gray-500 text-sm">광고가 승인되었습니다. 아래 버튼을 눌러 결제를 진행해 주세요.</p>
-                  <div className="bg-gray-50 rounded-xl p-4 space-y-2 text-sm text-left">
+                <div className="lg-glass rounded-2xl p-6 shadow-lg text-center space-y-4">
+                  <BadgeCheck className="h-14 w-14 text-[#86efac] mx-auto" />
+                  <h2 className="text-lg font-bold text-[#f7e7a8]">승인 완료!</h2>
+                  <p className="text-[#b8c0d9] text-sm">광고가 승인되었습니다. 아래 버튼을 눌러 결제를 진행해 주세요.</p>
+                  <div className="bg-[rgba(4,8,28,0.55)] rounded-xl p-4 space-y-2 text-sm text-left">
                     <div className="flex justify-between">
-                      <span className="text-gray-500">노출 기간</span>
+                      <span className="text-[#b8c0d9]">노출 기간</span>
                       <span className="font-medium">{draft.duration.label}</span>
                     </div>
-                    <div className="flex justify-between border-t border-gray-200 pt-2">
-                      <span className="font-bold text-gray-800">결제 금액</span>
-                      <span className="font-bold text-sky-600">{draft.duration.price}</span>
+                    <div className="flex justify-between border-t border-[rgba(232,199,115,0.22)] pt-2">
+                      <span className="font-bold text-[#f3f5ff]">결제 금액</span>
+                      <span className="font-bold text-[#f3d98b]">{draft.duration.price}</span>
                     </div>
                   </div>
-                  <div className="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-sky-700">
+                  <div className="rounded-xl p-3 text-xs bg-[rgba(96,165,250,0.12)] border border-[rgba(147,197,253,0.4)] text-[#bfdbfe]">
                     현재 무료 제공 기간으로 파이 결제 없이 등록이 가능합니다.
                   </div>
                 </div>
                 <Button
                   onClick={handlePayment}
-                  className="w-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-bold py-3 rounded-xl"
+                  className="lg-btn-gold w-full font-black py-3 rounded-xl"
                 >
                   결제하기
                 </Button>
@@ -327,40 +327,40 @@ export default function AdRegisterPage() {
             {/* 거절 */}
             {draft?.status === "rejected" && !resubmitted && (
               <div className="space-y-4">
-                <div className="bg-white rounded-2xl p-6 shadow-lg space-y-4">
+                <div className="lg-glass rounded-2xl p-6 shadow-lg space-y-4">
                   <div className="flex items-center gap-3">
-                    <XCircle className="h-10 w-10 text-red-500 flex-shrink-0" />
+                    <XCircle className="h-10 w-10 text-[#ff9db0] flex-shrink-0" />
                     <div>
-                      <h2 className="text-base font-bold text-gray-900">승인 거절</h2>
-                      <p className="text-xs text-gray-500">아래 사유를 확인하고 수정 후 재제출해 주세요.</p>
+                      <h2 className="text-base font-bold text-[#f7e7a8]">승인 거절</h2>
+                      <p className="text-xs text-[#b8c0d9]">아래 사유를 확인하고 수정 후 재제출해 주세요.</p>
                     </div>
                   </div>
-                  <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-                    <p className="text-sm font-medium text-red-700 mb-1">거절 사유</p>
-                    <p className="text-sm text-red-600">{draft.rejectionReason}</p>
+                  <div className="rounded-xl p-4 bg-[rgba(244,63,94,0.12)] border border-[rgba(253,164,175,0.4)]">
+                    <p className="text-sm font-medium text-[#fda4af] mb-1">거절 사유</p>
+                    <p className="text-sm text-[#ff9db0]">{draft.rejectionReason}</p>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">수정 내용 입력 <span className="text-red-500">*</span></label>
+                    <label className="block text-sm font-medium text-[#dbe1f7] mb-2">수정 내용 입력 <span className="text-[#ff9db0]">*</span></label>
                     <textarea
                       value={resubmitNote}
                       onChange={e => setResubmitNote(e.target.value)}
                       rows={4}
                       placeholder="수정 사항을 입력하고 다시 제출해 주세요."
-                      className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 bg-white text-gray-800 resize-none"
+                      className="lg-input w-full px-4 py-3 text-sm resize-none"
                     />
                   </div>
                 </div>
                 <Button
                   onClick={handleResubmit}
                   disabled={!resubmitNote.trim()}
-                  className="w-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-bold py-3 rounded-xl disabled:opacity-50"
+                  className="lg-btn-gold w-full font-black py-3 rounded-xl disabled:opacity-50"
                 >
                   수정 내용 재제출
                 </Button>
                 <Button
                   onClick={() => setStep("form")}
                   variant="outline"
-                  className="w-full border-white/30 text-white bg-white/10 hover:bg-white/20"
+                  className="w-full border border-[rgba(240,210,130,0.45)] text-[#f7e7a8] bg-[rgba(255,255,255,0.05)] hover:bg-[rgba(255,255,255,0.1)]"
                 >
                   처음부터 다시 작성
                 </Button>
@@ -371,16 +371,16 @@ export default function AdRegisterPage() {
 
         {/* STEP 3: 완료 */}
         {step === "done" && (
-          <div className="bg-white rounded-2xl p-8 shadow-lg text-center space-y-4">
-            <CheckCircle className="h-16 w-16 text-green-500 mx-auto" />
-            <h2 className="text-xl font-bold text-gray-900">광고 등록 완료!</h2>
-            <p className="text-gray-600 text-sm leading-relaxed">
+          <div className="lg-glass rounded-2xl p-8 shadow-lg text-center space-y-4">
+            <CheckCircle className="h-16 w-16 text-[#86efac] mx-auto" />
+            <h2 className="text-xl font-bold text-[#f7e7a8]">광고 등록 완료!</h2>
+            <p className="text-[#c6cdf0] text-sm leading-relaxed">
               광고가 정상적으로 등록되었습니다.<br />
               선택한 기간({draft?.duration.label}) 동안 광고가 노출됩니다.<br />
               기간 종료 후 자동으로 비활성화됩니다.
             </p>
             <Link href="/ad-sponsor">
-              <Button className="w-full bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold mt-2">
+              <Button className="lg-btn-gold w-full font-black mt-2">
                 광고 목록으로 돌아가기
               </Button>
             </Link>

@@ -69,52 +69,53 @@ export default function AnnouncementsPage() {
   const visibleAnnouncements = [...builtinAnnouncements, ...localAnnouncements]
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-violet-50/30 via-white to-pink-50/30">
+    <div className="lg-page min-h-screen pb-16">
       <div className="max-w-2xl mx-auto px-4 py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">{t('announcements.title')}</h1>
-          <p className="text-gray-600">{t('announcements.subtitle')}</p>
+          <p aria-hidden className="mb-2 text-[11px] font-black tracking-[0.3em] text-[#f3d98b]">✦ ✦ ✦</p>
+          <h1 className="text-3xl font-extrabold lg-gold-text mb-2">{t('announcements.title')}</h1>
+          <p className="text-[#c6cdf0] text-sm leading-relaxed">{t('announcements.subtitle')}</p>
         </div>
 
-        <section className="mb-6 rounded-2xl border border-violet-200 bg-white p-5">
-          <h2 className="text-lg font-bold text-gray-800 mb-2">공지사항 안내</h2>
-          <p className="text-sm text-gray-700 leading-relaxed m-0 mb-3">
+        <section className="mb-6 lg-glass rounded-2xl p-5">
+          <h2 className="text-lg font-bold text-[#f7e7a8] mb-2">공지사항 안내</h2>
+          <p className="text-sm text-[#dbe1f7] leading-relaxed m-0 mb-3">
             운명과 타로의 새 기능, 점검 일정, 정책 변경 소식을 이곳에 올립니다. 결제와 포인트처럼
             중요한 변경은 앱 첫 화면 팝업으로도 함께 안내합니다.
           </p>
-          <ul className="list-disc pl-5 text-sm text-gray-700 space-y-1 leading-relaxed m-0">
+          <ul className="list-disc pl-5 text-sm text-[#dbe1f7] space-y-1 leading-relaxed m-0">
             <li>공지는 최신순으로 표시되며, 새 소식에는 NEW 표시가 붙습니다.</li>
             <li>서비스 점검이나 Pi 네트워크 정책 변경으로 결제가 일시 중단될 수 있습니다.</li>
             <li>포인트·행운번호·커뮤니티 운영 기준 변경도 이곳에서 먼저 알립니다.</li>
             <li>문의: lwy090705@gmail.com (평일 10:00~18:00, 한국 시간)</li>
           </ul>
           <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1.5 text-xs">
-            <Link href="/privacy" className="text-violet-600 hover:text-violet-800 underline underline-offset-2">
+            <Link href="/privacy" className="text-[#f3d98b] hover:text-white underline underline-offset-2">
               개인정보처리방침
             </Link>
-            <Link href="/terms" className="text-violet-600 hover:text-violet-800 underline underline-offset-2">
+            <Link href="/terms" className="text-[#f3d98b] hover:text-white underline underline-offset-2">
               이용약관
             </Link>
-            <Link href="/dreams" className="text-violet-600 hover:text-violet-800 underline underline-offset-2">
+            <Link href="/dreams" className="text-[#f3d98b] hover:text-white underline underline-offset-2">
               꿈해몽 사전
             </Link>
-            <Link href="/tarot-guide" className="text-violet-600 hover:text-violet-800 underline underline-offset-2">
+            <Link href="/tarot-guide" className="text-[#f3d98b] hover:text-white underline underline-offset-2">
               타로 78장 사전
             </Link>
           </div>
         </section>
 
         {isAdmin && (
-          <div className="mb-8 p-6 bg-white rounded-2xl shadow-sm border border-violet-200">
-            <h2 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-              <Plus className="h-5 w-5 text-violet-600" />
+          <div className="mb-8 lg-glass rounded-2xl p-6">
+            <h2 className="text-lg font-bold text-[#f7e7a8] mb-4 flex items-center gap-2">
+              <Plus className="h-5 w-5 text-[#f6d879]" />
               {t('announcements.adminTitle')}
             </h2>
 
             {!showForm ? (
               <button
                 onClick={() => setShowForm(true)}
-                className="w-full bg-gradient-to-r from-violet-500 to-pink-500 hover:from-violet-600 hover:to-pink-600 text-white font-semibold py-3 px-4 rounded-xl transition-all"
+                className="lg-btn-gold w-full py-3 px-4 rounded-xl font-black transition-all"
               >
                 {t('announcements.newPost')}
               </button>
@@ -125,19 +126,19 @@ export default function AnnouncementsPage() {
                   placeholder={t('announcements.formTitle')}
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="lg-input w-full px-4 py-2.5 text-[15px]"
                 />
                 <textarea
                   placeholder={t('announcements.formContent')}
                   value={formData.content}
                   onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                   rows={6}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 resize-none"
+                  className="lg-input w-full px-4 py-2.5 text-[15px] resize-none"
                 />
                 <div className="flex gap-3">
                   <button
                     onClick={handleAddAnnouncement}
-                    className="flex-1 bg-gradient-to-r from-violet-500 to-pink-500 hover:from-violet-600 hover:to-pink-600 text-white font-semibold py-2 px-4 rounded-xl transition-all"
+                    className="lg-btn-gold flex-1 py-2.5 px-4 rounded-xl font-black transition-all"
                   >
                     {t('announcements.save')}
                   </button>
@@ -146,7 +147,11 @@ export default function AnnouncementsPage() {
                       setShowForm(false)
                       setFormData({ title: '', content: '' })
                     }}
-                    className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-4 rounded-xl transition-all"
+                    className="flex-1 rounded-xl px-4 py-2.5 font-bold text-[#c6cdf0] transition-all"
+                    style={{
+                      background: 'rgba(255,255,255,0.05)',
+                      border: '1px solid rgba(240,210,130,0.35)',
+                    }}
                   >
                     {t('announcements.cancel')}
                   </button>
@@ -159,28 +164,39 @@ export default function AnnouncementsPage() {
         <div className="space-y-4">
           {visibleAnnouncements.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-gray-500">{t('announcements.empty')}</p>
+              <p className="text-[#98a0cb]">{t('announcements.empty')}</p>
             </div>
           ) : (
             visibleAnnouncements.map((announcement, index) => (
               <div
                 key={announcement.id}
-                className={`p-6 rounded-2xl shadow-sm border transition-all ${
+                className="lg-glass rounded-2xl p-6 transition-all"
+                style={
                   index === 0
-                    ? 'bg-gradient-to-r from-violet-50 to-pink-50 border-violet-200'
-                    : 'bg-white border-gray-200 hover:shadow-md'
-                }`}
+                    ? {
+                        background:
+                          'linear-gradient(135deg, rgba(36,52,107,0.96) 0%, rgba(14,23,52,0.98) 55%, rgba(66,48,14,0.94) 100%)',
+                        border: '1px solid rgba(240,210,130,0.6)',
+                      }
+                    : undefined
+                }
               >
                 <div className="flex items-start justify-between gap-4 mb-3">
                   <div className="flex items-center gap-3">
                     {announcement.isNew && (
-                      <span className="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">
+                      <span
+                        className="text-[#2a1a03] text-xs font-black px-2 py-1 rounded-full shrink-0"
+                        style={{
+                          background: 'linear-gradient(135deg, #fff6cf 0%, #ffe184 32%, #f0c23c 66%, #c99a24 100%)',
+                          border: '1px solid rgba(255,246,208,0.85)',
+                        }}
+                      >
                         NEW
                       </span>
                     )}
                     <div>
-                      <h3 className="font-bold text-gray-800 text-lg">{announcement.title}</h3>
-                      <p className="text-sm text-gray-500 mt-1">
+                      <h3 className="font-bold text-[#fff3cf] text-lg">{announcement.title}</h3>
+                      <p className="text-sm text-[#98a0cb] mt-1">
                         {new Date(announcement.createdAt).toLocaleDateString(dateLocale, { timeZone: 'Asia/Seoul' })}
                       </p>
                     </div>
@@ -188,14 +204,14 @@ export default function AnnouncementsPage() {
                   {isAdmin && (
                     <button
                       onClick={() => deleteAnnouncement(announcement.id)}
-                      className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                      className="p-2 text-[#98a0cb] hover:text-[#ff9db0] hover:bg-[rgba(244,63,94,0.14)] rounded-lg transition-colors"
                     >
                       <Trash2 className="h-5 w-5" />
                     </button>
                   )}
                 </div>
 
-                <p className="text-gray-700 text-sm leading-relaxed whitespace-pre-wrap">
+                <p className="text-[#dbe1f7] text-sm leading-relaxed whitespace-pre-wrap">
                   {announcement.content}
                 </p>
               </div>

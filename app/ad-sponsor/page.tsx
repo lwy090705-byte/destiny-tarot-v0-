@@ -35,7 +35,13 @@ function AdCard({
 }) {
   if (!ad || !ad.active) {
     return (
-      <div className="bg-white rounded-xl border-2 border-dashed border-gray-200 flex items-center justify-center h-24 text-gray-400 text-sm">
+      <div
+        className="flex h-24 items-center justify-center rounded-xl text-sm text-[#98a0cb]"
+        style={{
+          background: 'rgba(8,12,42,0.55)',
+          border: '1.5px dashed rgba(232,199,115,0.34)',
+        }}
+      >
         {t('adSponsor.adSlotPlaceholder').replace('{n}', String(index + 1))}
       </div>
     )
@@ -45,7 +51,7 @@ function AdCard({
       href={ad.linkUrl || "#"}
       target="_blank"
       rel="noopener noreferrer"
-      className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex items-center gap-3 h-24 hover:shadow-md transition-shadow"
+      className="lg-glass flex h-24 items-center gap-3 overflow-hidden rounded-xl transition-all hover:brightness-110"
     >
       {ad.imageUrl ? (
         <img
@@ -54,19 +60,22 @@ function AdCard({
           className="w-24 h-24 object-cover flex-shrink-0"
         />
       ) : (
-        <div className="w-24 h-24 bg-gradient-to-br from-purple-100 to-indigo-100 flex items-center justify-center flex-shrink-0">
-          <Megaphone className="h-8 w-8 text-purple-400" />
+        <div
+          className="flex h-24 w-24 flex-shrink-0 items-center justify-center"
+          style={{ background: 'linear-gradient(135deg, rgba(60,48,120,0.6) 0%, rgba(24,30,80,0.8) 100%)' }}
+        >
+          <Megaphone className="h-8 w-8 text-[#f6d879]" />
         </div>
       )}
       <div className="flex-1 min-w-0 pr-3">
-        <p className="font-semibold text-gray-800 text-sm truncate">{ad.title}</p>
+        <p className="font-semibold text-[#f3f5ff] text-sm truncate">{ad.title}</p>
         {ad.linkUrl && (
-          <p className="text-xs text-gray-500 flex items-center gap-1 mt-1">
+          <p className="text-xs text-[#98a0cb] flex items-center gap-1 mt-1">
             <ExternalLink className="h-3 w-3" />
             <span className="truncate">{ad.linkUrl}</span>
           </p>
         )}
-        <p className="text-xs text-purple-500 mt-1">
+        <p className="text-xs text-[#f3d98b] mt-1">
           {t('adSponsor.expiresUntil').replace(
             '{date}',
             new Date(ad.expiresAt).toLocaleDateString(dateLocale)
@@ -116,18 +125,22 @@ export default function AdSponsorPage() {
   })
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-indigo-900 to-purple-800 pb-24">
-      <header className="sticky top-0 bg-white/10 backdrop-blur-md border-b border-white/20 z-40">
+    <div className="lg-page min-h-screen pb-24">
+      <header className="lg-header sticky top-0 z-40">
         <div className="max-w-lg mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Link href="/" className="text-white hover:text-purple-200 transition">
+            <Link href="/" className="text-[#f6d879] hover:text-white transition" aria-label="back">
               <ArrowLeft className="h-6 w-6" />
             </Link>
-            <h1 className="text-xl font-bold text-white">{t('adSponsor.title')}</h1>
+            <h1 className="text-xl font-extrabold lg-gold-text">{t('adSponsor.title')}</h1>
           </div>
           <Link
             href="/partner"
-            className="flex items-center gap-1.5 bg-white/20 hover:bg-white/30 text-white text-xs font-medium px-3 py-1.5 rounded-full transition"
+            className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#f7e7a8] transition"
+            style={{
+              background: 'rgba(246,216,121,0.14)',
+              border: '1px solid rgba(240,210,130,0.5)',
+            }}
           >
             <ExternalLink className="h-3.5 w-3.5" />
             {t('adSponsor.partnership')}
@@ -138,38 +151,38 @@ export default function AdSponsorPage() {
       <main className="max-w-lg mx-auto px-4 py-5 space-y-4">
         <button
           onClick={() => setShowGuide(true)}
-          className="w-full flex items-center justify-between bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-4 py-3 text-white hover:bg-white/20 transition"
+          className="lg-glass-soft flex w-full items-center justify-between rounded-xl px-4 py-3 text-white transition hover:brightness-110"
         >
           <div className="flex items-center gap-2">
-            <Info className="h-5 w-5 text-sky-300" />
-            <span className="font-medium">{t('adSponsor.howToUse')}</span>
+            <Info className="h-5 w-5 text-[#f6d879]" />
+            <span className="font-semibold text-[#f3f5ff]">{t('adSponsor.howToUse')}</span>
           </div>
-          <ChevronRight className="h-5 w-5 text-white/60" />
+          <ChevronRight className="h-5 w-5 text-[#f3d98b]" />
         </button>
 
         <Link href="/ad-sponsor/register">
-          <Button className="w-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2">
+          <Button className="lg-btn-gold w-full py-3 rounded-xl font-black flex items-center justify-center gap-2">
             <PlusCircle className="h-5 w-5" />
             {t('adSponsor.register')}
           </Button>
         </Link>
 
         <div className="flex items-center justify-between">
-          <span className="text-white/70 text-sm font-medium">
+          <span className="text-[#c6cdf0] text-sm font-semibold">
             {t('adSponsor.list')} — {currentPage} / {MAX_PAGES} {t('adSponsor.page')}
           </span>
           <div className="flex gap-2">
             <button
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white disabled:opacity-30 hover:bg-white/20 transition"
+              className="lg-glass-soft flex h-8 w-8 items-center justify-center rounded-full text-[#f7e7a8] disabled:opacity-30"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <button
               onClick={() => setCurrentPage(p => Math.min(MAX_PAGES, p + 1))}
               disabled={currentPage === MAX_PAGES}
-              className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white disabled:opacity-30 hover:bg-white/20 transition"
+              className="lg-glass-soft flex h-8 w-8 items-center justify-center rounded-full text-[#f7e7a8] disabled:opacity-30"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -189,8 +202,8 @@ export default function AdSponsorPage() {
               onClick={() => setCurrentPage(p)}
               className={`w-9 h-9 rounded-full font-bold text-sm transition ${
                 currentPage === p
-                  ? 'bg-sky-500 text-white'
-                  : 'bg-white/10 text-white/70 hover:bg-white/20'
+                  ? 'lg-btn-gold'
+                  : 'lg-glass-soft text-[#f7e7a8]'
               }`}
             >
               {p}
@@ -200,24 +213,30 @@ export default function AdSponsorPage() {
       </main>
 
       {showGuide && (
-        <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[70] p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-sm w-full relative">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[#020514]/80 p-4 backdrop-blur-sm">
+          <div className="lg-modal-card relative w-full max-w-sm rounded-3xl p-6">
             <button
               onClick={() => setShowGuide(false)}
-              className="absolute top-3 right-3 text-gray-400 hover:text-gray-700"
+              className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full"
+              style={{
+                background: 'rgba(10,14,44,0.82)',
+                border: '1px solid rgba(212,175,55,0.55)',
+                color: '#f7e7a8',
+              }}
+              aria-label={t('common.close')}
             >
-              <X className="h-6 w-6" />
+              <X className="h-4 w-4" strokeWidth={2.4} />
             </button>
-            <div className="flex items-center gap-2 mb-4">
-              <Info className="h-6 w-6 text-sky-500" />
-              <h3 className="text-lg font-bold text-gray-900">{t('adSponsor.guide')}</h3>
+            <div className="mb-4 flex items-center gap-2 pr-10">
+              <Info className="h-6 w-6 text-[#f6d879]" />
+              <h3 className="text-lg font-extrabold text-[#f7e7a8]">{t('adSponsor.guide')}</h3>
             </div>
-            <p className="text-gray-700 text-sm leading-relaxed whitespace-pre-line">
+            <p className="text-[#dbe1f7] text-sm leading-relaxed whitespace-pre-line">
               {t('adSponsor.guideBody')}
             </p>
             <Button
               onClick={() => setShowGuide(false)}
-              className="w-full mt-5 bg-sky-500 hover:bg-sky-600 text-white font-bold"
+              className="lg-btn-gold w-full mt-5 py-3 rounded-xl font-black"
             >
               {t('common.confirm')}
             </Button>

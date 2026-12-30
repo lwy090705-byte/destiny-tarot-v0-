@@ -916,14 +916,6 @@ export function TalismanSection({ selectedProfile, nickname }: TalismanSectionPr
             onClose={() => setShowPointsModal(false)}
             currentPoints={points}
             requiredPoints={selectedItem?.pricePoints ?? 50}
-            onWatchAd={() => {
-              setShowPointsModal(false)
-              window.location.href = '/user-profile#bonus'
-            }}
-            onBuyPi={() => {
-              setShowPointsModal(false)
-              window.location.href = '/user-profile#pi-charge'
-            }}
           />,
           document.body
         )}

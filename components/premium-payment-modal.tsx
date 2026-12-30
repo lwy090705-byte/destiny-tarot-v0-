@@ -2,7 +2,6 @@
 
 import { useState, useCallback, useEffect } from "react"
 import { X, Zap, Check, CheckCircle2 } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import { useLanguage } from "@/lib/language-context"
 import { useBackLayer } from "@/lib/back-nav"
 import { usePiAuth } from "@/lib/pi-auth-context"
@@ -35,6 +34,10 @@ interface PremiumPaymentModalProps {
   appStudioReturn?: boolean
 }
 
+/**
+ * 프리미엄 결제 확인 모달 — 딥네이비 × 샴페인 골드 (1/1 대기본 A안).
+ * Pi 결제 흐름(로그인 → payWithPi → 서버 확인 → onPayment)은 기존 그대로 보존한다.
+ */
 export function PremiumPaymentModal({
   isOpen,
   onClose,
@@ -152,50 +155,78 @@ export function PremiumPaymentModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[70] p-4">
-      <div className="bg-white rounded-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto relative shadow-2xl">
+    <div
+      data-testid="premium-payment-overlay"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#020514]/80 p-4 backdrop-blur-sm"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("premium.modalPayTitle")}
+        data-testid="premium-payment-modal"
+        className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl p-6 lg-modal-card"
+      >
         <button
           onClick={handleClose}
           disabled={isProcessing}
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition disabled:opacity-40"
+          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full transition-colors disabled:opacity-40"
+          style={{
+            background: 'rgba(10,14,44,0.82)',
+            border: '1px solid rgba(212,175,55,0.55)',
+            color: '#f7e7a8',
+          }}
           type="button"
           aria-label={t("premium.cancel")}
         >
-          <X className="h-6 w-6" />
+          <X className="h-4 w-4" strokeWidth={2.4} />
         </button>
 
-        <div className="flex items-center gap-3 mb-6">
+        <div className="mb-5 flex items-center gap-3 pr-10">
           <div
-            className={`w-10 h-10 bg-gradient-to-br ${plan.color} rounded-full flex items-center justify-center`}
+            className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${plan.color}`}
+            style={{
+              boxShadow: '0 0 0 2px rgba(255,240,190,0.35), 0 0 18px rgba(246,216,121,0.32)',
+            }}
           >
             <Zap className="h-5 w-5 text-white" />
           </div>
-          <h2 className="text-xl font-bold text-gray-900">{t("premium.modalPayTitle")}</h2>
+          <div className="min-w-0">
+            <p aria-hidden className="mb-0.5 text-[10px] font-black tracking-[0.28em] text-[#f3d98b]">
+              ✦ ✦ ✦
+            </p>
+            <h2 className="text-xl font-extrabold leading-snug lg-gold-text">
+              {t("premium.modalPayTitle")}
+            </h2>
+          </div>
         </div>
 
-        <div className="space-y-4 mb-5">
-          <div className="rounded-xl border border-gray-200 p-4">
-            <p className="text-xs text-gray-500 mb-1">{t("premium.labelPlan")}</p>
-            <p className="text-base font-bold text-gray-900">
+        <div className="mb-5 space-y-3">
+          <div className="lg-glass-soft rounded-2xl p-4">
+            <p className="mb-1 text-xs font-semibold text-[#98a0cb]">{t("premium.labelPlan")}</p>
+            <p className="text-base font-bold text-[#f3f5ff]">
               {plan.name}
-              <span className="text-gray-500 font-normal text-sm"> / {plan.period}</span>
+              <span className="text-sm font-normal text-[#b8c0d9]"> / {plan.period}</span>
             </p>
           </div>
 
           <div
-            className={`rounded-xl p-4 border-2 bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200`}
+            className="rounded-2xl p-4"
+            style={{
+              background:
+                'linear-gradient(135deg, rgba(251,191,36,0.15) 0%, rgba(8,12,38,0.55) 100%)',
+              border: '1px solid rgba(240,210,130,0.55)',
+              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.10)',
+            }}
           >
-            <p className="text-xs text-gray-600 mb-1">{t("premium.labelAmount")}</p>
-            <p className={`text-2xl font-bold bg-gradient-to-r ${plan.color} bg-clip-text text-transparent`}>
-              {priceLabel}
-            </p>
+            <p className="mb-1 text-xs font-semibold text-[#e6d7a8]">{t("premium.labelAmount")}</p>
+            <p className="text-2xl font-extrabold lg-gold-text">{priceLabel}</p>
           </div>
 
-          <div className="rounded-xl border border-gray-100 bg-gray-50 p-3">
-            <p className="text-xs text-gray-500 mb-2">{t("premium.modalPayBody")}</p>
-            <ul className="space-y-1.5 text-xs text-gray-700">
+          <div className="lg-glass-soft rounded-2xl p-3.5">
+            <p className="mb-2 text-xs font-semibold text-[#98a0cb]">{t("premium.modalPayBody")}</p>
+            <ul className="space-y-1.5 text-xs text-[#dbe1f7]">
               <li className="flex items-center gap-2">
-                <Check className="h-3.5 w-3.5 text-green-600 flex-shrink-0" />
+                <Check className="h-3.5 w-3.5 flex-shrink-0 text-[#86efac]" />
                 {t("premium.noteNoRenew")}
               </li>
             </ul>
@@ -204,12 +235,24 @@ export function PremiumPaymentModal({
 
         {!isSignedIn && piStatus !== 'loading' && (
           pinetShell ? (
-            <div className="mb-4 p-3 bg-amber-50 rounded-xl border border-amber-200">
-              <p className="text-xs text-amber-800 leading-relaxed">{t('payment.pinetRedirect')}</p>
+            <div
+              className="mb-4 rounded-2xl p-3.5"
+              style={{
+                background: 'rgba(251,191,36,0.12)',
+                border: '1px solid rgba(251,191,36,0.45)',
+              }}
+            >
+              <p className="text-xs leading-relaxed text-[#f7e3a6]">{t('payment.pinetRedirect')}</p>
             </div>
           ) : (
-            <div className="mb-4 p-3 bg-blue-50 rounded-xl border border-blue-200">
-              <p className="text-xs text-blue-700 leading-relaxed">{t('payment.loginThenPay')}</p>
+            <div
+              className="mb-4 rounded-2xl p-3.5"
+              style={{
+                background: 'rgba(96,165,250,0.12)',
+                border: '1px solid rgba(147,197,253,0.4)',
+              }}
+            >
+              <p className="text-xs leading-relaxed text-[#d7e6ff]">{t('payment.loginThenPay')}</p>
               <div className="mt-2 flex justify-end">
                 <PiSignInButton />
               </div>
@@ -218,37 +261,47 @@ export function PremiumPaymentModal({
         )}
 
         <div className="flex gap-3">
-          <Button
+          <button
             type="button"
-            variant="outline"
             onClick={handleClose}
             disabled={isProcessing}
-            className="flex-1"
+            className="flex-1 rounded-xl px-4 py-3 text-[14px] font-bold text-[#f7e7a8] transition-colors hover:text-white disabled:opacity-50"
+            style={{
+              background: 'rgba(255,255,255,0.05)',
+              border: '1px solid rgba(240,210,130,0.45)',
+            }}
           >
             {t("premium.cancel")}
-          </Button>
-          <Button
+          </button>
+          <button
             type="button"
+            data-testid="premium-pay-now"
             onClick={() => void handlePayment()}
             disabled={isProcessing || isPaid}
-            className={`flex-1 bg-gradient-to-r ${plan.color} text-white font-bold border-0 hover:opacity-90 disabled:opacity-60`}
+            className="lg-btn-gold flex-1 rounded-xl px-4 py-3 text-[14px] font-black transition-all disabled:opacity-60"
           >
             {isProcessing
               ? t('payment.processing')
               : isPaid
                 ? t('payment.success')
                 : `${t("premium.payNow")} · ${priceLabel}`}
-          </Button>
+          </button>
         </div>
 
         {isPaid && (
-          <div className="mt-3 p-4 bg-green-50 rounded-xl border border-green-300 flex items-start gap-3">
-            <CheckCircle2 className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
+          <div
+            className="mt-3 flex items-start gap-3 rounded-2xl p-4"
+            style={{
+              background: 'rgba(52,211,153,0.13)',
+              border: '1px solid rgba(110,231,183,0.42)',
+            }}
+          >
+            <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#86efac]" />
             <div>
-              <p className="text-sm font-semibold text-green-800 mb-1">
+              <p className="mb-1 text-sm font-bold text-[#c9f7e3]">
                 {t('payment.success')}
               </p>
-              <p className="text-xs text-green-700">{t('payment.premiumActivated')}</p>
+              <p className="text-xs leading-relaxed text-[#a7e8cf]">{t('payment.premiumActivated')}</p>
               {appStudioReturn && (
                 <button
                   type="button"
@@ -274,12 +327,18 @@ export function PremiumPaymentModal({
         )}
 
         {errorKey && !isPaid && (
-          <div className="mt-3 p-4 bg-amber-50 rounded-xl border border-amber-300 flex items-start gap-3">
-            <span className="text-amber-500 text-lg leading-none mt-0.5">ℹ</span>
+          <div
+            className="mt-3 flex items-start gap-3 rounded-2xl p-4"
+            style={{
+              background: 'rgba(251,191,36,0.12)',
+              border: '1px solid rgba(251,191,36,0.45)',
+            }}
+          >
+            <span className="mt-0.5 text-lg leading-none text-[#f7d67a]">ℹ</span>
             <div>
-              <p className="text-sm text-amber-800">{t(errorKey)}</p>
+              <p className="text-sm leading-relaxed text-[#f7e3a6]">{t(errorKey)}</p>
               {errorDetail && (
-                <p className="mt-1 break-words font-mono text-[10px] leading-relaxed text-amber-700/80">
+                <p className="mt-1 break-words font-mono text-[10px] leading-relaxed text-[#e6d7a8]/80">
                   {errorDetail}
                 </p>
               )}

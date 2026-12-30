@@ -82,39 +82,39 @@ function Section({
   children: React.ReactNode
 }) {
   return (
-    <section id={id} className="bg-white rounded-2xl p-5 shadow-lg scroll-mt-24">
-      <h2 className="text-base font-bold text-[#4c1d95] mb-3 leading-snug">{title}</h2>
-      <div className="text-[#3b0764] space-y-3 leading-relaxed text-sm">{children}</div>
+    <section id={id} className="lg-glass rounded-2xl p-5 scroll-mt-24">
+      <h2 className="text-[17px] font-extrabold text-[#f7e7a8] mb-3 leading-snug">{title}</h2>
+      <div className="text-[#dbe1f7] space-y-3 leading-relaxed text-sm">{children}</div>
     </section>
   )
 }
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-100 via-pink-50 to-indigo-100 pb-24">
-      <header className="sticky top-0 bg-white/80 backdrop-blur-md border-b border-purple-100 z-40">
+    <div className="lg-page min-h-screen pb-24">
+      <header className="lg-header sticky top-0 z-40">
         <div className="max-w-lg mx-auto px-4 py-4 flex items-center gap-3">
-          <Link href="/user-profile" className="text-purple-600 hover:text-purple-800 transition">
+          <Link href="/user-profile" className="text-[#f6d879] hover:text-white transition">
             <ArrowLeft className="h-6 w-6" aria-hidden />
           </Link>
-          <h1 className="text-lg font-bold text-purple-800">개인정보처리방침</h1>
+          <h1 className="text-lg font-extrabold lg-gold-text">개인정보처리방침</h1>
         </div>
       </header>
 
       <main className="max-w-lg mx-auto px-4 py-6 space-y-4">
-        <div className="bg-purple-50 rounded-2xl p-4 border border-purple-200">
-          <p className="text-sm text-purple-800 leading-relaxed m-0">
+        <div className="lg-glass rounded-2xl p-5">
+          <p className="text-sm text-[#dbe1f7] leading-relaxed m-0">
             운명과 타로(이하 &lsquo;서비스&rsquo;)는 이용자의 개인정보를 소중하게 생각하며,
             「개인정보 보호법」 등 관계 법령을 준수합니다. 이 방침은 서비스가 어떤 정보를 어떤
             목적으로 수집하고, 얼마 동안 보관하며, 이용자가 자신의 정보를 어떻게 관리할 수 있는지
             설명합니다.
           </p>
-          <p className="text-xs text-purple-600 mt-2 mb-0">시행일: {EFFECTIVE_DATE}</p>
+          <p className="text-xs text-[#f3d98b] mt-2 mb-0">시행일: {EFFECTIVE_DATE}</p>
         </div>
 
-        <nav aria-label="목차" className="bg-white rounded-2xl p-5 shadow-lg">
-          <h2 className="text-base font-bold text-[#4c1d95] mb-3">목차</h2>
-          <ol className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm text-purple-700 list-none m-0 p-0">
+        <nav aria-label="목차" className="lg-glass rounded-2xl p-5">
+          <h2 className="text-[17px] font-extrabold text-[#f7e7a8] mb-3">목차</h2>
+          <ol className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm text-[#f3d98b] list-none m-0 p-0">
             {[
               ['#collect', '1. 수집 항목'],
               ['#purpose', '2. 이용 목적'],
@@ -134,7 +134,7 @@ export default function PrivacyPage() {
               <li key={href}>
                 <a
                   href={href}
-                  className="hover:text-purple-900 underline decoration-purple-300 underline-offset-2"
+                  className="hover:text-white underline decoration-[rgba(232,199,115,0.5)] underline-offset-2"
                 >
                   {label}
                 </a>
@@ -152,10 +152,10 @@ export default function PrivacyPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
-                <tr className="text-left text-[#5b21b6]">
-                  <th className="border-b border-purple-200 py-2 pr-2 font-semibold">구분</th>
-                  <th className="border-b border-purple-200 py-2 pr-2 font-semibold">항목</th>
-                  <th className="border-b border-purple-200 py-2 font-semibold whitespace-nowrap">
+                <tr className="text-left text-[#f3d98b]">
+                  <th className="border-b border-[rgba(232,199,115,0.34)] py-2 pr-2 font-semibold">구분</th>
+                  <th className="border-b border-[rgba(232,199,115,0.34)] py-2 pr-2 font-semibold">항목</th>
+                  <th className="border-b border-[rgba(232,199,115,0.34)] py-2 font-semibold whitespace-nowrap">
                     구분
                   </th>
                 </tr>
@@ -163,13 +163,13 @@ export default function PrivacyPage() {
               <tbody>
                 {COLLECTED_ITEMS.map((row) => (
                   <tr key={row.kind} className="align-top">
-                    <td className="border-b border-purple-100 py-2 pr-2 font-semibold text-[#4c1d95] whitespace-nowrap">
+                    <td className="border-b border-[rgba(232,199,115,0.16)] py-2 pr-2 font-semibold text-[#f7e7a8] whitespace-nowrap">
                       {row.kind}
                     </td>
-                    <td className="border-b border-purple-100 py-2 pr-2 leading-relaxed">
+                    <td className="border-b border-[rgba(232,199,115,0.16)] py-2 pr-2 leading-relaxed">
                       {row.items}
                     </td>
-                    <td className="border-b border-purple-100 py-2 whitespace-nowrap text-[#6b5b8a]">
+                    <td className="border-b border-[rgba(232,199,115,0.16)] py-2 whitespace-nowrap text-[#a9b1d6]">
                       {row.required}
                     </td>
                   </tr>
@@ -226,22 +226,22 @@ export default function PrivacyPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
-                <tr className="text-left text-[#5b21b6]">
-                  <th className="border-b border-purple-200 py-2 pr-2 font-semibold">항목</th>
-                  <th className="border-b border-purple-200 py-2 pr-2 font-semibold">보관 기간</th>
-                  <th className="border-b border-purple-200 py-2 font-semibold">근거</th>
+                <tr className="text-left text-[#f3d98b]">
+                  <th className="border-b border-[rgba(232,199,115,0.34)] py-2 pr-2 font-semibold">항목</th>
+                  <th className="border-b border-[rgba(232,199,115,0.34)] py-2 pr-2 font-semibold">보관 기간</th>
+                  <th className="border-b border-[rgba(232,199,115,0.34)] py-2 font-semibold">근거</th>
                 </tr>
               </thead>
               <tbody>
                 {RETENTION.map((row) => (
                   <tr key={row.item} className="align-top">
-                    <td className="border-b border-purple-100 py-2 pr-2 font-semibold text-[#4c1d95]">
+                    <td className="border-b border-[rgba(232,199,115,0.16)] py-2 pr-2 font-semibold text-[#f7e7a8]">
                       {row.item}
                     </td>
-                    <td className="border-b border-purple-100 py-2 pr-2 leading-relaxed">
+                    <td className="border-b border-[rgba(232,199,115,0.16)] py-2 pr-2 leading-relaxed">
                       {row.period}
                     </td>
-                    <td className="border-b border-purple-100 py-2 text-[#6b5b8a]">{row.basis}</td>
+                    <td className="border-b border-[rgba(232,199,115,0.16)] py-2 text-[#a9b1d6]">{row.basis}</td>
                   </tr>
                 ))}
               </tbody>
@@ -269,48 +269,48 @@ export default function PrivacyPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
-                <tr className="text-left text-[#5b21b6]">
-                  <th className="border-b border-purple-200 py-2 pr-2 font-semibold">수탁사</th>
-                  <th className="border-b border-purple-200 py-2 pr-2 font-semibold">업무</th>
-                  <th className="border-b border-purple-200 py-2 font-semibold">위치</th>
+                <tr className="text-left text-[#f3d98b]">
+                  <th className="border-b border-[rgba(232,199,115,0.34)] py-2 pr-2 font-semibold">수탁사</th>
+                  <th className="border-b border-[rgba(232,199,115,0.34)] py-2 pr-2 font-semibold">업무</th>
+                  <th className="border-b border-[rgba(232,199,115,0.34)] py-2 font-semibold">위치</th>
                 </tr>
               </thead>
               <tbody>
                 <tr className="align-top">
-                  <td className="border-b border-purple-100 py-2 pr-2 font-semibold text-[#4c1d95]">
+                  <td className="border-b border-[rgba(232,199,115,0.16)] py-2 pr-2 font-semibold text-[#f7e7a8]">
                     Vercel Inc.
                   </td>
-                  <td className="border-b border-purple-100 py-2 pr-2 leading-relaxed">
+                  <td className="border-b border-[rgba(232,199,115,0.16)] py-2 pr-2 leading-relaxed">
                     웹사이트 호스팅·배포, 접속 로그 보관
                   </td>
-                  <td className="border-b border-purple-100 py-2">미국</td>
+                  <td className="border-b border-[rgba(232,199,115,0.16)] py-2">미국</td>
                 </tr>
                 <tr className="align-top">
-                  <td className="border-b border-purple-100 py-2 pr-2 font-semibold text-[#4c1d95]">
+                  <td className="border-b border-[rgba(232,199,115,0.16)] py-2 pr-2 font-semibold text-[#f7e7a8]">
                     Supabase Inc.
                   </td>
-                  <td className="border-b border-purple-100 py-2 pr-2 leading-relaxed">
+                  <td className="border-b border-[rgba(232,199,115,0.16)] py-2 pr-2 leading-relaxed">
                     프로필·포인트·커뮤니티 데이터베이스 운영, 공유 카드 이미지 24시간 임시 보관
                   </td>
-                  <td className="border-b border-purple-100 py-2">미국</td>
+                  <td className="border-b border-[rgba(232,199,115,0.16)] py-2">미국</td>
                 </tr>
                 <tr className="align-top">
-                  <td className="border-b border-purple-100 py-2 pr-2 font-semibold text-[#4c1d95]">
+                  <td className="border-b border-[rgba(232,199,115,0.16)] py-2 pr-2 font-semibold text-[#f7e7a8]">
                     Google LLC
                   </td>
-                  <td className="border-b border-purple-100 py-2 pr-2 leading-relaxed">
+                  <td className="border-b border-[rgba(232,199,115,0.16)] py-2 pr-2 leading-relaxed">
                     애드센스 광고 게재(일반 웹), 광고 성과 측정, 접속 통계
                   </td>
-                  <td className="border-b border-purple-100 py-2">미국</td>
+                  <td className="border-b border-[rgba(232,199,115,0.16)] py-2">미국</td>
                 </tr>
                 <tr className="align-top">
-                  <td className="border-b border-purple-100 py-2 pr-2 font-semibold text-[#4c1d95]">
+                  <td className="border-b border-[rgba(232,199,115,0.16)] py-2 pr-2 font-semibold text-[#f7e7a8]">
                     Pi Network (SocialChain Inc.)
                   </td>
-                  <td className="border-b border-purple-100 py-2 pr-2 leading-relaxed">
+                  <td className="border-b border-[rgba(232,199,115,0.16)] py-2 pr-2 leading-relaxed">
                     Pi 로그인 인증, Pi 결제 처리, Pi Browser 보상형 광고(Pi Developer Ad Network) 게재
                   </td>
-                  <td className="border-b border-purple-100 py-2">미국</td>
+                  <td className="border-b border-[rgba(232,199,115,0.16)] py-2">미국</td>
                 </tr>
               </tbody>
             </table>
@@ -327,7 +327,7 @@ export default function PrivacyPage() {
             브라우저에 저장되는 작은 텍스트 파일이며, 브라우저 설정에서 언제든지 삭제하거나 차단할 수
             있습니다.
           </p>
-          <p className="m-0 font-semibold text-[#4c1d95]">Google 애드센스와 제3자 광고 사업자</p>
+          <p className="m-0 font-semibold text-[#f7e7a8]">Google 애드센스와 제3자 광고 사업자</p>
           <ul className="m-0 pl-5 space-y-1.5 list-disc">
             <li>
               서비스는 Google LLC의 애드센스(AdSense)를 통해 광고를 게재합니다. Google을 포함한 제3자
@@ -341,7 +341,7 @@ export default function PrivacyPage() {
                 href="https://adssettings.google.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-purple-700 underline underline-offset-2"
+                className="text-[#f3d98b] underline underline-offset-2"
               >
                 Google 광고 설정(adssettings.google.com)
               </a>
@@ -353,7 +353,7 @@ export default function PrivacyPage() {
                 href="https://www.aboutads.info/choices/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-purple-700 underline underline-offset-2"
+                className="text-[#f3d98b] underline underline-offset-2"
               >
                 aboutads.info
               </a>
@@ -375,7 +375,7 @@ export default function PrivacyPage() {
                 href="https://policies.google.com/technologies/partner-sites"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-purple-700 underline underline-offset-2"
+                className="text-[#f3d98b] underline underline-offset-2"
               >
                 Google 파트너 사이트 정책
               </a>
@@ -388,7 +388,7 @@ export default function PrivacyPage() {
           <ul className="m-0 pl-5 space-y-1.5 list-disc">
             <li>이용자는 언제든지 자신의 개인정보를 조회·수정·삭제 요청할 수 있습니다.</li>
             <li>
-              앱의 <Link href="/user-profile" className="text-purple-700 underline underline-offset-2">내 프로필</Link>{' '}
+              앱의 <Link href="/user-profile" className="text-[#f3d98b] underline underline-offset-2">내 프로필</Link>{' '}
               화면에서 저장된 생년월일 목록과 닉네임을 확인하고 삭제할 수 있습니다.
             </li>
             <li>
@@ -440,7 +440,7 @@ export default function PrivacyPage() {
         <Section id="changes" title="12. 개인정보처리방침의 변경">
           <p className="m-0">
             이 방침은 법령·서비스 변경에 따라 개정될 수 있습니다. 중요한 변경이 있을 때는 시행 7일
-            전부터 앱 내 공지사항 페이지(<Link href="/announcements" className="text-purple-700 underline underline-offset-2">/announcements</Link>)와
+            전부터 앱 내 공지사항 페이지(<Link href="/announcements" className="text-[#f3d98b] underline underline-offset-2">/announcements</Link>)와
             이 페이지를 통해 알리며, 이용자 권리에 중대한 변경은 30일 전에 안내합니다. 이전 방침은
             요청 시 제공합니다.
           </p>
@@ -453,7 +453,7 @@ export default function PrivacyPage() {
               이메일:{' '}
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="text-purple-700 underline underline-offset-2"
+                className="text-[#f3d98b] underline underline-offset-2"
               >
                 {CONTACT_EMAIL}
               </a>
@@ -510,7 +510,7 @@ export default function PrivacyPage() {
                   href="https://adssettings.google.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-purple-700 underline underline-offset-2"
+                  className="text-[#f3d98b] underline underline-offset-2"
                 >
                   Google Ads Settings
                 </a>{' '}
@@ -519,7 +519,7 @@ export default function PrivacyPage() {
                   href="https://www.aboutads.info/choices/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-purple-700 underline underline-offset-2"
+                  className="text-[#f3d98b] underline underline-offset-2"
                 >
                   aboutads.info
                 </a>
@@ -531,7 +531,7 @@ export default function PrivacyPage() {
                 us to unlink your account, by emailing{' '}
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
-                  className="text-purple-700 underline underline-offset-2"
+                  className="text-[#f3d98b] underline underline-offset-2"
                 >
                   {CONTACT_EMAIL}
                 </a>
@@ -542,7 +542,7 @@ export default function PrivacyPage() {
               Operator: Destiny &amp; Tarot Operations Team · Contact:{' '}
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="text-purple-700 underline underline-offset-2"
+                className="text-[#f3d98b] underline underline-offset-2"
               >
                 {CONTACT_EMAIL}
               </a>
@@ -551,7 +551,7 @@ export default function PrivacyPage() {
           </div>
         </Section>
 
-        <div className="text-center text-xs text-purple-500 space-x-3">
+        <div className="text-center text-xs text-[#98a0cb] space-x-3 mt-2">
           <Link href="/terms" className="underline underline-offset-2">
             이용약관
           </Link>

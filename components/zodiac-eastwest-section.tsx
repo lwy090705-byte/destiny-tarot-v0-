@@ -1686,14 +1686,6 @@ export function ZodiacEastWestSection({
         currentPoints={points ?? 0}
         requiredPoints={ANALYSIS_COST}
         hideAdOptions={skipPointCharge || premium.benefits.hideAds}
-        onWatchAd={() => {
-          setShowPointsModal(false)
-          window.location.href = '/user-profile#bonus'
-        }}
-        onBuyPi={() => {
-          setShowPointsModal(false)
-          window.location.href = '/user-profile#pi-charge'
-        }}
       />
     </div>
   )

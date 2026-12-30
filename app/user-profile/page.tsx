@@ -314,18 +314,44 @@ export default function UserProfilePage() {
     }
   }, [user?.referralCode])
 
-  // URL 해시에 따라 보너스 카드 화면 중앙 스크롤 (#bonus 앵커 사용)
+  // 일일 포인트 받기 → 보너스 카드로 스크롤·강조.
+  //  - `#bonus` 해시(직접 이동·북마크)와
+  //  - `sessionStorage['scrollToBonusCard']`(포인트 부족 모달의 '일일 포인트 받기' 이동 — 해시가 사라져도 보장)
+  //  둘 중 하나면 하이드레이션 직후 `bonus-card` 를 화면 중앙에 놓는다.
   useEffect(() => {
     if (!isHydrated) return
-    if (typeof window === 'undefined' || window.location.hash !== '#bonus') return
+    if (typeof window === 'undefined') return
+
+    let viaSession = false
+    try {
+      viaSession = window.sessionStorage.getItem('scrollToBonusCard') === '1'
+      if (viaSession) window.sessionStorage.removeItem('scrollToBonusCard')
+    } catch {
+      /* 저장소를 쓸 수 없으면 해시만으로 판단 */
+    }
+    const viaHash = window.location.hash === '#bonus'
+    if (!viaHash && !viaSession) return
 
     setHighlightBonus(true)
-    const timer = setTimeout(() => {
-      document.getElementById('bonus-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    }, 300)
-    const resetTimer = setTimeout(() => setHighlightBonus(false), 2300)
+    const scrollToBonus = () => {
+      const card = document.getElementById('bonus-card')
+      if (!card) return
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+    // 하이드레이션·레이아웃이 자리 잡은 뒤 한 번, 혹시 화면 밖이면 한 번 더 맞춘다.
+    const timer = setTimeout(scrollToBonus, 250)
+    const settleTimer = setTimeout(() => {
+      const card = document.getElementById('bonus-card')
+      if (!card) return
+      const r = card.getBoundingClientRect()
+      if (r.top < 0 || r.bottom > window.innerHeight) {
+        card.scrollIntoView({ behavior: 'auto', block: 'center' })
+      }
+    }, 950)
+    const resetTimer = setTimeout(() => setHighlightBonus(false), 2600)
     return () => {
       clearTimeout(timer)
+      clearTimeout(settleTimer)
       clearTimeout(resetTimer)
     }
   }, [isHydrated])

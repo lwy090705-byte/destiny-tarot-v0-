@@ -36,6 +36,11 @@ interface PiPaymentModalProps {
   /** 후원 화면 카드에서 고른 금액 — 모달을 열 때 그 금액으로 미리 선택해 둔다. */
   initialAmount?: number | null
   initialCustomAmount?: string
+  /**
+   * 오버레이 z-index 클래스. 기본 z-[70] — 포인트 부족 모달(z-[74]/z-[75]) 위에
+   * 겹쳐 띄울 때는 더 높은 값을 넘긴다(예: 'z-[76]').
+   */
+  zIndexClass?: string
 }
 
 export function PiPaymentModal({
@@ -47,6 +52,7 @@ export function PiPaymentModal({
   appStudioReturn = false,
   initialAmount,
   initialCustomAmount,
+  zIndexClass = 'z-[70]',
 }: PiPaymentModalProps) {
   const { t } = useLanguage()
   const { user } = useUser()
@@ -202,7 +208,7 @@ export function PiPaymentModal({
     : ''
 
   return (
-    <div className="lg-overlay fixed inset-0 flex items-center justify-center z-[70] p-4">
+    <div className={`lg-overlay fixed inset-0 flex items-center justify-center ${zIndexClass} p-4`}>
       <div className="lg-modal-card rounded-3xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto relative shadow-2xl">
         {/* 닫기 버튼 */}
         <button

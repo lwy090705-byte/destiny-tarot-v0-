@@ -124,13 +124,6 @@ export function MbtiSection() {
       currentPoints={points}
       requiredPoints={ANALYSIS_COST}
       hideAdOptions={premium.benefits.hideAds}
-      onWatchAd={() => {
-        setShowPointsModal(false)
-        window.location.href = '/user-profile#bonus'
-      }}
-      onBuyPi={() => {
-        setShowPointsModal(false)
-      }}
     />
   ) : null
 

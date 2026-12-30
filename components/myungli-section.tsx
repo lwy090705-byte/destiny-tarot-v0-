@@ -694,16 +694,6 @@ export function MyungliSection({
         currentPoints={points ?? 0}
         requiredPoints={ANALYSIS_COST}
         hideAdOptions={skipPointCharge || premium.benefits.hideAds}
-        onWatchAd={() => {
-          setShowPointsModal(false)
-          // Navigate to profile page and highlight bonus section
-          window.location.href = '/user-profile#bonus'
-        }}
-        onBuyPi={() => {
-          setShowPointsModal(false)
-          // Navigate to profile page to buy Pi
-          window.location.href = '/user-profile#pi-charge'
-        }}
       />
     </div>
   )
