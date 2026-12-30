@@ -15,6 +15,11 @@ const IntroGateContext = createContext<IntroGateContextValue>({ introFinished: f
 /** Screens that are reached straight from another app's payment button. */
 const PAYMENT_PATHS = ['/points-shop', '/support', '/premium']
 
+/** 운영자 전용 화면 — 인트로 영상을 절대 재생하지 않는다. */
+function isAdminPath(pathname: string | null): boolean {
+  return Boolean(pathname && (pathname === '/admin' || pathname.startsWith('/admin/')))
+}
+
 /**
  * True when this load must not play the wizard intro again:
  *  - `?skipIntro=1` (also `true`/`yes`) — set by the App Studio app's payment links
@@ -31,6 +36,7 @@ function shouldSkipIntro(pathname: string | null): boolean {
   // 정식 메인넷(`destinytarot2286.pinet.com`·`www.destiny-tarot.kr`)은 false 라
   // 인트로가 그대로 재생된다(`?promo=mainnet100` 으로 들어와도 그대로다).
   if (isPiNetShellPage()) return true
+  if (isAdminPath(pathname)) return true
   if (pathname && PAYMENT_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
     return true
   }
