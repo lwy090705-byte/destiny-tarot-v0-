@@ -3104,3 +3104,126 @@ select.lg-input option {
 .pia-report-link {
   text-shadow: 0 1px 3px rgba(3,5,24,0.95), 0 0 6px rgba(3,5,24,0.85);
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   하단바 4번째 `허브` 탭 — 시안 ① (은은한 NEW 골드 배지 + 골드 반짝임)
+   아이콘 뒤 후광(halo) · 우상단 골드 알약 NEW 배지 · ✦ 2개 순차 twinkle.
+   모든 장식은 pointer-events:none → 탭 클릭 영역 겹침 0.
+   ════════════════════════════════════════════════════════════════════ */
+@keyframes hubTabHaloBreath {
+  0%, 100% { opacity: 0.66; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes hubTabBadgeBreath {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 5px rgba(246,198,72,0.55), 0 0 10px rgba(246,198,72,0.24), inset 0 1px 0 rgba(255,255,255,0.6);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow: 0 0 7px rgba(246,198,72,0.86), 0 0 13px rgba(246,198,72,0.4), inset 0 1px 0 rgba(255,255,255,0.78);
+  }
+}
+
+@keyframes hubTabSparkleTwinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.64); }
+  44% { opacity: 1; transform: scale(1.1); }
+  62% { opacity: 0.82; transform: scale(1); }
+}
+
+.hub-tab-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 38px;
+  margin-left: -23px;
+  margin-top: -19px;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.84;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255,214,108,0.44) 0%, rgba(246,198,72,0.2) 42%, rgba(246,198,72,0.05) 66%, rgba(246,198,72,0) 80%);
+  animation: hubTabHaloBreath 3.2s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+.hub-tab-new {
+  position: absolute;
+  top: -6px;
+  inset-inline-end: -9px;
+  z-index: 3;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 12px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  border: 1px solid #fff3c4;
+  background: linear-gradient(180deg, #ffd75e 0%, #f6c648 52%, #e9b026 100%);
+  color: #261906;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: none;
+  box-shadow: 0 0 5px rgba(246,198,72,0.55), 0 0 10px rgba(246,198,72,0.24), inset 0 1px 0 rgba(255,255,255,0.6);
+  animation: hubTabBadgeBreath 2.8s ease-in-out infinite;
+  will-change: box-shadow, transform;
+}
+
+.hub-tab-sparkle {
+  position: absolute;
+  z-index: 4;
+  display: block;
+  line-height: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2.5px rgba(255,226,130,0.85));
+  opacity: 0.92;
+  animation: hubTabSparkleTwinkle 2.8s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+.hub-tab-sparkle svg { display: block; }
+.hub-tab-sparkle-a {
+  inset-inline-start: -1px;
+  top: -1px;
+  width: 10px;
+  height: 10px;
+  color: #f3e5a5;
+  animation-delay: 0s;
+}
+.hub-tab-sparkle-b {
+  inset-inline-end: -14px;
+  top: -9px;
+  width: 8px;
+  height: 8px;
+  color: #fff8d6;
+  animation-delay: 1.15s;
+}
+
+/* 좁은 화면(390px 미만) — 배지·✦가 옆 탭(프로필) 클릭 영역을 넘지 않게 살짝 안쪽으로 */
+@media (max-width: 389px) {
+  .hub-tab-new {
+    inset-inline-end: -3px;
+    top: -5px;
+    height: 11.5px;
+    font-size: 6.8px;
+    padding: 0 3.5px;
+  }
+  .hub-tab-sparkle-b { inset-inline-end: -5px; top: -8px; width: 7px; height: 7px; }
+  .hub-tab-sparkle-a { inset-inline-start: 0; top: -1px; width: 9px; height: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-tab-halo,
+  .hub-tab-new,
+  .hub-tab-sparkle {
+    animation: none !important;
+  }
+  .hub-tab-halo { opacity: 0.9; }
+  .hub-tab-sparkle { opacity: 1; }
+}

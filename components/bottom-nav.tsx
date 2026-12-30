@@ -134,11 +134,11 @@ const NAV_ITEMS = [
   },
 ]
 
-/** Pi 앱 쇼케이스 — 4칸 그리드 글리프 (플래그 ON일 때만 하단바에 표시) */
+/** 허브(구 Pi 앱 쇼케이스) — 4칸 그리드 글리프 (플래그 ON일 때만 하단바에 표시) */
 function IconPiApps({ active }: { active: boolean }) {
-  const c = active ? '#ffe9a8' : 'rgba(245,208,111,0.88)'
+  const c = active ? '#ffe9a8' : '#f3cd72'
   const fill = active ? 'rgba(251,191,36,0.18)' : 'none'
-  const w = 1.9
+  const w = 2
   return (
     <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
       <rect x="4" y="4" width="7.6" height="7.6" rx="2" stroke={c} strokeWidth={w} fill={fill} />
@@ -149,32 +149,44 @@ function IconPiApps({ active }: { active: boolean }) {
   )
 }
 
+/** 작은 4각 반짝임(✦) — 허브 탭 장식 */
+function SparkleStar() {
+  return (
+    <svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor" aria-hidden focusable="false">
+      <path d="M12 0.8C12.9 7.4 16.6 11.1 23.2 12C16.6 12.9 12.9 16.6 12 23.2C11.1 16.6 7.4 12.9 0.8 12C7.4 11.1 11.1 7.4 12 0.8Z" />
+    </svg>
+  )
+}
+
 type NavItem = {
   id: string
   href: string
   Icon: (props: { active: boolean }) => ReactNode
   label: Record<string, string>
-  /** 아이콘 우상단에 작은 금색 점 표시 */
-  dot?: boolean
+  /** 허브 탭 — 골드 NEW 알약 배지 + 후광 + ✦ 반짝임 */
+  newBadge?: boolean
 }
 
 const BASE_NAV_ITEMS: NavItem[] = NAV_ITEMS
 
 /**
- * 플래그 ON일 때 하단바 4번째에 들어가는 `Pi 앱` 탭.
+ * 플래그 ON일 때 하단바 4번째에 들어가는 `허브` 탭 (`/pi-apps`).
  * (플래그 OFF면 기존 `추천` 탭이 그대로 남는다.)
+ * 표시 이름만 `허브` — 라우트(/pi-apps)·페이지 기능은 그대로.
  */
 const PI_APPS_NAV_ITEM: NavItem = {
-  id: 'pi-apps', href: APP_ROUTES.piApps, Icon: IconPiApps, dot: true,
+  id: 'pi-apps', href: APP_ROUTES.piApps, Icon: IconPiApps, newBadge: true,
   label: {
-    ko: 'Pi 앱', en: 'Pi Apps', ja: 'Piアプリ', zh: 'Pi 应用', es: 'Apps Pi', fr: 'Apps Pi',
-    de: 'Pi-Apps', pt: 'Apps Pi', hi: 'Pi ऐप्स', vi: 'Ứng dụng Pi', th: 'แอป Pi', id: 'Aplikasi Pi',
-    tl: 'Mga Pi App', tr: 'Pi Uygulamaları', ar: 'تطبيقات Pi', bn: 'Pi অ্যাপ', ru: 'Pi-приложения',
+    ko: '허브', en: 'Hub', ja: 'ハブ', zh: '中心', es: 'Centro', fr: 'Hub',
+    de: 'Hub', pt: 'Hub', hi: 'हब', vi: 'Trung tâm', th: 'ฮับ', id: 'Hub',
+    tl: 'Hub', tr: 'Merkez', ar: 'المركز', bn: 'হাব', ru: 'Хаб',
   },
 }
 
 const ACTIVE_GOLD = '#f8d66a'
 const ACTIVE_GLOW = 'rgba(248,214,106,0.5)'
+const HUB_LABEL_GOLD = '#ffe082'
+const HUB_LABEL_GLOW = 'rgba(246,198,72,0.4)'
 
 // ── Component ────────────────────────────────────────────────────
 
@@ -186,7 +198,7 @@ export function BottomNav() {
   const pathname = usePathname()
   const { language } = useLanguage()
 
-  // NEXT_PUBLIC_ENABLE_PI_APPS_SHOWCASE=true 일 때만 `추천` → `Pi 앱` 탭 교체.
+  // NEXT_PUBLIC_ENABLE_PI_APPS_SHOWCASE=true 일 때만 `추천` → `허브` 탭 교체.
   // OFF면 기존 5탭(홈화면·커뮤니티·후원·추천·프로필)과 100% 동일하다.
   const navItems: NavItem[] = isPiAppsShowcaseEnabled()
     ? [BASE_NAV_ITEMS[0], BASE_NAV_ITEMS[1], BASE_NAV_ITEMS[2], PI_APPS_NAV_ITEM, BASE_NAV_ITEMS[4]]
@@ -220,7 +232,7 @@ export function BottomNav() {
           style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 100%)' }}
         />
         <div className="relative flex items-stretch" style={{ height: 62 }}>
-          {navItems.map(({ id, href, Icon, label, dot }) => {
+          {navItems.map(({ id, href, Icon, label, newBadge }) => {
             const isActive = pathname === href
             const text = (label as Record<string, string>)[language] ?? label['ko']
 
@@ -258,26 +270,47 @@ export function BottomNav() {
                       style={{
                         position: 'relative',
                         zIndex: 1,
-                        filter: isActive ? `drop-shadow(0 0 7px ${ACTIVE_GLOW})` : 'none',
+                        filter: isActive
+                          ? `drop-shadow(0 0 7px ${ACTIVE_GLOW})`
+                          : newBadge
+                            ? 'drop-shadow(0 0 5px rgba(246,198,72,0.55))'
+                            : 'none',
                       }}
                     >
                       <Icon active={isActive} />
                     </div>
-                    {dot && (
-                      <span
-                        aria-hidden
-                        data-testid={`bottom-nav-${id}-dot`}
-                        style={{
-                          position: 'absolute',
-                          top: 1,
-                          insetInlineEnd: 4,
-                          width: 7,
-                          height: 7,
-                          borderRadius: 9999,
-                          background: 'linear-gradient(180deg, #fff3b0 0%, #f5b932 100%)',
-                          boxShadow: '0 0 8px rgba(251,191,36,0.95)',
-                        }}
-                      />
+                    {newBadge && (
+                      <>
+                        {/* 아이콘 뒤 은은한 골드 후광 */}
+                        <span
+                          aria-hidden
+                          className="hub-tab-halo"
+                          data-testid={`bottom-nav-${id}-glow`}
+                        />
+                        {/* 양옆 작은 4각 반짝임 ✦ 2개 (순차 twinkle) */}
+                        <span
+                          aria-hidden
+                          className="hub-tab-sparkle hub-tab-sparkle-a"
+                          data-testid={`bottom-nav-${id}-sparkle-a`}
+                        >
+                          <SparkleStar />
+                        </span>
+                        <span
+                          aria-hidden
+                          className="hub-tab-sparkle hub-tab-sparkle-b"
+                          data-testid={`bottom-nav-${id}-sparkle-b`}
+                        >
+                          <SparkleStar />
+                        </span>
+                        {/* 골드 알약 NEW 배지 */}
+                        <span
+                          aria-hidden
+                          className="hub-tab-new"
+                          data-testid={`bottom-nav-${id}-new`}
+                        >
+                          NEW
+                        </span>
+                      </>
                     )}
                   </div>
 
@@ -287,8 +320,12 @@ export function BottomNav() {
                       fontSize: 10,
                       fontWeight: 700,
                       letterSpacing: '0.01em',
-                      color: isActive ? ACTIVE_GOLD : 'rgba(255,255,255,0.55)',
-                      textShadow: isActive ? `0 0 8px ${ACTIVE_GLOW}` : 'none',
+                      color: isActive ? ACTIVE_GOLD : newBadge ? HUB_LABEL_GOLD : 'rgba(255,255,255,0.55)',
+                      textShadow: isActive
+                        ? `0 0 8px ${ACTIVE_GLOW}`
+                        : newBadge
+                          ? `0 0 6px ${HUB_LABEL_GLOW}`
+                          : 'none',
                       transition: 'color 0.2s',
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',

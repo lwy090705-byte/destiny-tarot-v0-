@@ -1,7 +1,7 @@
 import type { Language } from '../i18n'
 
 /**
- * ✨ Pi 앱 쇼케이스(/pi-apps) + 하단바 `Pi 앱` + 프로필 `친구 초대 · 추천` 카드
+ * ✨ Pi 앱 쇼케이스(/pi-apps) + 하단바 `허브` + 프로필 `친구 초대 · 추천` 카드
  * + 홍보 신청 모달 — 17개국어 전체 번역.
  *
  * - 모든 언어가 한국어와 정확히 같은 키 집합을 채운다(빈 값·플레이스홀더 0건).
@@ -10,7 +10,7 @@ import type { Language } from '../i18n'
  */
 
 const ko: Record<string, string> = {
-  'piApps.navLabel': 'Pi 앱',
+  'piApps.navLabel': '허브',
   'piApps.seed.hamjjipangName': '햄찌팡!',
   'piApps.badge': 'Pi 메인넷 확인 완료 앱만 게시',
   'piApps.title': 'Pi 앱 쇼케이스',
@@ -93,7 +93,7 @@ const ko: Record<string, string> = {
 }
 
 const en: Record<string, string> = {
-  'piApps.navLabel': 'Pi Apps',
+  'piApps.navLabel': 'Hub',
   'piApps.seed.hamjjipangName': 'Hamjjipang!',
   'piApps.badge': 'Pi Mainnet-verified apps only',
   'piApps.title': 'Pi App Showcase',
@@ -178,7 +178,7 @@ const en: Record<string, string> = {
 }
 
 const ja: Record<string, string> = {
-  'piApps.navLabel': 'Piアプリ',
+  'piApps.navLabel': 'ハブ',
   'piApps.seed.hamjjipangName': 'Hamjjipang!',
   'piApps.badge': 'Piメインネット確認済みアプリのみ掲載',
   'piApps.title': 'Piアプリ ショーケース',
@@ -261,7 +261,7 @@ const ja: Record<string, string> = {
 }
 
 const zh: Record<string, string> = {
-  'piApps.navLabel': 'Pi 应用',
+  'piApps.navLabel': '中心',
   'piApps.seed.hamjjipangName': 'Hamjjipang!',
   'piApps.badge': '仅展示经由 Pi 主网验证的应用',
   'piApps.title': 'Pi 应用展示',
@@ -343,7 +343,7 @@ const zh: Record<string, string> = {
 }
 
 const es: Record<string, string> = {
-  'piApps.navLabel': 'Apps Pi',
+  'piApps.navLabel': 'Centro',
   'piApps.seed.hamjjipangName': 'Hamjjipang!',
   'piApps.badge': 'Solo apps verificadas en Pi Mainnet',
   'piApps.title': 'Vitrina de Apps Pi',
@@ -428,7 +428,7 @@ const es: Record<string, string> = {
 }
 
 const fr: Record<string, string> = {
-  'piApps.navLabel': 'Apps Pi',
+  'piApps.navLabel': 'Hub',
   'piApps.seed.hamjjipangName': 'Hamjjipang!',
   'piApps.badge': 'Uniquement les apps vérifiées sur Pi Mainnet',
   'piApps.title': 'Vitrine des apps Pi',
@@ -514,7 +514,7 @@ const fr: Record<string, string> = {
 }
 
 const de: Record<string, string> = {
-  'piApps.navLabel': 'Pi-Apps',
+  'piApps.navLabel': 'Hub',
   'piApps.seed.hamjjipangName': 'Hamjjipang!',
   'piApps.badge': 'Nur auf Pi Mainnet verifizierte Apps',
   'piApps.title': 'Pi-App-Showcase',
@@ -600,7 +600,7 @@ const de: Record<string, string> = {
 }
 
 const pt: Record<string, string> = {
-  'piApps.navLabel': 'Apps Pi',
+  'piApps.navLabel': 'Hub',
   'piApps.seed.hamjjipangName': 'Hamjjipang!',
   'piApps.badge': 'Somente apps verificados na Pi Mainnet',
   'piApps.title': 'Vitrine de Apps Pi',
@@ -685,7 +685,7 @@ const pt: Record<string, string> = {
 }
 
 const hi: Record<string, string> = {
-  'piApps.navLabel': 'Pi ऐप्स',
+  'piApps.navLabel': 'हब',
   'piApps.seed.hamjjipangName': 'Hamjjipang!',
   'piApps.badge': 'केवल Pi मेननेट से सत्यापित ऐप्स',
   'piApps.title': 'Pi ऐप शोकेस',
@@ -769,7 +769,7 @@ const hi: Record<string, string> = {
 }
 
 const vi: Record<string, string> = {
-  'piApps.navLabel': 'Ứng dụng Pi',
+  'piApps.navLabel': 'Trung tâm',
   'piApps.seed.hamjjipangName': 'Hamjjipang!',
   'piApps.badge': 'Chỉ ứng dụng đã xác minh trên Pi Mainnet',
   'piApps.title': 'Trưng bày Ứng dụng Pi',
@@ -854,7 +854,7 @@ const vi: Record<string, string> = {
 }
 
 const th: Record<string, string> = {
-  'piApps.navLabel': 'แอป Pi',
+  'piApps.navLabel': 'ฮับ',
   'piApps.seed.hamjjipangName': 'Hamjjipang!',
   'piApps.badge': 'แสดงเฉพาะแอปที่ยืนยันบน Pi Mainnet แล้ว',
   'piApps.title': 'โชว์เคสแอป Pi',
@@ -938,7 +938,7 @@ const th: Record<string, string> = {
 }
 
 const id: Record<string, string> = {
-  'piApps.navLabel': 'Aplikasi Pi',
+  'piApps.navLabel': 'Hub',
   'piApps.seed.hamjjipangName': 'Hamjjipang!',
   'piApps.badge': 'Hanya aplikasi terverifikasi Pi Mainnet',
   'piApps.title': 'Showcase Aplikasi Pi',
@@ -1023,7 +1023,7 @@ const id: Record<string, string> = {
 }
 
 const tl: Record<string, string> = {
-  'piApps.navLabel': 'Mga Pi App',
+  'piApps.navLabel': 'Hub',
   'piApps.seed.hamjjipangName': 'Hamjjipang!',
   'piApps.badge': 'Mga app na verified sa Pi Mainnet lamang',
   'piApps.title': 'Pi App Showcase',
@@ -1108,7 +1108,7 @@ const tl: Record<string, string> = {
 }
 
 const tr: Record<string, string> = {
-  'piApps.navLabel': 'Pi Uygulamaları',
+  'piApps.navLabel': 'Merkez',
   'piApps.seed.hamjjipangName': 'Hamjjipang!',
   'piApps.badge': 'Yalnızca Pi Mainnet doğrulamalı uygulamalar',
   'piApps.title': 'Pi Uygulama Vitrini',
@@ -1193,7 +1193,7 @@ const tr: Record<string, string> = {
 }
 
 const ar: Record<string, string> = {
-  'piApps.navLabel': 'تطبيقات Pi',
+  'piApps.navLabel': 'المركز',
   'piApps.seed.hamjjipangName': 'Hamjjipang!',
   'piApps.badge': 'تطبيقات Pi Mainnet الموثّقة فقط',
   'piApps.title': 'معرض تطبيقات Pi',
@@ -1277,7 +1277,7 @@ const ar: Record<string, string> = {
 }
 
 const bn: Record<string, string> = {
-  'piApps.navLabel': 'Pi অ্যাপ',
+  'piApps.navLabel': 'হাব',
   'piApps.seed.hamjjipangName': 'Hamjjipang!',
   'piApps.badge': 'শুধু Pi মেইননেট যাচাইকৃত অ্যাপ',
   'piApps.title': 'Pi অ্যাপ শোকেস',
@@ -1361,7 +1361,7 @@ const bn: Record<string, string> = {
 }
 
 const ru: Record<string, string> = {
-  'piApps.navLabel': 'Pi-приложения',
+  'piApps.navLabel': 'Хаб',
   'piApps.seed.hamjjipangName': 'Hamjjipang!',
   'piApps.badge': 'Только приложения, проверенные в Pi Mainnet',
   'piApps.title': 'Витрина приложений Pi',
