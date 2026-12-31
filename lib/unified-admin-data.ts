@@ -7,6 +7,7 @@ import { createSupabaseAdmin } from '@/lib/supabase-admin'
  *  - 운명과 타로(www.destiny-tarot.kr): get_shared_visit_stats + pi_payments(메인넷 completed 필터)
  *  - Global Robot Hub: gr_get_stats + gr_pi_payments
  *  - 햄찌팡!: hp_daily_stats + hp_totals (일자 키는 KST — 2026-12-30부터. 그 이전 행은 UTC 기준 그대로)
+ *             + hp_pi_payments (완료 Pi 결제 장부 · 2026-12-31 연동)
  *  - 신내린 AI: DB 미연동(집계 전) — 수치 없음
  */
 
@@ -357,10 +358,95 @@ async function loadHamjjipangStats(admin: SupabaseAdmin): Promise<HamjjipangStat
   }
 }
 
+/* --------------------------------- 햄찌팡! · Pi 완료 결제 -------------------------------- */
+
+export type HamPaymentRow = {
+  payment_id: string
+  network: string
+  host: string | null
+  txid: string | null
+  amount: number | string | null
+  product_id: string | null
+  memo: string | null
+  pi_uid: string | null
+  username: string | null
+  metadata: Record<string, unknown> | null
+  completed_at: string | null
+  already_completed: boolean | null
+}
+
+export const HAM_PRODUCT_LABEL: Record<string, string> = {
+  acorn_topup: '도토리 충전',
+}
+
+export function hamProductIdOf(row: HamPaymentRow): string {
+  const direct = typeof row.product_id === 'string' ? row.product_id.trim() : ''
+  if (direct) return direct
+  const meta = asRecord(row.metadata)
+  const kind = meta && typeof meta.kind === 'string' ? meta.kind.trim() : ''
+  return kind || 'unknown'
+}
+
+export async function loadHamPayments(admin: SupabaseAdmin, bounds: KstBounds, recentLimit: number = 12) {
+  const { data, error } = await admin
+    .from('hp_pi_payments')
+    .select('payment_id, network, host, txid, amount, product_id, memo, pi_uid, username, metadata, completed_at, already_completed')
+    .order('completed_at', { ascending: false })
+    .limit(1000)
+
+  if (error) {
+    if (isMissingRelationError(error)) {
+      return { tableReady: false as const }
+    }
+    throw new Error(error.message)
+  }
+
+  const rows = (data ?? []) as HamPaymentRow[]
+  const dayStart = Date.parse(`${bounds.today}T00:00:00+09:00`)
+  const dayEnd = dayStart + 86400000
+
+  const mainnet = { count: 0, totalPi: 0 }
+  const testnet = { count: 0, totalPi: 0 }
+  const today = { count: 0, totalPi: 0 }
+  const byProduct = new Map<string, { productId: string; count: number; totalPi: number }>()
+  for (const r of rows) {
+    const amount = toPi(r.amount)
+    const net = String(r.network ?? '').toLowerCase()
+    if (net === 'mainnet') {
+      mainnet.count += 1
+      mainnet.totalPi = toPi(mainnet.totalPi + amount)
+    } else if (net === 'testnet') {
+      testnet.count += 1
+      testnet.totalPi = toPi(testnet.totalPi + amount)
+    } else {
+      continue
+    }
+    const t = Date.parse(String(r.completed_at ?? ''))
+    if (Number.isFinite(t) && t >= dayStart && t < dayEnd) {
+      today.count += 1
+      today.totalPi = toPi(today.totalPi + amount)
+    }
+    const pid = hamProductIdOf(r)
+    const cur = byProduct.get(pid) ?? { productId: pid, count: 0, totalPi: 0 }
+    cur.count += 1
+    cur.totalPi = toPi(cur.totalPi + amount)
+    byProduct.set(pid, cur)
+  }
+
+  return {
+    tableReady: true as const,
+    mainnet,
+    testnet,
+    today,
+    byProduct: Array.from(byProduct.values()).sort((a, b) => b.count - a.count),
+    recent: rows.slice(0, recentLimit),
+  }
+}
+
 /* --------------------------------- 통합 응답 --------------------------------- */
 
 export type UnifiedRecentPayment = {
-  app: 'tarot' | 'robot'
+  app: 'tarot' | 'robot' | 'hamjjipang'
   appName: string
   amount: number
   productId: string
@@ -388,12 +474,13 @@ export async function loadUnifiedAdminData() {
   const admin = createSupabaseAdmin()
   const generatedAt = new Date().toISOString()
 
-  const [tarotVisitsRes, tarotPaymentsRes, robotVisitsRes, robotPaymentsRes, hamRes] = await Promise.allSettled([
+  const [tarotVisitsRes, tarotPaymentsRes, robotVisitsRes, robotPaymentsRes, hamRes, hamPaymentsRes] = await Promise.allSettled([
     loadTarotVisits(admin, bounds),
     loadTarotPayments(admin),
     loadRobotVisits(admin, bounds),
     loadRobotPayments(admin, bounds),
     loadHamjjipangStats(admin),
+    loadHamPayments(admin, bounds),
   ])
 
   const tarotVisits = tarotVisitsRes.status === 'fulfilled' ? tarotVisitsRes.value : null
@@ -401,6 +488,7 @@ export async function loadUnifiedAdminData() {
   const robotVisits = robotVisitsRes.status === 'fulfilled' ? robotVisitsRes.value : null
   const robotPayments = robotPaymentsRes.status === 'fulfilled' ? robotPaymentsRes.value : null
   const ham = hamRes.status === 'fulfilled' ? hamRes.value : null
+  const hamPayments = hamPaymentsRes.status === 'fulfilled' ? hamPaymentsRes.value : null
 
   const errors: string[] = []
   if (tarotVisitsRes.status === 'rejected') errors.push(`tarot_visits: ${errMsg(tarotVisitsRes.reason)}`)
@@ -408,6 +496,7 @@ export async function loadUnifiedAdminData() {
   if (robotVisitsRes.status === 'rejected') errors.push(`robot_visits: ${errMsg(robotVisitsRes.reason)}`)
   if (robotPaymentsRes.status === 'rejected') errors.push(`robot_payments: ${errMsg(robotPaymentsRes.reason)}`)
   if (hamRes.status === 'rejected') errors.push(`hamjjipang_visits: ${errMsg(hamRes.reason)}`)
+  if (hamPaymentsRes.status === 'rejected') errors.push(`hamjjipang_payments: ${errMsg(hamPaymentsRes.reason)}`)
 
   const tarotCompletedCount = tarotPayments?.count ?? 0
   const tarotCompletedPi = tarotPayments?.totalPi ?? 0
@@ -415,6 +504,10 @@ export async function loadUnifiedAdminData() {
   const robotMainnetPi = robotPayments?.tableReady ? robotPayments.mainnet.totalPi : 0
   const robotTestnetCount = robotPayments?.tableReady ? robotPayments.testnet.count : 0
   const robotTestnetPi = robotPayments?.tableReady ? robotPayments.testnet.totalPi : 0
+  const hamMainnetCount = hamPayments?.tableReady ? hamPayments.mainnet.count : 0
+  const hamMainnetPi = hamPayments?.tableReady ? hamPayments.mainnet.totalPi : 0
+  const hamTestnetCount = hamPayments?.tableReady ? hamPayments.testnet.count : 0
+  const hamTestnetPi = hamPayments?.tableReady ? hamPayments.testnet.totalPi : 0
 
   const todayVisitsTotal =
     (tarotVisits?.daily ?? 0) + (robotVisits?.daily ?? 0) + (ham?.todayVisitors ?? 0)
@@ -449,6 +542,20 @@ export async function loadUnifiedAdminData() {
       txid: row.txid ?? null,
     })
   }
+  for (const row of hamPayments?.tableReady ? hamPayments.recent : []) {
+    const pid = hamProductIdOf(row)
+    recent.push({
+      app: 'hamjjipang',
+      appName: '햄찌팡!',
+      amount: toPi(row.amount),
+      productId: pid,
+      label: HAM_PRODUCT_LABEL[pid] ?? pid,
+      detail: row.memo ?? HAM_PRODUCT_LABEL[pid] ?? pid,
+      network: String(row.network ?? '').toLowerCase() === 'testnet' ? 'testnet' : 'mainnet',
+      at: String(row.completed_at ?? ''),
+      txid: row.txid ?? null,
+    })
+  }
   recent.sort((a, b) => Date.parse(b.at || '') - Date.parse(a.at || ''))
   const recentPayments = recent.slice(0, 12)
 
@@ -462,12 +569,13 @@ export async function loadUnifiedAdminData() {
       todayVisitsLinkedApps,
       todayBasisNote: '운명과 타로·로봇·햄찌팡 모두 KST 기준 (햄찌팡은 2026-12-30부터 · 이전 행은 UTC 집계분 그대로)',
       completedPayments: {
-        count: tarotCompletedCount + robotMainnetCount,
-        totalPi: toPi(tarotCompletedPi + robotMainnetPi),
-        note: 'Pi 메인넷 완료 결제만(타로 + 로봇 기록분). 햄찌팡은 결제 기록 미연동.',
+        count: tarotCompletedCount + robotMainnetCount + hamMainnetCount,
+        totalPi: toPi(tarotCompletedPi + robotMainnetPi + hamMainnetPi),
+        note: 'Pi 메인넷 완료 결제만(타로 + 로봇 + 햄찌팡 기록분).',
         byApp: {
           tarot: { count: tarotCompletedCount, totalPi: tarotCompletedPi },
           robot: { count: robotMainnetCount, totalPi: robotMainnetPi },
+          hamjjipang: { count: hamMainnetCount, totalPi: hamMainnetPi },
         },
       },
     },
@@ -534,7 +642,35 @@ export async function loadUnifiedAdminData() {
         domain: 'www.hamspang.com',
         accent: '#fb923c',
         visits: ham ? { status: 'ok' as const, ...ham } : { status: 'error' as const },
-        payments: { status: 'not_integrated' as const, note: 'Pi 결제 기록 테이블 없음 (완료 라우트가 DB에 남기지 않음)' },
+        payments: hamPayments
+          ? hamPayments.tableReady
+            ? {
+                status: 'ok' as const,
+                mainnet: hamPayments.mainnet,
+                testnet: hamPayments.testnet,
+                today: hamPayments.today,
+                byProduct: hamPayments.byProduct.map((x) => ({
+                  productId: x.productId,
+                  label: HAM_PRODUCT_LABEL[x.productId] ?? x.productId,
+                  count: x.count,
+                  totalPi: x.totalPi,
+                })),
+                recent: hamPayments.recent.slice(0, 5).map((r) => {
+                  const pid = hamProductIdOf(r)
+                  return {
+                    id: r.payment_id,
+                    amount: toPi(r.amount),
+                    productId: pid,
+                    label: HAM_PRODUCT_LABEL[pid] ?? pid,
+                    detail: r.memo ?? HAM_PRODUCT_LABEL[pid] ?? pid,
+                    network: String(r.network ?? '').toLowerCase() === 'testnet' ? ('testnet' as const) : ('mainnet' as const),
+                    at: String(r.completed_at ?? ''),
+                    txid: r.txid ?? null,
+                  }
+                }),
+              }
+            : { status: 'table_missing' as const }
+          : { status: 'error' as const },
       },
       shinaerin: {
         id: 'shinaerin',
@@ -547,6 +683,7 @@ export async function loadUnifiedAdminData() {
     },
     recentPayments,
     robotTestnet: { count: robotTestnetCount, totalPi: robotTestnetPi },
+    hamTestnet: { count: hamTestnetCount, totalPi: hamTestnetPi },
   }
 }
 

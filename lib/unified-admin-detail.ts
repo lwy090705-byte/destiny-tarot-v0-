@@ -1,11 +1,14 @@
 import { createSupabaseAdmin } from '@/lib/supabase-admin'
 import {
+  HAM_PRODUCT_LABEL,
   ROBOT_PRODUCT_LABEL,
   TAROT_KIND_LABEL,
   asRecord,
   errMsg,
+  hamProductIdOf,
   isMissingRelationError,
   kstBounds,
+  loadHamPayments,
   loadRobotPayments,
   loadRobotVisits,
   toCount,
@@ -25,6 +28,7 @@ import { countryFlag, countryNameKo, languageNameKo } from '@/lib/visit-geo'
  *      - 포인트 지급: profiles 조회(닉네임·Pi username·추천 코드·ID) + points 원장 + master_grant 지급
  *  · 로봇 탭: gr_get_stats(last14 포함) + gr_pi_payments(최근 30건)
  *  · 햄찌팡 탭: hp_daily_stats(최근 31일 · KST, 2026-12-30부터) + hp_totals
+ *      + hp_pi_payments(완료 Pi 결제 · 최근 30건 · 메인넷/테스트넷 구분)
  *      (2026-12-29 이전 행은 UTC 날짜로 적립된 기존 집계분 그대로)
  *
  * service_role 키 등 비밀값은 절대 응답에 넣지 않는다. 모든 함수는 서버 라우트에서만 호출한다.
@@ -1428,6 +1432,29 @@ export type HamTab = {
   /** 최근 31일 (오늘 포함 · 최신순) — 기록 없는 날은 0 */
   last31: HamDayPoint[]
   tableReady: true
+  payments:
+    | {
+        status: 'ok'
+        mainnet: { count: number; totalPi: number }
+        testnet: { count: number; totalPi: number }
+        today: { count: number; totalPi: number }
+        byProduct: { productId: string; label: string; count: number; totalPi: number }[]
+        recent: {
+          id: string
+          network: 'mainnet' | 'testnet'
+          amount: number
+          productId: string
+          label: string
+          memo: string | null
+          at: string
+          txid: string | null
+          username: string | null
+          piUid: string | null
+        }[]
+      }
+    | { status: 'table_missing' }
+    | { status: 'error' }
+  errors: string[]
 }
 
 /** KST(UTC+9) 날짜 YYYY-MM-DD — 서버 타임존과 무관하게 항상 KST. */
@@ -1444,7 +1471,7 @@ export async function loadHamjjipangTab(): Promise<HamTab> {
   const since = dayKey(30) // 최근 31일 (오늘 포함)
   const monthStart = `${todayKst.slice(0, 7)}-01`
 
-  const [dailyRes, totalsRes] = await Promise.all([
+  const [dailyRes, totalsRes, paymentsRes] = await Promise.all([
     admin
       .from('hp_daily_stats')
       .select('day, visitors, plays')
@@ -1453,9 +1480,51 @@ export async function loadHamjjipangTab(): Promise<HamTab> {
       .order('day', { ascending: false })
       .limit(40),
     admin.from('hp_totals').select('id, visitors, plays').eq('id', 1).maybeSingle(),
+    loadHamPayments(admin, kstBounds(now), 30).then(
+      (v) => ({ ok: true as const, value: v }),
+      (e: unknown) => ({ ok: false as const, error: errMsg(e) }),
+    ),
   ])
   if (dailyRes.error) throw new Error(dailyRes.error.message)
   if (totalsRes.error) throw new Error(totalsRes.error.message)
+
+  const errors: string[] = []
+  let payments: HamTab['payments']
+  if (!paymentsRes.ok) {
+    payments = { status: 'error' }
+    errors.push(`hamjjipang_payments: ${paymentsRes.error}`)
+  } else if (!paymentsRes.value.tableReady) {
+    payments = { status: 'table_missing' }
+  } else {
+    const p = paymentsRes.value
+    payments = {
+      status: 'ok',
+      mainnet: p.mainnet,
+      testnet: p.testnet,
+      today: p.today,
+      byProduct: p.byProduct.map((x) => ({
+        productId: x.productId,
+        label: HAM_PRODUCT_LABEL[x.productId] ?? x.productId,
+        count: x.count,
+        totalPi: x.totalPi,
+      })),
+      recent: p.recent.map((r) => {
+        const pid = hamProductIdOf(r)
+        return {
+          id: r.payment_id,
+          network: String(r.network ?? '').toLowerCase() === 'testnet' ? ('testnet' as const) : ('mainnet' as const),
+          amount: toPi(r.amount),
+          productId: pid,
+          label: HAM_PRODUCT_LABEL[pid] ?? pid,
+          memo: r.memo,
+          at: String(r.completed_at ?? ''),
+          txid: r.txid,
+          username: r.username,
+          piUid: r.pi_uid,
+        }
+      }),
+    }
+  }
 
   const byDay = new Map<string, { visitors: number; plays: number }>()
   for (const r of (dailyRes.data ?? []) as { day: string | null; visitors: number | null; plays: number | null }[]) {
@@ -1506,6 +1575,8 @@ export async function loadHamjjipangTab(): Promise<HamTab> {
     totalPlays: toCount(totals.plays),
     last31,
     tableReady: true,
+    payments,
+    errors,
   }
 }
 

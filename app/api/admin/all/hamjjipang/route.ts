@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 
 /**
  * GET /api/admin/all/hamjjipang — 햄찌팡 탭
- * hp_daily_stats 최근 31일(UTC 날짜 기준) + hp_totals. 결제는 미연동(테이블 없음).
+ * hp_daily_stats 최근 31일(KST 날짜 기준) + hp_totals + hp_pi_payments(완료 Pi 결제 · 메인넷/테스트넷 구분).
  * 미인증 401 · Cache-Control: no-store · X-Robots-Tag: noindex, nofollow.
  */
 export async function GET(request: NextRequest) {

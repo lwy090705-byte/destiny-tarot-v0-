@@ -408,11 +408,17 @@ export default function UnifiedAdminDashboard() {
               <div className="uaPayHeroApps">
                 <span>운명과 타로 {fmt(completed.byApp.tarot.count)}건 · {fmtPi(completed.byApp.tarot.totalPi)} π</span>
                 <span>로봇 {fmt(completed.byApp.robot.count)}건 · {fmtPi(completed.byApp.robot.totalPi)} π</span>
+                <span data-admin="summary-ham-payments">햄찌팡 {fmt(completed.byApp.hamjjipang.count)}건 · {fmtPi(completed.byApp.hamjjipang.totalPi)} π</span>
               </div>
               <div className="uaHeroNote">{completed.note}</div>
               {data.robotTestnet.count > 0 ? (
                 <div className="uaHeroNote">
                   로봇 테스트넷 {fmt(data.robotTestnet.count)}건 · {fmtPi(data.robotTestnet.totalPi)} π (합계 제외)
+                </div>
+              ) : null}
+              {data.hamTestnet && data.hamTestnet.count > 0 ? (
+                <div className="uaHeroNote">
+                  햄찌팡 테스트넷 {fmt(data.hamTestnet.count)}건 · {fmtPi(data.hamTestnet.totalPi)} π (합계 제외)
                 </div>
               ) : null}
             </section>
@@ -621,11 +627,37 @@ export default function UnifiedAdminDashboard() {
               )}
 
               <div className="uaPayRow">
-                <div className="uaPayMain">
-                  <span>완료 Pi 결제</span>
-                  <b className="uaNoData">미연동</b>
-                </div>
-                <p className="uaMiniNote">{ham.payments.note ?? '결제 기록 테이블 없음'}</p>
+                {ham.payments.status === 'ok' ? (
+                  <>
+                    <div className="uaPayMain">
+                      <span>완료 Pi 결제 (메인넷)</span>
+                      <b>{fmt(ham.payments.mainnet.count)}건 · {fmtPi(ham.payments.mainnet.totalPi)} π</b>
+                    </div>
+                    <p className="uaMiniNote">
+                      오늘 {fmt(ham.payments.today.count)}건 · {fmtPi(ham.payments.today.totalPi)} π · 테스트넷 {fmt(ham.payments.testnet.count)}건 (합계 제외)
+                    </p>
+                    {ham.payments.recent.length > 0 ? (
+                      <ul className="uaRecent">
+                        {ham.payments.recent.map((r) => (
+                          <li key={r.id}>
+                            <span className="uaRecentWhen">{kstDateTime(r.at)}</span>
+                            <span className="uaRecentWhat">
+                              {r.label}
+                              {r.network === 'testnet' ? ' (테스트넷)' : ''}
+                            </span>
+                            <span className="uaRecentAmt">{fmtPi(r.amount)} π</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="uaMiniNote">아직 기록된 결제가 없습니다. 다음 완료 결제부터 자동으로 저장됩니다.</p>
+                    )}
+                  </>
+                ) : ham.payments.status === 'table_missing' ? (
+                  <p className="uaMiniNote">결제 기록 테이블(hp_pi_payments) 준비 중입니다.</p>
+                ) : (
+                  <p className="uaErr">결제 기록을 불러오지 못했습니다.</p>
+                )}
               </div>
             </section>
 
@@ -668,8 +700,8 @@ export default function UnifiedAdminDashboard() {
                   {recentPayments.map((p, i) => (
                     <li key={`${p.app}-${p.productId}-${p.at}-${i}`}>
                       <div className="uaLedgerTop">
-                        <span className={`uaAppTag ${p.app === 'tarot' ? 'tarot' : 'robot'}`}>
-                          {p.app === 'tarot' ? '타로' : '로봇'}
+                        <span className={`uaAppTag ${p.app === 'tarot' ? 'tarot' : p.app === 'hamjjipang' ? 'ham' : 'robot'}`}>
+                          {p.app === 'tarot' ? '타로' : p.app === 'hamjjipang' ? '햄찌팡' : '로봇'}
                         </span>
                         <b>{p.label}</b>
                         <span className="uaRecentAmt">+{fmtPi(p.amount)} π</span>

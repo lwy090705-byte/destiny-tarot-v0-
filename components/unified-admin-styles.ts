@@ -132,6 +132,7 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
 .uaAppTag { font-size: 10px; font-weight: 800; border-radius: 6px; padding: 2px 6px; }
 .uaAppTag.tarot { background: rgba(192,132,252,.18); color: #d8b4fe; border: 1px solid rgba(192,132,252,.4); }
 .uaAppTag.robot { background: rgba(56,189,248,.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,.4); }
+.uaAppTag.ham { background: rgba(251,146,60,.16); color: #fdba74; border: 1px solid rgba(251,146,60,.4); }
 .uaLedgerSub { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 11px; color: #9aa7bd; }
 .uaLedgerSub span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

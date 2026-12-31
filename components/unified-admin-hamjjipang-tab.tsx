@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { HamTab } from '@/lib/unified-admin-detail'
-import { Toast, fmt, kstTime, mdLabel, useToast } from '@/components/unified-admin-ui'
+import { Toast, fmt, fmtPi, kstDateTime, kstTime, mdLabel, useToast } from '@/components/unified-admin-ui'
 
 export default function UnifiedAdminHamTab({
   refreshKey,
@@ -89,6 +89,13 @@ export default function UnifiedAdminHamTab({
       {err ? (
         <section className="uaSec">
           <p className="uaErr">{err}</p>
+        </section>
+      ) : null}
+      {data.errors && data.errors.length > 0 ? (
+        <section className="uaSec">
+          <p className="uaSub2" style={{ color: '#fca5a5', margin: 0 }}>
+            일부 조회 실패: {data.errors.join(' · ')}
+          </p>
         </section>
       ) : null}
 
@@ -215,16 +222,83 @@ export default function UnifiedAdminHamTab({
       <section className="uaSec" data-admin="ham-payments">
         <div className="uaSecHead">
           <h2>🟡 Pi 완료 결제</h2>
-          <small>미연동</small>
+          <small>hp_pi_payments · 최신순</small>
         </div>
-        <div className="uaPayMain">
-          <span>완료 Pi 결제</span>
-          <b className="uaNoData">미연동</b>
-        </div>
-        <p className="uaSub2">
-          햄찌팡은 Pi 결제 기록을 DB에 남기지 않습니다(결제 기록 테이블 없음). 실제 기록이 생기기 전까지 숫자를 지어
-          넣지 않고 미연동으로 표시합니다.
-        </p>
+        {data.payments.status === 'error' ? (
+          <p className="uaErr">결제 기록을 불러오지 못했습니다.</p>
+        ) : data.payments.status === 'table_missing' ? (
+          <p className="uaSub2">결제 기록 테이블(hp_pi_payments) 준비 중입니다.</p>
+        ) : (
+          <>
+            <div className="uaGrid3">
+              <div className="uaStat isz" data-admin-kpi="ham-mainnet-count">
+                <span>메인넷 완료</span>
+                <b>{fmt(data.payments.mainnet.count)}건</b>
+                <em>π {fmtPi(data.payments.mainnet.totalPi)}</em>
+              </div>
+              <div className="uaStat isz" data-admin-kpi="ham-today-count">
+                <span>오늘 (KST)</span>
+                <b>{fmt(data.payments.today.count)}건</b>
+                <em>π {fmtPi(data.payments.today.totalPi)}</em>
+              </div>
+              <div className="uaStat isz" data-admin-kpi="ham-testnet-count">
+                <span>테스트넷 (참고)</span>
+                <b>{fmt(data.payments.testnet.count)}건</b>
+                <i>π {fmtPi(data.payments.testnet.totalPi)} · 합계 제외</i>
+              </div>
+            </div>
+
+            {data.payments.byProduct.length > 0 ? (
+              <div className="uaKinds" data-admin="ham-byproduct">
+                {data.payments.byProduct.map((x) => (
+                  <span key={x.productId} className="uaKind">
+                    {x.label} {fmt(x.count)}건 · {fmtPi(x.totalPi)}π
+                  </span>
+                ))}
+              </div>
+            ) : null}
+
+            {data.payments.recent.length === 0 ? (
+              <p className="uaSub2">
+                아직 기록된 결제가 없습니다. 다음 Pi 완료 결제부터 자동으로 저장됩니다. (메인넷 0건 · 0 π)
+              </p>
+            ) : (
+              <ul className="uaRecent" style={{ marginTop: 10 }} data-admin="ham-payments-recent">
+                {data.payments.recent.map((r) => (
+                  <li key={r.id} data-payment-id={r.id}>
+                    <span className="uaRecentWhen">{kstDateTime(r.at)}</span>
+                    <span className="uaRecentWhat">
+                      {r.label}
+                      <em> · {r.network === 'testnet' ? '테스트넷' : '메인넷'}</em>
+                    </span>
+                    <span className="uaRecentAmt">{fmtPi(r.amount)} π</span>
+                    <span
+                      style={{
+                        gridColumn: '1 / -1',
+                        fontSize: 10.5,
+                        color: '#9aa7bd',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {[
+                        r.memo ? r.memo : null,
+                        r.username ? `@${r.username}` : r.piUid ? `uid ${String(r.piUid).slice(0, 8)}…` : null,
+                        r.txid ? `tx ${String(r.txid).slice(0, 10)}…` : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="uaSub2">
+              완료 Pi 결제만 기록합니다(진행 중·취소 제외). 합계에는 메인넷만 넣고 테스트넷은 참고로 따로 보여 줍니다. 시간은 KST.
+            </p>
+          </>
+        )}
       </section>
 
       <Toast text={toast} />
