@@ -13,7 +13,7 @@ export const ru: FaceReadingCopy = {
     chipPoints: '468 точек',
     privacy1: '0 загрузок фото',
     privacy2: 'Анализ на устройстве',
-    privacy3: 'Бесплатно',
+    privacy3: '30P',
     camBtn: 'Сделать фото',
     pickBtn: 'Выбрать фото',
     actionNote: 'Снимайте в светлом месте, лицо прямо к камере',
@@ -97,7 +97,7 @@ export const ru: FaceReadingCopy = {
       pointed: 'Острый подбородок',
     },
     submit: 'Показать результат стихий',
-    privacy: 'Без фото · расчёт на устройстве · бесплатно',
+    privacy: 'Без фото · расчёт на устройстве · 30P',
     needAll: 'Выберите все четыре пункта',
   },
   result: {

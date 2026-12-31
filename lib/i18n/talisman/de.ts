@@ -20,7 +20,7 @@ const de: Record<string, string> = {
   'talisman.payPi': 'Original für {price} Pi holen',
   'talisman.payPoints': 'Original für {price}P holen',
   'talisman.piOnlyNote': 'Im Pi Browser ist nur direkte Pi-Zahlung möglich.',
-  'talisman.pointsNote': 'Im Play Store und im normalen Web wird mit Punkten bezahlt.',
+  'talisman.pointsNote': 'Im normalen Web wird mit Punkten bezahlt.',
   'talisman.processing': 'Zahlung wird verarbeitet…',
   'talisman.paySuccess': 'Zahlung abgeschlossen! Dein sauberes Original ist bereit.',
   'talisman.payFailed': 'Zahlung fehlgeschlagen. Bitte gleich erneut versuchen.',

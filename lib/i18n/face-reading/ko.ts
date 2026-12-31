@@ -13,7 +13,7 @@ export const ko: FaceReadingCopy = {
     chipPoints: '468 특징점',
     privacy1: '사진 서버 전송 0',
     privacy2: '기기 안 즉시 분석',
-    privacy3: '무료',
+    privacy3: '30P',
     camBtn: '카메라로 촬영',
     pickBtn: '사진 선택',
     actionNote: '정면 얼굴이 밝게 보이는 곳에서 촬영해 주세요',
@@ -97,7 +97,7 @@ export const ko: FaceReadingCopy = {
       pointed: '뾰족한 턱선',
     },
     submit: '오행 관상 결과 보기',
-    privacy: '사진 없이 기기 안에서만 계산 · 무료',
+    privacy: '사진 없이 기기 안에서만 계산 · 30P',
     needAll: '네 가지 항목을 모두 골라 주세요',
   },
   result: {

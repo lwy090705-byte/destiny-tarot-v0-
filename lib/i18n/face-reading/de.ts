@@ -13,7 +13,7 @@ export const de: FaceReadingCopy = {
     chipPoints: '468 Punkte',
     privacy1: '0 Foto-Uploads',
     privacy2: 'Analyse auf dem Gerät',
-    privacy3: 'Gratis',
+    privacy3: '30P',
     camBtn: 'Foto aufnehmen',
     pickBtn: 'Foto wählen',
     actionNote: 'Fotografiere an einem hellen Ort mit dem Gesicht direkt zur Kamera',
@@ -97,7 +97,7 @@ export const de: FaceReadingCopy = {
       pointed: 'Spitzes Kinn',
     },
     submit: 'Mein Fünf-Elemente-Ergebnis ansehen',
-    privacy: 'Ohne Foto · nur auf dem Gerät berechnet · gratis',
+    privacy: 'Ohne Foto · nur auf dem Gerät berechnet · 30P',
     needAll: 'Bitte wähle alle vier Punkte aus',
   },
   result: {

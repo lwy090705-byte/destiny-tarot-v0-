@@ -13,7 +13,7 @@ export const es: FaceReadingCopy = {
     chipPoints: '468 puntos',
     privacy1: '0 fotos enviadas',
     privacy2: 'Análisis en el dispositivo',
-    privacy3: 'Gratis',
+    privacy3: '30P',
     camBtn: 'Tomar una foto',
     pickBtn: 'Elegir foto',
     actionNote: 'Toma la foto en un lugar bien iluminado y de frente a la cámara',
@@ -97,7 +97,7 @@ export const es: FaceReadingCopy = {
       pointed: 'Mentón puntiagudo',
     },
     submit: 'Ver mi lectura elemental',
-    privacy: 'Sin foto · calculado en tu dispositivo · gratis',
+    privacy: 'Sin foto · calculado en tu dispositivo · 30P',
     needAll: 'Elige los cuatro apartados',
   },
   result: {

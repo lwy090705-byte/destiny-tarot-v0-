@@ -20,7 +20,7 @@ const tl: Record<string, string> = {
   'talisman.payPi': 'Kunin ang orihinal sa {price} Pi',
   'talisman.payPoints': 'Kunin ang orihinal sa {price}P',
   'talisman.piOnlyNote': 'Sa Pi Browser, direktang Pi payment lang ang posible.',
-  'talisman.pointsNote': 'Sa Play Store at karaniwang web, points ang bayad.',
+  'talisman.pointsNote': 'Sa karaniwang web, points ang bayad.',
   'talisman.processing': 'Pinoproseso ang bayad…',
   'talisman.paySuccess': 'Tapos ang bayad! Handa na ang malinis na orihinal.',
   'talisman.payFailed': 'Nabigo ang bayad. Pakisubukan muli mamaya.',

@@ -20,7 +20,7 @@ const th: Record<string, string> = {
   'talisman.payPi': 'รับต้นฉบับด้วย {price} Pi',
   'talisman.payPoints': 'รับต้นฉบับด้วย {price}P',
   'talisman.piOnlyNote': 'ใน Pi Browser ชำระด้วย Pi โดยตรงเท่านั้น',
-  'talisman.pointsNote': 'บน Play Store และเว็บทั่วไปชำระด้วยพอยต์',
+  'talisman.pointsNote': 'บนเว็บทั่วไปชำระด้วยพอยต์',
   'talisman.processing': 'กำลังดำเนินการชำระเงิน…',
   'talisman.paySuccess': 'ชำระเงินสำเร็จ! ต้นฉบับสะอาดพร้อมแล้ว',
   'talisman.payFailed': 'ชำระเงินไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',

@@ -20,7 +20,7 @@ const hi: Record<string, string> = {
   'talisman.payPi': '{price} Pi में मूल पाएँ',
   'talisman.payPoints': '{price}P में मूल पाएँ',
   'talisman.piOnlyNote': 'Pi Browser में केवल सीधा Pi भुगतान संभव है।',
-  'talisman.pointsNote': 'Play Store और सामान्य वेब पर भुगतान पॉइंट्स में होता है।',
+  'talisman.pointsNote': 'सामान्य वेब पर भुगतान पॉइंट्स में होता है।',
   'talisman.processing': 'भुगतान संसाधित हो रहा है…',
   'talisman.paySuccess': 'भुगतान पूरा! आपका साफ़ मूल तैयार है।',
   'talisman.payFailed': 'भुगतान विफल रहा। कृपया थोड़ी देर बाद फिर कोशिश करें।',

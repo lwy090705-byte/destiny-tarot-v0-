@@ -20,7 +20,7 @@ const ru: Record<string, string> = {
   'talisman.payPi': 'Получить оригинал за {price} Pi',
   'talisman.payPoints': 'Получить оригинал за {price}P',
   'talisman.piOnlyNote': 'В Pi Browser доступна только прямая оплата Pi.',
-  'talisman.pointsNote': 'В Play Store и обычном вебе оплата баллами.',
+  'talisman.pointsNote': 'В обычном вебе оплата баллами.',
   'talisman.processing': 'Обработка платежа…',
   'talisman.paySuccess': 'Оплата прошла! Чистый оригинал готов.',
   'talisman.payFailed': 'Оплата не прошла. Попробуйте ещё раз чуть позже.',

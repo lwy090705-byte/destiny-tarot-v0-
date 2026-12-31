@@ -4,11 +4,12 @@
 export const vi: Record<string, string> = {
   'category.calendar': 'Lịch ngày tốt',
   'category.desc.calendar': 'Ngày đẹp cho sự kiện, hợp đồng và chuyển nhà',
-  'category.meta.calendar': 'Chọn ngày · Miễn phí ›',
+  'category.meta.calendar': 'Chọn ngày · 30P ›',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': 'Lịch ngày tốt (chọn ngày)',
   'cal.subtitle': 'Chọn ngày và giờ tốt lành cho việc bạn sắp làm',
+'cal.openCta': 'Mở lịch ngày tốt',
 
   'cal.purpose.label': 'Chọn mục đích',
   'cal.purpose.all': 'Tất cả',

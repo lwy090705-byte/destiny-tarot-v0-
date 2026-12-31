@@ -36,7 +36,7 @@ const KO: BuiltinAnnouncement[] = [
 • 2027 맞춤 행운 부적 — 내 사주에 맞는 12종(오행 5종·수호동물 5종·스페셜 2종) 중 하나를 골라 1080×1920 원본 이미지로 받습니다.
 
 2. 이용 가격
-• 전생 리포트 10P · 손금 분석 무료 · AI 관상 무료 · 길일 캘린더 무료
+• 전생 리포트 20P · 길일 캘린더 30P · 손금 분석 30P · AI 관상 30P
 • 2027 맞춤 행운 부적: Pi Browser에서는 Pi 결제(일반 5 Pi · 스페셜 10 Pi), 일반 웹에서는 포인트(일반 50P · 스페셜 100P)
 
 3. 약관·개인정보처리방침·이용방법 개정 (시행일 2027년 1월 1일)
@@ -98,7 +98,7 @@ const EN: BuiltinAnnouncement[] = [
 • 2027 Lucky Talisman — pick one of 12 talismans matched to your saju (five elements 5, guardian animals 5, special 2) and get the 1080×1920 original image.
 
 2. Prices
-• Past Life Report 10P · Palm Reading free · AI Face Reading free · Auspicious Day Calendar free
+• Past Life Report 20P · Auspicious Day Calendar 30P · Palm Reading 30P · AI Face Reading 30P
 • 2027 Lucky Talisman: Pi payment in Pi Browser (5 Pi standard · 10 Pi special), or points on the web (50P standard · 100P special)
 
 3. Terms, Privacy Policy and guide revised (effective 1 January 2027)

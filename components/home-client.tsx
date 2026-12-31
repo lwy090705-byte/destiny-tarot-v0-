@@ -78,7 +78,7 @@ const ZodiacEastWestSection = dynamic(
   () => import("@/components/zodiac-eastwest-section").then((m) => m.ZodiacEastWestSection),
   { ssr: false, loading: SectionLoading },
 )
-// ✋ 손금 v4 — 기기 내 MediaPipe 21관절 + 흑백 보정 + 4대선 참고 그림 + 3단계 터치 (무료)
+// ✋ 손금 v4 — 기기 내 MediaPipe 21관절 + 흑백 보정 + 4대선 참고 그림 + 3단계 터치 (30P)
 const PalmReadingSection = dynamic(
   () => import("@/components/palm-reading-section").then((m) => m.PalmReadingSection),
   { ssr: false, loading: SectionLoading },
@@ -612,7 +612,7 @@ export function HomeClient({ children }: HomeClientProps) {
         </button>
 
         {/* v4.0 ‘✦ 프리미엄’ 박스 — Play 판 8733bc5 홈 구조 이식 (2027-01-01 공개).
-            정사각 2×2: 전생 리포트(10P) · 길일 캘린더(무료) / 손금 풀이(무료) · AI 관상(무료)
+            정사각 2×2: 전생 리포트(20P) · 길일 캘린더(30P) / 손금 풀이(30P) · AI 관상(30P)
             + 하단 가로 배너: 2027 맞춤 행운 부적 (Pi Browser 5·10 Pi / 일반 웹 50P·100P).
             홈 상단 신년운세 배너·연말 3연타 티저는 제거됐다(2027 신년운세 탭도 제거). */}
         <HomeV4FeatureCards onSelect={handleV4FeatureSelect} legacyLocked={legacyLocked} />
@@ -845,6 +845,21 @@ export function HomeClient({ children }: HomeClientProps) {
               {/* 🔮 AI 관상 — 구버전(7161) 셸에서 카드를 누를 때만: 이동 없이 잠금 안내 카드 + mm9 팝업 */}
               {activeCategory === 'face' && legacyLocked && <LegacyLockCard feature="face" />}
             </ErrorBoundary>
+
+            {/* 숨김 상태에서도 안내글을 다시 볼 수 있는 작은 토글
+                — 본문 카드 안 맨 아래에 둔다. 카드 자체 py-5 여백 + 아래 `h-20`·main `pb-16` 여백이
+                  하단 고정 내비(BottomNav, ≈72px+safe-area)를 덮지 않도록 띄워 준다. */}
+            {children && hasClickedCategory ? (
+              <div className="mt-4 text-center">
+                <button
+                  type="button"
+                  onClick={() => setHasClickedCategory(false)}
+                  className="inline-flex min-h-[28px] items-center rounded-full px-3 text-[11px] text-[#c4b5e8] underline decoration-[#c4b5e8]/40 underline-offset-2 transition-colors hover:text-[#e9dcff]"
+                >
+                  {t('home.guideShowAgain')}
+                </button>
+              </div>
+            ) : null}
           </div>
           </>
           )}
@@ -859,20 +874,6 @@ export function HomeClient({ children }: HomeClientProps) {
     {/* 하단 안내글(애드센스 심사·SEO용 SSR 콘텐츠).
         사용자가 카테고리 카드를 직접 누르기 전까지는 항상 그대로 노출된다. */}
     {children && !hasClickedCategory ? children : null}
-
-    {/* 숨김 상태에서도 안내글을 다시 볼 수 있는 작은 토글
-        — 하단 고정 내비(BottomNav)에 가려지지 않도록 내비 높이+여유만큼 아래 여백을 둔다 */}
-    {children && hasClickedCategory ? (
-      <div className="relative z-10 max-w-lg mx-auto px-4 pb-[calc(env(safe-area-inset-bottom,0px)+96px)] text-center">
-        <button
-          type="button"
-          onClick={() => setHasClickedCategory(false)}
-          className="text-[11px] text-[#c4b5e8] underline decoration-[#c4b5e8]/40 underline-offset-2 transition-colors hover:text-[#e9dcff]"
-        >
-          {t('home.guideShowAgain')}
-        </button>
-      </div>
-    ) : null}
     </>
   )
 }

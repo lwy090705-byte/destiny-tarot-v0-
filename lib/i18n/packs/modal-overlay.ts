@@ -55,7 +55,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.feature4': "④ 전생 리포트 · 2027 맞춤 행운 부적 — 생년월일로 찾는 24종 전생 아르카나, 내 사주에 맞는 2027 행운 부적 12종(1080×1920 원본 저장).",
     'updatePopup.feature5': "⑤ 약관·개인정보처리방침·이용방법 개정 — v4.0 새 기능의 포인트·결제 기준, 손금·관상 사진의 기기 내 처리, 입력값을 반영했습니다(시행 2027. 1. 1.).",
     'updatePopup.pointsNotice':
-      "※ 이용 안내: 포인트(P)는 출석·룰렛·추천으로 무료 적립되고, 프리미엄 이용권·포인트 충전·후원하기는 Pi Browser에서 Pi 코인으로 결제됩니다. v4.0 새 기능은 전생 리포트 10P · 손금 분석·AI 관상·길일 캘린더 무료 · 2027 맞춤 행운 부적은 Pi Browser에서 Pi 결제(일반 5 Pi·스페셜 10 Pi) 또는 일반 웹에서 포인트(일반 50P·스페셜 100P)입니다.",
+      "※ 이용 안내: 포인트(P)는 출석·룰렛·추천으로 무료 적립되고, 프리미엄 이용권·포인트 충전·후원하기는 Pi Browser에서 Pi 코인으로 결제됩니다. v4.0 새 기능은 전생 리포트 20P · 길일 캘린더 30P · 손금 분석 30P · AI 관상 30P · 2027 맞춤 행운 부적은 Pi Browser에서 Pi 결제(일반 5 Pi·스페셜 10 Pi) 또는 일반 웹에서 포인트(일반 50P·스페셜 100P)입니다.",
     'updatePopup.closing': "손금·AI 관상·길일 캘린더와 2027 행운 부적까지 — 운명과 타로에서 직접 확인해 보세요.",
     'updatePopup.thanks': '감사합니다',
     'updatePopup.dontShowAgain': '다시 보지 않기',
@@ -85,7 +85,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.feature4': "④ Past Life Report · 2027 Lucky Talisman — 24 past-life arcana found from your birth date, and 12 personalized 2027 talismans matched to your saju (1080×1920 original).",
     'updatePopup.feature5': "⑤ Terms, Privacy Policy and guide revised — points and payment rules for the v4.0 features, on-device processing of palm and face photos, and the inputs they use (effective 1 January 2027).",
     'updatePopup.pointsNotice':
-      "Note: points (P) are earned for free through check-ins, the roulette and referrals, and the premium pass, point top-ups and donations are paid with Pi coins in Pi Browser. v4.0 features: Past Life Report 10P · Palm Reading, AI Face Reading and Auspicious Day Calendar free · 2027 Lucky Talisman 5 Pi / 10 Pi in Pi Browser (50P / 100P on the web).",
+      "Note: points (P) are earned for free through check-ins, the roulette and referrals, and the premium pass, point top-ups and donations are paid with Pi coins in Pi Browser. v4.0 features: Past Life Report 20P · Auspicious Day Calendar 30P · Palm Reading 30P · AI Face Reading 30P · 2027 Lucky Talisman 5 Pi / 10 Pi in Pi Browser (50P / 100P on the web).",
     'updatePopup.closing': "Palm Reading, AI Face Reading, the Auspicious Day Calendar and the 2027 Lucky Talisman — try them in Destiny & Tarot.",
     'updatePopup.thanks': 'Thank you',
     'updatePopup.dontShowAgain': "Don't show again",
@@ -115,7 +115,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.feature4': "④ 前世レポート・2027年専用開運お守り — 生年月日から導く24種の前世アルカナ、自分の命式に合う2027年のお守り12種（1080×1920の原本保存）。",
     'updatePopup.feature5': "⑤ 利用規約・プライバシーポリシー・使い方の改定 — v4.0新機能のポイント・決済基準、手相・観相写真の端末内処理、入力値を反映しました（施行 2027年1月1日）。",
     'updatePopup.pointsNotice':
-      "※ ご案内：ポイント（P）はチェックイン・ルーレット・紹介で無料で貯まり、プレミアム利用券・ポイントチャージ・寄付はPi BrowserでPiコインにより決済できます。v4.0の新機能は前世レポート10P・手相占い・AI観相・吉日カレンダーは無料・2027年専用開運お守りはPi BrowserでPi決済（通常5 Pi・スペシャル10 Pi）、通常ウェブではポイント（通常50P・スペシャル100P）です。",
+      "※ ご案内：ポイント（P）はチェックイン・ルーレット・紹介で無料で貯まり、プレミアム利用券・ポイントチャージ・寄付はPi BrowserでPiコインにより決済できます。v4.0の新機能は前世レポート20P・吉日カレンダー30P・手相占い30P・AI観相30P・2027年専用開運お守りはPi BrowserでPi決済（通常5 Pi・スペシャル10 Pi）、通常ウェブではポイント（通常50P・スペシャル100P）です。",
     'updatePopup.closing': "手相・AI観相・吉日カレンダー、そして2027年のお守りまで — 運命とタロットでぜひお試しください。",
     'updatePopup.thanks': 'ありがとうございます',
     'updatePopup.dontShowAgain': '再表示しない',
@@ -144,7 +144,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.feature4': "④ 前世报告 · 2027专属开运符 — 按出生日期找出24种前世原型，以及适合你八字的2027开运符12款（1080×1920原图保存）。",
     'updatePopup.feature5': "⑤ 使用条款·隐私政策·使用方法修订 — 反映 v4.0 新功能的积分与支付规则、手相与面相照片的本机处理及输入项（施行 2027年1月1日）。",
     'updatePopup.pointsNotice':
-      "※ 使用说明：积分（P）可通过签到、转盘、推荐免费获得，会员通行证·积分充值·赞助通过 Pi Browser 以 Pi 币支付。v4.0 新功能：前世报告 10P · 手相解读·AI面相·吉日日历免费 · 2027专属开运符在 Pi Browser 以 Pi 支付（普通 5 Pi·特别 10 Pi），普通网页为积分（普通 50P·特别 100P）。",
+      "※ 使用说明：积分（P）可通过签到、转盘、推荐免费获得，会员通行证·积分充值·赞助通过 Pi Browser 以 Pi 币支付。v4.0 新功能：前世报告 20P · 吉日日历 30P · 手相解读 30P · AI面相 30P · 2027专属开运符在 Pi Browser 以 Pi 支付（普通 5 Pi·特别 10 Pi），普通网页为积分（普通 50P·特别 100P）。",
     'updatePopup.closing': "手相、AI面相、吉日日历，还有2027开运符 — 快来命运与塔罗亲自体验吧。",
     'updatePopup.thanks': '谢谢',
     'updatePopup.dontShowAgain': '不再显示',
@@ -173,7 +173,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.feature4': "④ Informe de vidas pasadas · Talismán de suerte 2027 — 24 arcanos de vidas pasadas según tu fecha de nacimiento y 12 talismanes 2027 según tu saju (original 1080×1920).",
     'updatePopup.feature5': "⑤ Condiciones, Política de Privacidad y guía revisadas — puntos y pagos de las funciones v4.0, tratamiento en el dispositivo de las fotos de mano y rostro y los datos que usan (vigente el 1 de enero de 2027).",
     'updatePopup.pointsNotice':
-      "Nota: los puntos (P) se ganan gratis con el registro diario, la ruleta y las recomendaciones, y el pase premium, las recargas y las donaciones se pagan con monedas Pi en Pi Browser. Funciones v4.0: Informe de vidas pasadas 10P · lectura de la mano, lectura de rostro con IA y calendario de días auspiciosos gratis · talismán de suerte 2027 por 5 Pi / 10 Pi en Pi Browser (50P / 100P en la web).",
+      "Nota: los puntos (P) se ganan gratis con el registro diario, la ruleta y las recomendaciones, y el pase premium, las recargas y las donaciones se pagan con monedas Pi en Pi Browser. Funciones v4.0: Informe de vidas pasadas 20P · calendario de días auspiciosos 30P · lectura de la mano 30P · lectura de rostro con IA 30P · talismán de suerte 2027 por 5 Pi / 10 Pi en Pi Browser (50P / 100P en la web).",
     'updatePopup.closing': "Lectura de la mano, lectura de rostro con IA, calendario de días auspiciosos y el talismán 2027 — pruébalos en Destiny & Tarot.",
     'updatePopup.thanks': 'Gracias',
     'updatePopup.dontShowAgain': 'No volver a mostrar',
@@ -202,7 +202,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.feature4': "④ Rapport de vie antérieure · Talisman de chance 2027 — 24 arcanes de vie antérieure d’après votre date de naissance et 12 talismans 2027 adaptés à votre saju (original 1080×1920).",
     'updatePopup.feature5': "⑤ Conditions, Politique de confidentialité et guide mis à jour — points et paiement des fonctions v4.0, traitement sur l’appareil des photos de main et de visage, et données utilisées (en vigueur le 1er janvier 2027).",
     'updatePopup.pointsNotice':
-      "Remarque : les points (P) s’obtiennent gratuitement avec le pointage, la roulette et les parrainages ; le pass premium, les recharges et les dons se paient en pièces Pi dans Pi Browser. Fonctions v4.0 : rapport de vie antérieure 10P · lecture de la main, lecture du visage par IA et calendrier des jours fastes gratuits · talisman de chance 2027 à 5 Pi / 10 Pi dans Pi Browser (50P / 100P sur le web).",
+      "Remarque : les points (P) s’obtiennent gratuitement avec le pointage, la roulette et les parrainages ; le pass premium, les recharges et les dons se paient en pièces Pi dans Pi Browser. Fonctions v4.0 : rapport de vie antérieure 20P · calendrier des jours fastes 30P · lecture de la main 30P · lecture du visage par IA 30P · talisman de chance 2027 à 5 Pi / 10 Pi dans Pi Browser (50P / 100P sur le web).",
     'updatePopup.closing': "Lecture de la main, lecture du visage par IA, calendrier des jours fastes et talisman 2027 — essayez-les dans Destiny & Tarot.",
     'updatePopup.thanks': 'Merci',
     'updatePopup.dontShowAgain': 'Ne plus afficher',
@@ -231,7 +231,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.feature4': "④ Bericht aus dem früheren Leben · Glücks-Talisman 2027 — 24 Arkana aus dem Geburtsdatum und 12 Talismane 2027 passend zu deinem Saju (Original 1080×1920).",
     'updatePopup.feature5': "⑤ Nutzungsbedingungen, Datenschutz und Anleitung überarbeitet — Punkte und Zahlung der v4.0-Funktionen, Verarbeitung von Hand- und Gesichtsfotos auf dem Gerät und die verwendeten Eingaben (gültig ab 1. Januar 2027).",
     'updatePopup.pointsNotice':
-      "Hinweis: Punkte (P) gibt es gratis für Check-in, Roulette und Empfehlungen; Premium-Pass, Punkte-Aufladung und Spenden laufen über Pi-Münzen in Pi Browser. v4.0-Funktionen: Bericht aus dem früheren Leben 10P · Handlesen, KI-Gesichtslesen und Kalender der günstigen Tage kostenlos · Glücks-Talisman 2027 für 5 Pi / 10 Pi in Pi Browser (50P / 100P im Web).",
+      "Hinweis: Punkte (P) gibt es gratis für Check-in, Roulette und Empfehlungen; Premium-Pass, Punkte-Aufladung und Spenden laufen über Pi-Münzen in Pi Browser. v4.0-Funktionen: Bericht aus dem früheren Leben 20P · Kalender der günstigen Tage 30P · Handlesen 30P · KI-Gesichtslesen 30P · Glücks-Talisman 2027 für 5 Pi / 10 Pi in Pi Browser (50P / 100P im Web).",
     'updatePopup.closing': "Handlesen, KI-Gesichtslesen, Kalender der günstigen Tage und der Talisman 2027 — gleich in Destiny & Tarot ausprobieren.",
     'updatePopup.thanks': 'Danke',
     'updatePopup.dontShowAgain': 'Nicht mehr anzeigen',
@@ -260,7 +260,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.feature4': "④ Relatório de vida passada · Talismã da sorte 2027 — 24 arcanos de vida passada pela data de nascimento e 12 talismãs 2027 conforme seu saju (original 1080×1920).",
     'updatePopup.feature5': "⑤ Termos, Política de Privacidade e guia revisados — pontos e pagamento das funções v4.0, processamento no aparelho das fotos de mão e rosto e os dados usados (em vigor em 1 de janeiro de 2027).",
     'updatePopup.pointsNotice':
-      "Nota: os pontos (P) são ganhos de graça com check-in, roleta e indicações, e o passe premium, as recargas e as doações são pagos com moedas Pi no Pi Browser. Funções v4.0: Relatório de vida passada 10P · leitura da mão, leitura facial com IA e calendário de dias auspiciosos grátis · talismã da sorte 2027 por 5 Pi / 10 Pi no Pi Browser (50P / 100P na web).",
+      "Nota: os pontos (P) são ganhos de graça com check-in, roleta e indicações, e o passe premium, as recargas e as doações são pagos com moedas Pi no Pi Browser. Funções v4.0: Relatório de vida passada 20P · calendário de dias auspiciosos 30P · leitura da mão 30P · leitura facial com IA 30P · talismã da sorte 2027 por 5 Pi / 10 Pi no Pi Browser (50P / 100P na web).",
     'updatePopup.closing': "Leitura da mão, leitura facial com IA, calendário de dias auspiciosos e o talismã 2027 — confira no Destiny & Tarot.",
     'updatePopup.thanks': 'Obrigado',
     'updatePopup.dontShowAgain': 'Não mostrar de novo',
@@ -289,7 +289,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.feature4': "④ पिछले जन्म की रिपोर्ट · 2027 भाग्य ताबीज़ — जन्मतिथि से 24 पिछले जन्म आर्काना, और आपके साजू के अनुसार 2027 के 12 ताबीज़ (1080×1920 मूल)।",
     'updatePopup.feature5': "⑤ उपयोग की शर्तें, गोपनीयता नीति और गाइड संशोधित — v4.0 सुविधाओं के पॉइंट व भुगतान नियम, हस्तरेखा व चेहरे की फोटो का डिवाइस-भीतर प्रसंस्करण और उपयोग होने वाले इनपुट (प्रभावी 1 जनवरी 2027)।",
     'updatePopup.pointsNotice':
-      "नोट: पॉइंट (P) चेक-इन, रूलेट और रेफ़रल से मुफ़्त मिलते हैं; प्रीमियम पास, पॉइंट रिचार्ज और सहयोग Pi Browser में Pi सिक्कों से भुगतान होते हैं। v4.0 सुविधाएँ: पिछले जन्म की रिपोर्ट 10P · हस्तरेखा पाठ, AI फेस रीडिंग और शुभ दिन कैलेंडर मुफ़्त · 2027 भाग्य ताबीज़ Pi Browser में Pi भुगतान (सामान्य 5 Pi · स्पेशल 10 Pi) या सामान्य वेब पर पॉइंट (सामान्य 50P · स्पेशल 100P)।",
+      "नोट: पॉइंट (P) चेक-इन, रूलेट और रेफ़रल से मुफ़्त मिलते हैं; प्रीमियम पास, पॉइंट रिचार्ज और सहयोग Pi Browser में Pi सिक्कों से भुगतान होते हैं। v4.0 सुविधाएँ: पिछले जन्म की रिपोर्ट 20P · शुभ दिन कैलेंडर 30P · हस्तरेखा पाठ 30P · AI फेस रीडिंग 30P · 2027 भाग्य ताबीज़ Pi Browser में Pi भुगतान (सामान्य 5 Pi · स्पेशल 10 Pi) या सामान्य वेब पर पॉइंट (सामान्य 50P · स्पेशल 100P)।",
     'updatePopup.closing': "हस्तरेखा पाठ, AI फेस रीडिंग, शुभ दिन कैलेंडर और 2027 भाग्य ताबीज़ — Destiny & Tarot में अभी आज़माएँ।",
     'updatePopup.thanks': 'धन्यवाद',
     'updatePopup.dontShowAgain': 'दोबारा न दिखाएँ',
@@ -318,7 +318,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.feature4': "④ Báo cáo tiền kiếp · Bùa may mắn 2027 — 24 ẩn chính tiền kiếp theo ngày sinh và 12 bùa 2027 hợp saju (bản gốc 1080×1920).",
     'updatePopup.feature5': "⑤ Điều khoản, Chính sách quyền riêng tư và hướng dẫn được sửa đổi — điểm và thanh toán cho tính năng v4.0, xử lý ảnh bàn tay và khuôn mặt ngay trên thiết bị, và các dữ liệu được dùng (có hiệu lực từ 1/1/2027).",
     'updatePopup.pointsNotice':
-      "Lưu ý: điểm (P) được tích lũy miễn phí qua điểm danh, vòng quay và giới thiệu; gói premium, nạp điểm và ủng hộ thanh toán bằng Pi trong Pi Browser. Tính năng v4.0: Báo cáo tiền kiếp 10P · Xem chỉ tay, AI Tướng Số, Lịch ngày tốt miễn phí · Bùa may mắn 2027 giá 5 Pi / 10 Pi trên Pi Browser (50P / 100P trên web).",
+      "Lưu ý: điểm (P) được tích lũy miễn phí qua điểm danh, vòng quay và giới thiệu; gói premium, nạp điểm và ủng hộ thanh toán bằng Pi trong Pi Browser. Tính năng v4.0: Báo cáo tiền kiếp 20P · Lịch ngày tốt 30P · Xem chỉ tay 30P · AI Tướng Số 30P · Bùa may mắn 2027 giá 5 Pi / 10 Pi trên Pi Browser (50P / 100P trên web).",
     'updatePopup.closing': "Xem chỉ tay, AI Tướng Số, Lịch ngày tốt và Bùa may mắn 2027 — thử ngay trong Destiny & Tarot.",
     'updatePopup.thanks': 'Cảm ơn bạn',
     'updatePopup.dontShowAgain': 'Không hiện lại',
@@ -347,7 +347,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.feature4': "④ รายงานชาติก่อน · เครื่องรางนำโชค 2027 — อาร์คานาชาติก่อน 24 แบบจากวันเกิด และเครื่องราง 2027 12 แบบที่เหมาะกับซาจู (ต้นฉบับ 1080×1920)",
     'updatePopup.feature5': "⑤ ปรับปรุงข้อกำหนด นโยบายความเป็นส่วนตัว และวิธีใช้ — กติกาพอยต์และการชำระเงินของฟีเจอร์ v4.0 การประมวลผลรูปมือและใบหน้าในเครื่อง และข้อมูลที่ใช้ (มีผล 1 มกราคม 2027)",
     'updatePopup.pointsNotice':
-      "หมายเหตุ: พอยต์ (P) สะสมฟรีจากการเช็กชื่อ วงล้อ และการแนะนำ ส่วนบัตรพรีเมียม การเติมพอยต์ และการสนับสนุนชำระด้วย Pi ใน Pi Browser ฟีเจอร์ v4.0: รายงานชาติก่อน 10P · ดูลายมือ AI ดูโหงวเฮ้ง ปฏิทินวันมงคล ฟรี · เครื่องรางนำโชค 2027 ราคา 5 Pi / 10 Pi ใน Pi Browser (50P / 100P บนเว็บ)",
+      "หมายเหตุ: พอยต์ (P) สะสมฟรีจากการเช็กชื่อ วงล้อ และการแนะนำ ส่วนบัตรพรีเมียม การเติมพอยต์ และการสนับสนุนชำระด้วย Pi ใน Pi Browser ฟีเจอร์ v4.0: รายงานชาติก่อน 20P · ปฏิทินวันมงคล 30P · ดูลายมือ 30P · AI ดูโหงวเฮ้ง 30P · เครื่องรางนำโชค 2027 ราคา 5 Pi / 10 Pi ใน Pi Browser (50P / 100P บนเว็บ)",
     'updatePopup.closing': "ดูลายมือ AI ดูโหงวเฮ้ง ปฏิทินวันมงคล และเครื่องรางนำโชค 2027 — ลองได้เลยใน Destiny & Tarot",
     'updatePopup.thanks': 'ขอบคุณ',
     'updatePopup.dontShowAgain': 'ไม่แสดงอีก',
@@ -376,7 +376,7 @@ const OVERLAY: Record<ModalOverlayLanguage, Record<ModalKey, string>> = {
     'updatePopup.feature4': "④ Laporan Kehidupan Lampau · Jimat Keberuntungan 2027 — 24 arkana kehidupan lampau dari tanggal lahir dan 12 jimat 2027 sesuai saju (asli 1080×1920).",
     'updatePopup.feature5': "⑤ Ketentuan, Kebijakan Privasi, dan panduan direvisi — aturan poin dan pembayaran fitur v4.0, pemrosesan foto tangan dan wajah di perangkat, serta data yang dipakai (berlaku 1 Januari 2027).",
     'updatePopup.pointsNotice':
-      "Catatan: poin (P) didapat gratis dari absensi, roda putar, dan ajakan teman; tiket premium, isi ulang poin, dan dukungan dibayar dengan koin Pi di Pi Browser. Fitur v4.0: Laporan Kehidupan Lampau 10P · Baca Garis Tangan, Baca Wajah AI, Kalender Hari Baik gratis · Jimat Keberuntungan 2027 5 Pi / 10 Pi di Pi Browser (50P / 100P di web).",
+      "Catatan: poin (P) didapat gratis dari absensi, roda putar, dan ajakan teman; tiket premium, isi ulang poin, dan dukungan dibayar dengan koin Pi di Pi Browser. Fitur v4.0: Laporan Kehidupan Lampau 20P · Kalender Hari Baik 30P · Baca Garis Tangan 30P · Baca Wajah AI 30P · Jimat Keberuntungan 2027 5 Pi / 10 Pi di Pi Browser (50P / 100P di web).",
     'updatePopup.closing': "Baca Garis Tangan, Baca Wajah AI, Kalender Hari Baik, dan Jimat Keberuntungan 2027 — coba langsung di Destiny & Tarot.",
     'updatePopup.thanks': 'Terima kasih',
     'updatePopup.dontShowAgain': 'Jangan tampilkan lagi',

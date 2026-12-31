@@ -20,7 +20,7 @@ const tr: Record<string, string> = {
   'talisman.payPi': '{price} Pi ile orijinali al',
   'talisman.payPoints': '{price}P ile orijinali al',
   'talisman.piOnlyNote': 'Pi Browser’da yalnızca doğrudan Pi ödemesi yapılabilir.',
-  'talisman.pointsNote': 'Play Store ve normal webde puanla ödenir.',
+  'talisman.pointsNote': 'Normal webde puanla ödenir.',
   'talisman.processing': 'Ödeme işleniyor…',
   'talisman.paySuccess': 'Ödeme tamam! Temiz orijinalin hazır.',
   'talisman.payFailed': 'Ödeme başarısız. Lütfen biraz sonra tekrar dene.',

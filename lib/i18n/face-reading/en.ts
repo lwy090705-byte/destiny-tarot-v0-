@@ -13,7 +13,7 @@ export const en: FaceReadingCopy = {
     chipPoints: '468 landmarks',
     privacy1: '0 photo uploads',
     privacy2: 'On-device analysis',
-    privacy3: 'Free',
+    privacy3: '30P',
     camBtn: 'Take a photo',
     pickBtn: 'Choose a photo',
     actionNote: 'Shoot in a bright place with your face straight to the camera',
@@ -97,7 +97,7 @@ export const en: FaceReadingCopy = {
       pointed: 'Pointed chin',
     },
     submit: 'See my five-element reading',
-    privacy: 'No photo · calculated on your device · free',
+    privacy: 'No photo · calculated on your device · 30P',
     needAll: 'Please choose all four items',
   },
   result: {

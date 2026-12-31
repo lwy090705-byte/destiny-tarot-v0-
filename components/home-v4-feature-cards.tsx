@@ -5,20 +5,19 @@
  *
  * 구성
  *  - 정사각 풀블리드 카드 4장(2×2)
- *      1행: 전생 리포트(`08-pastlife.webp`, 10P) | 길일 캘린더(`09-calendar.webp`, 무료)
- *      2행: 손금 풀이(`10-palm.webp`, 무료)     | AI 관상(`11-face.webp`, 무료)
+ *      1행: 전생 리포트(`08-pastlife.webp`, 20P) | 길일 캘린더(`09-calendar.webp`, 30P)
+ *      2행: 손금 풀이(`10-palm.webp`, 30P)     | AI 관상(`11-face.webp`, 30P)
  *  - 하단 가로 배너: 2027 맞춤 행운 부적(`12-talisman.webp`)
  *      Pi Browser 에서는 Pi(일반 5 Pi · 스페셜 10 Pi), 일반 웹에서는 포인트(일반 50P · 스페셜 100P).
  *
  * 본진 규칙
- *  - 가격·무료 표기는 Play 판(20P/20P/30P/30P)을 복사하지 않고 Pi 본진 실제 코드와 맞춘다
- *    (별자리×오행 10P · 전생 리포트 10P · 길일 캘린더/손금 풀이/AI 관상 무료 · 부적 5·10 Pi / 50P·100P).
+ *  - 가격 표기는 Pi 본진 실제 코드와 맞춘다
+ *    (별자리×오행 10P · 전생 리포트 20P · 길일 캘린더 30P · 손금 풀이 30P · AI 관상 30P · 부적 5·10 Pi / 50P·100P).
  *  - AI 관상: 정상 모드에서는 `<Link href="/face-reading">` 으로 이동,
  *    구버전(7161) 셸(`legacyLocked`)에서는 이동을 막고 `LegacyLockCard` + mm9 팝업만 연다.
  *  - 구버전(7161) 셸에서는 5종 카드 전부에 `🔒 신버전 전용` 배지를 띄운다.
  *  - 문구는 17개국어 기존 검증 키를 그대로 쓴다
- *    (category.pastlife/calendar/palm/face · category.desc.* · talisman.title/entrySubtitle ·
- *     palm.free · category.free.face · home.v4.free · legacyLock.badge).
+ *    (category.pastlife/calendar/palm/face · category.desc.* · talisman.title/entrySubtitle · legacyLock.badge).
  */
 
 import Link from 'next/link'
@@ -39,43 +38,43 @@ type SquareCardId = 'pastlife' | 'calendar' | 'palm' | 'face'
 
 /**
  * 정사각 카드 4장(2×2) — `운세·타로` 카테고리 카드와 같은 1:1 풀블리드 카드.
- * `price` 는 본진 포인트 가격, `freeKey` 는 무료 배지에 쓸 17개국어 키(기존 검증 키).
+ * `price` 는 본진 포인트 가격.
  */
 const SQUARE_CARDS: {
   id: SquareCardId
   image: string
   titleKey: string
   descKey: string
-  price?: string
-  freeKey?: string
+  /** 1회 열람 포인트 (Pi 본진) */
+  price: string
 }[] = [
   {
     id: 'pastlife',
     image: '/images/home-icons/08-pastlife.webp',
     titleKey: 'category.pastlife',
     descKey: 'category.desc.pastlife',
-    price: '10P',
+    price: '20P',
   },
   {
     id: 'calendar',
     image: '/images/home-icons/09-calendar.webp',
     titleKey: 'category.calendar',
     descKey: 'category.desc.calendar',
-    freeKey: 'home.v4.free',
+    price: '30P',
   },
   {
     id: 'palm',
     image: '/images/home-icons/10-palm.webp',
     titleKey: 'category.palm',
     descKey: 'category.desc.palm',
-    freeKey: 'palm.free',
+    price: '30P',
   },
   {
     id: 'face',
     image: '/images/home-icons/11-face.webp',
     titleKey: 'category.face',
     descKey: 'category.desc.face',
-    freeKey: 'category.free.face',
+    price: '30P',
   },
 ]
 
@@ -213,7 +212,7 @@ export function HomeV4FeatureCards({ onSelect, legacyLocked = false }: HomeV4Fea
                 style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.10) 0%, transparent 100%)' }}
               />
 
-              {/* 가격/무료 배지 (본진 규칙) — 구버전(7161) 셸에서는 🔒 신버전 전용 잠금 배지로 바뀐다 */}
+              {/* 가격 배지 (본진 규칙) — 구버전(7161) 셸에서는 🔒 신버전 전용 잠금 배지로 바뀐다 */}
               {legacyLocked ? (
                 renderLockBadge(card.id, 'pointer-events-none absolute z-20 max-w-[calc(100%-14px)]', {
                   top: 7,
@@ -226,7 +225,7 @@ export function HomeV4FeatureCards({ onSelect, legacyLocked = false }: HomeV4Fea
                   className="pointer-events-none absolute z-20 rounded-full px-[6px] py-[2px] text-[9.5px] font-black leading-none"
                   style={{ top: 7, insetInlineEnd: 7, ...PRICE_BADGE_STYLE }}
                 >
-                  {card.price ?? t(card.freeKey ?? 'home.v4.free')}
+                  {card.price}
                 </span>
               )}
 

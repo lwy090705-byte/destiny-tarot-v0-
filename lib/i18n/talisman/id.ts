@@ -20,7 +20,7 @@ const id: Record<string, string> = {
   'talisman.payPi': 'Dapatkan asli dengan {price} Pi',
   'talisman.payPoints': 'Dapatkan asli dengan {price}P',
   'talisman.piOnlyNote': 'Di Pi Browser hanya pembayaran langsung dengan Pi yang tersedia.',
-  'talisman.pointsNote': 'Di Play Store dan web biasa pembayaran memakai poin.',
+  'talisman.pointsNote': 'Di web biasa pembayaran memakai poin.',
   'talisman.processing': 'Memproses pembayaran…',
   'talisman.paySuccess': 'Pembayaran selesai! Versi asli bersih sudah siap.',
   'talisman.payFailed': 'Pembayaran gagal. Silakan coba lagi sebentar lagi.',

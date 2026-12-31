@@ -12,7 +12,7 @@ import FaceReadingApp from '@/components/face-reading/FaceReadingApp'
 export const metadata: Metadata = {
   title: 'AI 관상 — 얼굴형·오행상 테스트 | 운명과 타로',
   description:
-    '정면 사진 한 장 또는 얼굴 특징 선택으로 얼굴형과 오행상(목·화·토·금·수), 삼정 균형, 재물·연애·대인 운세 지수를 읽어 보는 무료 오락 콘텐츠입니다. 사진은 서버로 전송되지 않고 기기 안에서만 분석됩니다.',
+    '정면 사진 한 장 또는 얼굴 특징 선택으로 얼굴형과 오행상(목·화·토·금·수), 삼정 균형, 재물·연애·대인 운세 지수를 읽어 보는 오락 콘텐츠입니다. 사진은 서버로 전송되지 않고 기기 안에서만 분석됩니다.',
   alternates: { canonical: '/face-reading' },
   robots: { index: false, follow: false },
 }

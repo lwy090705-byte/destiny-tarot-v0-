@@ -4,11 +4,12 @@
 export const de: Record<string, string> = {
   'category.calendar': 'Kalender der günstigen Tage',
   'category.desc.calendar': 'Gute Tage für Events, Verträge & Umzug',
-  'category.meta.calendar': 'Datum wählen · Kostenlos ›',
+  'category.meta.calendar': 'Datum wählen · 30P ›',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': 'Kalender der günstigen Tage',
   'cal.subtitle': 'Finde günstige Tage und Stunden für dein Vorhaben',
+'cal.openCta': 'Kalender der günstigen Tage öffnen',
 
   'cal.purpose.label': 'Zweck wählen',
   'cal.purpose.all': 'Alle',

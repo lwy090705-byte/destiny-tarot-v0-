@@ -13,7 +13,7 @@ export const vi: FaceReadingCopy = {
     chipPoints: '468 điểm',
     privacy1: 'Không gửi ảnh lên máy chủ',
     privacy2: 'Phân tích ngay trên thiết bị',
-    privacy3: 'Miễn phí',
+    privacy3: '30P',
     camBtn: 'Chụp ảnh',
     pickBtn: 'Chọn ảnh',
     actionNote: 'Hãy chụp ở nơi sáng, mặt hướng thẳng vào máy ảnh',
@@ -97,7 +97,7 @@ export const vi: FaceReadingCopy = {
       pointed: 'Cằm nhọn',
     },
     submit: 'Xem kết quả ngũ hành',
-    privacy: 'Không cần ảnh · chỉ tính trong thiết bị · miễn phí',
+    privacy: 'Không cần ảnh · chỉ tính trong thiết bị · 30P',
     needAll: 'Hãy chọn đủ bốn mục',
   },
   result: {

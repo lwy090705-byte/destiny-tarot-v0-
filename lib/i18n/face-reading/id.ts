@@ -13,7 +13,7 @@ export const id: FaceReadingCopy = {
     chipPoints: '468 titik',
     privacy1: '0 unggah foto',
     privacy2: 'Analisis di perangkat',
-    privacy3: 'Gratis',
+    privacy3: '30P',
     camBtn: 'Ambil foto',
     pickBtn: 'Pilih foto',
     actionNote: 'Ambil foto di tempat terang dengan wajah menghadap kamera',
@@ -97,7 +97,7 @@ export const id: FaceReadingCopy = {
       pointed: 'Dagu runcing',
     },
     submit: 'Lihat hasil lima elemen',
-    privacy: 'Tanpa foto · dihitung di perangkat · gratis',
+    privacy: 'Tanpa foto · dihitung di perangkat · 30P',
     needAll: 'Pilih keempatnya ya',
   },
   result: {

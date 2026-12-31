@@ -12,87 +12,87 @@ import type { Language } from '../i18n'
 
 const ko: Record<string, string> = {
   'home.v4.section': '프리미엄',
-  'home.v4.free': '무료',
+  'home.v4.free': '30P',
 }
 
 const en: Record<string, string> = {
   'home.v4.section': 'Premium',
-  'home.v4.free': 'Free',
+  'home.v4.free': '30P',
 }
 
 const ja: Record<string, string> = {
   'home.v4.section': 'プレミアム',
-  'home.v4.free': '無料',
+  'home.v4.free': '30P',
 }
 
 const zh: Record<string, string> = {
   'home.v4.section': '尊享版',
-  'home.v4.free': '免费',
+  'home.v4.free': '30P',
 }
 
 const es: Record<string, string> = {
   'home.v4.section': 'Premium',
-  'home.v4.free': 'Gratis',
+  'home.v4.free': '30P',
 }
 
 const fr: Record<string, string> = {
   'home.v4.section': 'Premium',
-  'home.v4.free': 'Gratuit',
+  'home.v4.free': '30P',
 }
 
 const de: Record<string, string> = {
   'home.v4.section': 'Premium',
-  'home.v4.free': 'Kostenlos',
+  'home.v4.free': '30P',
 }
 
 const pt: Record<string, string> = {
   'home.v4.section': 'Premium',
-  'home.v4.free': 'Grátis',
+  'home.v4.free': '30P',
 }
 
 const hi: Record<string, string> = {
   'home.v4.section': 'प्रीमियम',
-  'home.v4.free': 'मुफ़्त',
+  'home.v4.free': '30P',
 }
 
 const vi: Record<string, string> = {
   'home.v4.section': 'Cao cấp',
-  'home.v4.free': 'Miễn phí',
+  'home.v4.free': '30P',
 }
 
 const th: Record<string, string> = {
   'home.v4.section': 'พรีเมียม',
-  'home.v4.free': 'ฟรี',
+  'home.v4.free': '30P',
 }
 
 const id: Record<string, string> = {
   'home.v4.section': 'Premium',
-  'home.v4.free': 'Gratis',
+  'home.v4.free': '30P',
 }
 
 const tl: Record<string, string> = {
   'home.v4.section': 'Premium',
-  'home.v4.free': 'Libre',
+  'home.v4.free': '30P',
 }
 
 const tr: Record<string, string> = {
   'home.v4.section': 'Premium',
-  'home.v4.free': 'Ücretsiz',
+  'home.v4.free': '30P',
 }
 
 const ar: Record<string, string> = {
   'home.v4.section': 'بريميوم',
-  'home.v4.free': 'مجانًا',
+  'home.v4.free': '30P',
 }
 
 const bn: Record<string, string> = {
   'home.v4.section': 'প্রিমিয়াম',
-  'home.v4.free': 'বিনামূল্যে',
+  'home.v4.free': '30P',
 }
 
 const ru: Record<string, string> = {
   'home.v4.section': 'Премиум',
-  'home.v4.free': 'Бесплатно',
+  'home.v4.free': '30P',
 }
 
 const HOME_V4_CARDS_MESSAGES: Record<Language, Record<string, string>> = {

@@ -20,7 +20,7 @@ const zh: Record<string, string> = {
   'talisman.payPi': '用 {price} Pi 领取原图',
   'talisman.payPoints': '用 {price}P 领取原图',
   'talisman.piOnlyNote': '在 Pi Browser 中仅支持 Pi 直接支付。',
-  'talisman.pointsNote': 'Play 商店与普通网页使用积分支付。',
+  'talisman.pointsNote': '普通网页使用积分支付。',
   'talisman.processing': '正在处理支付…',
   'talisman.paySuccess': '支付完成！无水印原图已打开。',
   'talisman.payFailed': '支付失败，请稍后重试。',

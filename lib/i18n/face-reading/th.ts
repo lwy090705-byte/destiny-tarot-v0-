@@ -13,7 +13,7 @@ export const th: FaceReadingCopy = {
     chipPoints: '468 จุด',
     privacy1: 'ไม่อัปโหลดรูปขึ้นเซิร์ฟเวอร์',
     privacy2: 'วิเคราะห์ในเครื่องทันที',
-    privacy3: 'ฟรี',
+    privacy3: '30P',
     camBtn: 'ถ่ายรูป',
     pickBtn: 'เลือกรูป',
     actionNote: 'ถ่ายในที่สว่างโดยหันหน้ามองกล้องตรง ๆ',
@@ -97,7 +97,7 @@ export const th: FaceReadingCopy = {
       pointed: 'คางแหลม',
     },
     submit: 'ดูผลธาตุทั้งห้า',
-    privacy: 'ไม่ใช้รูป · คำนวณในเครื่องเท่านั้น · ฟรี',
+    privacy: 'ไม่ใช้รูป · คำนวณในเครื่องเท่านั้น · 30P',
     needAll: 'กรุณาเลือกทั้งสี่ข้อ',
   },
   result: {

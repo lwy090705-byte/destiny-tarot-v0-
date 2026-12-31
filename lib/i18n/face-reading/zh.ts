@@ -13,7 +13,7 @@ export const zh: FaceReadingCopy = {
     chipPoints: '468个特征点',
     privacy1: '照片上传服务器 0',
     privacy2: '机内即时分析',
-    privacy3: '免费',
+    privacy3: '30P',
     camBtn: '拍照',
     pickBtn: '选择照片',
     actionNote: '请在正面脸部清晰明亮的地方拍摄',
@@ -95,7 +95,7 @@ export const zh: FaceReadingCopy = {
       pointed: '尖下颌',
     },
     submit: '查看五行面相结果',
-    privacy: '不拍照 · 仅在设备内计算 · 免费',
+    privacy: '不拍照 · 仅在设备内计算 · 30P',
     needAll: '请选择全部四个项目',
   },
   result: {

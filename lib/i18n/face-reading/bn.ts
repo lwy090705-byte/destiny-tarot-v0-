@@ -13,7 +13,7 @@ export const bn: FaceReadingCopy = {
     chipPoints: '৪৬৮ বিন্দু',
     privacy1: 'ছবি সার্ভারে ০',
     privacy2: 'ডিভাইসেই বিশ্লেষণ',
-    privacy3: 'বিনামূল্যে',
+    privacy3: '30P',
     camBtn: 'ক্যামেরায় ছবি তুলুন',
     pickBtn: 'ছবি বেছে নিন',
     actionNote: 'উজ্জ্বল জায়গায় মুখ সোজা রেখে ছবি তুলুন',
@@ -97,7 +97,7 @@ export const bn: FaceReadingCopy = {
       pointed: 'সরু থুতনি',
     },
     submit: 'আমার পঞ্চতত্ত্ব ফল দেখুন',
-    privacy: 'ছবি ছাড়া · শুধু ডিভাইসে গণনা · বিনামূল্যে',
+    privacy: 'ছবি ছাড়া · শুধু ডিভাইসে গণনা · 30P',
     needAll: 'অনুগ্রহ করে চারটি অংশই বেছে নিন',
   },
   result: {

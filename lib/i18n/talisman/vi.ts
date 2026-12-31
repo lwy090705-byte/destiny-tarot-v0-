@@ -20,7 +20,7 @@ const vi: Record<string, string> = {
   'talisman.payPi': 'Nhận bản gốc với {price} Pi',
   'talisman.payPoints': 'Nhận bản gốc với {price}P',
   'talisman.piOnlyNote': 'Trong Pi Browser chỉ thanh toán trực tiếp bằng Pi.',
-  'talisman.pointsNote': 'Trên Play Store và web thường thanh toán bằng điểm.',
+  'talisman.pointsNote': 'Trên web thường thanh toán bằng điểm.',
   'talisman.processing': 'Đang xử lý thanh toán…',
   'talisman.paySuccess': 'Thanh toán xong! Bản gốc sạch đã sẵn sàng.',
   'talisman.payFailed': 'Thanh toán thất bại. Vui lòng thử lại sau ít phút.',

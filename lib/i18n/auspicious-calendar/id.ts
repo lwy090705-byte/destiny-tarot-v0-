@@ -4,11 +4,12 @@
 export const id: Record<string, string> = {
   'category.calendar': 'Kalender Hari Baik',
   'category.desc.calendar': 'Hari baik untuk acara, kontrak & pindah rumah',
-  'category.meta.calendar': 'Pilih tanggal · Gratis ›',
+  'category.meta.calendar': 'Pilih tanggal · 30P ›',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': 'Kalender Hari Baik',
   'cal.subtitle': 'Temukan hari dan jam baik untuk rencanamu',
+'cal.openCta': 'Buka kalender hari baik',
 
   'cal.purpose.label': 'Pilih tujuan',
   'cal.purpose.all': 'Semua',

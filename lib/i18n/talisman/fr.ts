@@ -20,7 +20,7 @@ const fr: Record<string, string> = {
   'talisman.payPi': 'Obtenir l’original pour {price} Pi',
   'talisman.payPoints': 'Obtenir l’original pour {price}P',
   'talisman.piOnlyNote': 'Dans Pi Browser, seul le paiement direct en Pi est possible.',
-  'talisman.pointsNote': 'Sur Play Store et le web classique, le paiement se fait en points.',
+  'talisman.pointsNote': 'Sur le web classique, le paiement se fait en points.',
   'talisman.processing': 'Traitement du paiement…',
   'talisman.paySuccess': 'Paiement terminé ! Votre original propre est prêt.',
   'talisman.payFailed': 'Le paiement a échoué. Veuillez réessayer dans un instant.',

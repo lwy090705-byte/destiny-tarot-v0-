@@ -13,7 +13,7 @@ export const ja: FaceReadingCopy = {
     chipPoints: '468特徴点',
     privacy1: '写真のサーバー送信 0',
     privacy2: '端末内ですぐ分析',
-    privacy3: '無料',
+    privacy3: '30P',
     camBtn: 'カメラで撮影',
     pickBtn: '写真を選ぶ',
     actionNote: '正面の顔が明るく写る場所で撮影してください',
@@ -97,7 +97,7 @@ export const ja: FaceReadingCopy = {
       pointed: '尖った顎',
     },
     submit: '五行観相の結果を見る',
-    privacy: '写真なし · 端末内だけで計算 · 無料',
+    privacy: '写真なし · 端末内だけで計算 · 30P',
     needAll: '4つの項目をすべて選んでください',
   },
   result: {

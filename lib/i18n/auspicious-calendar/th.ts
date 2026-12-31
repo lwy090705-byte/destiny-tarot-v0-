@@ -4,11 +4,12 @@
 export const th: Record<string, string> = {
   'category.calendar': 'ปฏิทินวันมงคล',
   'category.desc.calendar': 'วันดีสำหรับงานสำคัญ สัญญา และย้ายบ้าน',
-  'category.meta.calendar': 'เลือกวัน · ฟรี ›',
+  'category.meta.calendar': 'เลือกวัน · 30P ›',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',
   'cal.title': 'ปฏิทินวันมงคล (ฤกษ์ดี)',
   'cal.subtitle': 'เลือกวันและเวลามงคลสำหรับสิ่งที่คุณจะทำ',
+'cal.openCta': 'เปิดปฏิทินวันมงคล',
 
   'cal.purpose.label': 'เลือกจุดประสงค์',
   'cal.purpose.all': 'ทั้งหมด',

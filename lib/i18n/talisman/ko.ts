@@ -20,7 +20,7 @@ const ko: Record<string, string> = {
   'talisman.payPi': '{price} Pi로 원본 받기',
   'talisman.payPoints': '{price}P로 원본 받기',
   'talisman.piOnlyNote': 'Pi Browser에서는 Pi 직접 결제만 가능합니다.',
-  'talisman.pointsNote': 'Play 스토어·일반 웹에서는 포인트로 결제합니다.',
+  'talisman.pointsNote': '일반 웹에서는 포인트로 결제합니다.',
   'talisman.processing': '결제를 처리하는 중…',
   'talisman.paySuccess': '결제 완료! 깨끗한 원본이 열렸습니다.',
   'talisman.payFailed': '결제에 실패했습니다. 잠시 후 다시 시도해 주세요.',

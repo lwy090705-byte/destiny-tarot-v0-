@@ -20,7 +20,7 @@ const ja: Record<string, string> = {
   'talisman.payPi': '{price} Pi で原画を受け取る',
   'talisman.payPoints': '{price}P で原画を受け取る',
   'talisman.piOnlyNote': 'Pi Browser では Pi 直接決済のみ利用できます。',
-  'talisman.pointsNote': 'Play ストア・通常ウェブではポイントで決済します。',
+  'talisman.pointsNote': '通常ウェブではポイントで決済します。',
   'talisman.processing': '決済を処理しています…',
   'talisman.paySuccess': '決済完了！透かしなしの原画が開きました。',
   'talisman.payFailed': '決済に失敗しました。しばらくしてから再度お試しください。',
