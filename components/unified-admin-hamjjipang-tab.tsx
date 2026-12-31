@@ -148,6 +148,71 @@ export default function UnifiedAdminHamTab({
         </p>
       </section>
 
+      <section className="uaSec" data-admin="ham-channels">
+        <div className="uaSecHead">
+          <h2>📡 채널별 유입</h2>
+          <small>{data.dayBasis} · hp_daily_channel_stats</small>
+        </div>
+        {data.channels.status === 'ok' ? (
+          <>
+            <table className="uaTable tight" data-admin="ham-channels-table">
+              <thead>
+                <tr>
+                  <th>채널</th>
+                  <th>오늘</th>
+                  <th>전일</th>
+                  <th>7일</th>
+                  <th>이번 달</th>
+                  <th>누적</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.channels.rows.map((row) => (
+                  <tr key={row.key} data-admin={`ham-channel-${row.key}`}>
+                    <td style={{ fontWeight: 800 }}>{row.label}</td>
+                    {(
+                      [
+                        ['today', row.today],
+                        ['yesterday', row.yesterday],
+                        ['last7', row.last7],
+                        ['month', row.month],
+                        ['total', row.total],
+                      ] as const
+                    ).map(([win, w]) => (
+                      <td key={win} className={win === 'today' ? 'hl' : undefined} data-admin-win={win}>
+                        {fmt(w.visitors)}
+                        <span
+                          style={{
+                            display: 'block',
+                            fontSize: 9,
+                            fontWeight: 600,
+                            color: '#7d8aa3',
+                            lineHeight: 1.25,
+                            marginTop: 1,
+                          }}
+                        >
+                          플레이 {fmt(w.plays)}
+                        </span>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="uaSub2">
+              채널별 집계는 <b>{data.channels.firstDate ?? '2026-12-31'} 반영 이후</b> 방문·플레이부터 기록됩니다.
+              (이전 기록은 상단 통합 합계에만 포함)
+            </p>
+          </>
+        ) : data.channels.status === 'table_missing' ? (
+          <p className="uaSub2">채널별 집계 테이블(hp_daily_channel_stats) 준비 중입니다.</p>
+        ) : (
+          <p className="uaSub2" style={{ color: '#fca5a5' }}>
+            채널별 집계를 불러오지 못했습니다.
+          </p>
+        )}
+      </section>
+
       <section className="uaSec" data-admin="ham-series">
         <div className="uaSecHead">
           <h2>📈 최근 31일 추이</h2>

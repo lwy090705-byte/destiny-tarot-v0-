@@ -1414,6 +1414,29 @@ export type HamDayPoint = { day: string; visitors: number; plays: number }
 /** hp_daily_stats.day 가 KST(UTC+9) 날짜로 적립되기 시작한 날 — 이전 행은 UTC 기준 그대로. */
 export const HAM_KST_SINCE = '2026-12-30'
 
+export type HamChannelKey = 'pi' | 'play' | 'web'
+export type HamChannelWindow = { visitors: number; plays: number }
+export type HamChannelRow = {
+  key: HamChannelKey
+  label: string
+  today: HamChannelWindow
+  yesterday: HamChannelWindow
+  last7: HamChannelWindow
+  month: HamChannelWindow
+  total: HamChannelWindow
+}
+export type HamChannels =
+  | { status: 'ok'; firstDate: string | null; rows: HamChannelRow[] }
+  | { status: 'table_missing' }
+  | { status: 'error' }
+
+/** 채널별 유입 3행 — 순서·라벨 고정 (Pi 앱 · Play 앱 · 일반 웹) */
+const HAM_CHANNEL_META: { key: HamChannelKey; label: string }[] = [
+  { key: 'pi', label: 'Pi 앱' },
+  { key: 'play', label: 'Play 앱' },
+  { key: 'web', label: '일반 웹' },
+]
+
 export type HamTab = {
   ok: true
   generatedAt: string
@@ -1432,6 +1455,8 @@ export type HamTab = {
   /** 최근 31일 (오늘 포함 · 최신순) — 기록 없는 날은 0 */
   last31: HamDayPoint[]
   tableReady: true
+  /** 채널별 유입 — hp_daily_channel_stats (KST · 2026-12-31 반영 이후부터 기록) */
+  channels: HamChannels
   payments:
     | {
         status: 'ok'
@@ -1558,6 +1583,77 @@ export async function loadHamjjipangTab(): Promise<HamTab> {
   const totals = asRecord(totalsRes.data) ?? {}
   const todayRow = last31[0]
 
+  // 채널별 유입 (hp_daily_channel_stats) — 실패해도 기존 통합 합계는 그대로 보여 준다.
+  let channels: HamChannels
+  try {
+    type ChannelRaw = { day: string | null; channel: string | null; visitors: number | null; plays: number | null }
+    const channelRows: ChannelRaw[] = []
+    const PAGE = 1000
+    let tableMissing = false
+    for (let from = 0; ; from += PAGE) {
+      const res = await admin
+        .from('hp_daily_channel_stats')
+        .select('day, channel, visitors, plays')
+        .order('day', { ascending: true })
+        .order('channel', { ascending: true })
+        .range(from, from + PAGE - 1)
+      if (res.error) {
+        if (isMissingRelationError(res.error)) tableMissing = true
+        else throw new Error(res.error.message)
+        break
+      }
+      const pageRows = (res.data ?? []) as ChannelRaw[]
+      channelRows.push(...pageRows)
+      if (pageRows.length < PAGE) break
+      if (from >= 200000) break
+    }
+    if (tableMissing) {
+      channels = { status: 'table_missing' }
+    } else {
+      const yesterdayKst = dayKey(1)
+      const weekStart = dayKey(6)
+      const emptyWindow = (): HamChannelWindow => ({ visitors: 0, plays: 0 })
+      const acc = new Map<HamChannelKey, HamChannelRow>()
+      for (const meta of HAM_CHANNEL_META) {
+        acc.set(meta.key, {
+          key: meta.key,
+          label: meta.label,
+          today: emptyWindow(),
+          yesterday: emptyWindow(),
+          last7: emptyWindow(),
+          month: emptyWindow(),
+          total: emptyWindow(),
+        })
+      }
+      let firstDate: string | null = null
+      for (const r of channelRows) {
+        const day = String(r.day ?? '').slice(0, 10)
+        const row = acc.get(String(r.channel ?? '').toLowerCase() as HamChannelKey)
+        if (!day || !row) continue
+        if (firstDate === null || day < firstDate) firstDate = day
+        const v = toCount(r.visitors)
+        const p = toCount(r.plays)
+        const add = (w: HamChannelWindow) => {
+          w.visitors += v
+          w.plays += p
+        }
+        add(row.total)
+        if (day === todayKst) add(row.today)
+        if (day === yesterdayKst) add(row.yesterday)
+        if (day >= weekStart && day <= todayKst) add(row.last7)
+        if (day >= monthStart && day <= todayKst) add(row.month)
+      }
+      channels = {
+        status: 'ok',
+        firstDate,
+        rows: HAM_CHANNEL_META.map((m) => acc.get(m.key) as HamChannelRow),
+      }
+    }
+  } catch (e: unknown) {
+    channels = { status: 'error' }
+    errors.push(`hamjjipang_channels: ${errMsg(e)}`)
+  }
+
   return {
     ok: true,
     generatedAt: new Date().toISOString(),
@@ -1575,6 +1671,7 @@ export async function loadHamjjipangTab(): Promise<HamTab> {
     totalPlays: toCount(totals.plays),
     last31,
     tableReady: true,
+    channels,
     payments,
     errors,
   }
