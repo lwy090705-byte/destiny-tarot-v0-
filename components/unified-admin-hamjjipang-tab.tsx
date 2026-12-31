@@ -467,7 +467,7 @@ export default function UnifiedAdminHamTab({
               <div className="uaStat isz" data-admin-kpi="ham-ad-total-count">
                 <span>누적 건수</span>
                 <b>{fmt(data.playAdEvents.totalCount)}건</b>
-                <em>hp_play_ad_events 전체</em>
+                <em>서버 장부 1건 = 1행</em>
               </div>
               <div className="uaStat isz" data-admin-kpi="ham-ad-total-acorns">
                 <span>보상 도토리 합계</span>
