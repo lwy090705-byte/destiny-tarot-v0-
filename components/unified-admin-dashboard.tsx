@@ -7,19 +7,27 @@ import { fmt, fmtPi, kstDate, kstDateTime, kstTime } from '@/components/unified-
 import UnifiedAdminTarotTab from '@/components/unified-admin-tarot-tab'
 import UnifiedAdminRobotTab from '@/components/unified-admin-robot-tab'
 import UnifiedAdminHamTab from '@/components/unified-admin-hamjjipang-tab'
+import UnifiedAdminPiAppsTab from '@/components/unified-admin-pi-apps-tab'
 
 type Phase = 'checking' | 'login' | 'loading' | 'ready' | 'error'
-type TopTab = 'overview' | 'tarot' | 'robot' | 'hamjjipang'
+type TopTab = 'overview' | 'tarot' | 'robot' | 'hamjjipang' | 'piapps'
 
 const TOP_TABS: { key: TopTab; label: string }[] = [
   { key: 'overview', label: '요약' },
   { key: 'tarot', label: '타로' },
   { key: 'robot', label: '로봇' },
   { key: 'hamjjipang', label: '햄찌팡' },
+  { key: 'piapps', label: 'Pi 앱' },
 ]
 
 function isTopTab(value: string | null): value is TopTab {
-  return value === 'overview' || value === 'tarot' || value === 'robot' || value === 'hamjjipang'
+  return (
+    value === 'overview' ||
+    value === 'tarot' ||
+    value === 'robot' ||
+    value === 'hamjjipang' ||
+    value === 'piapps'
+  )
 }
 
 function StatusBadge({ kind }: { kind: 'ok' | 'wait' | 'warn' }) {
@@ -351,7 +359,7 @@ export default function UnifiedAdminDashboard() {
           </p>
         </header>
 
-        {/* 상단 탭 바: 요약 · 타로 · 로봇 · 햄찌팡 */}
+        {/* 상단 탭 바: 요약 · 타로 · 로봇 · 햄찌팡 · Pi 앱 */}
         <nav className="uaTabBar" role="tablist" aria-label="현황 탭">
           {TOP_TABS.map((t) => (
             <button
@@ -743,6 +751,9 @@ export default function UnifiedAdminDashboard() {
         ) : null}
         {tab === 'hamjjipang' ? (
           <UnifiedAdminHamTab refreshKey={refreshKey} onUnauthorized={handleUnauthorized} onBusy={setTabBusy} />
+        ) : null}
+        {tab === 'piapps' ? (
+          <UnifiedAdminPiAppsTab refreshKey={refreshKey} onUnauthorized={handleUnauthorized} onBusy={setTabBusy} />
         ) : null}
 
         <div className="uaBottomRow">

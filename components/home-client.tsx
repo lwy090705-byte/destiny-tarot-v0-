@@ -9,13 +9,12 @@ import dynamic from "next/dynamic"
 import { Header } from "@/components/header"
 import { ProfileManager } from "@/components/profile-manager"
 import { CategoryTabs } from "@/components/category-tabs"
-// 구버전(8위 App Studio · 7161) 셸 전용 잠금 — 전생 리포트 · 별자리 × 오행 (타로는 잠그지 않는다).
+// v4.0 본진 홈 ‘✦ 프리미엄’ 박스 — 전생 리포트 · 길일 캘린더 · 손금 풀이 · AI 관상(2×2) + 2027 맞춤 행운 부적 가로 배너.
+// (Play 판 8733bc5 홈 구조 이식 · 2027-01-01 공개 — 홈 상단 신년운세 배너·연말 3연타 티저는 제거됐다.)
+import { HomeV4FeatureCards, type HomeV4CardId } from "@/components/home-v4-feature-cards"
+// 구버전(8위 App Studio · 7161) 셸 전용 잠금 — 신버전 전용 6종(전생 리포트 · 별자리 × 오행 · 손금 풀이 · 길일 캘린더 · AI 관상 · 2027 맞춤 행운 부적).
 import { LegacyLockCard } from "@/components/legacy-lock-card"
 import { isLegacyAppStudioShell, openMigrationModal } from "@/lib/legacy-shell"
-// 연말 3연타 업데이트 — 홈 자물쇠 티저·다음 업데이트 투표(독립 컴포넌트, 행운번호 버튼 바로 아래).
-import { YearEndTeaser } from "@/components/year-end-teaser"
-import { FortuneViewToggle, type FortuneView } from "@/components/fortune-view-toggle"
-import { NewYear2027Banner } from "@/components/new-year-2027-banner"
 
 /**
  * 카테고리별 계산 화면은 **누른 뒤에** 받는다(코드 스플리팅).
@@ -69,15 +68,31 @@ const PastLifeSection = dynamic(
   () => import("@/components/past-life-section").then((m) => m.PastLifeSection),
   { ssr: false, loading: SectionLoading },
 )
+// 3탄 · 2027 맞춤 행운 부적 — 카테고리 6카드 아래 독립 입구로 연다.
+const TalismanSection = dynamic(
+  () => import("@/components/talisman-section").then((m) => m.TalismanSection),
+  { ssr: false, loading: SectionLoading },
+)
 // ✨ 별자리(Big 3) × 동양 오행 — East × West Chart (별도 섹션, 누를 때만 받는다)
 const ZodiacEastWestSection = dynamic(
   () => import("@/components/zodiac-eastwest-section").then((m) => m.ZodiacEastWestSection),
+  { ssr: false, loading: SectionLoading },
+)
+// ✋ 손금 v4 — 기기 내 MediaPipe 21관절 + 흑백 보정 + 4대선 참고 그림 + 3단계 터치 (30P)
+const PalmReadingSection = dynamic(
+  () => import("@/components/palm-reading-section").then((m) => m.PalmReadingSection),
+  { ssr: false, loading: SectionLoading },
+)
+// 📅 길일(택일) 캘린더 — 테스트 버전 (누를 때만 받는다)
+const AuspiciousCalendarSection = dynamic(
+  () => import("@/components/auspicious-calendar-section").then((m) => m.AuspiciousCalendarSection),
   { ssr: false, loading: SectionLoading },
 )
 import { BottomNav } from "@/components/bottom-nav"
 import { CosmicBackground } from "@/components/cosmic-background"
 import { ErrorBoundary } from "@/components/error-boundary"
 import { AnnouncementModal } from "@/components/announcement-modal"
+import { VoteThanksModal, isVoteThanksDismissed } from "@/components/vote-thanks-modal"
 import { safeStorage } from "@/lib/safe-storage"
 import { insertProfileToSupabase, userProfileToSupabaseRow } from "@/lib/save-profile-supabase"
 import { useAnnouncement } from "@/lib/announcement-context"
@@ -100,13 +115,16 @@ interface HomeClientProps {
   children?: ReactNode
 }
 
+/**
+ * 홈에서 열 수 있는 화면 — 기본 카테고리 + 구버전(7161) 셸에서 AI 관상 카드를 누를 때의
+ * 잠금 안내(`face`). 정상 모드의 AI 관상은 `/face-reading` 라우트로 이동한다.
+ */
+type HomeCategory = Category | 'face'
+
 export function HomeClient({ children }: HomeClientProps) {
   const [profiles, setProfiles] = useState<UserProfile[]>([])
   const [selectedProfile, setSelectedProfile] = useState<UserProfile | null>(null)
-  const [activeCategory, setActiveCategory] = useState<Category>('daily')
-  // 사주·운세 화면 안의 '오늘 운세' ↔ '2027 신년운세' 전환.
-  // 전환 탭이 생년월일 입력/저장 영역보다 위에 있어야 해서 상태를 여기서 들고 있다.
-  const [fortuneView, setFortuneView] = useState<FortuneView>('today')
+  const [activeCategory, setActiveCategory] = useState<HomeCategory>('daily')
   // 카테고리 카드를 직접 누른 횟수. 0에서 시작하므로 최초 로드 시에는 스크롤하지 않는다.
   const [categoryScrollCount, setCategoryScrollCount] = useState(0)
   // 사용자가 카테고리 카드를 직접 누른 뒤에만 하단 안내글을 숨긴다.
@@ -125,6 +143,10 @@ export function HomeClient({ children }: HomeClientProps) {
   }, [])
   const [isHydrated, setIsHydrated] = useState(false)
   const [showAnnouncement, setShowAnnouncement] = useState(false)
+  // 🎁 1/1 완성본 투표 결과 감사 팝업 — 홈 첫 방문에 공지사항보다 먼저 1회 표시
+  const [showVoteThanks, setShowVoteThanks] = useState(false)
+  // 이번 방문에서 감사 팝업을 열었는지(1방문 1팝업 — 공지사항과 동시 중첩 금지)
+  const voteThanksStateRef = useRef<'pending' | 'shown' | 'done'>('pending')
   const [showUsageGuide, setShowUsageGuide] = useState(false)
   const [showAnnouncementsView, setShowAnnouncementsView] = useState(false)
   // '이번 주 행운번호' 화면 — 카테고리 카드 위 배너로 열고, 카테고리를 고르면 닫힌다.
@@ -139,15 +161,31 @@ export function HomeClient({ children }: HomeClientProps) {
   const { shouldShowAnnouncement } = useAnnouncement()
   const { user, isHydrated: userHydrated, needsNickname } = useUser()
 
-  // ── 폰 뒤로가기: 홈(기본 화면) ↔ 카테고리·프리미엄·행운번호·2027 신년운세 ──
+  // ── 폰 뒤로가기: 홈(기본 화면) ↔ 카테고리·프리미엄·행운번호 ──
   // 기본 화면(오늘의 운세 · 카테고리 기본 · 행운번호 닫힘)일 때는 겹을 쌓지 않아
   // 홈에서 뒤로가기를 누르면 앱이 정상 종료된다. 카테고리끼리 옮겨 다닐 때는
   // 같은 겹을 유지하므로 뒤로가기 한 번이면 홈으로 돌아온다.
-  const homeSubViewActive = showLucky || activeCategory !== 'daily' || fortuneView === 'year2027'
+  const homeSubViewActive = showLucky || activeCategory !== 'daily'
   const resetHomeView = useCallback(() => {
     setShowLucky(false)
     setActiveCategory('daily')
-    setFortuneView('today')
+    // 초대·테스트 바로가기 쿼리(?ew= · ?pl= · ?palm=1 · ?cal=1)가 남아 있으면
+    // 뒤로가기로 홈에 돌아온 뒤 새로고침 때 다시 그 화면이 열리므로 지운다.
+    if (typeof window !== 'undefined') {
+      try {
+        const url = new URL(window.location.href)
+        let changed = false
+        for (const key of ['ew', 'pl', 'palm', 'cal']) {
+          if (url.searchParams.has(key)) {
+            url.searchParams.delete(key)
+            changed = true
+          }
+        }
+        if (changed) replaceUrlPreservingState(`${url.pathname}${url.search}${url.hash}`)
+      } catch {
+        /* ignore */
+      }
+    }
     try {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch {
@@ -186,6 +224,26 @@ export function HomeClient({ children }: HomeClientProps) {
     }
   }, [])
 
+  // 테스트 바로가기(?cal=1) — 길일 캘린더 화면을 바로 연다 (PR Preview 체험용).
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    try {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('cal') === '1') {
+        setShowLucky(false)
+        setActiveCategory('calendar')
+        setHasClickedCategory(true)
+        // 구버전(7161) 셸: 길일 캘린더도 신버전 전용 — 잠금 안내를 보여 주고 mm9 를 다시 연다.
+        if (isLegacyAppStudioShell()) {
+          setLegacyLocked(true)
+          openMigrationModal()
+        }
+      }
+    } catch {
+      /* ignore malformed URL */
+    }
+  }, [])
+
   // 초대 링크(?ew=sun-moon-rising-elem-branch)로 들어오면 별자리×오행 비교 화면을 연다.
   // URL에는 Big 3·오행 코드만 있고 생년월일은 없다.
   useEffect(() => {
@@ -208,11 +266,42 @@ export function HomeClient({ children }: HomeClientProps) {
     }
   }, [])
 
-  // 언어·닉네임 온보딩·인트로 완료 후 공지사항 표시
+  // 테스트용 바로가기 ?palm=1 — 손금 풀이 화면을 처음부터 열어 둔다.
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    try {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('palm') === '1') {
+        setActiveCategory('palm')
+        setHasClickedCategory(true)
+        // 구버전(7161) 셸: 손금도 신버전 전용 — 잠금 안내를 보여 주고 mm9 를 다시 연다.
+        if (isLegacyAppStudioShell()) {
+          setLegacyLocked(true)
+          openMigrationModal()
+        }
+      }
+    } catch {
+      /* ignore malformed URL */
+    }
+  }, [])
+
+  // 언어·닉네임 온보딩·인트로 완료 후 팝업 표시.
+  // 1) '다시 보지 않기'로 닫은 적이 없으면 → 투표 결과 감사 팝업을 먼저 띄우고 이번 방문은 끝.
+  //    (같은 화면에 AnnouncementModal 을 겹쳐 띄우지 않는다 — 닫기 직후 연달아 뜨지도 않는다.)
+  // 2) 이미 닫은 방문이면 → 기존 AnnouncementModal 흐름을 그대로 탄다.
   useEffect(() => {
     if (!introFinished) return
     if (!isLanguageReady || !userHydrated) return
     if (!hasCompletedLanguageOnboarding || needsNickname) return
+    if (voteThanksStateRef.current === 'pending') {
+      if (!isVoteThanksDismissed()) {
+        voteThanksStateRef.current = 'shown'
+        setShowVoteThanks(true)
+        return
+      }
+      voteThanksStateRef.current = 'done'
+    }
+    if (voteThanksStateRef.current === 'shown') return
     if (shouldShowAnnouncement) {
       setShowAnnouncement(true)
     }
@@ -224,6 +313,26 @@ export function HomeClient({ children }: HomeClientProps) {
     needsNickname,
     shouldShowAnnouncement,
   ])
+
+  const handleCloseVoteThanks = useCallback(() => {
+    setShowVoteThanks(false)
+  }, [])
+
+  // '✦ 새해 기능 보러가기 ›' — 팝업을 닫고 새해 기능(프리미엄 v4 카드) 구역으로 부드럽게 스크롤.
+  const handleVoteThanksCta = useCallback(() => {
+    setShowVoteThanks(false)
+    if (typeof window === 'undefined') return
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        const target = document.getElementById('home-v4-features')
+        if (!target) return
+        const reduceMotion =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+      })
+    })
+  }, [])
 
   useEffect(() => {
     if (!isHydrated) return
@@ -257,10 +366,14 @@ export function HomeClient({ children }: HomeClientProps) {
 
   // 카테고리 선택: 상태를 바꾸고, 아래 기본정보/입력 영역으로 이동 요청을 보낸다.
   // (같은 카테고리를 다시 눌러도 이동하도록 카운터로 요청을 구분한다.)
-  const handleCategoryChange = useCallback((category: Category) => {
-    // 구버전(7161) 셸: 정식 메인넷 신버전 전용인 `전생 리포트` · `별자리 × 오행` 은 화면을 열지 않는다.
-    // 잠금 안내 카드를 띄우고 mm9 안내 팝업을 다시 연다(닫았어도). 타로는 잠그지 않는다.
-    if ((category === 'pastlife' || category === 'zodiac') && (legacyLocked || isLegacyAppStudioShell())) {
+  const handleCategoryChange = useCallback((category: HomeCategory) => {
+    // 구버전(7161) 셸: 정식 메인넷 신버전 전용인 v4.0 기능(전생 리포트 · 별자리 × 오행 · 2027 맞춤 행운 부적 ·
+    // 손금 풀이 · 길일 캘린더 · AI 관상)은 화면을 열지 않는다. 잠금 안내 카드를 띄우고 mm9 안내 팝업을
+    // 다시 연다(닫았어도). 타로·사주 등 기존 기능은 잠그지 않는다.
+    if (
+      (category === 'pastlife' || category === 'zodiac' || category === 'talisman' || category === 'palm' || category === 'calendar' || category === 'face') &&
+      (legacyLocked || isLegacyAppStudioShell())
+    ) {
       if (!legacyLocked) setLegacyLocked(true)
       setShowLucky(false)
       setActiveCategory(category)
@@ -269,11 +382,10 @@ export function HomeClient({ children }: HomeClientProps) {
       openMigrationModal()
       return
     }
+    // 정상 모드의 AI 관상은 카드가 <Link href="/face-reading"> 로 직접 이동한다 — 홈 상태를 바꾸지 않는다.
+    if (category === 'face') return
     setShowLucky(false)
     setActiveCategory(category)
-    // 카테고리를 직접 고르면 사주·운세 화면은 그 카테고리의 기본 보기로 돌린다.
-    // ('2027 신년운세' 배너로 열어 둔 상태에서 '오늘의 운세' 카드를 눌러도 신년운세가 남던 문제)
-    if (category === 'daily') setFortuneView('today')
     // 초대 코드(?pl=·?ew=)로 각 화면에 들어온 뒤 다른 카테고리를 고르면 주소의 코드를 지운다.
     if (typeof window !== 'undefined') {
       try {
@@ -288,6 +400,24 @@ export function HomeClient({ children }: HomeClientProps) {
           changed = true
         }
         if (changed) replaceUrlPreservingState(`${url.pathname}${url.search}${url.hash}`)
+      } catch {
+        /* ignore */
+      }
+    }
+    // 테스트 바로가기(?palm=1 · ?cal=1)도 다른 카테고리를 고르면 주소에서 지운다.
+    if (typeof window !== 'undefined') {
+      try {
+        const url = new URL(window.location.href)
+        let changed = false
+        if (category !== 'palm' && url.searchParams.has('palm')) {
+          url.searchParams.delete('palm')
+          changed = true
+        }
+        if (category !== 'calendar' && url.searchParams.has('cal')) {
+          url.searchParams.delete('cal')
+          changed = true
+        }
+        if (changed) window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`)
       } catch {
         /* ignore */
       }
@@ -326,14 +456,10 @@ export function HomeClient({ children }: HomeClientProps) {
     }
   }, [categoryScrollCount])
 
-  // 홈 상단 신년운세 배너 → 사주·운세 화면의 '2027 신년운세' 탭을 열린 상태로 이동.
-  const handleOpenNewYear2027 = useCallback(() => {
-    setShowLucky(false)
-    setFortuneView('year2027')
-    setActiveCategory('daily')
-    setCategoryScrollCount((count) => count + 1)
-    setHasClickedCategory(true)
-  }, [])
+  // v4.0 ‘✦ 프리미엄’ 박스 카드 → 해당 화면을 연다. (구버전 7161 셸이면 잠금 안내 카드 + mm9)
+  const handleV4FeatureSelect = useCallback((id: HomeV4CardId) => {
+    handleCategoryChange(id)
+  }, [handleCategoryChange])
 
   // 카테고리 카드 위 배너 → 행운번호 화면을 열고 그 영역으로 이동한다.
   const handleOpenLucky = useCallback(() => {
@@ -370,6 +496,21 @@ export function HomeClient({ children }: HomeClientProps) {
     calendar: draftProfile?.calendarType ?? calendarType,
   }
 
+  // 부적 화면에는 저장된 프로필 또는 입력 중인 생년월일 초안을 그대로 넘긴다.
+  const talismanProfile: UserProfile | null =
+    fortuneBirth.year && fortuneBirth.month && fortuneBirth.day
+      ? {
+          id: selectedProfile?.id ?? 'talisman-draft',
+          name: selectedProfile?.name ?? '',
+          birthYear: fortuneBirth.year,
+          birthMonth: fortuneBirth.month,
+          birthDay: fortuneBirth.day,
+          birthHour: fortuneBirth.hour,
+          calendarType: fortuneBirth.calendar,
+          gender: fortuneBirth.gender,
+        }
+      : selectedProfile
+
   return (
     <>
     <div
@@ -383,6 +524,12 @@ export function HomeClient({ children }: HomeClientProps) {
       <CosmicBackground />
       
       <Header />
+
+      <VoteThanksModal
+        isOpen={showVoteThanks}
+        onClose={handleCloseVoteThanks}
+        onCta={handleVoteThanksCta}
+      />
 
       <AnnouncementModal
         isOpen={showAnnouncement}
@@ -405,11 +552,6 @@ export function HomeClient({ children }: HomeClientProps) {
           onUsageGuideClick={() => setShowUsageGuide(true)}
           onAnnouncementsClick={() => setShowAnnouncementsView(true)}
         />
-
-        {/* 2027 정미년 신년운세 — 2×3 카테고리 카드 바로 위 황금 배너.
-            누르면 사주·운세 화면의 '2027 신년운세' 탭이 열린 상태로 이동한다.
-            지정일(KST) 이후에는 배너 컴포넌트가 스스로 렌더링을 멈춘다. */}
-        <NewYear2027Banner onOpen={handleOpenNewYear2027} />
 
         {/* 이번 주 행운번호 — 3D 로또 추첨기 입구 (8위 App Studio 앱과 동일) */}
         <button
@@ -469,9 +611,11 @@ export function HomeClient({ children }: HomeClientProps) {
           </span>
         </button>
 
-        {/* 연말 3연타 업데이트 — 다음 업데이트 투표 → 3탄 부적 가로 배너 (2탄 전생 리포트는 카테고리 선택 박스 안 오픈 카드).
-            `이번 주 행운번호 3D` 바로 아래, `카테고리 선택` 그리드 위에 독립 섹션으로 둔다. */}
-        <YearEndTeaser />
+        {/* v4.0 ‘✦ 프리미엄’ 박스 — Play 판 8733bc5 홈 구조 이식 (2027-01-01 공개).
+            정사각 2×2: 전생 리포트(20P) · 길일 캘린더(30P) / 손금 풀이(30P) · AI 관상(30P)
+            + 하단 가로 배너: 2027 맞춤 행운 부적 (Pi Browser 5·10 Pi / 일반 웹 50P·100P).
+            홈 상단 신년운세 배너·연말 3연타 티저는 제거됐다(2027 신년운세 탭도 제거). */}
+        <HomeV4FeatureCards onSelect={handleV4FeatureSelect} legacyLocked={legacyLocked} />
 
         {/* 카테고리 선택 — 바깥 흰 박스 대신 은은한 다크 유리 */}
         <div
@@ -540,15 +684,8 @@ export function HomeClient({ children }: HomeClientProps) {
             </div>
           ) : (
           <>
-          {/* 사주·운세 화면 맨 꼭대기의 전환 탭 — 생년월일 입력카드·저장 목록보다 위. */}
-          {activeCategory === 'daily' && (
-            <div className="mb-3">
-              <FortuneViewToggle view={fortuneView} onChange={setFortuneView} />
-            </div>
-          )}
-
-          {/* 기본정보 + 결과 영역 - 타로/MBTI/별자리×오행은 자체 입력 폼을 쓴다 */}
-          {(activeCategory === 'myungli' || activeCategory === 'daily' || activeCategory === 'compatibility') && (
+          {/* 기본정보 + 결과 영역 - 타로/MBTI/별자리×오행은 자체 입력 폼을 쓴다. 부적은 생년월일 저장 영역을 쓴다. */}
+          {(activeCategory === 'myungli' || activeCategory === 'daily' || activeCategory === 'compatibility' || activeCategory === 'talisman') && (
             <div className="mb-4">
               <ProfileManager
                 profiles={profiles}
@@ -596,7 +733,6 @@ export function HomeClient({ children }: HomeClientProps) {
               {activeCategory === 'daily' && (
                 <DailyFortuneSection
                   key={`${language}-${selectedProfile?.id ?? 'default'}`}
-                  view={fortuneView}
                   profileId={selectedProfile?.id}
                   userCode={user?.referralCode}
                   nickname={user?.nickname}
@@ -637,6 +773,25 @@ export function HomeClient({ children }: HomeClientProps) {
                 <DreamSection key={language} />
               )}
 
+              {activeCategory === 'talisman' &&
+                (legacyLocked ? (
+                  <LegacyLockCard feature="talisman" />
+                ) : (
+                  <TalismanSection
+                    key={language}
+                    selectedProfile={talismanProfile}
+                    nickname={selectedProfile?.name || user?.nickname}
+                  />
+                ))}
+
+              {activeCategory === 'palm' &&
+                (legacyLocked ? (
+                  <LegacyLockCard feature="palm" />
+                ) : (
+                  <PalmReadingSection key={language} />
+                ))}
+
+
               {activeCategory === 'pastlife' &&
                 (legacyLocked ? (
                   <LegacyLockCard feature="pastlife" />
@@ -671,7 +826,40 @@ export function HomeClient({ children }: HomeClientProps) {
                     onCalendarTypeChange={handleCalendarTypeChange}
                   />
                 ))}
+
+              {activeCategory === 'calendar' &&
+                (legacyLocked ? (
+                  <LegacyLockCard feature="calendar" />
+                ) : (
+                  <AuspiciousCalendarSection
+                    key={language}
+                    profileId={selectedProfile?.id}
+                    initialYear={fortuneBirth.year}
+                    initialMonth={fortuneBirth.month}
+                    initialDay={fortuneBirth.day}
+                    calendarType={fortuneBirth.calendar}
+                    onCalendarTypeChange={handleCalendarTypeChange}
+                  />
+                ))}
+
+              {/* 🔮 AI 관상 — 구버전(7161) 셸에서 카드를 누를 때만: 이동 없이 잠금 안내 카드 + mm9 팝업 */}
+              {activeCategory === 'face' && legacyLocked && <LegacyLockCard feature="face" />}
             </ErrorBoundary>
+
+            {/* 숨김 상태에서도 안내글을 다시 볼 수 있는 작은 토글
+                — 본문 카드 안 맨 아래에 둔다. 카드 자체 py-5 여백 + 아래 `h-20`·main `pb-16` 여백이
+                  하단 고정 내비(BottomNav, ≈72px+safe-area)를 덮지 않도록 띄워 준다. */}
+            {children && hasClickedCategory ? (
+              <div className="mt-4 text-center">
+                <button
+                  type="button"
+                  onClick={() => setHasClickedCategory(false)}
+                  className="inline-flex min-h-[28px] items-center rounded-full px-3 text-[11px] text-[#c4b5e8] underline decoration-[#c4b5e8]/40 underline-offset-2 transition-colors hover:text-[#e9dcff]"
+                >
+                  {t('home.guideShowAgain')}
+                </button>
+              </div>
+            ) : null}
           </div>
           </>
           )}
@@ -686,19 +874,6 @@ export function HomeClient({ children }: HomeClientProps) {
     {/* 하단 안내글(애드센스 심사·SEO용 SSR 콘텐츠).
         사용자가 카테고리 카드를 직접 누르기 전까지는 항상 그대로 노출된다. */}
     {children && !hasClickedCategory ? children : null}
-
-    {/* 숨김 상태에서도 안내글을 다시 볼 수 있는 작은 토글 */}
-    {children && hasClickedCategory ? (
-      <div className="relative z-10 max-w-lg mx-auto px-4 pb-6 text-center">
-        <button
-          type="button"
-          onClick={() => setHasClickedCategory(false)}
-          className="text-[11px] text-[#c4b5e8] underline decoration-[#c4b5e8]/40 underline-offset-2 transition-colors hover:text-[#e9dcff]"
-        >
-          {t('home.guideShowAgain')}
-        </button>
-      </div>
-    ) : null}
     </>
   )
 }

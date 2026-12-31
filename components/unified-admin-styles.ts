@@ -166,10 +166,10 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
 }
 .uaFoot { text-align: center; font-size: 10.5px; color: #6b7a93; margin: 4px 0 0; line-height: 1.5; }
 
-/* ── 탭 바 (요약 · 타로 · 로봇 · 햄찌팡) ─────────────────────────── */
+/* ── 탭 바 (요약 · 타로 · 로봇 · 햄찌팡 · Pi 앱) ─────────────────────── */
 .uaTabBar {
   position: sticky; top: 4px; z-index: 40;
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
   margin: 0; padding: 7px;
   background: rgba(11,18,32,.94);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
@@ -178,10 +178,10 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
   box-shadow: 0 6px 18px rgba(0,0,0,.35);
 }
 .uaTabBtn {
-  height: 36px; border-radius: 11px; padding: 0 2px; min-width: 0;
+  height: 36px; border-radius: 11px; padding: 0 1px; min-width: 0;
   border: 1px solid rgba(212,175,55,.32); background: rgba(255,255,255,.045);
-  color: #cdd6e6; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis;
+  color: #cdd6e6; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; letter-spacing: -.02em;
 }
 .uaTabBtn.on {
   background: linear-gradient(135deg, #fbe7a0 0%, #f0c75e 45%, #c99a24 100%);
@@ -310,6 +310,7 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
   color: #f0c75e; background: rgba(212,175,55,.12); border: 1px solid rgba(212,175,55,.45); cursor: pointer; white-space: nowrap;
 }
 .uaBtnMini.off { color: #fca5a5; border-color: rgba(248,113,113,.5); background: rgba(248,113,113,.1); }
+.uaBtnMini.primary { color: #1a1300; background: linear-gradient(180deg, #f6d16b, #d4af37); border-color: rgba(255,255,255,.45); }
 .uaBtnMini:disabled { opacity: .5; }
 .uaComments { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(212,175,55,.22); display: flex; flex-direction: column; gap: 6px; }
 .uaComment { padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.03); font-size: 11px; min-width: 0; }
@@ -347,6 +348,37 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
 .uaLedgerAmt.plus { color: #6ee7b7; }
 .uaLedgerAmt.minus { color: #fca5a5; }
 
+/* ── Pi 앱 신청 관리 ─────────────────────────────────────────────── */
+.uaTag.featured {
+  color: #1a1300; border-color: rgba(255,255,255,.5);
+  background: linear-gradient(135deg, #fbe7a0 0%, #f0c75e 45%, #c99a24 100%);
+}
+.uaTag.pi-pending { color: #fcd34d; border-color: rgba(251,191,36,.45); background: rgba(251,191,36,.1); }
+.uaTag.pi-approved { color: #6ee7b7; border-color: rgba(52,211,153,.45); background: rgba(52,211,153,.12); }
+.uaTag.pi-rejected { color: #fca5a5; border-color: rgba(248,113,113,.5); background: rgba(248,113,113,.12); }
+.uaTag.pi-hidden { color: #cbd5e1; border-color: rgba(148,163,184,.45); background: rgba(148,163,184,.14); }
+.uaPiList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.uaPiCard {
+  padding: 11px; border-radius: 14px; min-width: 0;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(212,175,55,.22);
+}
+.uaPiCardHead { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.uaPiMain { flex: 1; min-width: 0; }
+.uaPiTitleRow { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px; min-width: 0; }
+.uaPiName { font-size: 14px; font-weight: 800; color: #fff; overflow-wrap: anywhere; }
+.uaPiTagline { margin: 4px 0 0; font-size: 11.5px; color: #c9d2e2; line-height: 1.45; overflow-wrap: anywhere; }
+.uaPiBadges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.uaPiUrlRow { display: flex; align-items: center; min-width: 0; margin-top: 7px; }
+.uaPiUrl {
+  display: block; max-width: 100%; min-width: 0; font-size: 11px; color: #7dd3fc;
+  text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.uaPiUrl:hover, .uaPiUrl:focus { text-decoration: underline; }
+.uaPiUrlBad { font-size: 10.5px; color: #fca5a5; line-height: 1.45; overflow-wrap: anywhere; }
+.uaPiMeta { display: flex; flex-wrap: wrap; gap: 3px 10px; margin-top: 7px; font-size: 10.5px; color: #9aa7bd; font-variant-numeric: tabular-nums; }
+.uaPiNote { margin: 6px 0 0; font-size: 10.5px; color: #9aa7bd; line-height: 1.45; overflow-wrap: anywhere; }
+.uaPiActs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+
 /* ── 모달 · 토스트 ────────────────────────────────────────────────── */
 .uaModalBg { position: fixed; inset: 0; z-index: 110; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(2,4,16,.8); }
 .uaModal {
@@ -379,8 +411,9 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
   .uaSec { padding: 12px; }
   .uaHero, .uaPayHero, .uaCard { padding: 14px; }
   .uaTop h1 { font-size: 24px; }
-  .uaTabBar { gap: 4px; padding: 6px; }
-  .uaTabBtn { font-size: 12px; }
+  .uaTabBar { gap: 3px; padding: 5px; }
+  .uaTabBtn { font-size: 11.5px; }
+  .uaFilterBtn { font-size: 10.5px; }
   .uaStat span { font-size: 10px; }
   .uaStat b { font-size: 17px; }
   .uaSecHead h2 { font-size: 13px; }

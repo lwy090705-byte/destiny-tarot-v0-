@@ -13,11 +13,15 @@
 import { useLanguage } from '@/lib/language-context'
 import { openMigrationModal } from '@/lib/legacy-shell'
 
-export type LegacyLockFeature = 'pastlife' | 'zodiac'
+export type LegacyLockFeature = 'pastlife' | 'zodiac' | 'talisman' | 'palm' | 'face' | 'calendar'
 
 const FEATURE_TITLE_KEY: Record<LegacyLockFeature, string> = {
   pastlife: 'category.pastlife',
   zodiac: 'category.zodiac',
+  talisman: 'talisman.title',
+  palm: 'category.palm',
+  face: 'category.face',
+  calendar: 'category.calendar',
 }
 
 export function LegacyLockCard({ feature }: { feature: LegacyLockFeature }) {

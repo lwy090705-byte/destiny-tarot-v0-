@@ -74,13 +74,13 @@ export function AnnouncementsViewModal({ isOpen, onClose }: AnnouncementsViewMod
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 transition-opacity duration-200 ${
+      className={`fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/50 transition-opacity duration-200 ${
         isClosing ? 'opacity-0' : 'opacity-100'
       }`}
       onClick={handleClose}
     >
       <div
-        className={`w-full max-w-md max-h-[85vh] overflow-y-auto rounded-3xl transition-all duration-200 ${
+        className={`w-full max-w-md max-h-[85dvh] overflow-y-auto overscroll-contain rounded-3xl transition-all duration-200 ${
           isClosing ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
         }`}
         style={{
@@ -121,7 +121,7 @@ export function AnnouncementsViewModal({ isOpen, onClose }: AnnouncementsViewMod
             )}
           </div>
 
-          {/* 2026.12.20 업데이트 배너 */}
+          {/* 2027.01.01 v4.0 업데이트 배너 */}
           <div
             className="flex items-center justify-center gap-1.5 mb-2.5 py-1 rounded-full"
             style={{
@@ -129,7 +129,7 @@ export function AnnouncementsViewModal({ isOpen, onClose }: AnnouncementsViewMod
               boxShadow: '0 4px 14px rgba(108,43,217,0.28)',
             }}
           >
-            <span className="text-[11px] font-black tracking-widest text-white">2026.12.20</span>
+            <span className="text-[11px] font-black tracking-widest text-white">2027.01.01</span>
             <span className="text-[10px] font-bold text-white/90">UPDATE</span>
           </div>
 

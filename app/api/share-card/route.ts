@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic'
  *
  * 어떻게 동작하나 (추가 유료 서비스 0원):
  *  · POST /api/share-card  { dataUrl: "data:image/png;base64,...", name?: "destiny-tarot-east-west-..." }
- *      → PNG인지 검증(매직바이트·IHDR 크기·IEND·2MB 이하) → Supabase Storage 비공개 버킷
+ *      → PNG인지 검증(매직바이트·IHDR 크기·IEND·3.2MB 이하) → Supabase Storage 비공개 버킷
  *        `share-cards`에 난수 UUID 파일명(`<uuid>.png`)으로 저장 → 24시간 TTL
  *      → { id, downloadUrl, viewUrl, pageUrl, expiresInSeconds }
  *  · GET  /api/share-card?id=<uuid>&dl=1&name=<파일명>
@@ -40,8 +40,13 @@ export const dynamic = 'force-dynamic'
  */
 
 const BUCKET = 'share-cards'
-/** 업로드 허용 최대 크기(디코딩 후 PNG 바이트). 카드 PNG는 1080×1920에 ~1.5MB. */
-const MAX_IMAGE_BYTES = 2 * 1024 * 1024
+/**
+ * 업로드 허용 최대 크기(디코딩 후 PNG 바이트).
+ * 별자리 카드 PNG는 1080×1920에 ~1.7MB이지만, 사진 질감의 베이스 위에 그리는
+ * 3탄 행운 부적(정통 황지 재물 ~2.5MB · 倒福 ~3.2MB)은 2MB를 넘는다.
+ * Vercel 함수 요청 본문 한도(4.5MB) 안에서 base64(≈3.19MB → 4.25MB)가 들어가도록 3.2MB로 잡는다.
+ */
+const MAX_IMAGE_BYTES = Math.floor(3.2 * 1024 * 1024) // 3,355,443 bytes (정수 — DB bigint 비교·bucket 한도와 정확히 맞춘다)
 /** 임시 보관 시간 — 24시간 뒤 정리된다. */
 const TTL_MS = 24 * 60 * 60 * 1000
 /** IHDR 가로·세로 상한(비정상적으로 큰 이미지 거부). */
@@ -75,13 +80,28 @@ export function OPTIONS(): NextResponse {
   return new NextResponse(null, { status: 204, headers: BASE_HEADERS })
 }
 
-/** 버킷이 없으면 service role로 한 번 만들어 둔다(비공개·PNG 전용·2MB 제한). */
+/** 버킷이 없으면 service role로 한 번 만들어 둔다(비공개·PNG 전용·3.2MB 제한). 기존 버킷 한도가 낮으면 올린다. */
 let bucketReady = false
 
 async function ensureBucket(supabase: SupabaseClient): Promise<void> {
   if (bucketReady) return
-  const { error: getError } = await supabase.storage.getBucket(BUCKET)
+  const { data: existing, error: getError } = await supabase.storage.getBucket(BUCKET)
   if (!getError) {
+    // 기존 버킷이 예전 2MB 한도로 만들어져 있으면 새 한도로 올려 준다(안 하면 큰 부적이 거부됨).
+    const currentLimit =
+      typeof (existing as { file_size_limit?: unknown } | null)?.file_size_limit === 'number'
+        ? (existing as { file_size_limit: number }).file_size_limit
+        : 0
+    if (currentLimit < MAX_IMAGE_BYTES) {
+      const { error: updateError } = await supabase.storage.updateBucket(BUCKET, {
+        public: false,
+        allowedMimeTypes: ['image/png'],
+        fileSizeLimit: MAX_IMAGE_BYTES,
+      })
+      if (updateError) {
+        console.error('[share-card] bucket limit update failed', updateError.message)
+      }
+    }
     bucketReady = true
     return
   }
@@ -126,14 +146,14 @@ function parsePngDataUrl(raw: unknown): ParsedPng {
     return { ok: false, status: 400, error: 'Empty image data', code: 'EMPTY_IMAGE' }
   }
   if (base64.length > MAX_BASE64_LENGTH) {
-    return { ok: false, status: 413, error: 'Image is too large (max 2MB)', code: 'IMAGE_TOO_LARGE' }
+    return { ok: false, status: 413, error: 'Image is too large (max 3.2MB)', code: 'IMAGE_TOO_LARGE' }
   }
   if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
     return { ok: false, status: 400, error: 'Invalid base64 data', code: 'BAD_BASE64' }
   }
   const bytes = Buffer.from(base64, 'base64')
   if (bytes.length > MAX_IMAGE_BYTES) {
-    return { ok: false, status: 413, error: 'Image is too large (max 2MB)', code: 'IMAGE_TOO_LARGE' }
+    return { ok: false, status: 413, error: 'Image is too large (max 3.2MB)', code: 'IMAGE_TOO_LARGE' }
   }
   if (bytes.length < 64 || !PNG_SIGNATURE.every((b, i) => bytes[i] === b)) {
     return { ok: false, status: 415, error: 'Only PNG images are supported', code: 'NOT_PNG' }
@@ -224,35 +244,39 @@ type PageStrings = {
   brand: string
   /** 페이지 제목 */
   title: string
+  /** `← 돌아가기` 버튼 라벨 */
+  back: string
   /** `↓ PNG 저장` 버튼 라벨 */
   download: string
   /** `주소 복사` 버튼 라벨 */
   copyUrl: string
   /** 복사 완료 토스트 */
   copied: string
+  /** 저장 실패(WebView) 시 안내 토스트 — 길게 눌러 저장 / 주소 복사 후 브라우저 */
+  saveGuide: string
   /** 카드 이미지 대체 텍스트 */
   alt: string
 }
 
 /** 17개국어 페이지 문구 — 앱 `lib/i18n/zodiac-eastwest`의 기존 번역(ew.share.*, app.title)을 그대로 쓴다. */
 const PAGE_STRINGS: Record<PageLang, PageStrings> = {
-  ko: { brand: '운명과 타로', title: '카드 저장', download: 'PNG 저장', copyUrl: '주소 복사', copied: '링크가 복사됐어요!', alt: '공유 카드 이미지' },
-  en: { brand: 'Destiny & Tarot', title: 'Save your card', download: 'Save PNG', copyUrl: 'Copy link', copied: 'Link copied!', alt: 'Shared card image' },
-  ja: { brand: '運命とタロット', title: 'カードを保存', download: 'PNGをダウンロード', copyUrl: 'URLをコピー', copied: 'リンクをコピーしました！', alt: '共有カード画像' },
-  zh: { brand: '命运与塔罗', title: '保存卡片', download: '下载 PNG', copyUrl: '复制链接', copied: '链接已复制！', alt: '分享卡片图片' },
-  es: { brand: 'Destino y Tarot', title: 'Guarda tu tarjeta', download: 'Descargar PNG', copyUrl: 'Copiar enlace', copied: '¡Enlace copiado!', alt: 'Imagen de la tarjeta compartida' },
-  fr: { brand: 'Destin & Tarot', title: 'Enregistrer votre carte', download: 'Télécharger le PNG', copyUrl: 'Copier le lien', copied: 'Lien copié !', alt: 'Image de la carte partagée' },
-  de: { brand: 'Schicksal & Tarot', title: 'Karte speichern', download: 'PNG herunterladen', copyUrl: 'Link kopieren', copied: 'Link kopiert!', alt: 'Geteiltes Kartenbild' },
-  pt: { brand: 'Destino & Tarot', title: 'Salve seu cartão', download: 'Baixar PNG', copyUrl: 'Copiar link', copied: 'Link copiado!', alt: 'Imagem do cartão compartilhado' },
-  hi: { brand: 'भाग्य और टैरो', title: 'अपना कार्ड सहेजें', download: 'PNG डाउनलोड करें', copyUrl: 'लिंक कॉपी करें', copied: 'लिंक कॉपी हो गया!', alt: 'साझा कार्ड छवि' },
-  vi: { brand: 'Vận mệnh & Tarot', title: 'Lưu thẻ của bạn', download: 'Tải PNG', copyUrl: 'Sao chép liên kết', copied: 'Đã sao chép liên kết!', alt: 'Hình ảnh thẻ được chia sẻ' },
-  th: { brand: 'ชะตาและทาโรต์', title: 'บันทึกการ์ดของคุณ', download: 'ดาวน์โหลด PNG', copyUrl: 'คัดลอกลิงก์', copied: 'คัดลอกลิงก์แล้ว!', alt: 'รูปการ์ดที่แชร์' },
-  id: { brand: 'Takdir & Tarot', title: 'Simpan kartumu', download: 'Unduh PNG', copyUrl: 'Salin tautan', copied: 'Tautan disalin!', alt: 'Gambar kartu bersama' },
-  tl: { brand: 'Destiny & Tarot', title: 'I-save ang iyong card', download: 'I-download ang PNG', copyUrl: 'Kopyahin ang link', copied: 'Nakopya ang link!', alt: 'Larawan ng ibinahaging card' },
-  tr: { brand: 'Destiny & Tarot', title: 'Kartını kaydet', download: 'PNG indir', copyUrl: 'Bağlantıyı kopyala', copied: 'Bağlantı kopyalandı!', alt: 'Paylaşılan kart görseli' },
-  ar: { brand: 'Destiny & Tarot', title: 'احفظ بطاقتك', download: 'تنزيل PNG', copyUrl: 'نسخ الرابط', copied: 'تم نسخ الرابط!', alt: 'صورة البطاقة المشتركة' },
-  bn: { brand: 'Destiny & Tarot', title: 'কার্ড সংরক্ষণ', download: 'PNG ডাউনলোড', copyUrl: 'লিংক কপি করুন', copied: 'লিংক কপি হয়েছে!', alt: 'শেয়ার করা কার্ডের ছবি' },
-  ru: { brand: 'Destiny & Tarot', title: 'Сохранить карту', download: 'Скачать PNG', copyUrl: 'Копировать ссылку', copied: 'Ссылка скопирована!', alt: 'Изображение карты' },
+  ko: { brand: '운명과 타로', title: '카드 저장', back: '돌아가기', download: 'PNG 저장', copyUrl: '주소 복사', copied: '링크가 복사됐어요!', saveGuide: '이미지를 길게 눌러 저장하거나, ‘주소 복사’ 후 브라우저에서 열어 저장해 주세요.', alt: '공유 카드 이미지' },
+  en: { brand: 'Destiny & Tarot', title: 'Save your card', back: 'Back', download: 'Save PNG', copyUrl: 'Copy link', copied: 'Link copied!', saveGuide: 'Long-press the image to save it, or tap “Copy link” and open it in your browser to save.', alt: 'Shared card image' },
+  ja: { brand: '運命とタロット', title: 'カードを保存', back: '戻る', download: 'PNGをダウンロード', copyUrl: 'URLをコピー', copied: 'リンクをコピーしました！', saveGuide: '画像を長押しして保存するか、「URLをコピー」してブラウザで開いて保存してください。', alt: '共有カード画像' },
+  zh: { brand: '命运与塔罗', title: '保存卡片', back: '返回', download: '下载 PNG', copyUrl: '复制链接', copied: '链接已复制！', saveGuide: '长按图片即可保存，或点击“复制链接”后在浏览器中打开并保存。', alt: '分享卡片图片' },
+  es: { brand: 'Destino y Tarot', title: 'Guarda tu tarjeta', back: 'Volver', download: 'Descargar PNG', copyUrl: 'Copiar enlace', copied: '¡Enlace copiado!', saveGuide: 'Mantén pulsada la imagen para guardarla o pulsa «Copiar enlace» y ábrelo en tu navegador para guardarla.', alt: 'Imagen de la tarjeta compartida' },
+  fr: { brand: 'Destin & Tarot', title: 'Enregistrer votre carte', back: 'Retour', download: 'Télécharger le PNG', copyUrl: 'Copier le lien', copied: 'Lien copié !', saveGuide: 'Appuyez longuement sur l’image pour l’enregistrer, ou touchez « Copier le lien » et ouvrez-le dans votre navigateur.', alt: 'Image de la carte partagée' },
+  de: { brand: 'Schicksal & Tarot', title: 'Karte speichern', back: 'Zurück', download: 'PNG herunterladen', copyUrl: 'Link kopieren', copied: 'Link kopiert!', saveGuide: 'Halte das Bild lange gedrückt, um es zu speichern, oder tippe auf „Link kopieren“ und öffne den Link im Browser.', alt: 'Geteiltes Kartenbild' },
+  pt: { brand: 'Destino & Tarot', title: 'Salve seu cartão', back: 'Voltar', download: 'Baixar PNG', copyUrl: 'Copiar link', copied: 'Link copiado!', saveGuide: 'Toque e segure a imagem para salvar, ou toque em “Copiar link” e abra no navegador para salvar.', alt: 'Imagem do cartão compartilhado' },
+  hi: { brand: 'भाग्य और टैरो', title: 'अपना कार्ड सहेजें', back: 'वापस', download: 'PNG डाउनलोड करें', copyUrl: 'लिंक कॉपी करें', copied: 'लिंक कॉपी हो गया!', saveGuide: 'छवि को सेव करने के लिए देर तक दबाएँ, या “लिंक कॉपी करें” दबाकर ब्राउज़र में खोलकर सेव करें।', alt: 'साझा कार्ड छवि' },
+  vi: { brand: 'Vận mệnh & Tarot', title: 'Lưu thẻ của bạn', back: 'Quay lại', download: 'Tải PNG', copyUrl: 'Sao chép liên kết', copied: 'Đã sao chép liên kết!', saveGuide: 'Nhấn giữ hình ảnh để lưu, hoặc nhấn “Sao chép liên kết” rồi mở trong trình duyệt để lưu.', alt: 'Hình ảnh thẻ được chia sẻ' },
+  th: { brand: 'ชะตาและทาโรต์', title: 'บันทึกการ์ดของคุณ', back: 'ย้อนกลับ', download: 'ดาวน์โหลด PNG', copyUrl: 'คัดลอกลิงก์', copied: 'คัดลอกลิงก์แล้ว!', saveGuide: 'แตะค้างที่ภาพเพื่อบันทึก หรือแตะ “คัดลอกลิงก์” แล้วเปิดในเบราว์เซอร์เพื่อบันทึก', alt: 'รูปการ์ดที่แชร์' },
+  id: { brand: 'Takdir & Tarot', title: 'Simpan kartumu', back: 'Kembali', download: 'Unduh PNG', copyUrl: 'Salin tautan', copied: 'Tautan disalin!', saveGuide: 'Tekan lama gambar untuk menyimpan, atau ketuk “Salin tautan” lalu buka di browser untuk menyimpan.', alt: 'Gambar kartu bersama' },
+  tl: { brand: 'Destiny & Tarot', title: 'I-save ang iyong card', back: 'Bumalik', download: 'I-download ang PNG', copyUrl: 'Kopyahin ang link', copied: 'Nakopya ang link!', saveGuide: 'Pindutin nang matagal ang larawan para i-save, o pindutin ang “Kopyahin ang link” at buksan sa browser para i-save.', alt: 'Larawan ng ibinahaging card' },
+  tr: { brand: 'Destiny & Tarot', title: 'Kartını kaydet', back: 'Geri', download: 'PNG indir', copyUrl: 'Bağlantıyı kopyala', copied: 'Bağlantı kopyalandı!', saveGuide: 'Resmi kaydetmek için basılı tutun ya da “Bağlantıyı kopyala”ya dokunup tarayıcıda açarak kaydedin.', alt: 'Paylaşılan kart görseli' },
+  ar: { brand: 'Destiny & Tarot', title: 'احفظ بطاقتك', back: 'رجوع', download: 'تنزيل PNG', copyUrl: 'نسخ الرابط', copied: 'تم نسخ الرابط!', saveGuide: 'اضغط مطولاً على الصورة لحفظها، أو اضغط «نسخ الرابط» وافتحه في المتصفح للحفظ.', alt: 'صورة البطاقة المشتركة' },
+  bn: { brand: 'Destiny & Tarot', title: 'কার্ড সংরক্ষণ', back: 'ফিরে যান', download: 'PNG ডাউনলোড', copyUrl: 'লিংক কপি করুন', copied: 'লিংক কপি হয়েছে!', saveGuide: 'ছবিটি সেভ করতে চেপে ধরুন, বা “লিংক কপি করুন” চেপে ব্রাউজারে খুলে সেভ করুন।', alt: 'শেয়ার করা কার্ডের ছবি' },
+  ru: { brand: 'Destiny & Tarot', title: 'Сохранить карту', back: 'Назад', download: 'Скачать PNG', copyUrl: 'Копировать ссылку', copied: 'Ссылка скопирована!', saveGuide: 'Нажмите и удерживайте изображение, чтобы сохранить, или нажмите «Копировать ссылку» и откройте ссылку в браузере.', alt: 'Изображение карты' },
 }
 
 /** 404·오류 안내 — 한국어·영어(그 밖의 언어는 영어로 안내). */
@@ -314,6 +338,9 @@ body{
   overflow-x:hidden;
 }
 .wrap{width:100%;max-width:460px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.topbar{position:relative;width:100%;min-height:38px;display:flex;align-items:center;justify-content:center}
+.backbtn{position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 13px;border-radius:999px;border:1.3px solid rgba(212,175,55,.62);background:linear-gradient(180deg,rgba(26,38,96,.72) 0%,rgba(10,16,48,.88) 100%);color:#f7e7a8;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.backbtn:active{filter:brightness(1.15)}
 .brand{margin:0;font-size:12.5px;font-weight:800;letter-spacing:.06em;color:#f7e7a8;text-align:center;text-shadow:0 1px 8px rgba(212,175,55,.35)}
 .stage{width:100%;display:flex;justify-content:center;align-items:center;min-height:0}
 .card{
@@ -383,6 +410,7 @@ function renderPageHtml(id: string, name: string, lang: PageLang): string {
   const dlUrl = `${imgUrl}&amp;dl=1&amp;name=${encName}`
   const title = `${s.title} · ${s.brand}`
   const brandHtml = `✦ ${escapeHtml(s.brand)}`
+  const fileName = `${name}.png`
   return `<!doctype html>
 <html lang="${lang}" dir="${dir}">
 <head>
@@ -395,12 +423,15 @@ function renderPageHtml(id: string, name: string, lang: PageLang): string {
 </head>
 <body>
 <main class="wrap">
-  <p class="brand">${brandHtml}</p>
+  <div class="topbar">
+    <button class="backbtn" id="back" type="button" aria-label="${escapeHtml(s.back)}">← ${escapeHtml(s.back)}</button>
+    <p class="brand">${brandHtml}</p>
+  </div>
   <div class="stage">
     <img class="card" src="${imgUrl}" alt="${escapeHtml(s.alt)}" width="1080" height="1920" decoding="async">
   </div>
   <div class="actions">
-    <a class="btn btn-primary" href="${dlUrl}" download>↓ ${escapeHtml(s.download)}</a>
+    <a class="btn btn-primary" id="save" href="${dlUrl}" download="${escapeHtml(fileName)}" data-src="${imgUrl}" data-dl="${dlUrl}" data-filename="${escapeHtml(fileName)}">↓ ${escapeHtml(s.download)}</a>
     <button class="btn btn-ghost" id="copy" type="button">${escapeHtml(s.copyUrl)}</button>
   </div>
 </main>
@@ -409,7 +440,9 @@ function renderPageHtml(id: string, name: string, lang: PageLang): string {
 (function(){
   var toast=document.getElementById('toast');
   var timer=null;
-  function show(){ if(!toast) return; toast.classList.add('show'); if(timer) clearTimeout(timer); timer=setTimeout(function(){ toast.classList.remove('show'); },2200); }
+  var copiedText=${JSON.stringify(s.copied)};
+  var guideText=${JSON.stringify(s.saveGuide)};
+  function show(text){ if(!toast) return; toast.textContent=text||copiedText; toast.classList.add('show'); if(timer) clearTimeout(timer); timer=setTimeout(function(){ toast.classList.remove('show'); },3600); }
   function fallback(text){
     try{
       var ta=document.createElement('textarea');
@@ -421,14 +454,45 @@ function renderPageHtml(id: string, name: string, lang: PageLang): string {
       return ok;
     }catch(e){ return false; }
   }
-  var btn=document.getElementById('copy');
-  if(!btn) return;
-  btn.addEventListener('click',function(){
+  var backBtn=document.getElementById('back');
+  if(backBtn){ backBtn.addEventListener('click',function(){
+    var same=false;
+    try{ if(document.referrer){ same = new URL(document.referrer).origin === window.location.origin; } }catch(e){}
+    if(window.history.length>1 && same){ window.history.back(); return; }
+    window.location.href='/';
+  }); }
+  var copyBtn=document.getElementById('copy');
+  if(copyBtn){ copyBtn.addEventListener('click',function(){
     var url=window.location.href;
     if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(url).then(show,function(){ if(fallback(url)) show(); });
-    }else if(fallback(url)){ show(); }
-  });
+      navigator.clipboard.writeText(url).then(function(){ show(copiedText); },function(){ if(fallback(url)) show(copiedText); });
+    }else if(fallback(url)){ show(copiedText); }
+  }); }
+  var saveBtn=document.getElementById('save');
+  if(saveBtn){ saveBtn.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var src=saveBtn.getAttribute('data-src');
+    var dl=saveBtn.getAttribute('data-dl');
+    var fileName=saveBtn.getAttribute('data-filename')||'card.png';
+    (async function(){
+      try{
+        var res=await fetch(src,{cache:'force-cache'});
+        if(res.ok){
+          var blob=await res.blob();
+          var file=new File([blob],fileName,{type:'image/png'});
+          if(navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))){
+            try{ await navigator.share({files:[file],title:document.title}); return; }
+            catch(err){ if(err && err.name==='AbortError') return; }
+          }
+        }
+      }catch(e){}
+      try{
+        var a=document.createElement('a'); a.href=dl; a.download=fileName; a.rel='noopener';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      }catch(e){}
+      show(guideText);
+    })();
+  }); }
 })();
 </script>
 </body>
@@ -464,7 +528,7 @@ function renderErrorHtml(lang: PageLang, kind: 'notFound' | 'error'): string {
 
 const HTML_HEADERS_COMMON: Record<string, string> = {
   'Content-Type': 'text/html; charset=utf-8',
-  'Referrer-Policy': 'no-referrer',
+  'Referrer-Policy': 'same-origin',
   'X-Robots-Tag': 'noindex, nofollow',
   Vary: 'Accept-Language',
 }

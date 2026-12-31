@@ -6,6 +6,11 @@ import { ArrowLeft, Building2, Mail, Phone, User, MessageSquare, Send, CheckCirc
 import Link from "next/link"
 import { useLanguage } from "@/lib/language-context"
 
+const INPUT_CLASS =
+  "lg-input w-full px-4 py-3 text-[15px] transition placeholder:text-[#7f88b3]"
+const SELECT_CLASS =
+  "lg-input w-full px-4 py-3 text-[15px] transition [&>option]:bg-[#0b1244] [&>option]:text-[#f3f5ff]"
+
 export default function PartnerPage() {
   const { t, language } = useLanguage()
   const [formData, setFormData] = useState({
@@ -51,18 +56,21 @@ export default function PartnerPage() {
 
   if (isSubmitted) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-900 via-indigo-900 to-purple-800 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl p-8 max-w-md w-full text-center shadow-2xl">
-          <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <CheckCircle className="h-8 w-8 text-green-600" />
+      <div className="lg-page min-h-screen flex items-center justify-center p-4">
+        <div className="lg-glass rounded-3xl p-8 max-w-md w-full text-center">
+          <div
+            className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+            style={{ background: 'rgba(52,211,153,0.14)', border: '1px solid rgba(110,231,183,0.42)' }}
+          >
+            <CheckCircle className="h-8 w-8 text-[#86efac]" />
           </div>
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">{t('partner.successTitle')}</h2>
-          <p className="text-gray-600 mb-6">
+          <h2 className="text-2xl font-extrabold lg-gold-text mb-2">{t('partner.successTitle')}</h2>
+          <p className="text-[#c6cdf0] text-sm leading-relaxed mb-6">
             {t('partner.successMessage')}
             <br />{t('partner.thanks')}
           </p>
           <Link href="/">
-            <Button className="bg-purple-600 hover:bg-purple-700 text-white">
+            <Button className="lg-btn-gold rounded-xl px-6 py-3 text-[15px] font-black">
               {t('partner.backHome')}
             </Button>
           </Link>
@@ -72,30 +80,44 @@ export default function PartnerPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-indigo-900 to-purple-800 pb-24">
-      <header className="sticky top-0 bg-white/10 backdrop-blur-md border-b border-white/20 z-40">
+    <div className="lg-page min-h-screen pb-24">
+      <header className="lg-header sticky top-0 z-40">
         <div className="max-w-lg mx-auto px-4 py-4 flex items-center gap-3">
-          <Link href="/" className="text-white hover:text-purple-200 transition">
+          <Link href="/" className="text-[#f6d879] hover:text-white transition" aria-label="back">
             <ArrowLeft className="h-6 w-6" />
           </Link>
-          <h1 className="text-xl font-bold text-white">{t('partner.title')}</h1>
+          <h1 className="text-xl font-extrabold lg-gold-text">{t('partner.title')}</h1>
         </div>
       </header>
 
       <main className="max-w-lg mx-auto px-4 py-6">
-        <div className="bg-gradient-to-r from-amber-500 to-orange-600 rounded-2xl p-6 mb-6 text-white shadow-lg">
-          <h2 className="text-xl font-bold mb-2">{t('partner.headerTitle')}</h2>
-          <p className="text-amber-100 text-sm leading-relaxed">
+        <div
+          className="rounded-2xl p-6 mb-6 text-white"
+          style={{
+            background:
+              'linear-gradient(135deg, rgba(36,52,107,0.96) 0%, rgba(14,23,52,0.98) 55%, rgba(66,48,14,0.94) 100%)',
+            border: '1px solid rgba(232,199,115,0.5)',
+            boxShadow: '0 12px 30px rgba(2,5,22,0.5), inset 0 1px 0 rgba(255,236,180,0.14)',
+          }}
+        >
+          <p aria-hidden className="mb-2 text-[11px] font-black tracking-[0.3em] text-[#f3d98b]">✦ ✦ ✦</p>
+          <h2 className="text-xl font-extrabold mb-2 text-[#fff3cf]">{t('partner.headerTitle')}</h2>
+          <p className="text-[#c6cdf0] text-sm leading-relaxed">
             {t('partner.headerDesc')}
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-6 shadow-lg space-y-5">
-          <h3 className="text-lg font-bold text-gray-800 border-b pb-3">{t('partner.formTitle')}</h3>
+        <form onSubmit={handleSubmit} className="lg-glass rounded-2xl p-6 space-y-5">
+          <h3
+            className="text-lg font-bold text-[#f3f5ff] pb-3"
+            style={{ borderBottom: '1px solid rgba(232,199,115,0.24)' }}
+          >
+            {t('partner.formTitle')}
+          </h3>
 
           <div>
-            <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
-              <Building2 className="h-4 w-4" />
+            <label className="flex items-center gap-2 text-sm font-semibold text-[#e6d7a8] mb-2">
+              <Building2 className="h-4 w-4 text-[#f6d879]" />
               {t('partner.companyName')}
             </label>
             <input
@@ -103,14 +125,14 @@ export default function PartnerPage() {
               required
               value={formData.companyName}
               onChange={(e) => setFormData({...formData, companyName: e.target.value})}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
+              className={INPUT_CLASS}
               placeholder={t('partner.companyPlaceholder')}
             />
           </div>
 
           <div>
-            <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
-              <User className="h-4 w-4" />
+            <label className="flex items-center gap-2 text-sm font-semibold text-[#e6d7a8] mb-2">
+              <User className="h-4 w-4 text-[#f6d879]" />
               {t('partner.contactName')}
             </label>
             <input
@@ -118,14 +140,14 @@ export default function PartnerPage() {
               required
               value={formData.contactName}
               onChange={(e) => setFormData({...formData, contactName: e.target.value})}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
+              className={INPUT_CLASS}
               placeholder={t('partner.contactPlaceholder')}
             />
           </div>
 
           <div>
-            <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
-              <Mail className="h-4 w-4" />
+            <label className="flex items-center gap-2 text-sm font-semibold text-[#e6d7a8] mb-2">
+              <Mail className="h-4 w-4 text-[#f6d879]" />
               {t('partner.email')}
             </label>
             <input
@@ -133,14 +155,14 @@ export default function PartnerPage() {
               required
               value={formData.email}
               onChange={(e) => setFormData({...formData, email: e.target.value})}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
+              className={INPUT_CLASS}
               placeholder="example@company.com"
             />
           </div>
 
           <div>
-            <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
-              <Phone className="h-4 w-4" />
+            <label className="flex items-center gap-2 text-sm font-semibold text-[#e6d7a8] mb-2">
+              <Phone className="h-4 w-4 text-[#f6d879]" />
               {t('partner.phone')}
             </label>
             <input
@@ -148,21 +170,21 @@ export default function PartnerPage() {
               required
               value={formData.phone}
               onChange={(e) => setFormData({...formData, phone: e.target.value})}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
+              className={INPUT_CLASS}
               placeholder={t('partner.phonePlaceholder')}
             />
           </div>
 
           <div>
-            <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
-                <UserCircle2 className="h-4 w-4" />
+            <label className="flex items-center gap-2 text-sm font-semibold text-[#e6d7a8] mb-2">
+              <UserCircle2 className="h-4 w-4 text-[#f6d879]" />
               {t('partner.businessType')}
             </label>
             <select
               required
               value={formData.businessType}
               onChange={(e) => setFormData({...formData, businessType: e.target.value})}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition bg-white"
+              className={SELECT_CLASS}
             >
               <option value="">{t('partner.businessTypePlaceholder')}</option>
               {businessTypes.map((type) => (
@@ -172,8 +194,8 @@ export default function PartnerPage() {
           </div>
 
           <div>
-            <label className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-2">
-              <MessageSquare className="h-4 w-4" />
+            <label className="flex items-center gap-2 text-sm font-semibold text-[#e6d7a8] mb-2">
+              <MessageSquare className="h-4 w-4 text-[#f6d879]" />
               {t('partner.message')}
             </label>
             <textarea
@@ -181,7 +203,7 @@ export default function PartnerPage() {
               value={formData.message}
               onChange={(e) => setFormData({...formData, message: e.target.value})}
               rows={5}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition resize-none"
+              className={`${INPUT_CLASS} resize-none`}
               placeholder={t('partner.messagePlaceholder')}
             />
           </div>
@@ -189,11 +211,11 @@ export default function PartnerPage() {
           <Button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white py-6 rounded-xl text-lg font-semibold shadow-lg disabled:opacity-50"
+            className="lg-btn-gold w-full py-6 rounded-xl text-lg font-black disabled:opacity-50"
           >
             {isLoading ? (
               <span className="flex items-center gap-2">
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <span className="w-5 h-5 border-2 border-[#2a1404] border-t-transparent rounded-full animate-spin" />
                 {t('partner.submitting')}
               </span>
             ) : (
@@ -204,7 +226,7 @@ export default function PartnerPage() {
             )}
           </Button>
 
-          <p className="text-xs text-gray-500 text-center">
+          <p className="text-xs text-[#98a0cb] text-center leading-relaxed">
             {t('partner.disclaimer')}
           </p>
         </form>

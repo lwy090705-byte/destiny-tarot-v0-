@@ -9,7 +9,7 @@
 import { PREMIUM_PLANS_BY_ID, type PremiumType, type PlanId } from '@/lib/premium-plans'
 import { POINT_PACKAGES, totalPointsOfPackage } from '@/lib/points-packages'
 
-export type PiProductKind = 'premium' | 'points' | 'donation'
+export type PiProductKind = 'premium' | 'points' | 'donation' | 'talisman'
 
 export type PiProduct = {
   /** Payment metadata `productId` (e.g. `premium:monthly`, `points:500`). */
@@ -30,6 +30,9 @@ export type PiProduct = {
    */
   pointsPerPi?: number
 }
+
+export const TALISMAN_PRODUCT_STANDARD_ID = 'talisman:standard'
+export const TALISMAN_PRODUCT_SPECIAL_ID = 'talisman:special'
 
 /** Donation product (후원하기). Amount is chosen by the user. */
 export const DONATION_PRODUCT_ID = 'donation'
@@ -85,6 +88,19 @@ function buildCatalog(): Record<string, PiProduct> {
     pointsPerPi: PI_POINTS_PER_PI,
   }
 
+  // 2027 맞춤 행운 부적 — Pi Browser에서는 Pi 직접 결제만 허용한다.
+  // 일반 오행·글로벌 수호동물·倒福 기본 5 Pi / 정통 황지 재물 스페셜 10 Pi.
+  catalog[TALISMAN_PRODUCT_STANDARD_ID] = {
+    id: TALISMAN_PRODUCT_STANDARD_ID,
+    kind: 'talisman',
+    amountPi: 5,
+  }
+  catalog[TALISMAN_PRODUCT_SPECIAL_ID] = {
+    id: TALISMAN_PRODUCT_SPECIAL_ID,
+    kind: 'talisman',
+    amountPi: 10,
+  }
+
   return catalog
 }
 
@@ -127,6 +143,10 @@ export function piProductMemo(product: PiProduct): string {
       return 'Destiny & Tarot Points top-up'
     case 'donation':
       return 'Destiny & Tarot Support'
+    case 'talisman':
+      return product.id === TALISMAN_PRODUCT_SPECIAL_ID
+        ? 'Destiny & Tarot Talisman Special'
+        : 'Destiny & Tarot Talisman'
     default:
       return 'Destiny & Tarot'
   }

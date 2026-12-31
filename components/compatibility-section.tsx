@@ -27,6 +27,8 @@ import { shouldSkipFortunePointCharge } from "@/lib/premium-access"
 import { PointsInsufficientModal } from "./points-insufficient-modal"
 import { useBackLayer } from "@/lib/back-nav"
 import { useResultScroll } from "@/hooks/use-result-scroll"
+import { getBirthHourOptions } from "@/lib/i18n/birth-hour-labels"
+import { PLAY_CARD, PLAY_CHIP, PLAY_CHIP_ON, PLAY_CTA, PLAY_FIELD, PLAY_INSET, PLAY_SELECT_CONTENT, PLAY_SOFT, PLAY_TINTS } from "./play-dark-theme"
 
 interface CompatibilitySectionProps {
   profiles: UserProfile[]
@@ -165,24 +167,49 @@ const defaultPerson = (): PersonInput => ({
 
 function ScoreBar({ score, label, language }: { score: number; label: string; language: Language }) {
   const color =
-    score >= 80 ? 'bg-emerald-500' :
-    score >= 60 ? 'bg-purple-500' :
-    'bg-orange-400'
+    score >= 80 ? 'linear-gradient(90deg,#f3d98b,#c99733)' :
+    score >= 60 ? 'linear-gradient(90deg,#c7d2fe,#818cf8)' :
+    'linear-gradient(90deg,#fdba74,#fb923c)'
 
   return (
     <div>
       <div className="flex justify-between mb-1">
-        <span className="text-sm font-medium text-gray-700">{label}</span>
-        <span className="text-sm font-bold text-purple-700">{score}{pickLabel(COMPAT_SCORE_SUFFIX, language)}</span>
+        <span className="text-sm font-medium" style={{ color: '#e9ecf5' }}>{label}</span>
+        <span className="text-sm font-bold" style={{ color: '#f3d98b' }}>{score}{pickLabel(COMPAT_SCORE_SUFFIX, language)}</span>
       </div>
-      <div className="w-full bg-gray-200 rounded-full h-3">
+      <div className="w-full rounded-full h-3" style={{ background: 'rgba(255,255,255,0.12)' }}>
         <div
-          className={`${color} h-3 rounded-full transition-all duration-700`}
-          style={{ width: `${score}%` }}
+          className="h-3 rounded-full transition-all duration-700"
+          style={{ width: `${score}%`, background: color }}
         />
       </div>
     </div>
   )
+}
+
+/** "직접 입력" 옵션 라벨 — 17개국어 */
+const DIRECT_INPUT_LABEL: Record<string, string> = {
+  ko: '직접 입력',
+  en: 'Enter manually',
+  ja: '直接入力',
+  zh: '手动输入',
+  es: 'Ingresar manualmente',
+  fr: 'Saisie manuelle',
+  de: 'Manuell eingeben',
+  pt: 'Digitar manualmente',
+  hi: 'स्वयं भरें',
+  vi: 'Nhập thủ công',
+  th: 'กรอกเอง',
+  id: 'Masukkan manual',
+  tl: 'Manuall na ilagay',
+  tr: 'Elle gir',
+  ar: 'إدخال يدوي',
+  bn: 'নিজে লিখুন',
+  ru: 'Ввести вручную',
+}
+
+function directInputLabel(language: string): string {
+  return DIRECT_INPUT_LABEL[language] ?? DIRECT_INPUT_LABEL.en
 }
 
 function PersonForm({
@@ -191,13 +218,22 @@ function PersonForm({
   onChange,
   profiles,
   t,
+  language,
 }: {
   label: string
   person: PersonInput
   onChange: (p: PersonInput) => void
   profiles: UserProfile[]
   t: (k: string) => string
+  language: Language
 }) {
+  // 저장된 프로필이 없거나 · 아직 선택 전이거나 · "직접 입력"을 고르면 직접 입력 폼을 연다.
+  const [manual, setManual] = useState(false)
+  const hourOptions = useMemo(() => getBirthHourOptions(language), [language])
+  const years = useMemo(() => Array.from({ length: 100 }, (_, i) => 2026 - i), [])
+  const months = useMemo(() => Array.from({ length: 12 }, (_, i) => i + 1), [])
+  const days = useMemo(() => Array.from({ length: 31 }, (_, i) => i + 1), [])
+
   // 현재 선택된 프로필 ID 추적 — controlled Select를 위해 필요
   const selectedId = profiles.find(
     p =>
@@ -208,93 +244,240 @@ function PersonForm({
   )?.id ?? ''
 
   const isSelected = !!person.name.trim()
+  const showManual = profiles.length === 0 ? true : manual || !isSelected
+  const selectValue = manual ? '__manual__' : selectedId
+
+  const patch = (p: Partial<PersonInput>) =>
+    onChange({ ...person, profileId: undefined, ...p })
+
+  const fieldClass =
+    'h-10 w-full rounded-lg px-2 text-[13px] font-semibold text-[#f4f1e6] outline-none'
+  const fieldStyle: React.CSSProperties = {
+    background: 'rgba(6,11,28,0.64)',
+    border: '1px solid rgba(232,199,115,0.30)',
+    boxSizing: 'border-box',
+    colorScheme: 'dark',
+  }
 
   return (
-    <div className="bg-white rounded-xl p-4 space-y-3 border-l-4 border-rose-400 shadow-sm">
-      <h4 className="font-bold text-rose-700 text-center">{label}</h4>
+    <div className="rounded-xl p-4 space-y-3 shadow-sm" style={{ ...PLAY_CARD, borderLeft: '3px solid #e8c773' }}>
+      <h4 className="font-bold text-center" style={{ color: '#f3d98b' }}>{label}</h4>
 
-      {/* 저장된 목록에서 선택 */}
+      {/* 저장된 목록에서 선택 (+ 직접 입력 옵션) */}
       {profiles.length > 0 && (
         <div>
-          <Label className="text-gray-500 text-xs">{t('compatibility.selectFromList')}</Label>
+          <Label className="text-xs" style={{ color: '#b8c0d9' }}>{t('compatibility.selectFromList')}</Label>
           <Select
-            value={selectedId}
+            value={selectValue}
             onValueChange={(id) => {
+              if (id === '__manual__') {
+                setManual(true)
+                onChange({ ...defaultPerson() })
+                return
+              }
               const found = profiles.find(p => p.id === id)
-              if (found) onChange({
-                profileId: found.id,
-                name: found.name,
-                birthYear: found.birthYear,
-                birthMonth: found.birthMonth,
-                birthDay: found.birthDay,
-                birthHour: found.birthHour,
-                gender: found.gender,
-                calendarType: found.calendarType,
-              })
+              if (found) {
+                setManual(false)
+                onChange({
+                  profileId: found.id,
+                  name: found.name,
+                  birthYear: found.birthYear,
+                  birthMonth: found.birthMonth,
+                  birthDay: found.birthDay,
+                  birthHour: found.birthHour,
+                  gender: found.gender,
+                  calendarType: found.calendarType,
+                })
+              }
             }}
           >
-            <SelectTrigger className="mt-1 border-gray-200 bg-white text-sm text-gray-800">
+            <SelectTrigger className="mt-1 text-sm" style={PLAY_FIELD}>
               <SelectValue placeholder={t('compatibility.selectFromList')} />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="rounded-xl" style={PLAY_SELECT_CONTENT}>
               {profiles.map(p => (
-                <SelectItem key={p.id} value={p.id}>
+                <SelectItem key={p.id} value={p.id} className="text-[#f4f1e6] focus:bg-[#263a6b] focus:text-[#f7e3a6]">
                   {p.name} ({p.birthYear}-{String(p.birthMonth).padStart(2,'0')}-{String(p.birthDay).padStart(2,'0')})
                 </SelectItem>
               ))}
+              <SelectItem value="__manual__">
+                ✏️ {directInputLabel(language)}
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
       )}
 
-      {/* 선택 전 안내 */}
-      {!isSelected && (
-        <div className="bg-rose-50 rounded-xl p-3 text-center">
-          <p className="text-rose-400 text-xs">{t('profile.emptyList')}</p>
+      {/* 직접 입력 폼 — 저장된 프로필이 없거나 / 미선택 / "직접 입력"일 때 */}
+      {showManual && (
+        <div className="space-y-2.5" data-compat-manual={label}>
+          {/* 이름 */}
+          <div>
+            <p className="text-xs mb-1" style={{ color: '#e6c46a' }}>{t('compatibility.name')}</p>
+            <input
+              data-compat-input="name"
+              type="text"
+              inputMode="text"
+              autoComplete="off"
+              value={person.name}
+              onChange={(e) => patch({ name: e.target.value })}
+              placeholder={t('compatibility.name')}
+              className={fieldClass}
+              style={fieldStyle}
+            />
+          </div>
+
+          {/* 생년월일 */}
+          <div>
+            <p className="text-xs mb-1" style={{ color: '#e6c46a' }}>{t('date.select')}</p>
+            <div className="grid grid-cols-3 gap-2">
+              <div>
+                <p className="text-[11px] mb-1" style={{ color: '#b8c0d9' }}>{t('date.year')}</p>
+                <select
+                  data-compat-input="year"
+                  value={person.birthYear}
+                  onChange={(e) => patch({ birthYear: Number(e.target.value) })}
+                  className={fieldClass}
+                  style={fieldStyle}
+                >
+                  {years.map((y) => (
+                    <option key={y} value={y}>{y}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <p className="text-[11px] mb-1" style={{ color: '#b8c0d9' }}>{t('date.month')}</p>
+                <select
+                  data-compat-input="month"
+                  value={person.birthMonth}
+                  onChange={(e) => patch({ birthMonth: Number(e.target.value) })}
+                  className={fieldClass}
+                  style={fieldStyle}
+                >
+                  {months.map((m) => (
+                    <option key={m} value={m}>{String(m).padStart(2, '0')}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <p className="text-[11px] mb-1" style={{ color: '#b8c0d9' }}>{t('date.day')}</p>
+                <select
+                  data-compat-input="day"
+                  value={person.birthDay}
+                  onChange={(e) => patch({ birthDay: Number(e.target.value) })}
+                  className={fieldClass}
+                  style={fieldStyle}
+                >
+                  {days.map((d) => (
+                    <option key={d} value={d}>{String(d).padStart(2, '0')}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* 양력 / 음력 */}
+          <div className="grid grid-cols-2 gap-2">
+            {(['solar', 'lunar'] as const).map((ct) => {
+              const active = person.calendarType === ct
+              return (
+                <button
+                  key={ct}
+                  type="button"
+                  data-compat-input={`cal-${ct}`}
+                  onClick={() => patch({ calendarType: ct })}
+                  className="h-10 rounded-lg text-xs font-bold"
+                  style={active ? PLAY_CHIP_ON : PLAY_CHIP}
+                >
+                  {ct === 'lunar' ? t('profile.lunar') : t('profile.solar')}
+                </button>
+              )
+            })}
+          </div>
+
+          {/* 성별 (선택) */}
+          <div className="grid grid-cols-2 gap-2">
+            {(['male', 'female'] as const).map((g) => {
+              const active = person.gender === g
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  data-compat-input={`gender-${g}`}
+                  onClick={() => patch({ gender: active ? undefined : g })}
+                  className="h-10 rounded-lg text-xs font-bold"
+                  style={active ? PLAY_CHIP_ON : PLAY_CHIP}
+                >
+                  {g === 'male' ? t('profile.male') : t('profile.female')}
+                </button>
+              )
+            })}
+          </div>
+
+          {/* 출생시간 (선택) */}
+          <div>
+            <p className="text-[11px] mb-1" style={{ color: '#b8c0d9' }}>{t('ew.form.birthTime')}</p>
+            <select
+              data-compat-input="hour"
+              value={person.birthHour === undefined ? 'unknown' : String(person.birthHour)}
+              onChange={(e) =>
+                patch({ birthHour: e.target.value === 'unknown' ? undefined : Number(e.target.value) })
+              }
+              className={fieldClass}
+              style={fieldStyle}
+            >
+              <option value="unknown">{t('ew.form.hourUnknown')}</option>
+              {hourOptions.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label} ({o.time})
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       )}
 
-      {/* 선택 후 읽기 전용 정보 표시 */}
-      {isSelected && (
+      {/* 선택 후 읽기 전용 정보 표시 (저장된 프로필을 고른 경우) */}
+      {!showManual && isSelected && (
         <>
           {/* 이름 읽기 전용 */}
-          <div className="bg-gray-50 rounded-xl px-3 py-2.5" style={{ border: '1.5px solid #fca5a5' }}>
-            <p className="text-gray-400 text-xs mb-0.5">{t('compatibility.name')}</p>
-            <p className="text-[#2d1b4e] font-bold text-sm">{person.name}</p>
+          <div className="rounded-xl px-3 py-2.5" style={PLAY_SOFT}>
+            <p className="text-xs mb-0.5" style={{ color: '#b8c0d9' }}>{t('compatibility.name')}</p>
+            <p className="font-bold text-sm" style={{ color: '#f4f1e6' }}>{person.name}</p>
           </div>
 
           {/* 생년월일 읽기 전용 */}
-          <div className="bg-gray-50 rounded-xl px-3 py-2.5" style={{ border: '1.5px solid #fca5a5' }}>
-            <p className="text-gray-400 text-xs mb-1.5">{t('date.select')}</p>
+          <div className="rounded-xl px-3 py-2.5" style={PLAY_SOFT}>
+            <p className="text-xs mb-1.5" style={{ color: '#b8c0d9' }}>{t('date.select')}</p>
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <p className="text-gray-400 text-xs mb-1">{t('date.year')}</p>
-                <div className="h-9 bg-white rounded-lg flex items-center px-2.5 text-[#2d1b4e] font-semibold text-sm"
-                  style={{ border: '1px solid #e5d4b8' }}>
+                <p className="text-xs mb-1" style={{ color: '#b8c0d9' }}>{t('date.year')}</p>
+                <div className="h-9 rounded-lg flex items-center px-2.5 font-semibold text-sm"
+                  style={{ ...PLAY_INSET, color: '#f4f1e6' }}>
                   {person.birthYear}
                 </div>
               </div>
               <div>
-                <p className="text-gray-400 text-xs mb-1">{t('date.month')}</p>
-                <div className="h-9 bg-white rounded-lg flex items-center px-2.5 text-[#2d1b4e] font-semibold text-sm"
-                  style={{ border: '1px solid #e5d4b8' }}>
+                <p className="text-xs mb-1" style={{ color: '#b8c0d9' }}>{t('date.month')}</p>
+                <div className="h-9 rounded-lg flex items-center px-2.5 font-semibold text-sm"
+                  style={{ ...PLAY_INSET, color: '#f4f1e6' }}>
                   {String(person.birthMonth).padStart(2, '0')}
                 </div>
               </div>
               <div>
-                <p className="text-gray-400 text-xs mb-1">{t('date.day')}</p>
-                <div className="h-9 bg-white rounded-lg flex items-center px-2.5 text-[#2d1b4e] font-semibold text-sm"
-                  style={{ border: '1px solid #e5d4b8' }}>
+                <p className="text-xs mb-1" style={{ color: '#b8c0d9' }}>{t('date.day')}</p>
+                <div className="h-9 rounded-lg flex items-center px-2.5 font-semibold text-sm"
+                  style={{ ...PLAY_INSET, color: '#f4f1e6' }}>
                   {String(person.birthDay).padStart(2, '0')}
                 </div>
               </div>
             </div>
             <div className="mt-2 flex items-center gap-2">
-              <span className="text-xs text-rose-500 font-medium px-2 py-0.5 rounded-full"
-                style={{ background: '#fff1f2', border: '1px solid #fca5a5' }}>
+              <span className="text-xs font-medium px-2 py-0.5 rounded-full"
+                style={{ background: 'rgba(232,199,115,0.14)', border: '1px solid rgba(232,199,115,0.40)', color: '#f3d98b' }}>
                 {person.calendarType === 'lunar' ? t('profile.lunar') : t('profile.solar')}
               </span>
-              <span className="text-xs text-gray-400 ml-auto">{t('profile.readOnly')}</span>
+              <span className="text-xs ml-auto" style={{ color: '#9aa6c4' }}>{t('profile.readOnly')}</span>
             </div>
           </div>
         </>
@@ -302,6 +485,7 @@ function PersonForm({
     </div>
   )
 }
+
 
 // v3 - uses useLanguage() context, no language prop
 export function CompatibilitySection({ profiles, selectedProfile, userCode }: CompatibilitySectionProps) {
@@ -386,9 +570,9 @@ export function CompatibilitySection({ profiles, selectedProfile, userCode }: Co
 
   if (result) {
     const scoreColor =
-      result.overall >= 80 ? 'text-emerald-600' :
-      result.overall >= 60 ? 'text-purple-600' :
-      'text-orange-500'
+      result.overall >= 80 ? '#f3d98b' :
+      result.overall >= 60 ? '#c7d2fe' :
+      '#fdba74'
 
     return (
       <div ref={resultRef} className="space-y-4 scroll-mt-4">
@@ -396,26 +580,26 @@ export function CompatibilitySection({ profiles, selectedProfile, userCode }: Co
           {`← ${t('button.back')}`}
         </Button>
 
-        <div className="bg-white rounded-2xl p-6 shadow-sm border-l-4 border-rose-500 space-y-5">
-          <h3 className="text-xl font-bold text-rose-800 text-center">{t('compatibility.result')}</h3>
+        <div className="rounded-2xl p-6 space-y-5" style={{ ...PLAY_CARD, borderLeft: '3px solid #e8c773' }}>
+          <h3 className="text-xl font-bold text-center" style={{ color: '#f3d98b' }}>{t('compatibility.result')}</h3>
 
           {/* 두 사람 이름 + 오행 */}
           <div className="flex items-center justify-center gap-4">
             <div className="text-center">
-              <p className="font-bold text-gray-800">{person1.name}</p>
-              <p className="text-xs text-rose-500">{compatibilityElementLabel(result.element1, language)}</p>
+              <p className="font-bold" style={{ color: '#f4f1e6' }}>{person1.name}</p>
+              <p className="text-xs" style={{ color: '#e6c46a' }}>{compatibilityElementLabel(result.element1, language)}</p>
             </div>
-            <div className="text-3xl text-pink-400 font-light">♥</div>
+            <div className="text-3xl font-light" style={{ color: '#e8c773' }}>♥</div>
             <div className="text-center">
-              <p className="font-bold text-gray-800">{person2.name}</p>
-              <p className="text-xs text-rose-500">{compatibilityElementLabel(result.element2, language)}</p>
+              <p className="font-bold" style={{ color: '#f4f1e6' }}>{person2.name}</p>
+              <p className="text-xs" style={{ color: '#e6c46a' }}>{compatibilityElementLabel(result.element2, language)}</p>
             </div>
           </div>
 
           {/* 종합 점수 원형 */}
           <div className="flex flex-col items-center">
-            <div className={`text-6xl font-bold ${scoreColor}`}>{result.overall}</div>
-            <div className="text-gray-500 text-sm mt-1">{t('compatibility.score')}</div>
+            <div className="text-6xl font-bold" style={{ color: scoreColor }}>{result.overall}</div>
+            <div className="text-sm mt-1" style={{ color: '#b8c0d9' }}>{t('compatibility.score')}</div>
           </div>
 
           {/* 항목별 점수 바 */}
@@ -427,67 +611,68 @@ export function CompatibilitySection({ profiles, selectedProfile, userCode }: Co
         </div>
 
         {/* A. 관계 흐름 분석 */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-pink-400">
+        <div className="rounded-2xl p-5" style={{ ...PLAY_CARD, borderLeft: '3px solid #e8c773' }}>
           <div className="flex items-center gap-2 mb-3">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-pink-400 to-rose-500 flex items-center justify-center">
-              <span className="text-white font-bold text-sm">A</span>
+            <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: PLAY_TINTS.rose.bg, border: PLAY_TINTS.rose.border }}>
+              <span className="font-bold text-sm" style={{ color: PLAY_TINTS.rose.title }}>A</span>
             </div>
-            <h4 className="font-bold text-rose-700 text-lg">{t('compatibility.relationshipFlow')}</h4>
+            <h4 className="font-bold text-lg" style={{ color: '#f3d98b' }}>{t('compatibility.relationshipFlow')}</h4>
           </div>
-          <p className="text-gray-700 leading-relaxed text-sm">{result.summary}</p>
+          <p className="leading-relaxed text-sm" style={{ color: '#e9ecf5' }}>{result.summary}</p>
         </div>
 
         {/* B. 성격 궁합 분석 */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-purple-400">
+        <div className="rounded-2xl p-5" style={{ ...PLAY_CARD, borderLeft: '3px solid #e8c773' }}>
           <div className="flex items-center gap-2 mb-3">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-400 to-indigo-500 flex items-center justify-center">
-              <span className="text-white font-bold text-sm">B</span>
+            <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: PLAY_TINTS.violet.bg, border: PLAY_TINTS.violet.border }}>
+              <span className="font-bold text-sm" style={{ color: PLAY_TINTS.violet.title }}>B</span>
             </div>
-            <h4 className="font-bold text-purple-700 text-lg">{t('compatibility.personalityMatch')}</h4>
+            <h4 className="font-bold text-lg" style={{ color: '#f3d98b' }}>{t('compatibility.personalityMatch')}</h4>
           </div>
-          <p className="text-gray-700 leading-relaxed text-sm">{result.personalityMatch}</p>
+          <p className="leading-relaxed text-sm" style={{ color: '#e9ecf5' }}>{result.personalityMatch}</p>
         </div>
 
         {/* C. 강점과 주의점 */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-amber-400">
+        <div className="rounded-2xl p-5" style={{ ...PLAY_CARD, borderLeft: '3px solid #e8c773' }}>
           <div className="flex items-center gap-2 mb-3">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
-              <span className="text-white font-bold text-sm">C</span>
+            <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: PLAY_TINTS.gold.bg, border: PLAY_TINTS.gold.border }}>
+              <span className="font-bold text-sm" style={{ color: PLAY_TINTS.gold.title }}>C</span>
             </div>
-            <h4 className="font-bold text-amber-700 text-lg">{t('compatibility.strengthsCautions')}</h4>
+            <h4 className="font-bold text-lg" style={{ color: '#f3d98b' }}>{t('compatibility.strengthsCautions')}</h4>
           </div>
           <div className="space-y-4">
-            <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-4">
+            <div className="rounded-xl p-4" style={{ background: PLAY_TINTS.green.bg, border: PLAY_TINTS.green.border }}>
               <div className="flex items-center gap-2 mb-2">
                 <span className="text-lg">✨</span>
-                <h5 className="font-semibold text-green-700">{t('compatibility.strengths')}</h5>
+                <h5 className="font-semibold" style={{ color: PLAY_TINTS.green.title }}>{t('compatibility.strengths')}</h5>
               </div>
-              <p className="text-gray-700 leading-relaxed text-sm">{result.strengths}</p>
+              <p className="leading-relaxed text-sm" style={{ color: PLAY_TINTS.green.text }}>{result.strengths}</p>
             </div>
-            <div className="bg-gradient-to-r from-orange-50 to-amber-50 rounded-xl p-4">
+            <div className="rounded-xl p-4" style={{ background: PLAY_TINTS.orange.bg, border: PLAY_TINTS.orange.border }}>
               <div className="flex items-center gap-2 mb-2">
                 <span className="text-lg">⚠️</span>
-                <h5 className="font-semibold text-orange-700">{t('compatibility.cautions')}</h5>
+                <h5 className="font-semibold" style={{ color: PLAY_TINTS.orange.title }}>{t('compatibility.cautions')}</h5>
               </div>
-              <p className="text-gray-700 leading-relaxed text-sm">{result.cautions}</p>
+              <p className="leading-relaxed text-sm" style={{ color: PLAY_TINTS.orange.text }}>{result.cautions}</p>
             </div>
           </div>
         </div>
 
         {/* D. 미래 방향과 조언 */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border-l-4 border-emerald-400">
+        <div className="rounded-2xl p-5" style={{ ...PLAY_CARD, borderLeft: '3px solid #e8c773' }}>
           <div className="flex items-center gap-2 mb-3">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center">
-              <span className="text-white font-bold text-sm">D</span>
+            <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: PLAY_TINTS.green.bg, border: PLAY_TINTS.green.border }}>
+              <span className="font-bold text-sm" style={{ color: PLAY_TINTS.green.title }}>D</span>
             </div>
-            <h4 className="font-bold text-emerald-700 text-lg">{t('compatibility.futureAdvice')}</h4>
+            <h4 className="font-bold text-lg" style={{ color: '#f3d98b' }}>{t('compatibility.futureAdvice')}</h4>
           </div>
-          <p className="text-gray-700 leading-relaxed text-sm">{result.advice}</p>
+          <p className="leading-relaxed text-sm" style={{ color: '#e9ecf5' }}>{result.advice}</p>
         </div>
 
         <Button
           onClick={handleReset}
-          className="w-full bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 text-white py-6 rounded-xl text-lg font-semibold shadow-lg"
+          className="w-full py-6 rounded-xl text-lg font-bold shadow-lg"
+          style={PLAY_CTA}
         >
           {t('compatibility.again')}
         </Button>
@@ -496,8 +681,8 @@ export function CompatibilitySection({ profiles, selectedProfile, userCode }: Co
   }
 
   return (
-    <div className="space-y-4 bg-gradient-to-br from-pink-50/30 via-white to-rose-100/10 rounded-3xl p-4 pb-3">
-      <h3 className="text-lg font-bold text-rose-800 text-center">{t('compatibility.title')}</h3>
+    <div className="space-y-4 rounded-3xl p-4 pb-3">
+      <h3 className="text-lg font-bold text-center" style={{ color: '#f3d98b' }}>{t('compatibility.title')}</h3>
 
       <PersonForm
         label={t('compatibility.person1')}
@@ -505,6 +690,7 @@ export function CompatibilitySection({ profiles, selectedProfile, userCode }: Co
         onChange={setPerson1}
         profiles={profiles}
         t={t}
+        language={language}
       />
       <PersonForm
         label={t('compatibility.person2')}
@@ -512,12 +698,14 @@ export function CompatibilitySection({ profiles, selectedProfile, userCode }: Co
         onChange={setPerson2}
         profiles={profiles}
         t={t}
+        language={language}
       />
 
       <Button
         onClick={handleCalculate}
         disabled={!person1.name.trim() || !person2.name.trim()}
-        className="w-full bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 text-white py-6 rounded-xl text-lg font-semibold shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full py-6 rounded-xl text-lg font-bold shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+        style={PLAY_CTA}
       >
         {t('compatibility.button')}
       </Button>
@@ -529,14 +717,6 @@ export function CompatibilitySection({ profiles, selectedProfile, userCode }: Co
         currentPoints={points}
         requiredPoints={ANALYSIS_COST}
         hideAdOptions={skipPointCharge || premium.benefits.hideAds}
-        onWatchAd={() => {
-          setShowPointsModal(false)
-          window.location.href = '/user-profile#bonus'
-        }}
-        onBuyPi={() => {
-          setShowPointsModal(false)
-          window.location.href = '/user-profile#pi-charge'
-        }}
       />
     </div>
   )

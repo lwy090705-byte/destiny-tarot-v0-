@@ -19,7 +19,7 @@ import pastLifeData from './past-life-data.ko-en.json'
 export const PAST_LIFE_MOD = 720
 export const PAST_LIFE_MULTIPLIER = 137
 export const PAST_LIFE_OFFSET = 53
-export const PAST_LIFE_COST = 10
+export const PAST_LIFE_COST = 20
 
 export type PastLifeLang = 'ko' | 'en'
 export type PastLifeTier = 'common' | 'uncommon' | 'rare' | 'legendary'

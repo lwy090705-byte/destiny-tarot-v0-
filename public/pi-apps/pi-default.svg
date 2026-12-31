@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Pi app default icon">
+  <defs>
+    <linearGradient id="piaBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a2a78"/>
+      <stop offset="0.55" stop-color="#1c2170"/>
+      <stop offset="1" stop-color="#0e1446"/>
+    </linearGradient>
+    <linearGradient id="piaGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6c9"/>
+      <stop offset="0.45" stop-color="#f7d879"/>
+      <stop offset="1" stop-color="#c9942c"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="24" fill="url(#piaBg)"/>
+  <rect x="1.5" y="1.5" width="93" height="93" rx="22.5" fill="none" stroke="rgba(245,208,111,0.6)" stroke-width="2"/>
+  <circle cx="48" cy="30" r="26" fill="rgba(251,191,36,0.14)"/>
+  <path d="M24 35 H72" stroke="url(#piaGold)" stroke-width="9.5" stroke-linecap="round"/>
+  <path d="M38 39 C36 52 32.5 62 28.5 72" stroke="url(#piaGold)" stroke-width="9.5" stroke-linecap="round" fill="none"/>
+  <path d="M60 39 C58 52 58.5 62 64 70 C66.5 72.5 70.5 72.5 73.5 68.5" stroke="url(#piaGold)" stroke-width="9.5" stroke-linecap="round" fill="none"/>
+</svg>

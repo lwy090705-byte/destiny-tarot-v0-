@@ -12,6 +12,8 @@ export const APP_ROUTES = {
   pointsShop: '/points-shop',
   terms: '/terms',
   privacy: '/privacy',
+  /** Pi 앱 쇼케이스 (NEXT_PUBLIC_ENABLE_PI_APPS_SHOWCASE=true 일 때만 활성) */
+  piApps: '/pi-apps',
 } as const
 
 export type AppRoutePath = (typeof APP_ROUTES)[keyof typeof APP_ROUTES]

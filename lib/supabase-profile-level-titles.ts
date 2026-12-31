@@ -8,10 +8,11 @@ import {
 } from '@/lib/community-author-display'
 import { invalidateCachedFetch } from '@/lib/supabase-request-cache'
 
+// profiles 테이블에는 `level` 컬럼이 없다(실DB 확인). `level` 을 select 하면 PostgREST 가
+// 400(42703 column profiles.level does not exist)을 돌려줘 콘솔 에러가 났다.
+// 레벨 표시는 level_title, 비어 있으면 total_points 로 계산하므로 level 컬럼은 필요 없다.
 const PROFILE_SELECT_BASE =
   'nickname, level_title, role, is_master, total_points' as const
-const PROFILE_SELECT_WITH_LEVEL =
-  'nickname, level, level_title, role, is_master, total_points' as const
 
 type ProfileRow = {
   nickname?: string | null
@@ -45,16 +46,6 @@ function mapRowToFields(row: ProfileRow): AuthorProfileFields {
   }
 }
 
-function isMissingColumnError(error: { code?: string; message?: string } | null): boolean {
-  if (!error) return false
-  const msg = (error.message ?? '').toLowerCase()
-  return (
-    error.code === '42703' ||
-    error.code === 'PGRST204' ||
-    (msg.includes('level') && msg.includes('does not exist'))
-  )
-}
-
 function getCachedMeta(key: string): AuthorDisplayMeta | null {
   const entry = metaCache.get(key)
   if (!entry) return null
@@ -78,25 +69,10 @@ async function fetchProfileRowsByNicknames(nicknames: string[]): Promise<Map<str
   for (let i = 0; i < unique.length; i += PROFILE_CHUNK) {
     const chunk = unique.slice(i, i + PROFILE_CHUNK)
 
-    let data: unknown[] | null = null
-    let error: { code?: string; message?: string } | null = null
-
-    const withLevel = await supabase
+    const { data, error } = await supabase
       .from('profiles')
-      .select(PROFILE_SELECT_WITH_LEVEL)
+      .select(PROFILE_SELECT_BASE)
       .in('nickname', chunk)
-
-    if (withLevel.error && isMissingColumnError(withLevel.error)) {
-      const fallback = await supabase
-        .from('profiles')
-        .select(PROFILE_SELECT_BASE)
-        .in('nickname', chunk)
-      data = fallback.data as unknown[] | null
-      error = fallback.error
-    } else {
-      data = withLevel.data as unknown[] | null
-      error = withLevel.error
-    }
 
     if (error) {
       console.error('[profiles] author profile batch failed', { chunkSize: chunk.length, error })

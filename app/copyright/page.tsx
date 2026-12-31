@@ -7,7 +7,7 @@ import { useLanguage } from "@/lib/language-context"
 function CopyrightSectionBody({ body }: { body: string }) {
   const paragraphs = body.split("\n\n").filter((p) => p.trim().length > 0)
   return (
-    <div className="text-gray-700 space-y-3 leading-relaxed text-sm">
+    <div className="text-[#dbe1f7] space-y-3 leading-relaxed text-sm">
       {paragraphs.map((paragraph, index) => (
         <p key={index} className="whitespace-pre-line">{paragraph}</p>
       ))}
@@ -28,28 +28,37 @@ export default function CopyrightPage() {
   ] as const
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-indigo-900 to-purple-800 pb-8">
-      <header className="sticky top-0 bg-white/10 backdrop-blur-md border-b border-white/20 z-40">
+    <div className="lg-page min-h-screen pb-8">
+      <header className="lg-header sticky top-0 z-40">
         <div className="max-w-lg mx-auto px-4 py-4 flex items-center gap-3">
-          <Link href="/" className="text-white hover:text-purple-200 transition">
+          <Link href="/" className="text-[#f6d879] hover:text-white transition" aria-label="back">
             <ArrowLeft className="h-6 w-6" />
           </Link>
-          <h1 className="text-xl font-bold text-white">{t("copyright.title")}</h1>
+          <h1 className="text-xl font-extrabold lg-gold-text">{t("copyright.title")}</h1>
         </div>
       </header>
 
       <div className="max-w-lg mx-auto px-4 py-6">
-        <div className="bg-gradient-to-r from-purple-500 to-indigo-600 rounded-2xl p-6 mb-6 text-white shadow-lg">
-          <h1 className="text-2xl font-bold mb-2">{t("copyright.title")}</h1>
-          <p className="text-purple-100 text-sm">{t("copyright.lastUpdated")}</p>
+        <div
+          className="rounded-2xl p-6 mb-6 text-white"
+          style={{
+            background:
+              'linear-gradient(135deg, rgba(36,52,107,0.96) 0%, rgba(14,23,52,0.98) 55%, rgba(66,48,14,0.94) 100%)',
+            border: '1px solid rgba(232,199,115,0.5)',
+            boxShadow: '0 12px 30px rgba(2,5,22,0.5), inset 0 1px 0 rgba(255,236,180,0.14)',
+          }}
+        >
+          <p aria-hidden className="mb-2 text-[11px] font-black tracking-[0.3em] text-[#f3d98b]">✦ ✦ ✦</p>
+          <h1 className="text-2xl font-extrabold mb-2 text-[#fff3cf]">{t("copyright.title")}</h1>
+          <p className="text-[#c6cdf0] text-sm">{t("copyright.lastUpdated")}</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 mb-6 shadow-lg">
-          <h2 className="text-lg font-bold text-gray-900 mb-4">{t("copyright.toc")}</h2>
+        <div className="lg-glass rounded-2xl p-5 mb-6">
+          <h2 className="text-[17px] font-extrabold text-[#f7e7a8] mb-4">{t("copyright.toc")}</h2>
           <ul className="space-y-2 text-sm">
             {sections.map((s) => (
               <li key={s.id}>
-                <a href={`#${s.id}`} className="text-purple-600 hover:text-purple-700">
+                <a href={`#${s.id}`} className="text-[#f3d98b] hover:text-white underline underline-offset-2">
                   {t(s.titleKey)}
                 </a>
               </li>
@@ -59,16 +68,16 @@ export default function CopyrightPage() {
 
         <div className="space-y-4">
           {sections.map((s) => (
-            <section key={s.id} id={s.id} className="bg-white rounded-2xl p-4 shadow-lg">
-              <h2 className="text-lg font-bold text-gray-900 mb-3">{t(s.titleKey)}</h2>
+            <section key={s.id} id={s.id} className="lg-glass rounded-2xl p-5 scroll-mt-24">
+              <h2 className="text-[17px] font-extrabold text-[#f7e7a8] mb-3 leading-snug">{t(s.titleKey)}</h2>
               <CopyrightSectionBody body={t(s.bodyKey)} />
             </section>
           ))}
         </div>
 
-        <div className="mt-6 p-4 bg-white rounded-2xl shadow-lg">
-          <h3 className="text-base font-bold text-gray-800 mb-2">{t("copyright.contact")}</h3>
-          <p className="text-gray-600 text-sm">{t("copyright.contactDesc")}</p>
+        <div className="mt-6 lg-glass rounded-2xl p-5">
+          <h3 className="text-base font-bold text-[#f7e7a8] mb-2">{t("copyright.contact")}</h3>
+          <p className="text-[#c6cdf0] text-sm leading-relaxed">{t("copyright.contactDesc")}</p>
         </div>
       </div>
     </div>
