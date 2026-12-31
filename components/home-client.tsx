@@ -12,8 +12,6 @@ import { CategoryTabs } from "@/components/category-tabs"
 // Play v4.0 — ‘프리미엄’ 카드 5종(전생·길일·손금·관상 + 2027 맞춤 행운 부적).
 import { HomeV4FeatureCards } from "@/components/home-v4-feature-cards"
 import type { PlayV4CardId } from "@/lib/i18n/play-v4-cards"
-import { FortuneViewToggle, type FortuneView } from "@/components/fortune-view-toggle"
-import { NewYear2027Banner } from "@/components/new-year-2027-banner"
 
 /**
  * 카테고리별 계산 화면은 **누른 뒤에** 받는다(코드 스플리팅).
@@ -117,9 +115,6 @@ export function HomeClient({ children }: HomeClientProps) {
   const [profiles, setProfiles] = useState<UserProfile[]>([])
   const [selectedProfile, setSelectedProfile] = useState<UserProfile | null>(null)
   const [activeCategory, setActiveCategory] = useState<Category>('daily')
-  // 사주·운세 화면 안의 '오늘 운세' ↔ '2027 신년운세' 전환.
-  // 전환 탭이 생년월일 입력/저장 영역보다 위에 있어야 해서 상태를 여기서 들고 있다.
-  const [fortuneView, setFortuneView] = useState<FortuneView>('today')
   // 카테고리 카드를 직접 누른 횟수. 0에서 시작하므로 최초 로드 시에는 스크롤하지 않는다.
   const [categoryScrollCount, setCategoryScrollCount] = useState(0)
   // 사용자가 카테고리 카드를 직접 누른 뒤에만 하단 안내글을 숨긴다.
@@ -148,15 +143,14 @@ export function HomeClient({ children }: HomeClientProps) {
   const { shouldShowAnnouncement } = useAnnouncement()
   const { user, isHydrated: userHydrated, needsNickname } = useUser()
 
-  // ── 폰 뒤로가기: 홈(기본 화면) ↔ 카테고리·프리미엄·행운번호·2027 신년운세 ──
+  // ── 폰 뒤로가기: 홈(기본 화면) ↔ 카테고리·프리미엄·행운번호 ──
   // 기본 화면(오늘의 운세 · 카테고리 기본 · 행운번호 닫힘)일 때는 겹을 쌓지 않아
   // 홈에서 뒤로가기를 누르면 앱이 정상 종료된다. 카테고리끼리 옮겨 다닐 때는
   // 같은 겹을 유지하므로 뒤로가기 한 번이면 홈으로 돌아온다.
-  const homeSubViewActive = showLucky || activeCategory !== 'daily' || fortuneView === 'year2027'
+  const homeSubViewActive = showLucky || activeCategory !== 'daily'
   const resetHomeView = useCallback(() => {
     setShowLucky(false)
     setActiveCategory('daily')
-    setFortuneView('today')
     // 초대·테스트 바로가기 쿼리(?ew= · ?pl= · ?palm=1 · ?cal=1)가 남아 있으면
     // 뒤로가기로 홈에 돌아온 뒤 새로고침 때 다시 그 화면이 열리므로 지운다.
     if (typeof window !== 'undefined') {
@@ -270,9 +264,6 @@ export function HomeClient({ children }: HomeClientProps) {
   const handleCategoryChange = useCallback((category: Category) => {
     setShowLucky(false)
     setActiveCategory(category)
-    // 카테고리를 직접 고르면 사주·운세 화면은 그 카테고리의 기본 보기로 돌린다.
-    // ('2027 신년운세' 탭을 열어 둔 상태에서 '오늘의 운세' 카드를 눌러도 신년운세가 남던 문제)
-    if (category === 'daily') setFortuneView('today')
     // 초대 코드(?ew= · ?pl=)나 테스트 바로가기(?palm=1 · ?cal=1)로 들어온 뒤
     // 다른 카테고리를 고르면 주소의 해당 파라미터를 지운다.
     if (typeof window !== 'undefined') {
@@ -333,15 +324,6 @@ export function HomeClient({ children }: HomeClientProps) {
       cancelAnimationFrame(secondFrame)
     }
   }, [categoryScrollCount])
-
-  // 홈 상단 신년운세 배너 → 사주·운세 화면의 '2027 신년운세' 탭을 열린 상태로 이동.
-  const handleOpenNewYear2027 = useCallback(() => {
-    setShowLucky(false)
-    setFortuneView('year2027')
-    setActiveCategory('daily')
-    setCategoryScrollCount((count) => count + 1)
-    setHasClickedCategory(true)
-  }, [])
 
   // Play v4.0 ‘프리미엄’ 카드 → 해당 섹션을 열고 그 영역으로 이동한다.
   // AI 관상만 독립 라우트(`/face-reading`)로 이동한다.
@@ -442,11 +424,6 @@ export function HomeClient({ children }: HomeClientProps) {
           onUsageGuideClick={() => setShowUsageGuide(true)}
           onAnnouncementsClick={() => setShowAnnouncementsView(true)}
         />
-
-        {/* 2027 정미년 신년운세 — 이번 주 행운번호 3D 바로 위 황금 배너.
-            누르면 사주·운세 화면의 '2027 신년운세' 탭이 열린 상태로 이동한다.
-            지정일(KST) 이후에는 배너 컴포넌트가 스스로 렌더링을 멈춘다. */}
-        <NewYear2027Banner onOpen={handleOpenNewYear2027} />
 
         {/* 이번 주 행운번호 — 3D 로또 추첨기 입구 (8위 App Studio 앱과 동일) */}
         <button
@@ -576,13 +553,6 @@ export function HomeClient({ children }: HomeClientProps) {
             </div>
           ) : (
           <>
-          {/* 사주·운세 화면 맨 꼭대기의 전환 탭 — 생년월일 입력카드·저장 목록보다 위. */}
-          {activeCategory === 'daily' && (
-            <div className="mb-3">
-              <FortuneViewToggle view={fortuneView} onChange={setFortuneView} />
-            </div>
-          )}
-
           {/* 기본정보 + 결과 영역 - 타로/MBTI/별자리×오행은 자체 입력 폼을 쓴다 */}
           {(activeCategory === 'myungli' || activeCategory === 'daily' || activeCategory === 'compatibility' || activeCategory === 'talisman') && (
             <div className="mb-4">
@@ -632,7 +602,6 @@ export function HomeClient({ children }: HomeClientProps) {
               {activeCategory === 'daily' && (
                 <DailyFortuneSection
                   key={`${language}-${selectedProfile?.id ?? 'default'}`}
-                  view={fortuneView}
                   profileId={selectedProfile?.id}
                   userCode={user?.referralCode}
                   nickname={user?.nickname}
