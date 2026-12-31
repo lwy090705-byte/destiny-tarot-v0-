@@ -695,6 +695,21 @@ export function HomeClient({ children }: HomeClientProps) {
                 />
               )}
             </ErrorBoundary>
+
+            {/* 숨김 상태에서도 안내글을 다시 볼 수 있는 작은 토글
+                — 본문 카드 안 맨 아래에 둔다. 카드 자체 py-5 여백 + 아래 `h-20`·main `pb-16` 여백이
+                  하단 고정 내비(BottomNav, ≈72px+safe-area)를 덮지 않도록 띄워 준다. */}
+            {children && hasClickedCategory ? (
+              <div className="mt-4 text-center">
+                <button
+                  type="button"
+                  onClick={() => setHasClickedCategory(false)}
+                  className="inline-flex min-h-[28px] items-center rounded-full px-3 text-[11px] text-[#c4b5e8] underline decoration-[#c4b5e8]/40 underline-offset-2 transition-colors hover:text-[#e9dcff]"
+                >
+                  {t('home.guideShowAgain')}
+                </button>
+              </div>
+            ) : null}
           </div>
           </>
           )}
@@ -709,20 +724,6 @@ export function HomeClient({ children }: HomeClientProps) {
     {/* 하단 안내글(애드센스 심사·SEO용 SSR 콘텐츠).
         사용자가 카테고리 카드를 직접 누르기 전까지는 항상 그대로 노출된다. */}
     {children && !hasClickedCategory ? children : null}
-
-    {/* 숨김 상태에서도 안내글을 다시 볼 수 있는 작은 토글
-        — 하단 고정 내비(BottomNav)에 가려지지 않도록 내비 높이+여유만큼 아래 여백을 둔다 */}
-    {children && hasClickedCategory ? (
-      <div className="relative z-10 max-w-lg mx-auto px-4 pb-[calc(env(safe-area-inset-bottom,0px)+96px)] text-center">
-        <button
-          type="button"
-          onClick={() => setHasClickedCategory(false)}
-          className="text-[11px] text-[#c4b5e8] underline decoration-[#c4b5e8]/40 underline-offset-2 transition-colors hover:text-[#e9dcff]"
-        >
-          {t('home.guideShowAgain')}
-        </button>
-      </div>
-    ) : null}
     </>
   )
 }

@@ -7,7 +7,7 @@ export const ko: Record<string, string> = {
   // ── 카테고리 카드 ──
   'category.calendar': '길일 캘린더',
   'category.desc.calendar': '행사·계약·이사에 좋은 날',
-  'category.meta.calendar': '택일 캘린더 · 20P ›',
+  'category.meta.calendar': '택일 캘린더 · 30P ›',
   'category.badge.calendar': 'TEST',
 
   // ── 화면 머리 ──

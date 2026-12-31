@@ -4,7 +4,7 @@
 export const fr: Record<string, string> = {
   'category.calendar': 'Calendrier des jours fastes',
   'category.desc.calendar': 'Bons jours pour événements, contrats et déménagement',
-  'category.meta.calendar': 'Choix de date · 20P ›',
+  'category.meta.calendar': 'Choix de date · 30P ›',
   'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',

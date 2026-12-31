@@ -4,7 +4,7 @@
 export const ja: Record<string, string> = {
   'category.calendar': '吉日カレンダー',
   'category.desc.calendar': '行事・契約・引っ越しに良い日',
-  'category.meta.calendar': '吉日選び · 20P ›',
+  'category.meta.calendar': '吉日選び · 30P ›',
   'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',

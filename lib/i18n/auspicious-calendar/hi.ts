@@ -4,7 +4,7 @@
 export const hi: Record<string, string> = {
   'category.calendar': 'शुभ दिन कैलेंडर',
   'category.desc.calendar': 'कार्यक्रम, अनुबंध और घर बदलने के लिए अच्छे दिन',
-  'category.meta.calendar': 'तिथि चुनें · 20P ›',
+  'category.meta.calendar': 'तिथि चुनें · 30P ›',
   'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',

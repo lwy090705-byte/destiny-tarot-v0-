@@ -4,7 +4,7 @@
 export const ru: Record<string, string> = {
   'category.calendar': 'Календарь благоприятных дней',
   'category.desc.calendar': 'Хорошие дни для событий, договоров и переезда',
-  'category.meta.calendar': 'Выбор даты · 20P ›',
+  'category.meta.calendar': 'Выбор даты · 30P ›',
   'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',

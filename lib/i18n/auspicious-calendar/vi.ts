@@ -4,7 +4,7 @@
 export const vi: Record<string, string> = {
   'category.calendar': 'Lịch ngày tốt',
   'category.desc.calendar': 'Ngày đẹp cho sự kiện, hợp đồng và chuyển nhà',
-  'category.meta.calendar': 'Chọn ngày · 20P ›',
+  'category.meta.calendar': 'Chọn ngày · 30P ›',
   'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',

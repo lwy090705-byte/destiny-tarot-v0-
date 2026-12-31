@@ -4,7 +4,7 @@
 export const tl: Record<string, string> = {
   'category.calendar': 'Kalendaryo ng Masuwerteng Araw',
   'category.desc.calendar': 'Magagandang araw para sa okasyon, kontrata at paglipat',
-  'category.meta.calendar': 'Pumili ng araw · 20P ›',
+  'category.meta.calendar': 'Pumili ng araw · 30P ›',
   'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',

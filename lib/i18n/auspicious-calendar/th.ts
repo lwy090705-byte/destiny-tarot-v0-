@@ -4,7 +4,7 @@
 export const th: Record<string, string> = {
   'category.calendar': 'ปฏิทินวันมงคล',
   'category.desc.calendar': 'วันดีสำหรับงานสำคัญ สัญญา และย้ายบ้าน',
-  'category.meta.calendar': 'เลือกวัน · 20P ›',
+  'category.meta.calendar': 'เลือกวัน · 30P ›',
   'category.badge.calendar': 'TEST',
 
   'cal.eyebrow': '✦ AUSPICIOUS DAY CALENDAR',

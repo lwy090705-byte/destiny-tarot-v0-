@@ -38,7 +38,7 @@ const COPY: Record<string, LangCopy> = {
     },
     calendar: {
       label: '길일 캘린더',
-      desc: '내 사주를 반영해 계약·이사·개업·결혼·여행에 좋은 날을 점수와 이유로 알려 줍니다(20P).',
+      desc: '내 사주를 반영해 계약·이사·개업·결혼·여행에 좋은 날을 점수와 이유로 알려 줍니다(30P).',
     },
     pastlife: {
       label: '전생 리포트',
@@ -60,7 +60,7 @@ const COPY: Record<string, LangCopy> = {
     },
     calendar: {
       label: 'Auspicious Day Calendar',
-      desc: 'Based on your saju, see the best days for contracts, moving, opening a business, weddings and travel, with scores and reasons (20P).',
+      desc: 'Based on your saju, see the best days for contracts, moving, opening a business, weddings and travel, with scores and reasons (30P).',
     },
     pastlife: {
       label: 'Past Life Report',
@@ -82,7 +82,7 @@ const COPY: Record<string, LangCopy> = {
     },
     calendar: {
       label: '吉日カレンダー',
-      desc: '自分の命式を反映して、契約・引っ越し・開業・結婚・旅行に良い日を点数と理由で教えます（20P）。',
+      desc: '自分の命式を反映して、契約・引っ越し・開業・結婚・旅行に良い日を点数と理由で教えます（30P）。',
     },
     pastlife: {
       label: '前世レポート',
@@ -104,7 +104,7 @@ const COPY: Record<string, LangCopy> = {
     },
     calendar: {
       label: '吉日日历',
-      desc: '结合你的八字，以分数和理由推荐适合合同、搬家、开业、结婚、旅行的吉日（20P）。',
+      desc: '结合你的八字，以分数和理由推荐适合合同、搬家、开业、结婚、旅行的吉日（30P）。',
     },
     pastlife: {
       label: '前世报告',
@@ -126,7 +126,7 @@ const COPY: Record<string, LangCopy> = {
     },
     calendar: {
       label: 'Calendario de días auspiciosos',
-      desc: 'Con tu saju, muestra los mejores días para contratos, mudanzas, apertura de negocio, bodas y viajes, con puntuación y motivo (20P).',
+      desc: 'Con tu saju, muestra los mejores días para contratos, mudanzas, apertura de negocio, bodas y viajes, con puntuación y motivo (30P).',
     },
     pastlife: {
       label: 'Informe de vidas pasadas',
@@ -148,7 +148,7 @@ const COPY: Record<string, LangCopy> = {
     },
     calendar: {
       label: 'Calendrier des jours fastes',
-      desc: 'Selon votre saju, découvrez les meilleurs jours pour un contrat, un déménagement, une ouverture, un mariage ou un voyage, avec note et raison (20P).',
+      desc: 'Selon votre saju, découvrez les meilleurs jours pour un contrat, un déménagement, une ouverture, un mariage ou un voyage, avec note et raison (30P).',
     },
     pastlife: {
       label: 'Rapport de vie antérieure',
@@ -170,7 +170,7 @@ const COPY: Record<string, LangCopy> = {
     },
     calendar: {
       label: 'Kalender der günstigen Tage',
-      desc: 'Bewertet nach deinem Saju die besten Tage für Verträge, Umzüge, Geschäftseröffnung, Hochzeit und Reisen mit Punkten und Begründung (20P).',
+      desc: 'Bewertet nach deinem Saju die besten Tage für Verträge, Umzüge, Geschäftseröffnung, Hochzeit und Reisen mit Punkten und Begründung (30P).',
     },
     pastlife: {
       label: 'Bericht aus dem früheren Leben',
@@ -192,7 +192,7 @@ const COPY: Record<string, LangCopy> = {
     },
     calendar: {
       label: 'Calendário de dias auspiciosos',
-      desc: 'Com base no seu saju, veja os melhores dias para contratos, mudança, abertura de negócio, casamento e viagem, com nota e motivo (20P).',
+      desc: 'Com base no seu saju, veja os melhores dias para contratos, mudança, abertura de negócio, casamento e viagem, com nota e motivo (30P).',
     },
     pastlife: {
       label: 'Relatório de vida passada',
@@ -214,7 +214,7 @@ const COPY: Record<string, LangCopy> = {
     },
     calendar: {
       label: 'शुभ दिन कैलेंडर',
-      desc: 'आपके साजू के अनुसार अनुबंध, घर बदलने, व्यवसाय शुरू करने, विवाह और यात्रा के लिए अच्छे दिनों को अंक और कारण के साथ दिखाता है (20P)।',
+      desc: 'आपके साजू के अनुसार अनुबंध, घर बदलने, व्यवसाय शुरू करने, विवाह और यात्रा के लिए अच्छे दिनों को अंक और कारण के साथ दिखाता है (30P)।',
     },
     pastlife: {
       label: 'पिछले जन्म की रिपोर्ट',
@@ -236,7 +236,7 @@ const COPY: Record<string, LangCopy> = {
     },
     calendar: {
       label: 'Lịch ngày tốt',
-      desc: 'Dựa trên saju của bạn, xem ngày tốt cho hợp đồng, chuyển nhà, khai trương, kết hôn và du lịch kèm điểm số và lý do (20P).',
+      desc: 'Dựa trên saju của bạn, xem ngày tốt cho hợp đồng, chuyển nhà, khai trương, kết hôn và du lịch kèm điểm số và lý do (30P).',
     },
     pastlife: {
       label: 'Báo cáo tiền kiếp',
@@ -258,7 +258,7 @@ const COPY: Record<string, LangCopy> = {
     },
     calendar: {
       label: 'ปฏิทินวันมงคล',
-      desc: 'อ้างอิงซาจูของคุณ แสดงวันดีสำหรับทำสัญญา ย้ายบ้าน เปิดกิจการ แต่งงาน และเดินทาง พร้อมคะแนนและเหตุผล (20P)',
+      desc: 'อ้างอิงซาจูของคุณ แสดงวันดีสำหรับทำสัญญา ย้ายบ้าน เปิดกิจการ แต่งงาน และเดินทาง พร้อมคะแนนและเหตุผล (30P)',
     },
     pastlife: {
       label: 'รายงานชาติก่อน',
@@ -280,7 +280,7 @@ const COPY: Record<string, LangCopy> = {
     },
     calendar: {
       label: 'Kalender Hari Baik',
-      desc: 'Berdasarkan saju Anda, lihat hari terbaik untuk kontrak, pindah rumah, buka usaha, pernikahan, dan perjalanan lengkap dengan skor dan alasannya (20P).',
+      desc: 'Berdasarkan saju Anda, lihat hari terbaik untuk kontrak, pindah rumah, buka usaha, pernikahan, dan perjalanan lengkap dengan skor dan alasannya (30P).',
     },
     pastlife: {
       label: 'Laporan Kehidupan Lampau',
@@ -302,7 +302,7 @@ const COPY: Record<string, LangCopy> = {
     },
     calendar: {
       label: 'تقويم الأيام المباركة',
-      desc: 'حسب ساجوك، اعرض أفضل الأيام للعقود والانتقال وافتتاح العمل والزواج والسفر مع الدرجات والسبب (20P).',
+      desc: 'حسب ساجوك، اعرض أفضل الأيام للعقود والانتقال وافتتاح العمل والزواج والسفر مع الدرجات والسبب (30P).',
     },
     pastlife: {
       label: 'تقرير الحياة السابقة',
@@ -324,7 +324,7 @@ const COPY: Record<string, LangCopy> = {
     },
     calendar: {
       label: 'শুভ দিনের ক্যালেন্ডার',
-      desc: 'আপনার সাজু অনুযায়ী চুক্তি, বাসা বদল, ব্যবসা শুরু, বিবাহ ও ভ্রমণের ভালো দিনের স্কোর ও কারণ দেখায় (20P)।',
+      desc: 'আপনার সাজু অনুযায়ী চুক্তি, বাসা বদল, ব্যবসা শুরু, বিবাহ ও ভ্রমণের ভালো দিনের স্কোর ও কারণ দেখায় (30P)।',
     },
     pastlife: {
       label: 'পূর্বজন্ম রিপোর্ট',
@@ -346,7 +346,7 @@ const COPY: Record<string, LangCopy> = {
     },
     calendar: {
       label: 'Календарь благоприятных дней',
-      desc: 'С учётом вашего саджу показывает лучшие дни для договоров, переезда, открытия бизнеса, свадьбы и поездок — с оценкой и объяснением (20P).',
+      desc: 'С учётом вашего саджу показывает лучшие дни для договоров, переезда, открытия бизнеса, свадьбы и поездок — с оценкой и объяснением (30P).',
     },
     pastlife: {
       label: 'Отчёт о прошлой жизни',
@@ -368,7 +368,7 @@ const COPY: Record<string, LangCopy> = {
     },
     calendar: {
       label: 'Kalendaryo ng Masuwerteng Araw',
-      desc: 'Batay sa iyong saju, tingnan ang pinakamagagandang araw para sa kontrata, paglipat, pagbubukas ng negosyo, kasal at paglalakbay, kasama ang score at dahilan (20P).',
+      desc: 'Batay sa iyong saju, tingnan ang pinakamagagandang araw para sa kontrata, paglipat, pagbubukas ng negosyo, kasal at paglalakbay, kasama ang score at dahilan (30P).',
     },
     pastlife: {
       label: 'Ulat ng Nakaraang Buhay',
@@ -390,7 +390,7 @@ const COPY: Record<string, LangCopy> = {
     },
     calendar: {
       label: 'Uğurlu Gün Takvimi',
-      desc: 'Sajuna göre sözleşme, taşınma, iş açılışı, düğün ve seyahat için en iyi günlere puan ve gerekçe verir (20P).',
+      desc: 'Sajuna göre sözleşme, taşınma, iş açılışı, düğün ve seyahat için en iyi günlere puan ve gerekçe verir (30P).',
     },
     pastlife: {
       label: 'Geçmiş Yaşam Raporu',

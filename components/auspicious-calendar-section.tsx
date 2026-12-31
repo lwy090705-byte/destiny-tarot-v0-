@@ -385,7 +385,7 @@ export function AuspiciousCalendarSection({
   const isRtl = language === 'ar'
   const textDir = isRtl ? 'rtl' : 'ltr'
 
-  // ── 포인트 잠금(Play 판): 20P 확인·차감 후에만 길일 캘린더를 연다 ──────────
+  // ── 포인트 잠금(Play 판): 30P 확인·차감 후에만 길일 캘린더를 연다 ──────────
   const { deductPoints, hasEnoughPoints, points } = usePoints()
   const { premium } = usePremium()
   const isPointsExempt = usePointsExemption()
@@ -1251,7 +1251,7 @@ export function AuspiciousCalendarSection({
   const monthId = 'cal-birth-month'
   const dayId = 'cal-birth-day'
 
-  // ── 잠금 해제(20P) ──────────────────────────────────────────────────────────
+  // ── 잠금 해제(30P) ──────────────────────────────────────────────────────────
   const handleUnlock = useCallback(() => {
     if (calendarUnlocked) return
     if (!skipPointCharge) {
@@ -1272,7 +1272,7 @@ export function AuspiciousCalendarSection({
     setUnlocked(true)
   }, [calendarUnlocked, skipPointCharge, hasEnoughPoints, deductPoints])
 
-  // ── 잠금 화면(진입) — 20P 확인 후 길일 캘린더 열람 ──────────────────────────
+  // ── 잠금 화면(진입) — 30P 확인 후 길일 캘린더 열람 ──────────────────────────
   if (!calendarUnlocked) {
     return (
       <div dir={textDir} data-cal-root="1" data-cal-locked="1" style={{ fontFamily: FONT_SANS }}>

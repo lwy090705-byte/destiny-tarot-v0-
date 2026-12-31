@@ -25,7 +25,7 @@ const SQUARE_CARDS: {
   price: string
 }[] = [
   { id: 'pastlife', image: '/images/home-icons/08-pastlife.webp', price: '20P' },
-  { id: 'calendar', image: '/images/home-icons/09-calendar.webp', price: '20P' },
+  { id: 'calendar', image: '/images/home-icons/09-calendar.webp', price: '30P' },
   { id: 'palm', image: '/images/home-icons/10-palm.webp', price: '30P' },
   { id: 'face', image: '/images/home-icons/11-face.webp', price: '30P' },
 ]
