@@ -29,6 +29,7 @@ import { countryFlag, countryNameKo, languageNameKo } from '@/lib/visit-geo'
  *  · 로봇 탭: gr_get_stats(last14 포함) + gr_pi_payments(최근 30건)
  *  · 햄찌팡 탭: hp_daily_stats(최근 31일 · KST, 2026-12-30부터) + hp_totals
  *      + hp_pi_payments(완료 Pi 결제 · 최근 30건 · 메인넷/테스트넷 구분)
+ *      + hp_play_purchases(Play 인앱결제 · 최근 30건) · hp_play_ad_events(Play 보상형 광고 완료 · 최근 20건)
  *      (2026-12-29 이전 행은 UTC 날짜로 적립된 기존 집계분 그대로)
  *
  * service_role 키 등 비밀값은 절대 응답에 넣지 않는다. 모든 함수는 서버 라우트에서만 호출한다.
@@ -1510,7 +1511,38 @@ export type HamTab = {
       }
     | { status: 'table_missing' }
     | { status: 'error' }
+  /** Play 보상형 광고 완료 — hp_play_ad_events (AdMob 보상형 `rewarded` 1건 = 1행 · 서버 장부) */
+  playAdEvents:
+    | {
+        status: 'ok'
+        totalCount: number
+        todayCount: number
+        totalAcorns: number
+        byPlacement: { placement: string; label: string; count: number }[]
+        recent: {
+          id: string
+          at: string
+          placement: string
+          label: string
+          adType: string
+          nickname: string | null
+          userCode: string | null
+          rewardAcorns: number | null
+        }[]
+      }
+    | { status: 'table_missing' }
+    | { status: 'error' }
   errors: string[]
+}
+
+/**
+ * Play 보상형 광고 자리 이름 — Play 판 `lib/admob.ts` 의 보상형 AdPlacement 2곳과 같다.
+ *   · roulette_reward : 룰렛 SPIN 전 광고(회전 결과에 따라 도토리·아이템 지급 → 보상 도토리 없음)
+ *   · acorns_reward   : 도토리 부족 팝업 「광고 보고 도토리 받기 (+20)」
+ */
+export const HAM_PLAY_AD_PLACEMENT_LABEL: Record<string, string> = {
+  roulette_reward: '룰렛 · 스핀 전 광고',
+  acorns_reward: '도토리 부족 · 광고 +20',
 }
 
 /**
@@ -1602,6 +1634,76 @@ async function loadHamPlayPayments(admin: SupabaseAdmin, bounds: ReturnType<type
   }
 }
 
+type HamPlayAdEventRow = {
+  id: string | null
+  created_at: string | null
+  ad_type: string | null
+  placement: string | null
+  user_code: string | null
+  nickname: string | null
+  reward_acorns: number | null
+}
+
+async function loadHamPlayAdEvents(admin: SupabaseAdmin, bounds: ReturnType<typeof kstBounds>, recentLimit: number = 20) {
+  const { data, error, count } = await admin
+    .from('hp_play_ad_events')
+    .select('id, created_at, ad_type, placement, user_code, nickname, reward_acorns', { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .limit(1000)
+  if (error) {
+    if (isMissingRelationError(error)) return { tableReady: false as const }
+    throw new Error(error.message)
+  }
+  const rows = (data ?? []) as HamPlayAdEventRow[]
+  const dayStart = Date.parse(`${bounds.today}T00:00:00+09:00`)
+  const dayEnd = dayStart + 86400000
+  const placementOf = (r: HamPlayAdEventRow): string =>
+    typeof r.placement === 'string' && r.placement.trim() ? r.placement.trim().slice(0, 64) : 'unknown'
+  const acornsOf = (r: HamPlayAdEventRow): number => {
+    if (r.reward_acorns === null || r.reward_acorns === undefined) return 0
+    const n = Math.trunc(Number(r.reward_acorns))
+    return Number.isFinite(n) && n > 0 ? n : 0
+  }
+
+  let todayCount = 0
+  let totalAcorns = 0
+  const byPlacement = new Map<string, { placement: string; count: number }>()
+  for (const r of rows) {
+    const placement = placementOf(r)
+    totalAcorns += acornsOf(r)
+    const t = Date.parse(String(r.created_at ?? ''))
+    if (Number.isFinite(t) && t >= dayStart && t < dayEnd) todayCount += 1
+    const cur = byPlacement.get(placement) ?? { placement, count: 0 }
+    cur.count += 1
+    byPlacement.set(placement, cur)
+  }
+
+  return {
+    tableReady: true as const,
+    totalCount: typeof count === 'number' ? count : rows.length,
+    todayCount,
+    totalAcorns,
+    byPlacement: Array.from(byPlacement.values()).sort((a, b) => b.count - a.count || a.placement.localeCompare(b.placement)),
+    recent: rows.slice(0, recentLimit).map((r) => {
+      const placement = placementOf(r)
+      const rewardAcorns =
+        r.reward_acorns === null || r.reward_acorns === undefined || !Number.isFinite(Number(r.reward_acorns))
+          ? null
+          : acornsOf(r)
+      return {
+        id: String(r.id ?? ''),
+        at: String(r.created_at ?? ''),
+        placement,
+        label: HAM_PLAY_AD_PLACEMENT_LABEL[placement] ?? placement,
+        adType: String(r.ad_type ?? 'rewarded'),
+        nickname: typeof r.nickname === 'string' && r.nickname.trim() ? r.nickname.trim().slice(0, 32) : null,
+        userCode: typeof r.user_code === 'string' && r.user_code.trim() ? r.user_code.trim().slice(0, 32) : null,
+        rewardAcorns,
+      }
+    }),
+  }
+}
+
 /** KST(UTC+9) 날짜 YYYY-MM-DD — 서버 타임존과 무관하게 항상 KST. */
 function kstYmd(d: Date): string {
   return new Date(d.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10)
@@ -1616,7 +1718,7 @@ export async function loadHamjjipangTab(): Promise<HamTab> {
   const since = dayKey(30) // 최근 31일 (오늘 포함)
   const monthStart = `${todayKst.slice(0, 7)}-01`
 
-  const [dailyRes, totalsRes, paymentsRes, playPaymentsRes] = await Promise.all([
+  const [dailyRes, totalsRes, paymentsRes, playPaymentsRes, playAdEventsRes] = await Promise.all([
     admin
       .from('hp_daily_stats')
       .select('day, visitors, plays')
@@ -1630,6 +1732,10 @@ export async function loadHamjjipangTab(): Promise<HamTab> {
       (e: unknown) => ({ ok: false as const, error: errMsg(e) }),
     ),
     loadHamPlayPayments(admin, kstBounds(now), 30).then(
+      (v) => ({ ok: true as const, value: v }),
+      (e: unknown) => ({ ok: false as const, error: errMsg(e) }),
+    ),
+    loadHamPlayAdEvents(admin, kstBounds(now), 20).then(
       (v) => ({ ok: true as const, value: v }),
       (e: unknown) => ({ ok: false as const, error: errMsg(e) }),
     ),
@@ -1695,6 +1801,28 @@ export async function loadHamjjipangTab(): Promise<HamTab> {
         totalAcorns: x.totalAcorns,
       })),
       recent: pp.recent,
+    }
+  }
+
+  let playAdEvents: HamTab['playAdEvents']
+  if (!playAdEventsRes.ok) {
+    playAdEvents = { status: 'error' }
+    errors.push(`hamjjipang_play_ad_events: ${playAdEventsRes.error}`)
+  } else if (!playAdEventsRes.value.tableReady) {
+    playAdEvents = { status: 'table_missing' }
+  } else {
+    const ae = playAdEventsRes.value
+    playAdEvents = {
+      status: 'ok',
+      totalCount: ae.totalCount,
+      todayCount: ae.todayCount,
+      totalAcorns: ae.totalAcorns,
+      byPlacement: ae.byPlacement.map((x) => ({
+        placement: x.placement,
+        label: HAM_PLAY_AD_PLACEMENT_LABEL[x.placement] ?? x.placement,
+        count: x.count,
+      })),
+      recent: ae.recent,
     }
   }
 
@@ -1821,6 +1949,7 @@ export async function loadHamjjipangTab(): Promise<HamTab> {
     channels,
     payments,
     playPayments,
+    playAdEvents,
     errors,
   }
 }

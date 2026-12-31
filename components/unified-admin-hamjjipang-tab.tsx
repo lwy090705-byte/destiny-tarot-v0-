@@ -447,6 +447,87 @@ export default function UnifiedAdminHamTab({
         )}
       </section>
 
+      <section className="uaSec" data-admin="ham-play-ad-events">
+        <div className="uaSecHead">
+          <h2>📺 Play 보상형 광고 완료</h2>
+          <small>hp_play_ad_events · 최신순</small>
+        </div>
+        {data.playAdEvents.status === 'error' ? (
+          <p className="uaErr">Play 보상형 광고 기록을 불러오지 못했습니다.</p>
+        ) : data.playAdEvents.status === 'table_missing' ? (
+          <p className="uaSub2">Play 보상형 광고 기록 테이블(hp_play_ad_events) 준비 중입니다.</p>
+        ) : (
+          <>
+            <div className="uaGrid3">
+              <div className="uaStat isz" data-admin-kpi="ham-ad-today-count">
+                <span>오늘 ({data.today.slice(5)} KST)</span>
+                <b>{fmt(data.playAdEvents.todayCount)}건</b>
+                <em>AdMob 보상형 완료</em>
+              </div>
+              <div className="uaStat isz" data-admin-kpi="ham-ad-total-count">
+                <span>누적 건수</span>
+                <b>{fmt(data.playAdEvents.totalCount)}건</b>
+                <em>hp_play_ad_events 전체</em>
+              </div>
+              <div className="uaStat isz" data-admin-kpi="ham-ad-total-acorns">
+                <span>보상 도토리 합계</span>
+                <b>{fmt(data.playAdEvents.totalAcorns)}개</b>
+                <em>도토리 보상형(+20) 누적</em>
+              </div>
+            </div>
+
+            {data.playAdEvents.byPlacement.length > 0 ? (
+              <div className="uaKinds" data-admin="ham-ad-byplacement">
+                {data.playAdEvents.byPlacement.map((x) => (
+                  <span key={x.placement} className="uaKind" data-ad-placement={x.placement}>
+                    {x.label} {fmt(x.count)}건
+                  </span>
+                ))}
+              </div>
+            ) : null}
+
+            {data.playAdEvents.recent.length === 0 ? (
+              <p className="uaSub2">
+                아직 기록된 Play 보상형 광고가 없습니다. Play 앱에서 보상형 광고를 끝까지 보면 1건씩 자동으로
+                저장됩니다. (0건 · 0 도토리)
+              </p>
+            ) : (
+              <ul className="uaRecent" style={{ marginTop: 10 }} data-admin="ham-play-ad-events-recent">
+                {data.playAdEvents.recent.map((r, i) => (
+                  <li key={`${r.id}-${r.at}-${i}`} data-play-ad-event={r.placement}>
+                    <span className="uaRecentWhen">{kstDateTime(r.at)}</span>
+                    <span className="uaRecentWhat">
+                      {r.label}
+                      <em> · {r.adType}</em>
+                    </span>
+                    <span className="uaRecentAmt">
+                      {r.rewardAcorns === null ? '—' : `+${fmt(r.rewardAcorns)} 도토리`}
+                    </span>
+                    <span
+                      style={{
+                        gridColumn: '1 / -1',
+                        fontSize: 10.5,
+                        color: '#9aa7bd',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {[r.nickname ?? '닉네임 없음', r.userCode].filter(Boolean).join(' · ')}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="uaSub2">
+              Play 앱에서 AdMob 보상형 광고를 끝까지 본 순간에만 1건 = 1행으로 기록합니다. 보상 도토리 합계는 도토리
+              보상형(+20)만 더한 값이고, 룰렛은 회전 결과에 따라 지급이 갈려 표시하지 않습니다(—). 실제 수익 금액(원화)은
+              Google AdMob 콘솔 기준입니다. 시간은 KST.
+            </p>
+          </>
+        )}
+      </section>
+
       <Toast text={toast} />
       {loading ? null : null}
     </div>
