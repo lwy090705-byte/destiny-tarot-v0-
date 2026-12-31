@@ -1479,7 +1479,115 @@ export type HamTab = {
       }
     | { status: 'table_missing' }
     | { status: 'error' }
+  /** Play 인앱결제(도토리 충전) — hp_play_purchases (Google Play 영수증 확인 후 서버 기록) */
+  playPayments:
+    | {
+        status: 'ok'
+        totalCount: number
+        todayCount: number
+        totalAcorns: number
+        byProduct: { productId: string; label: string; count: number; totalAcorns: number }[]
+        recent: {
+          tokenMasked: string
+          orderIdMasked: string | null
+          productId: string
+          label: string
+          acorns: number
+          createdAt: string
+        }[]
+      }
+    | { status: 'table_missing' }
+    | { status: 'error' }
   errors: string[]
+}
+
+/**
+ * Play 인앱결제 상품 — Play 판 `lib/play-billing.ts` PLAY_ACORN_PRODUCTS 와 같은 값.
+ * 상품 ID 의 숫자는 이름을 지을 때의 옛 수량이고, 실제 지급량은 아래 값(100/300/600/1,500)이다.
+ */
+export const HAM_PLAY_PRODUCT_ACORNS: Record<string, number> = {
+  acorns_300: 100,
+  acorns_1000: 300,
+  acorns_2000: 600,
+  acorns_5000: 1500,
+}
+
+export const HAM_PLAY_PRODUCT_LABEL: Record<string, string> = {
+  acorns_300: '도토리 100개',
+  acorns_1000: '도토리 300개',
+  acorns_2000: '도토리 600개',
+  acorns_5000: '도토리 1,500개',
+}
+
+/** purchase_token·order_id 는 앞뒤 일부만 남기고 가운데를 가린다(응답에 원문 금지). */
+function maskPlayId(value: string | null | undefined, head: number, tail: number): string | null {
+  const s = typeof value === 'string' ? value.trim() : ''
+  if (!s) return null
+  if (s.length <= head + tail) return `${s.slice(0, Math.min(2, s.length))}…`
+  return `${s.slice(0, head)}…${s.slice(-tail)}`
+}
+
+type HamPlayPurchaseRow = {
+  purchase_token: string | null
+  order_id: string | null
+  product_id: string | null
+  acorns: number | null
+  created_at: string | null
+}
+
+async function loadHamPlayPayments(admin: SupabaseAdmin, bounds: ReturnType<typeof kstBounds>, recentLimit: number = 30) {
+  const { data, error, count } = await admin
+    .from('hp_play_purchases')
+    .select('purchase_token, order_id, product_id, acorns, created_at', { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .limit(1000)
+  if (error) {
+    if (isMissingRelationError(error)) return { tableReady: false as const }
+    throw new Error(error.message)
+  }
+  const rows = (data ?? []) as HamPlayPurchaseRow[]
+  const dayStart = Date.parse(`${bounds.today}T00:00:00+09:00`)
+  const dayEnd = dayStart + 86400000
+  const acornsOf = (r: HamPlayPurchaseRow, productId: string): number => {
+    const rowAcorns = toCount(r.acorns)
+    return rowAcorns > 0 ? rowAcorns : (HAM_PLAY_PRODUCT_ACORNS[productId] ?? 0)
+  }
+  const pidOf = (r: HamPlayPurchaseRow): string =>
+    typeof r.product_id === 'string' && r.product_id.trim() ? r.product_id.trim() : 'unknown'
+
+  let todayCount = 0
+  let totalAcorns = 0
+  const byProduct = new Map<string, { productId: string; count: number; totalAcorns: number }>()
+  for (const r of rows) {
+    const productId = pidOf(r)
+    const acorns = acornsOf(r, productId)
+    totalAcorns += acorns
+    const t = Date.parse(String(r.created_at ?? ''))
+    if (Number.isFinite(t) && t >= dayStart && t < dayEnd) todayCount += 1
+    const cur = byProduct.get(productId) ?? { productId, count: 0, totalAcorns: 0 }
+    cur.count += 1
+    cur.totalAcorns += acorns
+    byProduct.set(productId, cur)
+  }
+
+  return {
+    tableReady: true as const,
+    totalCount: typeof count === 'number' ? count : rows.length,
+    todayCount,
+    totalAcorns,
+    byProduct: Array.from(byProduct.values()).sort((a, b) => b.count - a.count || b.totalAcorns - a.totalAcorns),
+    recent: rows.slice(0, recentLimit).map((r) => {
+      const productId = pidOf(r)
+      return {
+        tokenMasked: maskPlayId(r.purchase_token, 4, 4) ?? '—',
+        orderIdMasked: maskPlayId(r.order_id, 6, 4),
+        productId,
+        label: HAM_PLAY_PRODUCT_LABEL[productId] ?? productId,
+        acorns: acornsOf(r, productId),
+        createdAt: String(r.created_at ?? ''),
+      }
+    }),
+  }
 }
 
 /** KST(UTC+9) 날짜 YYYY-MM-DD — 서버 타임존과 무관하게 항상 KST. */
@@ -1496,7 +1604,7 @@ export async function loadHamjjipangTab(): Promise<HamTab> {
   const since = dayKey(30) // 최근 31일 (오늘 포함)
   const monthStart = `${todayKst.slice(0, 7)}-01`
 
-  const [dailyRes, totalsRes, paymentsRes] = await Promise.all([
+  const [dailyRes, totalsRes, paymentsRes, playPaymentsRes] = await Promise.all([
     admin
       .from('hp_daily_stats')
       .select('day, visitors, plays')
@@ -1506,6 +1614,10 @@ export async function loadHamjjipangTab(): Promise<HamTab> {
       .limit(40),
     admin.from('hp_totals').select('id, visitors, plays').eq('id', 1).maybeSingle(),
     loadHamPayments(admin, kstBounds(now), 30).then(
+      (v) => ({ ok: true as const, value: v }),
+      (e: unknown) => ({ ok: false as const, error: errMsg(e) }),
+    ),
+    loadHamPlayPayments(admin, kstBounds(now), 30).then(
       (v) => ({ ok: true as const, value: v }),
       (e: unknown) => ({ ok: false as const, error: errMsg(e) }),
     ),
@@ -1548,6 +1660,29 @@ export async function loadHamjjipangTab(): Promise<HamTab> {
           piUid: r.pi_uid,
         }
       }),
+    }
+  }
+
+  let playPayments: HamTab['playPayments']
+  if (!playPaymentsRes.ok) {
+    playPayments = { status: 'error' }
+    errors.push(`hamjjipang_play_payments: ${playPaymentsRes.error}`)
+  } else if (!playPaymentsRes.value.tableReady) {
+    playPayments = { status: 'table_missing' }
+  } else {
+    const pp = playPaymentsRes.value
+    playPayments = {
+      status: 'ok',
+      totalCount: pp.totalCount,
+      todayCount: pp.todayCount,
+      totalAcorns: pp.totalAcorns,
+      byProduct: pp.byProduct.map((x) => ({
+        productId: x.productId,
+        label: HAM_PLAY_PRODUCT_LABEL[x.productId] ?? x.productId,
+        count: x.count,
+        totalAcorns: x.totalAcorns,
+      })),
+      recent: pp.recent,
     }
   }
 
@@ -1673,6 +1808,7 @@ export async function loadHamjjipangTab(): Promise<HamTab> {
     tableReady: true,
     channels,
     payments,
+    playPayments,
     errors,
   }
 }

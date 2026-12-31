@@ -366,6 +366,87 @@ export default function UnifiedAdminHamTab({
         )}
       </section>
 
+      <section className="uaSec" data-admin="ham-play-payments">
+        <div className="uaSecHead">
+          <h2>🟢 Play 인앱결제</h2>
+          <small>hp_play_purchases · 최신순</small>
+        </div>
+        {data.playPayments.status === 'error' ? (
+          <p className="uaErr">Play 인앱결제 기록을 불러오지 못했습니다.</p>
+        ) : data.playPayments.status === 'table_missing' ? (
+          <p className="uaSub2">Play 인앱결제 기록 테이블(hp_play_purchases) 준비 중입니다.</p>
+        ) : (
+          <>
+            <div className="uaGrid3">
+              <div className="uaStat isz" data-admin-kpi="ham-play-total-count">
+                <span>총 결제</span>
+                <b>{fmt(data.playPayments.totalCount)}건</b>
+                <em>누적</em>
+              </div>
+              <div className="uaStat isz" data-admin-kpi="ham-play-today-count">
+                <span>오늘 ({data.today.slice(5)} KST)</span>
+                <b>{fmt(data.playPayments.todayCount)}건</b>
+                <em>Google Play 도토리 충전</em>
+              </div>
+              <div className="uaStat isz" data-admin-kpi="ham-play-total-acorns">
+                <span>총 지급 도토리</span>
+                <b>{fmt(data.playPayments.totalAcorns)}개</b>
+                <em>상품 4종 합계</em>
+              </div>
+            </div>
+
+            {data.playPayments.byProduct.length > 0 ? (
+              <div className="uaKinds" data-admin="ham-play-byproduct">
+                {data.playPayments.byProduct.map((x) => (
+                  <span key={x.productId} className="uaKind">
+                    {x.label} {fmt(x.count)}건 · 도토리 {fmt(x.totalAcorns)}개
+                  </span>
+                ))}
+              </div>
+            ) : null}
+
+            {data.playPayments.recent.length === 0 ? (
+              <p className="uaSub2">
+                아직 기록된 Play 인앱결제가 없습니다. Google Play에서 도토리를 충전하면 영수증 확인 후 자동으로
+                저장됩니다. (0건 · 0 도토리)
+              </p>
+            ) : (
+              <ul className="uaRecent" style={{ marginTop: 10 }} data-admin="ham-play-payments-recent">
+                {data.playPayments.recent.map((r, i) => (
+                  <li key={`${r.tokenMasked}-${r.createdAt}-${i}`} data-play-purchase="masked">
+                    <span className="uaRecentWhen">{kstDateTime(r.createdAt)}</span>
+                    <span className="uaRecentWhat">
+                      {r.label}
+                      <em> · {r.productId}</em>
+                    </span>
+                    <span className="uaRecentAmt">+{fmt(r.acorns)} 도토리</span>
+                    <span
+                      style={{
+                        gridColumn: '1 / -1',
+                        fontSize: 10.5,
+                        color: '#9aa7bd',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {[`토큰 ${r.tokenMasked}`, r.orderIdMasked ? `주문 ${r.orderIdMasked}` : null]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="uaSub2">
+              Google Play 도토리 충전 영수증(purchase_token) 1건 = 1회 지급. 상품 ID별 지급 도토리는 acorns_300=100 ·
+              acorns_1000=300 · acorns_2000=600 · acorns_5000=1,500개입니다. 토큰·주문번호는 앞뒤 일부만 표시합니다. 시간은
+              KST.
+            </p>
+          </>
+        )}
+      </section>
+
       <Toast text={toast} />
       {loading ? null : null}
     </div>
