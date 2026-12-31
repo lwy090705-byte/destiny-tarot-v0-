@@ -6,10 +6,10 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { SajuResult } from "./saju-result"
 import { calculateSaju, elementColors, getElementInfo } from "@/lib/saju"
-import { formatMonthLabel, formatYearLabel } from "@/lib/date-label-i18n"
+import { NewYearFortuneSection } from "./new-year-fortune-section"
 import type { FortuneProfileContext } from "@/lib/fortune"
 import { loadMyungliFortuneBundle } from "@/lib/fortune-myungli-bundle"
-import type { FortuneType, FortuneCategory, SajuResult as SajuResultType, FortuneResult, LifetimeFortune } from "@/lib/types"
+import type { FortuneType, FortuneCategory, SajuResult as SajuResultType, LifetimeFortune } from "@/lib/types"
 import { useLanguage } from "@/lib/language-context"
 import { usePoints } from "@/lib/points-context"
 import { usePremium } from "@/lib/use-premium"
@@ -88,7 +88,6 @@ export function MyungliSection({
   const day = initialDay
   const name = initialName?.trim() ? initialName : t('profile.defaultDisplayName')
   const gender = initialGender
-  const currentYear = new Date().getFullYear()
   
   // Create profile context for personalized fortune generation - memoized to prevent recreations
   const profileContext: FortuneProfileContext = useMemo(() => ({
@@ -108,7 +107,6 @@ export function MyungliSection({
   const [fortuneCategory, setFortuneCategory] = useState<FortuneCategory>('total')
   const [showResult, setShowResult] = useState(false)
   const [sajuResult, setSajuResult] = useState<SajuResultType | null>(null)
-  const [fortuneResults, setFortuneResults] = useState<FortuneResult[]>([])
   const [lifetimeFortune, setLifetimeFortune] = useState<LifetimeFortune | null>(null)
   const [showPointsModal, setShowPointsModal] = useState(false)
   // 폰 뒤로가기 → 사주 결과 화면에서 입력 화면으로 돌아간다.
@@ -120,12 +118,14 @@ export function MyungliSection({
   useEffect(() => {
     setShowResult(false)
     setSajuResult(null)
-    setFortuneResults([])
     setLifetimeFortune(null)
   }, [language, year, month, day, hour, gender, calendarType])
 
   useEffect(() => {
     if (!showResult || !sajuResult) return
+    // 한해운·월별운세는 2027 신년운세 섹션(NewYearFortuneSection)이 자체 만세력·엔진으로 그린다.
+    // 여기서는 평생운(초년·중년·말년) 결과만 불러온다.
+    if (fortuneType !== 'lifetime') return
 
     let cancelled = false
 
@@ -139,22 +139,11 @@ export function MyungliSection({
       .then((bundle) => {
         if (cancelled) return
         setLifetimeFortune(bundle.lifetime)
-        setFortuneResults(bundle.results)
       })
       .catch((error) => {
         console.error('[myungli] fortune load failed', error)
         if (cancelled) return
         setLifetimeFortune(null)
-        setFortuneResults([
-          {
-            type: fortuneType,
-            category: fortuneCategory,
-            score: 7,
-            description: t('fortune.generateError'),
-            luckyColor: '#9C27B0',
-            luckyNumber: '7',
-          },
-        ])
       })
     return () => {
       cancelled = true
@@ -284,76 +273,22 @@ export function MyungliSection({
           </div>
         )}
 
-        {/* 한해운 결과 */}
-        {fortuneType === 'yearly' && fortuneResults.length > 0 && (
-          <div className="rounded-2xl p-4" style={{ ...PLAY_CARD, borderLeft: '3px solid #e8c773' }}>
-            <h3 className="text-base font-bold mb-3" style={{ color: '#f3d98b' }}>
-              {t('fortune.yearly')} - {getCategoryName(fortuneCategory)}
-            </h3>
-            
-            <div className="space-y-2.5">
-              {(Array.isArray(fortuneResults) ? fortuneResults : []).map((result, index) => (
-                <div key={index} className="rounded-xl p-3" style={PLAY_SOFT}>
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="font-bold text-xs" style={{ color: '#f3d98b' }}>
-                      {formatYearLabel(language, currentYear)} {getCategoryName(result.category)}
-                    </h4>
-                    <div className="flex items-center gap-1">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <div
-                          key={i}
-                          className="w-1 h-1 rounded-full"
-                          style={{ background: i < Math.ceil(result.score / 2) ? '#e8c773' : 'rgba(255,255,255,0.16)' }}
-                        />
-                      ))}
-                      <span className="ml-1 text-xs" style={{ color: '#b8c0d9' }}>{result.score}/10</span>
-                    </div>
-                  </div>
-                  <p className="leading-relaxed text-sm" style={{ color: '#e9ecf5' }}>{result.description}</p>
-                  <div className="mt-2 pt-2 flex gap-3 text-xs" style={{ borderTop: '1px solid rgba(232,199,115,0.18)' }}>
-                    <span style={{ color: '#e6c46a' }}>{t('elements.luckyColor')}: <strong style={{ color: '#f3d98b' }}>{result.luckyColor}</strong></span>
-                    <span style={{ color: '#e6c46a' }}>{t('elements.luckyNumber')}: <strong style={{ color: '#f3d98b' }}>{result.luckyNumber}</strong></span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* 월별운세 결과 */}
-        {fortuneType === 'monthly' && fortuneResults.length > 0 && (
-          <div className="rounded-2xl p-4" style={{ ...PLAY_CARD, borderLeft: '3px solid #e8c773' }}>
-            <h3 className="text-base font-bold mb-4" style={{ color: '#f3d98b' }}>
-              {t('fortune.monthly')} - {getCategoryName(fortuneCategory)}
-            </h3>
-
-            <div className="space-y-3">
-              {(Array.isArray(fortuneResults) ? fortuneResults : []).map((result, index) => (
-                <div key={index} className="rounded-xl p-4" style={PLAY_SOFT}>
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="font-bold text-xs" style={{ color: '#f3d98b' }}>
-                      {result.month ? formatMonthLabel(language, result.month) : ''} {getCategoryName(result.category)}
-                    </h4>
-                    <div className="flex items-center gap-1">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <div
-                          key={i}
-                          className="w-1.5 h-1.5 rounded-full"
-                          style={{ background: i < Math.ceil(result.score / 2) ? '#e8c773' : 'rgba(255,255,255,0.16)' }}
-                        />
-                      ))}
-                      <span className="ml-1 text-xs" style={{ color: '#b8c0d9' }}>{result.score}/10</span>
-                    </div>
-                  </div>
-                  <p className="leading-relaxed text-sm" style={{ color: '#e9ecf5' }}>{result.description}</p>
-                  <div className="mt-3 flex gap-3 text-xs">
-                    <span style={{ color: '#e6c46a' }}>{t('elements.luckyColor')}: <strong style={{ color: '#f3d98b' }}>{result.luckyColor}</strong></span>
-                    <span style={{ color: '#e6c46a' }}>{t('elements.luckyNumber')}: <strong style={{ color: '#f3d98b' }}>{result.luckyNumber}</strong></span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+        {/* 2027 신년운세 (한해운·월별운세) — 동양 사주 기존 포인트(10P · fortune_myungli)로 열람.
+            별도 '신년운세' 배너·전환 탭 없이 동양 사주 안에서 2027 정미년 연간 총운·4개 영역·1~12월을 보여 준다. */}
+        {fortuneType !== 'lifetime' && (
+          <NewYearFortuneSection
+            profileId={profileId}
+            userCode={userCode}
+            nickname={nickname}
+            hasProfile
+            birthYear={year}
+            birthMonth={month}
+            birthDay={day}
+            birthHour={hour}
+            gender={gender}
+            name={name}
+            calendarType={calendarType}
+          />
         )}
 
         {/* 사주 분석 - 운세 결과 아래에 표시 */}
@@ -557,110 +492,116 @@ export function MyungliSection({
         </div>
       </div>
 
-      {/* 운세 카테고리 */}
-      <div
-        className="rounded-2xl"
-        style={{ ...PLAY_CARD, padding: '10px 8px 12px' }}
-      >
-        <div className="flex items-center gap-1.5 mb-2">
-          <span style={{ color: '#e8c773', fontSize: 13, lineHeight: 1 }}>✦</span>
-          <h3 className="font-bold text-sm" style={{ color: '#f3d98b' }}>{t('fortune.category')}</h3>
-        </div>
+      {/* 운세 카테고리 — 평생운(카테고리별 6종)에만 적용. 한해운·월별운세는 2027 신년운세가 4개 영역을 함께 풀이한다. */}
+      {fortuneType === 'lifetime' ? (
+        <div
+          className="rounded-2xl"
+          style={{ ...PLAY_CARD, padding: '10px 8px 12px' }}
+        >
+          <div className="flex items-center gap-1.5 mb-2">
+            <span style={{ color: '#e8c773', fontSize: 13, lineHeight: 1 }}>✦</span>
+            <h3 className="font-bold text-sm" style={{ color: '#f3d98b' }}>{t('fortune.category')}</h3>
+          </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-          {(Array.isArray(fortuneCategories) ? fortuneCategories : []).map((cat) => {
-            const isSelected = fortuneCategory === cat.id
-            return (
-              <button
-                key={cat.id}
-                onClick={() => setFortuneCategory(cat.id as FortuneCategory)}
-                style={{
-                  borderRadius: 14,
-                  border: isSelected ? PLAY_CHIP_ON.border : PLAY_CHIP.border,
-                  background: isSelected ? PLAY_CHIP_ON.background : PLAY_CHIP.background,
-                  boxShadow: isSelected ? PLAY_CHIP_ON.boxShadow : PLAY_CHIP.boxShadow,
-                  padding: '6px 6px 6px 6px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 6,
-                  position: 'relative',
-                  overflow: 'hidden',
-                  transition: 'box-shadow 0.15s, border-color 0.15s, background 0.15s',
-                  minHeight: 52,
-                  width: '100%',
-                  textAlign: 'left',
-                  boxSizing: 'border-box',
-                }}
-              >
-                {/* 라디오 도트 — in-flow */}
-                <div
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            {(Array.isArray(fortuneCategories) ? fortuneCategories : []).map((cat) => {
+              const isSelected = fortuneCategory === cat.id
+              return (
+                <button
+                  key={cat.id}
+                  onClick={() => setFortuneCategory(cat.id as FortuneCategory)}
                   style={{
-                    width: 16,
-                    height: 16,
-                    borderRadius: '50%',
-                    border: isSelected ? '2px solid #6b4a12' : '2px solid rgba(214,222,240,0.62)',
-                    background: isSelected ? 'transparent' : 'rgba(255,255,255,0.04)',
+                    borderRadius: 14,
+                    border: isSelected ? PLAY_CHIP_ON.border : PLAY_CHIP.border,
+                    background: isSelected ? PLAY_CHIP_ON.background : PLAY_CHIP.background,
+                    boxShadow: isSelected ? PLAY_CHIP_ON.boxShadow : PLAY_CHIP.boxShadow,
+                    padding: '6px 6px 6px 6px',
+                    cursor: 'pointer',
                     display: 'flex',
+                    flexDirection: 'row',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  {isSelected && (
-                    <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#5a3c0c' }} />
-                  )}
-                </div>
-
-                {/* 아이콘 — 28px compact */}
-                <div
-                  style={{
-                    width: 28,
-                    height: 28,
-                    borderRadius: 8,
+                    gap: 6,
+                    position: 'relative',
                     overflow: 'hidden',
-                    flexShrink: 0,
-                    boxShadow: isSelected
-                      ? '0 0 10px rgba(232,199,115,0.65), 0 0 4px rgba(246,211,101,0.45)'
-                      : '0 1px 4px rgba(0,0,0,0.35)',
-                    filter: isSelected
-                      ? 'brightness(1.08) saturate(1.2) drop-shadow(0 0 4px rgba(232,199,115,0.5))'
-                      : 'none',
-                    transition: 'box-shadow 0.15s, filter 0.15s',
+                    transition: 'box-shadow 0.15s, border-color 0.15s, background 0.15s',
+                    minHeight: 52,
+                    width: '100%',
+                    textAlign: 'left',
+                    boxSizing: 'border-box',
                   }}
                 >
-                  <img
-                    src={categoryIconMap[cat.id]}
-                    alt={cat.label}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                </div>
+                  {/* 라디오 도트 — in-flow */}
+                  <div
+                    style={{
+                      width: 16,
+                      height: 16,
+                      borderRadius: '50%',
+                      border: isSelected ? '2px solid #6b4a12' : '2px solid rgba(214,222,240,0.62)',
+                      background: isSelected ? 'transparent' : 'rgba(255,255,255,0.04)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {isSelected && (
+                      <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#5a3c0c' }} />
+                    )}
+                  </div>
 
-                {/* 제목 */}
-                <span
-                  style={{
-                    flex: 1,
-                    minWidth: 0,
-                    fontSize: 13,
-                    fontWeight: isSelected ? 800 : 700,
-                    color: isSelected ? '#231906' : '#f4f1e6',
-                    lineHeight: 1.3,
-                    wordBreak: 'keep-all',
-                    overflowWrap: 'break-word',
-                    display: '-webkit-box',
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: 'vertical',
-                    overflow: 'hidden',
-                  }}
-                >
-                  {cat.label}
-                </span>
-              </button>
-            )
-          })}
+                  {/* 아이콘 — 28px compact */}
+                  <div
+                    style={{
+                      width: 28,
+                      height: 28,
+                      borderRadius: 8,
+                      overflow: 'hidden',
+                      flexShrink: 0,
+                      boxShadow: isSelected
+                        ? '0 0 10px rgba(232,199,115,0.65), 0 0 4px rgba(246,211,101,0.45)'
+                        : '0 1px 4px rgba(0,0,0,0.35)',
+                      filter: isSelected
+                        ? 'brightness(1.08) saturate(1.2) drop-shadow(0 0 4px rgba(232,199,115,0.5))'
+                        : 'none',
+                      transition: 'box-shadow 0.15s, filter 0.15s',
+                    }}
+                  >
+                    <img
+                      src={categoryIconMap[cat.id]}
+                      alt={cat.label}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
+                  </div>
+
+                  {/* 제목 */}
+                  <span
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      fontSize: 13,
+                      fontWeight: isSelected ? 800 : 700,
+                      color: isSelected ? '#231906' : '#f4f1e6',
+                      lineHeight: 1.3,
+                      wordBreak: 'keep-all',
+                      overflowWrap: 'break-word',
+                      display: '-webkit-box',
+                      WebkitLineClamp: 2,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {cat.label}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="rounded-2xl px-3 py-2.5 text-center" style={PLAY_SOFT}>
+          <p className="text-xs font-semibold leading-relaxed" style={{ color: '#f3d98b' }}>✦ {t('ny2027.subtitle')}</p>
+        </div>
+      )}
 
       {/* 운세 보기 버튼 */}
       <button
