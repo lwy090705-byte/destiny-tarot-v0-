@@ -5,6 +5,7 @@ import { isUnifiedAdminAuthorized } from '@/lib/unified-admin-auth'
 import { isPiAppsShowcaseEnabled, isShowcaseUuid } from '@/lib/pi-showcase'
 import {
   applyShowcaseAdminAction,
+  deleteShowcaseApp,
   fetchAllShowcaseRowsForAdmin,
   listPendingFallback,
   type ShowcaseAdminAction,
@@ -20,6 +21,7 @@ const ADMIN_ACTIONS: ShowcaseAdminAction[] = [
   'restore',
   'feature',
   'unfeature',
+  'delete',
 ]
 
 const NO_STORE = { 'Cache-Control': 'no-store' }
@@ -135,8 +137,13 @@ type ActionBody = {
 }
 
 /**
- * POST /api/admin/pi-apps — 승인·거절·숨김·복원·Featured 토글.
- * body: `{ id: uuid, action: 'approve'|'reject'|'hide'|'restore'|'feature'|'unfeature', note?, featuredUntil? }`
+ * POST /api/admin/pi-apps — 승인·거절·숨김·복원·Featured 토글·완전 삭제.
+ * body: `{ id: uuid, action: 'approve'|'reject'|'hide'|'restore'|'feature'|'unfeature'|'delete', note?, featuredUntil? }`
+ *
+ * `delete` 안전 가드(deleteShowcaseApp):
+ *  - `rejected`·`hidden` 상태만 허용 — `pending`·`approved` 는 409 INVALID_STATUS 로 거부
+ *  - 없는 행은 404 NOT_FOUND
+ *  - DB 행 삭제 후 `pi-showcase-icons` 공개 버킷 `icons/...` 경로인 icon_url 만 Storage 에서도 삭제
  */
 export async function POST(request: NextRequest) {
   if (!isPiAppsShowcaseEnabled()) {
@@ -160,6 +167,21 @@ export async function POST(request: NextRequest) {
   }
   if (!ADMIN_ACTIONS.includes(action)) {
     return jsonError(400, `action must be one of: ${ADMIN_ACTIONS.join(', ')}`, 'INVALID_ACTION')
+  }
+
+  if (action === 'delete') {
+    const deleted = await deleteShowcaseApp(id)
+    if (!deleted.ok) return jsonError(deleted.status, deleted.error, deleted.code)
+    return NextResponse.json(
+      {
+        ok: true,
+        action: 'delete',
+        id: deleted.id,
+        iconDeleted: deleted.iconDeleted,
+        ...(deleted.iconError ? { iconError: deleted.iconError } : {}),
+      },
+      { headers: NO_STORE }
+    )
   }
 
   const result = await applyShowcaseAdminAction(id, action, {

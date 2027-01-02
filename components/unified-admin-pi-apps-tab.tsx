@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Toast, fmt, kstFullDateTime, kstTime, useToast } from '@/components/unified-admin-ui'
+import { Modal, Toast, fmt, kstFullDateTime, kstTime, useToast } from '@/components/unified-admin-ui'
 import { PiAppIcon } from '@/components/pi-apps/pi-app-icon'
 import { isShowcaseUuid, parseHttpsUrl } from '@/lib/pi-showcase'
 
@@ -26,7 +26,7 @@ type PiAppRow = {
 }
 
 type FilterKey = 'all' | 'pending' | 'approved' | 'closed'
-type ActionKey = 'approve' | 'reject' | 'hide' | 'restore' | 'feature' | 'unfeature'
+type ActionKey = 'approve' | 'reject' | 'hide' | 'restore' | 'feature' | 'unfeature' | 'delete'
 type LoadState = 'loading' | 'ready' | 'disabled' | 'error'
 
 const STATUS_LABEL: Record<AppStatus, string> = {
@@ -45,6 +45,7 @@ const ACTION_DONE: Record<ActionKey, string> = {
   restore: '복원',
   feature: '대표 지정',
   unfeature: '대표 해제',
+  delete: '삭제',
 }
 
 /** 아이콘 주소: https:// 절대주소 또는 이 사이트의 `/...` 상대경로만 허용. 그 외(javascript:/data: 등)는 null. */
@@ -71,6 +72,7 @@ function actionErrorText(status: number, code: string): string {
   }
   if (code === 'NOT_FOUND') return '신청을 찾을 수 없어요 (이미 삭제됨)'
   if (code === 'NOT_APPROVED') return '승인된 앱만 대표 지정할 수 있어요'
+  if (code === 'INVALID_STATUS') return '거절·숨김 상태일 때만 완전 삭제할 수 있어요 (대기·승인 상태는 먼저 숨김·거절 처리)'
   if (code === 'INVALID_ID') return 'DB에 저장되지 않은 메모리 대기열 항목은 처리할 수 없어요'
   if (code === 'INVALID_ACTION') return '지원하지 않는 작업이에요'
   if (code === 'INVALID_JSON') return '요청 형식이 잘못됐어요'
@@ -99,6 +101,7 @@ export default function UnifiedAdminPiAppsTab({
   const [filter, setFilter] = useState<FilterKey>('all')
   const [acting, setActing] = useState<string | null>(null)
   const [actErr, setActErr] = useState<string | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<PiAppRow | null>(null)
   const [retryTick, setRetryTick] = useState(0)
   const { toast, showToast } = useToast()
 
@@ -209,7 +212,15 @@ export default function UnifiedAdminPiAppsTab({
           setActErr(`${row.app_name || '(이름 없음)'} — ${msg}`)
           return
         }
-        showToast(`${row.app_name || '앱'} · ${ACTION_DONE[action]} 완료`)
+        if (action === 'delete') {
+          showToast(
+            rec.iconDeleted === true
+              ? `${row.app_name || '앱'} · 완전 삭제 완료`
+              : `${row.app_name || '앱'} · 삭제 완료 (아이콘 파일은 남아 있음)`
+          )
+        } else {
+          showToast(`${row.app_name || '앱'} · ${ACTION_DONE[action]} 완료`)
+        }
         await load()
       } catch {
         setActErr(`${row.app_name || '(이름 없음)'} — 네트워크 오류로 처리하지 못했어요.`)
@@ -220,6 +231,14 @@ export default function UnifiedAdminPiAppsTab({
     },
     [acting, load, onUnauthorized, showToast]
   )
+
+  /** 확인 모달의 [완전 삭제] — 모달을 닫기 전에 삭제 요청을 끝낸다(처리 중 중복 클릭은 acting 로 막힘). */
+  const confirmDelete = useCallback(async () => {
+    const target = deleteTarget
+    if (!target || acting) return
+    await runAction(target, 'delete')
+    setDeleteTarget(null)
+  }, [acting, deleteTarget, runAction])
 
   const counts = useMemo(() => {
     let pending = 0
@@ -314,6 +333,19 @@ export default function UnifiedAdminPiAppsTab({
         </button>
       )
     }
+    // 완전 삭제는 rejected·hidden 카드에만 노출. 누르면 바로 지우지 않고 인앱 확인 모달을 띄운다.
+    const delBtn = (
+      <button
+        key="delete"
+        type="button"
+        className="uaBtnMini off"
+        data-pi-action="delete"
+        disabled={!persisted || busyAny}
+        onClick={() => setDeleteTarget(row)}
+      >
+        삭제
+      </button>
+    )
     if (row.status === 'pending') {
       return (
         <>
@@ -337,6 +369,7 @@ export default function UnifiedAdminPiAppsTab({
         <>
           {btn('restore', '복원', 'primary')}
           {btn('reject', '거절', 'off')}
+          {delBtn}
         </>
       )
     }
@@ -344,6 +377,7 @@ export default function UnifiedAdminPiAppsTab({
       <>
         {btn('approve', '다시 승인', 'primary')}
         {btn('hide', '숨김')}
+        {delBtn}
       </>
     )
   }
@@ -525,6 +559,36 @@ export default function UnifiedAdminPiAppsTab({
           </ul>
         )}
       </section>
+
+      {deleteTarget ? (
+        <Modal
+          title="앱 완전 삭제"
+          onCancel={() => {
+            if (acting === null) setDeleteTarget(null)
+          }}
+          onConfirm={() => void confirmDelete()}
+          confirmLabel="완전 삭제"
+          busy={acting !== null}
+          danger
+          testId="pi-apps-delete-confirm"
+        >
+          <div className="uaModalRow">
+            <span>앱 이름</span>
+            <b data-admin="pi-apps-delete-name">{deleteTarget.app_name || '(이름 없음)'}</b>
+          </div>
+          <div className="uaModalRow">
+            <span>상태</span>
+            <b>
+              <span className={`uaTag pi-${deleteTarget.status}`} data-admin="pi-apps-delete-status">
+                {STATUS_LABEL[deleteTarget.status] ?? deleteTarget.status}
+              </span>
+            </b>
+          </div>
+          <p className="uaModalWarn" data-admin="pi-apps-delete-notice">
+            DB 신청 내역과 업로드된 아이콘 파일이 영구 삭제되며 되돌릴 수 없습니다.
+          </p>
+        </Modal>
+      ) : null}
 
       <Toast text={toast} />
     </div>

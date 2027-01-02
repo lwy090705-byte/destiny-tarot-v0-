@@ -46,7 +46,7 @@ export type PiShowcaseRow = {
 const ROW_SELECT =
   'id, created_at, app_name, tagline, icon_url, app_url, status, is_featured, featured_until, click_count, submitter_nickname, reviewed_at, reviewed_by, review_note'
 const PUBLIC_SELECT =
-  'id, created_at, app_name, tagline, icon_url, app_url, is_featured, featured_until, click_count'
+  'id, created_at, app_name, tagline, icon_url, app_url, is_featured, featured_until, click_count, reviewed_at'
 
 /**
  * 서비스 롤 클라이언트(타임아웃 fetch 포함).
@@ -153,7 +153,16 @@ function seedPayload(): PiShowcasePayload {
 
 type ApprovedRow = Pick<
   PiShowcaseRow,
-  'id' | 'app_name' | 'tagline' | 'icon_url' | 'app_url' | 'is_featured' | 'featured_until' | 'click_count' | 'created_at'
+  | 'id'
+  | 'app_name'
+  | 'tagline'
+  | 'icon_url'
+  | 'app_url'
+  | 'is_featured'
+  | 'featured_until'
+  | 'click_count'
+  | 'created_at'
+  | 'reviewed_at'
 >
 
 /** 승인 앱 행 읽기. DB 미연결·미마이그레이션이면 null. */
@@ -183,8 +192,13 @@ async function fetchApprovedRows(): Promise<ApprovedRow[] | null> {
 
 /**
  * 쇼케이스 공개 데이터 조립.
- * - DB 승인 앱이 1개 이상 있으면 DB 목록을, 없거나 DB 미연결이면 시드 4종을 쓴다.
- * - `shuffle=true` 면 방문(요청)마다 순서를 무작위로 섞는다.
+ * - DB 승인 앱이 1개 이상 있으면 `source:'db'`:
+ *     · 목록 = DB 승인 앱(최신순: reviewed_at ?? created_at 내림차순, featured 제외)
+ *       → 그 아래에 기본 앱(PI_SHOWCASE_SEED_APPS) 중 featured 와 같거나 DB 승인 앱과
+ *         URL(호스트+경로, 끝 `/` 제거) · appName(소문자 trim)이 겹치는 앱을 뺀 나머지.
+ *       (새 앱이 승인돼도 기존 기본 앱이 사라지지 않고 한 칸 아래로 내려간다. 순서 고정.)
+ * - DB 승인 앱이 없거나 DB 미연결이면 시드 기본 앱(`source:'seed'`).
+ *   이때 `shuffle=true` 면 요청마다 순서를 무작위로 섞는다(기존 동작).
  * - FEATURED: 이번 주 유료 대표 앱(승인 + is_featured + featured_until >= 오늘)이
  *   있으면 그 앱, 없으면 자사 앱 `햄찌팡!` 자동 로테이션.
  */
@@ -201,10 +215,17 @@ export async function loadPiAppsShowcase(opts: { shuffle?: boolean } = {}): Prom
   }
 
   const today = kstDate().ymd
-  const publicApps = rows.map(toPublicApp)
+
+  // 최신순 — 승인·검토 시각(reviewed_at) 우선, 없으면 신청 시각(created_at).
+  const sortedRows = [...rows].sort((a, b) => {
+    const ta = String(a.reviewed_at ?? a.created_at ?? '')
+    const tb = String(b.reviewed_at ?? b.created_at ?? '')
+    return tb.localeCompare(ta)
+  })
+  const publicApps = sortedRows.map(toPublicApp)
 
   const featuredRow =
-    rows.find(
+    sortedRows.find(
       (r) =>
         r.is_featured === true &&
         (!r.featured_until || String(r.featured_until).slice(0, 10) >= today)
@@ -222,9 +243,31 @@ export async function loadPiAppsShowcase(opts: { shuffle?: boolean } = {}): Prom
     featured = seedFeatured()
   }
 
-  // FEATURED 에 나온 앱은 아래 목록에서 제외(중복 노출 0건).
-  const pool = (doShuffle ? shufflePiShowcase(publicApps) : publicApps).filter((a) => a.id !== featured.id)
-  const apps = pool.slice(0, PI_SHOWCASE_SLOTS)
+  // FEATURED 에 나온 앱은 아래 목록에서 제외(중복 노출 0건). DB 승인 앱은 최신순 고정.
+  const dbApps = publicApps.filter((a) => a.id !== featured.id)
+
+  // 기본 앱(시드)과 겹치는 DB 앱을 판별 — URL(호스트+경로, 끝 `/` 제거) 또는 appName(소문자 trim)
+  const seenUrls = new Set<string>()
+  const seenNames = new Set<string>()
+  const remember = (app: Pick<PiShowcaseApp, 'appName' | 'appUrl'>) => {
+    const urlKey = normalizeShowcaseAppUrlKey(app.appUrl)
+    if (urlKey) seenUrls.add(urlKey)
+    const nameKey = String(app.appName ?? '').trim().toLowerCase()
+    if (nameKey) seenNames.add(nameKey)
+  }
+  for (const a of dbApps) remember(a)
+  if (!featured.isSeed) remember(featured)
+
+  const seedApps = PI_SHOWCASE_SEED_APPS.filter((s) => {
+    if (s.id === featured.id) return false
+    const urlKey = normalizeShowcaseAppUrlKey(s.appUrl)
+    if (urlKey && seenUrls.has(urlKey)) return false
+    const nameKey = String(s.appName ?? '').trim().toLowerCase()
+    if (nameKey && seenNames.has(nameKey)) return false
+    return true
+  })
+
+  const apps = [...dbApps, ...seedApps].slice(0, PI_SHOWCASE_SLOTS)
 
   return {
     ok: true,
@@ -234,6 +277,19 @@ export async function loadPiAppsShowcase(opts: { shuffle?: boolean } = {}): Prom
     apps,
     featured,
     generatedAt: new Date().toISOString(),
+  }
+}
+
+/** 중복 판정용 URL 키 — 호스트+경로(소문자), 끝 `/` 제거, 쿼리·해시 무시. */
+function normalizeShowcaseAppUrlKey(value: string | null | undefined): string | null {
+  const raw = typeof value === 'string' ? value.trim() : ''
+  if (!raw) return null
+  try {
+    const u = new URL(raw)
+    const path = u.pathname.replace(/\/+$/, '').toLowerCase()
+    return `${u.host.toLowerCase()}${path}`
+  } catch {
+    return raw.toLowerCase().replace(/\/+$/, '')
   }
 }
 
@@ -267,7 +323,9 @@ export async function fetchAllShowcaseRowsForAdmin(): Promise<PiShowcaseRow[] | 
   }
 }
 
-export type ShowcaseAdminAction = 'approve' | 'reject' | 'hide' | 'restore' | 'feature' | 'unfeature'
+export type ShowcaseAdminAction = 'approve' | 'reject' | 'hide' | 'restore' | 'feature' | 'unfeature' | 'delete'
+/** 상태 변경 계열(applyShowcaseAdminAction 이 처리). `delete` 는 deleteShowcaseApp 전용. */
+export type ShowcaseAdminUpdateAction = Exclude<ShowcaseAdminAction, 'delete'>
 
 export type ShowcaseAdminResult =
   | { ok: true; row: PiShowcaseRow }
@@ -284,7 +342,7 @@ export type ShowcaseAdminResult =
  */
 export async function applyShowcaseAdminAction(
   id: string,
-  action: ShowcaseAdminAction,
+  action: ShowcaseAdminUpdateAction,
   opts: { reviewedBy?: string; note?: string | null; featuredUntil?: string | null } = {}
 ): Promise<ShowcaseAdminResult> {
   const admin = createShowcaseAdmin(4000)
@@ -369,6 +427,162 @@ export async function applyShowcaseAdminAction(
       .maybeSingle()
     if (upErr) return { ok: false, status: 503, code: 'DB_UNAVAILABLE', error: upErr.message }
     return { ok: true, row: updated as PiShowcaseRow }
+  } catch (err) {
+    return {
+      ok: false,
+      status: 503,
+      code: 'DB_UNAVAILABLE',
+      error: err instanceof Error ? err.message : 'Database unavailable',
+    }
+  }
+}
+
+// ── 관리자 완전 삭제 (rejected · hidden 만) ───────────────────────
+
+export type ShowcaseDeleteResult =
+  | { ok: true; id: string; iconDeleted: boolean; iconError?: string }
+  | { ok: false; status: number; code: 'DB_UNAVAILABLE' | 'NOT_FOUND' | 'INVALID_STATUS'; error: string }
+
+const DELETABLE_STATUSES = ['rejected', 'hidden'] as const
+/** 이 프로젝트 Supabase `pi-showcase-icons` 공개 버킷 경로의 고정 접두사. */
+const SHOWCASE_PUBLIC_ICON_PREFIX = `/storage/v1/object/public/${PI_SHOWCASE_ICON_BUCKET}/`
+
+/**
+ * `icon_url` 이 이 프로젝트 Supabase 의 `pi-showcase-icons` 공개 버킷 `icons/...` 경로와
+ * 정확히 일치할 때만 Storage 객체 경로(objectPath)를 돌려준다.
+ * 외부 URL · 다른 버킷 · 쿼리/프래그먼트 · `..`/`.` 세그먼트 변조 · 인코딩 우회는 전부 null
+ * → Storage 삭제 호출 자체를 하지 않는다.
+ */
+export function resolveShowcaseIconObjectPath(
+  iconUrl: string | null | undefined,
+  supabaseUrl: string | null | undefined = process.env.NEXT_PUBLIC_SUPABASE_URL
+): string | null {
+  const raw = typeof iconUrl === 'string' ? iconUrl.trim() : ''
+  const base = typeof supabaseUrl === 'string' ? supabaseUrl.trim() : ''
+  if (!raw || !base) return null
+  // 쿼리·프래그먼트·공백·제어문자·역슬래시가 섞이면 거부(서명/변조 경로 차단)
+  if (/[?#\s\\\u0000-\u001f\u007f]/.test(raw)) return null
+  let url: URL
+  let baseUrl: URL
+  try {
+    url = new URL(raw)
+    baseUrl = new URL(base)
+  } catch {
+    return null
+  }
+  if (url.protocol !== 'https:' || url.origin !== baseUrl.origin) return null
+  if (url.username || url.password || url.search || url.hash) return null
+  if (!url.pathname.startsWith(SHOWCASE_PUBLIC_ICON_PREFIX)) return null
+  let objectPath: string
+  try {
+    objectPath = decodeURIComponent(url.pathname.slice(SHOWCASE_PUBLIC_ICON_PREFIX.length))
+  } catch {
+    return null
+  }
+  if (!objectPath.startsWith('icons/')) return null
+  if (objectPath.includes('..') || objectPath.includes('\\') || objectPath.includes('\0')) return null
+  const segments = objectPath.split('/')
+  // icons/<YYYY-MM>/<file> 최소 3세그먼트 · 빈 세그먼트·`.`·`..` 금지
+  if (segments.length < 3 || segments.some((s) => !s || s === '.' || s === '..')) return null
+  return objectPath
+}
+
+/**
+ * 관리자 완전 삭제 — `rejected`·`hidden` 상태만 허용.
+ * 1) status·icon_url 먼저 조회 → 없으면 404 NOT_FOUND
+ * 2) `pending`·`approved` 면 409 INVALID_STATUS 로 거부(행 보존)
+ * 3) DB 행 삭제 — 삭제 조건에 status 를 다시 걸어 그사이 승인된 행을 보호
+ * 4) `icon_url` 이 우리 `pi-showcase-icons` 버킷 `icons/...` 와 정확히 일치할 때만 Storage 객체 삭제.
+ *    Storage 삭제 실패는 DB 삭제를 되돌리지 않고 `iconDeleted:false` + `iconError` 로 알린다.
+ */
+export async function deleteShowcaseApp(id: string): Promise<ShowcaseDeleteResult> {
+  const admin = createShowcaseAdmin(8000)
+  if (!admin) {
+    return { ok: false, status: 503, code: 'DB_UNAVAILABLE', error: 'Database is not configured' }
+  }
+  try {
+    const { data: current, error: readErr } = await admin
+      .from('pi_showcase_apps')
+      .select('id, status, icon_url')
+      .eq('id', id)
+      .maybeSingle()
+    if (readErr) {
+      return { ok: false, status: 503, code: 'DB_UNAVAILABLE', error: readErr.message }
+    }
+    if (!current) {
+      return { ok: false, status: 404, code: 'NOT_FOUND', error: 'App not found' }
+    }
+    const cur = current as { id?: unknown; status?: unknown; icon_url?: unknown }
+    const status = String(cur.status ?? '')
+    if (!(DELETABLE_STATUSES as readonly string[]).includes(status)) {
+      return {
+        ok: false,
+        status: 409,
+        code: 'INVALID_STATUS',
+        error: 'Only rejected or hidden apps can be deleted',
+      }
+    }
+    const iconUrl = typeof cur.icon_url === 'string' ? cur.icon_url : null
+
+    // 상태 조건을 삭제 문에 다시 걸어, 조회와 삭제 사이에 승인·복원된 행은 지워지지 않게 한다.
+    const { data: deleted, error: delErr } = await admin
+      .from('pi_showcase_apps')
+      .delete()
+      .eq('id', id)
+      .in('status', [...DELETABLE_STATUSES])
+      .select('id')
+    if (delErr) {
+      return { ok: false, status: 503, code: 'DB_UNAVAILABLE', error: delErr.message }
+    }
+    if (!deleted || deleted.length === 0) {
+      const { data: again } = await admin
+        .from('pi_showcase_apps')
+        .select('id, status')
+        .eq('id', id)
+        .maybeSingle()
+      if (!again) {
+        return { ok: false, status: 404, code: 'NOT_FOUND', error: 'App not found' }
+      }
+      return {
+        ok: false,
+        status: 409,
+        code: 'INVALID_STATUS',
+        error: 'Only rejected or hidden apps can be deleted',
+      }
+    }
+
+    // DB 삭제 성공 뒤에만 Storage 아이콘 삭제 시도 — 우리 버킷 경로가 아니면 호출 금지.
+    const objectPath = resolveShowcaseIconObjectPath(iconUrl)
+    if (!objectPath) {
+      return { ok: true, id, iconDeleted: false }
+    }
+    try {
+      const { data: removed, error: rmErr } = await admin.storage
+        .from(PI_SHOWCASE_ICON_BUCKET)
+        .remove([objectPath])
+      if (rmErr) {
+        console.warn('[pi-showcase] icon remove failed (row deleted):', rmErr.message)
+        return {
+          ok: true,
+          id,
+          iconDeleted: false,
+          iconError: `Icon file could not be removed: ${rmErr.message}`.slice(0, 200),
+        }
+      }
+      const iconDeleted = Array.isArray(removed) && removed.length > 0
+      return iconDeleted
+        ? { ok: true, id, iconDeleted: true }
+        : { ok: true, id, iconDeleted: false, iconError: 'Icon file was not found in storage' }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'storage error'
+      console.warn('[pi-showcase] icon remove threw (row deleted):', msg)
+      return {
+        ok: true,
+        id,
+        iconDeleted: false,
+        iconError: `Icon file could not be removed: ${msg}`.slice(0, 200),
+      }
+    }
   } catch (err) {
     return {
       ok: false,

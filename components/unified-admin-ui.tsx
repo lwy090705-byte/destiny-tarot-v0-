@@ -140,6 +140,17 @@ export function Modal({
   danger?: boolean
   testId?: string
 }) {
+  // Escape 로 닫기(처리 중에는 닫지 않는다). 모바일 웹뷰·삼성 인터넷에서도 window.confirm 대신 이 모달을 쓴다.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !busy) {
+        e.preventDefault()
+        onCancel()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [busy, onCancel])
   return (
     <div
       className="uaModalBg"

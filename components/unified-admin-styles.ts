@@ -407,6 +407,8 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
 .uaModal h3 { margin: 0 0 8px; font-size: 15.5px; font-weight: 800; color: #f0c75e; }
 .uaModalBody { font-size: 12.5px; color: #e8edf6; line-height: 1.6; margin: 0 0 8px; overflow-wrap: anywhere; }
 .uaModalBody b { color: #ffe9a8; }
+.uaModalWarn { margin: 10px 0 0; padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(248,113,113,.45); background: rgba(248,113,113,.1); color: #fecaca; font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+.uaModalWarn b { color: #fca5a5; }
 .uaModalRow { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed rgba(212,175,55,.18); font-size: 12px; }
 .uaModalRow span { color: #9aa7bd; white-space: nowrap; }
 .uaModalRow b { color: #f5f1e6; text-align: right; overflow-wrap: anywhere; }
