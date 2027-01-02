@@ -256,8 +256,9 @@ export default function UnifiedAdminShinaerinTab({
                 <em>유료 구독 행 {fmt(subs.total)}건</em>
               </div>
               <div className="uaStat" data-admin="sn-premium-mrr">
-                <span>월 예상 매출 (유료 활성 × {fmt(subs.priceKrw)}원)</span>
+                <span>월 예상 매출</span>
                 <b>{fmt(subs.monthlyKrw)}원</b>
+                <i>유료 활성 × {fmt(subs.priceKrw)}원</i>
                 <em>Play 테스트 결제 포함 가능 · VIP 무료 제외</em>
               </div>
             </div>
