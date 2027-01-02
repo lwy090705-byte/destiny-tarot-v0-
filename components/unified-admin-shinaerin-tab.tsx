@@ -89,16 +89,16 @@ export default function UnifiedAdminShinaerinTab({
   const grants = data.grants
 
   const visitCells: { key: string; label: string; w: { visits: number; consults: number; bigeupViews: number } }[] = [
-    { key: 'today', label: `오늘 (${data.today.slice(5)} KST)`, w: daily.today },
+    { key: 'today', label: '오늘 (KST)', w: daily.today },
     { key: 'week', label: '최근 7일', w: daily.week },
-    { key: 'month', label: `이번 달 (${data.monthStart.slice(0, 7)})`, w: daily.month },
+    { key: 'month', label: '이번 달', w: daily.month },
     { key: 'total', label: '누적', w: daily.total },
   ]
 
   const adCells: { key: string; label: string; value: number }[] = [
-    { key: 'today', label: `오늘 (${data.today.slice(5)} KST)`, value: ads.today },
+    { key: 'today', label: '오늘 (KST)', value: ads.today },
     { key: 'week', label: '최근 7일', value: ads.week },
-    { key: 'month', label: `이번 달 (${data.monthStart.slice(0, 7)})`, value: ads.month },
+    { key: 'month', label: '이번 달', value: ads.month },
     { key: 'total', label: '누적', value: ads.total },
   ]
 
@@ -160,15 +160,14 @@ export default function UnifiedAdminShinaerinTab({
                 <div key={c.key} className="uaStat" data-admin={`sn-visit-${c.key}`}>
                   <span>{c.label}</span>
                   <b>{fmt(c.w.visits)}</b>
-                  <em>
-                    상담 {fmt(c.w.consults)} · 비급 {fmt(c.w.bigeupViews)}
-                  </em>
+                  <em>상담 {fmt(c.w.consults)}</em>
+                  <i>비급 {fmt(c.w.bigeupViews)}</i>
                 </div>
               ))}
             </div>
             <p className="uaSub2">
-              방문 <b>{fmt(daily.total.visits)}</b>는 일별 고유 기기 합(같은 기기가 다른 날 다시 오면 그날도 1) · 상담 누적{' '}
-              <b>{fmt(daily.total.consults)}</b> · 비급 누적 <b>{fmt(daily.total.bigeupViews)}</b> · 어제 방문 {fmt(daily.yesterday.visits)} · 어제 상담{' '}
+              오늘(KST) {data.today} · 이번 달 시작 {data.monthStart} · 방문 <b>{fmt(daily.total.visits)}</b>는 일별 고유 기기 합(같은 기기가 다른 날 다시
+              오면 그날도 1) · 상담 누적 <b>{fmt(daily.total.consults)}</b> · 비급 누적 <b>{fmt(daily.total.bigeupViews)}</b> · 어제 방문 {fmt(daily.yesterday.visits)} · 어제 상담{' '}
               {fmt(daily.yesterday.consults)} · 어제 비급 {fmt(daily.yesterday.bigeupViews)}
             </p>
           </>
@@ -251,8 +250,9 @@ export default function UnifiedAdminShinaerinTab({
           <>
             <div className="uaGrid2">
               <div className="uaStat" data-admin="sn-premium-active">
-                <span>활성 구독 (ACTIVE + IN_GRACE_PERIOD)</span>
+                <span>활성 구독 수</span>
                 <b>{fmt(subs.active)}건</b>
+                <i>ACTIVE + IN_GRACE_PERIOD</i>
                 <em>전체 구독 행 {fmt(subs.total)}건</em>
               </div>
               <div className="uaStat" data-admin="sn-premium-mrr">
@@ -293,19 +293,15 @@ export default function UnifiedAdminShinaerinTab({
                       <th>상품</th>
                       <th>가격</th>
                       <th>유효</th>
-                      <th>환불·취소</th>
                       <th>유효 매출</th>
                     </tr>
                   </thead>
                   <tbody>
                     {pur.byProduct.map((p) => (
                       <tr key={p.productId}>
-                        <td>
-                          {p.label} <span className="uaMiniNote" style={{ margin: 0 }}>({p.productId})</span>
-                        </td>
+                        <td>{p.label}</td>
                         <td>{fmt(p.priceKrw)}원</td>
                         <td className="hl">{fmt(p.valid)}건</td>
-                        <td className="dim">{fmt(p.revoked)}건</td>
                         <td>{fmt(p.revenueKrw)}원</td>
                       </tr>
                     ))}
@@ -315,12 +311,15 @@ export default function UnifiedAdminShinaerinTab({
                       </td>
                       <td className="dim">—</td>
                       <td className="hl">{fmt(pur.valid)}건</td>
-                      <td className="dim">{fmt(pur.revoked)}건</td>
                       <td className="hl">{fmt(pur.revenueKrw)}원</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
+              <p className="uaMiniNote" data-admin="sn-purchase-ids">
+                상품 ID: report_yearly2027_3900 (3,900원) · report_wealth_4900 (4,900원) · report_compat_2900 (2,900원)
+                {pur.revoked > 0 ? ` · 환불·취소 ${fmt(pur.revoked)}건은 유효 매출에서 제외` : ''}
+              </p>
               {pur.unknownValid > 0 ? (
                 <p className="uaMiniNote">가격 미등록 상품 유효 구매 {fmt(pur.unknownValid)}건은 매출 합산에서 제외했습니다.</p>
               ) : null}
@@ -336,11 +335,14 @@ export default function UnifiedAdminShinaerinTab({
           {grants.status === 'ok' ? (
             <>
               <div className="uaPayMain">
-                <span>리포트 권한 (단건 구매 · 구독 월 1종 무료권)</span>
+                <span>리포트 권한</span>
                 <b>
                   단건 {fmt(grants.total.single)} · 구독 무료 {fmt(grants.total.subCredit)}
                 </b>
               </div>
+              <p className="uaMiniNote">
+                단건 구매(single) / 구독 월 1종 무료권(sub_credit) — 두 권한으로 리포트가 열린 건수
+              </p>
               <div className="uaTableWrap" style={{ marginTop: 8 }}>
                 <table className="uaTable tight" data-admin="sn-grant-table">
                   <thead>
@@ -428,13 +430,19 @@ export default function UnifiedAdminShinaerinTab({
         ) : (
           <ul className="uaRecent">
             {ads.recent.map((r) => (
-              <li key={r.id}>
-                <span className="uaRecentWhen">{kstDateTime(r.at)}</span>
-                <span className="uaRecentWhat">
-                  {r.placementLabel} <em>· {r.platform}</em>
-                  {r.rewardKey ? <em> · {r.rewardKey}</em> : null}
-                </span>
-                <span className="uaRecentAmt">{r.adType}</span>
+              <li key={r.id} style={{ display: 'block', padding: '8px 10px' }}>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, minWidth: 0 }}>
+                  <b style={{ fontSize: 12.5, color: '#f5f1e6' }}>{r.placementLabel}</b>
+                  <span className="uaMiniNote" style={{ margin: 0 }}>
+                    ({r.placement})
+                  </span>
+                  <span className="uaRecentAmt" style={{ marginLeft: 'auto' }}>
+                    {r.adType}
+                  </span>
+                </div>
+                <div className="uaMiniNote" style={{ margin: '3px 0 0' }}>
+                  {kstDateTime(r.at)} KST · {r.platform} · reward_key {r.rewardKey ?? '—'}
+                </div>
               </li>
             ))}
           </ul>
