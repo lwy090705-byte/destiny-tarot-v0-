@@ -29,7 +29,7 @@ const ALLOWED_MIMES = new Set<string>(PI_SHOWCASE_ICON_MIME_TYPES)
  *  1. 기능 스위치 꺼짐 → 404 FEATURE_DISABLED
  *  2. IP당 10분에 20회 제한 → 429 RATE_LIMITED
  *  3. 2MB 초과 → 413 FILE_TOO_LARGE
- *  4. SVG·HTML·스크립트 등 비허용 MIME → 415 UNSUPPORTED_TYPE (SVG 절대 금지 · XSS)
+ *  4. SVG·HTML·스크립트 등 비허용 MIME → 400 UNSUPPORTED_TYPE (SVG 절대 금지 · XSS)
  *  5. 매직 바이트(PNG/JPEG/WebP) 불일치·위조 → 400 INVALID_FILE_TYPE / MIME_MISMATCH
  *  6. 파일명은 서버가 UUID 로 새로 붙인다(`icons/<YYYY-MM>/<uuid>.<ext>`) — 원본 파일명 미사용
  *  7. 업로드는 서비스 롤(SUPABASE_SERVICE_ROLE_KEY)만 — 익명 쓰기 정책 없음
@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
   const declaredMime = String(file.type || '').toLowerCase().split(';')[0].trim()
   if (!ALLOWED_MIMES.has(declaredMime)) {
     return sharedError(
-      415,
+      400,
       'Only PNG, JPEG or WebP images are allowed (SVG is not allowed)',
       'UNSUPPORTED_TYPE'
     )
