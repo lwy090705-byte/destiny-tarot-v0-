@@ -155,6 +155,7 @@ export default function UnifiedAdminHamTab({
         </div>
         {data.channels.status === 'ok' ? (
           <>
+            <div className="uaTableWrap">
             <table className="uaTable tight" data-admin="ham-channels-table">
               <thead>
                 <tr>
@@ -199,6 +200,7 @@ export default function UnifiedAdminHamTab({
                 ))}
               </tbody>
             </table>
+            </div>
             <p className="uaSub2">
               채널별 집계는 <b>{data.channels.firstDate ?? '2026-12-31'} 반영 이후</b> 방문·플레이부터 기록됩니다.
               (이전 기록은 상단 통합 합계에만 포함)

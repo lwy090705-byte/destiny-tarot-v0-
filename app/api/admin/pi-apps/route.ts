@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { assertOperatorAccess } from '@/lib/operator-auth-server'
+import { isUnifiedAdminAuthorized } from '@/lib/unified-admin-auth'
 import { isPiAppsShowcaseEnabled, isShowcaseUuid } from '@/lib/pi-showcase'
 import {
   applyShowcaseAdminAction,
@@ -47,6 +48,9 @@ function presentedMasterSecret(request: NextRequest): string | null {
 
 /**
  * 관리자 인증 — 기존 운영자(Pi 세션) 인증 패턴(`assertOperatorAccess`)을 그대로 쓴다.
+ *  - 0) /admin/all 통합 관리자 로그인 쿠키(`dt_unified_admin`) 또는 마스터 시크릿 헤더
+ *       (`x-master-secret` / `Authorization: Bearer`) — `isUnifiedAdminAuthorized`.
+ *       /admin/all 의 `Pi 앱` 탭이 이 쿠키로 GET·POST 를 호출하므로 반드시 먼저 통과시킨다.
  *  - 1) 서버 환경변수 `ADMIN_MASTER_SECRET`(또는 `DESTINY_TAROT_MASTER_SECRET`)이 설정돼
  *       있고 `x-master-secret` / `Authorization: Bearer` 가 일치하면 통과(마스터 도구·스크립트용).
  *  - 2) Pi 세션 쿠키/헤더가 이 서버에서 서명 검증되고, 그 uid 가 운영자(마스터·운영자)이면 통과.
@@ -55,6 +59,10 @@ function presentedMasterSecret(request: NextRequest): string | null {
 async function authorizeAdmin(
   request: NextRequest
 ): Promise<{ ok: true; by: string } | { ok: false; status: number; error: string }> {
+  if (isUnifiedAdminAuthorized(request)) {
+    return { ok: true, by: 'unified-admin' }
+  }
+
   const envSecret = (
     process.env.ADMIN_MASTER_SECRET ??
     process.env.DESTINY_TAROT_MASTER_SECRET ??

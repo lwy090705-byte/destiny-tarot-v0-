@@ -127,6 +127,7 @@ export default function UnifiedAdminRobotTab({
                 <em>누적 PV {fmt(v.pvTotal)}</em>
               </div>
             </div>
+            <div className="uaTableWrap">
             <table className="uaTable" style={{ marginTop: 10 }}>
               <thead>
                 <tr>
@@ -158,6 +159,7 @@ export default function UnifiedAdminRobotTab({
                 </tr>
               </tbody>
             </table>
+            </div>
             <p className="uaSub2">
               UV: 최근 7일·최근 30일·전체 고유 방문자(gr_get_stats 기준) · PV: 오늘·누적은 gr_get_stats, 최근 7일·이번 달은
               14일 추이(last14) 합산{'- 이번 달 PV가 — 이면 이번 달 시작일이 14일 범위 밖이라는 뜻입니다.'}
@@ -224,6 +226,7 @@ export default function UnifiedAdminRobotTab({
                 PV
               </span>
             </div>
+            <div className="uaTableWrap">
             <table className="uaTable tight" style={{ marginTop: 10 }}>
               <thead>
                 <tr>
@@ -242,6 +245,7 @@ export default function UnifiedAdminRobotTab({
                 ))}
               </tbody>
             </table>
+            </div>
           </section>
         </>
       )}

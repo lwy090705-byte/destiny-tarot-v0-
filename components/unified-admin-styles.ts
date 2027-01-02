@@ -1,15 +1,21 @@
 /* APPWORKS 통합 현황(/admin/all) 공용 스타일 — 다크 + 골드 (#0b1220 바탕) */
 export const UNIFIED_ADMIN_STYLES = `
 .uaRoot, .uaRoot *, .uaRoot *::before, .uaRoot *::after { box-sizing: border-box; }
+/* globals.css 의 html[data-lang="ko"] { word-break: keep-all } 이 상속돼 안내문이 줄바꿈 없이
+   한 줄로 뻗고, flex 자식(.uaCard)이 min-width:auto 로 늘어나 폰 화면 오른쪽이 잘리던 문제를 막는다.
+   (삼성 인터넷 등 글자 확대 브라우저에서도 overflow-wrap:anywhere 가 단어 중간이라도 줄을 바꾼다.) */
+.uaRoot, .uaRoot * { word-break: break-word; overflow-wrap: anywhere; }
 .uaRoot {
   position: fixed;
   inset: 0;
   width: 100%;
-  max-width: 100vw;
+  max-width: 100%;
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior-x: none;
   -webkit-overflow-scrolling: touch;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   background:
     radial-gradient(120% 60% at 50% -10%, rgba(212,175,55,.16), transparent 60%),
     radial-gradient(90% 50% at 100% 100%, rgba(56,189,248,.08), transparent 60%),
@@ -22,7 +28,10 @@ export const UNIFIED_ADMIN_STYLES = `
 /* 이 화면이 떠 있을 때 문서(body)가 가로로 넓어져 안드로이드 크롬 레이아웃 폭이 늘어나는 것을 막는다. */
 html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
 .uaShell { max-width: 430px; width: 100%; min-width: 0; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-.uaTopRow { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+/* flex 세로 배치 자식들이 내용 최소폭 때문에 셸보다 넓어지지 않도록 고정 */
+.uaShell > * { min-width: 0; max-width: 100%; }
+.uaTopRow { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; min-width: 0; }
+.uaTopRow > div { min-width: 0; }
 .uaKicker { font-size: 11px; letter-spacing: .18em; color: #f0c75e; font-weight: 700; }
 .uaTop h1 { font-size: 26px; font-weight: 800; margin: 2px 0 0; letter-spacing: -.02em; color: #fff; }
 .uaSub { margin: 4px 0 0; font-size: 12px; color: #9aa7bd; }
@@ -42,6 +51,7 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
   background: linear-gradient(165deg, rgba(22,32,54,.96) 0%, rgba(10,16,30,.96) 100%);
   box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);
   padding: 16px;
+  width: 100%; max-width: 100%; min-width: 0;
 }
 .uaHero {
   border-color: rgba(212,175,55,.55);
@@ -57,10 +67,10 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
 }
 .uaHeroNum { font-size: 44px; font-weight: 800; letter-spacing: -.03em; color: #fff; line-height: 1.15; margin-top: 4px; }
 .uaHeroNote { font-size: 11px; color: #9aa7bd; margin-top: 4px; line-height: 1.45; }
-.uaHeroSplit { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.uaHeroSplit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .uaHeroCell {
   background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
-  border-radius: 12px; padding: 8px 9px; display: flex; flex-direction: column; gap: 2px;
+  border-radius: 12px; padding: 8px 9px; display: flex; flex-direction: column; gap: 2px; min-width: 0;
 }
 .uaHeroCell span { font-size: 10.5px; color: #9aa7bd; }
 .uaHeroCell b { font-size: 18px; color: #f5f1e6; font-weight: 800; }
@@ -72,17 +82,18 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
 .uaPayHeroRow i { font-style: normal; font-size: 14px; color: #9aa7bd; margin-right: 8px; }
 .uaPayHeroApps { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: 12px; color: #f5f1e6; }
 
-.uaCardHead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+.uaCardHead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; min-width: 0; }
+.uaCardHead > div { min-width: 0; }
 .uaAppTitle { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .uaDot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; box-shadow: 0 0 10px currentColor; }
 .uaAppTitle h2 { font-size: 16px; font-weight: 800; margin: 0; color: #fff; }
 .uaAppTitle p { margin: 1px 0 0; font-size: 11px; color: #9aa7bd; }
 .uaBadge { font-size: 11px; font-weight: 700; border: 1px solid; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
 
-.uaTriple { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.uaTriple { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .uaTripleCell {
   background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08);
-  border-radius: 12px; padding: 9px 10px; display: flex; flex-direction: column; gap: 3px;
+  border-radius: 12px; padding: 9px 10px; display: flex; flex-direction: column; gap: 3px; min-width: 0;
 }
 .uaTripleCell span { font-size: 10.5px; color: #9aa7bd; }
 .uaTripleCell b { font-size: 20px; font-weight: 800; color: #f5f1e6; letter-spacing: -.02em; }
@@ -98,8 +109,9 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
 
 .uaRecent, .uaLedger { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .uaRecent li {
-  display: grid; grid-template-columns: 66px 1fr auto; gap: 6px; align-items: center;
+  display: grid; grid-template-columns: 66px minmax(0, 1fr) auto; gap: 6px; align-items: center;
   font-size: 12px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.035);
+  min-width: 0;
 }
 .uaRecentWhen { color: #9aa7bd; font-size: 11px; }
 .uaRecentWhat { color: #f5f1e6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -137,18 +149,20 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
 .uaLedgerSub span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .uaCard.uaCenter { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 30px 16px; }
-.uaMuted { color: #9aa7bd; font-size: 12px; margin: 0; text-align: center; line-height: 1.55; }
+.uaMuted { color: #9aa7bd; font-size: 12px; margin: 0; text-align: center; line-height: 1.55; max-width: 100%; overflow-wrap: anywhere; }
 .uaLo { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 22px 16px; }
+.uaLo > * { max-width: 100%; min-width: 0; }
 .uaLo h2 { font-size: 17px; margin: 0; color: #fff; font-weight: 800; }
-.uaLo form { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 8px; }
+.uaLo p { max-width: 100%; }
+.uaLo form { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 100%; min-width: 0; margin-top: 8px; }
 .uaLock { font-size: 26px; }
 .uaInput {
-  width: 100%; height: 46px; border-radius: 12px; border: 1px solid rgba(212,175,55,.4);
+  width: 100%; max-width: 100%; min-width: 0; height: 46px; border-radius: 12px; border: 1px solid rgba(212,175,55,.4);
   background: rgba(255,255,255,.06); color: #fff; padding: 0 14px; font-size: 16px; outline: none;
 }
 .uaInput:focus { border-color: #f0c75e; box-shadow: 0 0 0 3px rgba(240,199,94,.18); }
 .uaBtn {
-  height: 46px; border-radius: 12px; border: none; cursor: pointer;
+  width: 100%; max-width: 100%; min-width: 0; height: 46px; border-radius: 12px; border: none; cursor: pointer;
   background: linear-gradient(180deg, #f6d16b, #d4af37); color: #1a1300; font-weight: 800; font-size: 15px;
 }
 .uaBtn:disabled { opacity: .5; }
@@ -170,7 +184,7 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
 .uaTabBar {
   position: sticky; top: 4px; z-index: 40;
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
-  margin: 0; padding: 7px;
+  margin: 0; padding: 7px; width: 100%; max-width: 100%; min-width: 0;
   background: rgba(11,18,32,.94);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   border: 1px solid rgba(212,175,55,.22);
@@ -195,7 +209,8 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
 .uaPill {
   height: 34px; border-radius: 999px; border: 1px solid rgba(212,175,55,.3);
   background: rgba(255,255,255,.04); color: #b9c4d8; font-size: 11.5px; font-weight: 800;
-  cursor: pointer; white-space: nowrap; padding: 0 2px;
+  cursor: pointer; white-space: nowrap; padding: 0 2px; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis;
 }
 .uaPill.on { background: rgba(240,199,94,.18); border-color: rgba(240,199,94,.7); color: #ffe9a8; }
 
@@ -203,7 +218,7 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
   border-radius: 18px; border: 1px solid rgba(212,175,55,.22);
   background: linear-gradient(165deg, rgba(22,32,54,.96) 0%, rgba(10,16,30,.96) 100%);
   box-shadow: 0 10px 30px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.04);
-  padding: 14px; min-width: 0;
+  padding: 14px; width: 100%; max-width: 100%; min-width: 0;
 }
 .uaSecHead { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin: 0 0 10px; }
 .uaSecHead h2 { margin: 0; font-size: 13.5px; font-weight: 800; color: #f0c75e; letter-spacing: .01em; white-space: nowrap; }
@@ -228,6 +243,8 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
 
 /* ── 표 ───────────────────────────────────────────────────────────── */
 .uaTable { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
+/* 표가 카드보다 넓어지면(글자 확대 등) 페이지가 아니라 그 표 안에서만 가로 스크롤되게 */
+.uaTableWrap { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .uaTable th { text-align: right; padding: 4px 2px; color: #9aa7bd; font-size: 10px; font-weight: 700; white-space: nowrap; }
 .uaTable th:first-child, .uaTable td:first-child { text-align: left; }
 .uaTable td { text-align: right; padding: 6px 2px; border-top: 1px solid rgba(212,175,55,.14); color: #e8edf6; white-space: nowrap; }
@@ -285,10 +302,11 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
   background: linear-gradient(180deg, #f6d16b, #d4af37); color: #1a1300; font-weight: 800; font-size: 12.5px; white-space: nowrap;
 }
 .uaSearchBtn:disabled { opacity: .5; }
-.uaFilterRow { display: flex; gap: 5px; margin-top: 8px; }
+.uaFilterRow { display: flex; gap: 5px; margin-top: 8px; min-width: 0; }
 .uaFilterBtn {
-  flex: 1; height: 32px; border-radius: 999px; border: 1px solid rgba(212,175,55,.28);
+  flex: 1; min-width: 0; height: 32px; border-radius: 999px; border: 1px solid rgba(212,175,55,.28);
   background: rgba(255,255,255,.04); color: #b9c4d8; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
 }
 .uaFilterBtn.on { background: rgba(240,199,94,.18); border-color: rgba(240,199,94,.7); color: #ffe9a8; }
 .uaPostList { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }

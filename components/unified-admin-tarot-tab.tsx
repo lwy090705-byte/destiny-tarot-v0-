@@ -475,6 +475,7 @@ export default function UnifiedAdminTarotTab({
                 <h2>📡 채널별 유입</h2>
                 <small>고유 방문자 · visit_source_logs</small>
               </div>
+              <div className="uaTableWrap">
               <table className="uaTable tight">
                 <thead>
                   <tr>
@@ -504,6 +505,7 @@ export default function UnifiedAdminTarotTab({
                   })}
                 </tbody>
               </table>
+              </div>
               {visits.firstPlayDate ? (
                 <p className="uaSub2">
                   Play 채널은 <b>{visits.firstPlayDate}</b> 부터 기록됩니다. (이전 Play 방문은 visit_logs 합계에만 포함)
@@ -576,6 +578,7 @@ export default function UnifiedAdminTarotTab({
                   </span>
                 ) : null}
               </div>
+              <div className="uaTableWrap">
               <table className="uaTable tight" style={{ marginTop: 10 }}>
                 <thead>
                   <tr>
@@ -600,6 +603,7 @@ export default function UnifiedAdminTarotTab({
                   ))}
                 </tbody>
               </table>
+              </div>
             </section>
 
             <section className="uaSec" data-admin="tarot-visits-countries">
