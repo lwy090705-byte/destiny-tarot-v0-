@@ -67,7 +67,7 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
 }
 .uaHeroNum { font-size: 44px; font-weight: 800; letter-spacing: -.03em; color: #fff; line-height: 1.15; margin-top: 4px; }
 .uaHeroNote { font-size: 11px; color: #9aa7bd; margin-top: 4px; line-height: 1.45; }
-.uaHeroSplit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.uaHeroSplit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .uaHeroCell {
   background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
   border-radius: 12px; padding: 8px 9px; display: flex; flex-direction: column; gap: 2px; min-width: 0;
@@ -180,10 +180,10 @@ html:has(.uaRoot), body:has(.uaRoot) { overflow-x: hidden; max-width: 100%; }
 }
 .uaFoot { text-align: center; font-size: 10.5px; color: #6b7a93; margin: 4px 0 0; line-height: 1.5; }
 
-/* ── 탭 바 (요약 · 타로 · 로봇 · 햄찌팡 · Pi 앱) ─────────────────────── */
+/* ── 탭 바 (요약 · 타로 · 로봇 · 햄찌팡 · 신내린 · Pi 앱) ────────────── */
 .uaTabBar {
   position: sticky; top: 4px; z-index: 40;
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px;
   margin: 0; padding: 7px; width: 100%; max-width: 100%; min-width: 0;
   background: rgba(11,18,32,.94);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);

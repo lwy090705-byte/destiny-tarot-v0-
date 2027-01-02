@@ -1,4 +1,5 @@
 import { createSupabaseAdmin } from '@/lib/supabase-admin'
+import { loadShinaerinSummary } from '@/lib/unified-admin-shinaerin'
 
 /**
  * APPWORKS 통합 현황 — 서버 전용 데이터 집계.
@@ -8,7 +9,9 @@ import { createSupabaseAdmin } from '@/lib/supabase-admin'
  *  - Global Robot Hub: gr_get_stats + gr_pi_payments
  *  - 햄찌팡!: hp_daily_stats + hp_totals (일자 키는 KST — 2026-12-30부터. 그 이전 행은 UTC 기준 그대로)
  *             + hp_pi_payments (완료 Pi 결제 장부 · 2026-12-31 연동)
- *  - 신내린 AI: DB 미연동(집계 전) — 수치 없음
+ *  - 신내린 AI: 공유 Supabase sn_* 장부(2027-01-02 연동) — sn_daily_stats 방문·상담·비급,
+ *             sn_ad_events 보상형 광고 완료, sn_subscriptions 구독, sn_purchases 단건 리포트
+ *             (원화 결제라 아래 Pi 완료 결제 합계에는 섞지 않는다)
  */
 
 type SupabaseAdmin = ReturnType<typeof createSupabaseAdmin>
@@ -474,13 +477,14 @@ export async function loadUnifiedAdminData() {
   const admin = createSupabaseAdmin()
   const generatedAt = new Date().toISOString()
 
-  const [tarotVisitsRes, tarotPaymentsRes, robotVisitsRes, robotPaymentsRes, hamRes, hamPaymentsRes] = await Promise.allSettled([
+  const [tarotVisitsRes, tarotPaymentsRes, robotVisitsRes, robotPaymentsRes, hamRes, hamPaymentsRes, shinaerinRes] = await Promise.allSettled([
     loadTarotVisits(admin, bounds),
     loadTarotPayments(admin),
     loadRobotVisits(admin, bounds),
     loadRobotPayments(admin, bounds),
     loadHamjjipangStats(admin),
     loadHamPayments(admin, bounds),
+    loadShinaerinSummary(admin, bounds),
   ])
 
   const tarotVisits = tarotVisitsRes.status === 'fulfilled' ? tarotVisitsRes.value : null
@@ -489,6 +493,7 @@ export async function loadUnifiedAdminData() {
   const robotPayments = robotPaymentsRes.status === 'fulfilled' ? robotPaymentsRes.value : null
   const ham = hamRes.status === 'fulfilled' ? hamRes.value : null
   const hamPayments = hamPaymentsRes.status === 'fulfilled' ? hamPaymentsRes.value : null
+  const shinaerin = shinaerinRes.status === 'fulfilled' ? shinaerinRes.value : null
 
   const errors: string[] = []
   if (tarotVisitsRes.status === 'rejected') errors.push(`tarot_visits: ${errMsg(tarotVisitsRes.reason)}`)
@@ -497,6 +502,8 @@ export async function loadUnifiedAdminData() {
   if (robotPaymentsRes.status === 'rejected') errors.push(`robot_payments: ${errMsg(robotPaymentsRes.reason)}`)
   if (hamRes.status === 'rejected') errors.push(`hamjjipang_visits: ${errMsg(hamRes.reason)}`)
   if (hamPaymentsRes.status === 'rejected') errors.push(`hamjjipang_payments: ${errMsg(hamPaymentsRes.reason)}`)
+  if (shinaerinRes.status === 'rejected') errors.push(`shinaerin_visits: ${errMsg(shinaerinRes.reason)}`)
+  else if (shinaerin && shinaerin.status !== 'ok') errors.push('shinaerin_visits: sn_daily_stats 조회 실패')
 
   const tarotCompletedCount = tarotPayments?.count ?? 0
   const tarotCompletedPi = tarotPayments?.totalPi ?? 0
@@ -509,10 +516,11 @@ export async function loadUnifiedAdminData() {
   const hamTestnetCount = hamPayments?.tableReady ? hamPayments.testnet.count : 0
   const hamTestnetPi = hamPayments?.tableReady ? hamPayments.testnet.totalPi : 0
 
+  const shinaerinOk = Boolean(shinaerin && shinaerin.status === 'ok')
   const todayVisitsTotal =
-    (tarotVisits?.daily ?? 0) + (robotVisits?.daily ?? 0) + (ham?.todayVisitors ?? 0)
+    (tarotVisits?.daily ?? 0) + (robotVisits?.daily ?? 0) + (ham?.todayVisitors ?? 0) + (shinaerinOk ? shinaerin!.daily : 0)
   const todayVisitsLinkedApps =
-    (tarotVisits ? 1 : 0) + (robotVisits ? 1 : 0) + (ham ? 1 : 0)
+    (tarotVisits ? 1 : 0) + (robotVisits ? 1 : 0) + (ham ? 1 : 0) + (shinaerinOk ? 1 : 0)
 
   const recent: UnifiedRecentPayment[] = []
   for (const row of tarotPayments?.recent ?? []) {
@@ -567,7 +575,7 @@ export async function loadUnifiedAdminData() {
     summary: {
       todayVisitsTotal,
       todayVisitsLinkedApps,
-      todayBasisNote: '운명과 타로·로봇·햄찌팡 모두 KST 기준 (햄찌팡은 2026-12-30부터 · 이전 행은 UTC 집계분 그대로)',
+      todayBasisNote: '운명과 타로·로봇·햄찌팡·신내린 모두 KST 기준 (햄찌팡은 2026-12-30부터 · 이전 행은 UTC 집계분 그대로 · 신내린은 2027-01-02부터 방문·상담·비급 집계)',
       completedPayments: {
         count: tarotCompletedCount + robotMainnetCount + hamMainnetCount,
         totalPi: toPi(tarotCompletedPi + robotMainnetPi + hamMainnetPi),
@@ -677,8 +685,22 @@ export async function loadUnifiedAdminData() {
         name: '신내린 AI',
         domain: 'dosa-ai.com',
         accent: '#f87171',
-        visits: { status: 'not_integrated' as const, note: '방문·결제 DB 없음 — 집계 전' },
-        payments: { status: 'not_integrated' as const, note: '결제 오픈 전 — 집계 전' },
+        visits: shinaerinOk
+          ? {
+              status: 'ok' as const,
+              basis: 'KST' as const,
+              daily: shinaerin!.daily,
+              weekly: shinaerin!.weekly,
+              total: shinaerin!.total,
+              consultsToday: shinaerin!.consultsToday,
+              bigeupToday: shinaerin!.bigeupToday,
+              adsTotal: shinaerin!.adsTotal,
+              premiumActive: shinaerin!.premiumActive,
+              singleReports: shinaerin!.singleReports,
+              monthlyKrw: shinaerin!.monthlyKrw,
+              since: '2027-01-02',
+            }
+          : { status: 'error' as const, basis: 'KST' as const, since: '2027-01-02' },
       },
     },
     recentPayments,

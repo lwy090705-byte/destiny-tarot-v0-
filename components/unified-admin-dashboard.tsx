@@ -7,16 +7,18 @@ import { fmt, fmtPi, kstDate, kstDateTime, kstTime } from '@/components/unified-
 import UnifiedAdminTarotTab from '@/components/unified-admin-tarot-tab'
 import UnifiedAdminRobotTab from '@/components/unified-admin-robot-tab'
 import UnifiedAdminHamTab from '@/components/unified-admin-hamjjipang-tab'
+import UnifiedAdminShinaerinTab from '@/components/unified-admin-shinaerin-tab'
 import UnifiedAdminPiAppsTab from '@/components/unified-admin-pi-apps-tab'
 
 type Phase = 'checking' | 'login' | 'loading' | 'ready' | 'error'
-type TopTab = 'overview' | 'tarot' | 'robot' | 'hamjjipang' | 'piapps'
+type TopTab = 'overview' | 'tarot' | 'robot' | 'hamjjipang' | 'shinaerin' | 'piapps'
 
 const TOP_TABS: { key: TopTab; label: string }[] = [
   { key: 'overview', label: '요약' },
   { key: 'tarot', label: '타로' },
   { key: 'robot', label: '로봇' },
   { key: 'hamjjipang', label: '햄찌팡' },
+  { key: 'shinaerin', label: '신내린' },
   { key: 'piapps', label: 'Pi 앱' },
 ]
 
@@ -26,6 +28,7 @@ function isTopTab(value: string | null): value is TopTab {
     value === 'tarot' ||
     value === 'robot' ||
     value === 'hamjjipang' ||
+    value === 'shinaerin' ||
     value === 'piapps'
   )
 }
@@ -359,7 +362,7 @@ export default function UnifiedAdminDashboard() {
           </p>
         </header>
 
-        {/* 상단 탭 바: 요약 · 타로 · 로봇 · 햄찌팡 · Pi 앱 */}
+        {/* 상단 탭 바: 요약 · 타로 · 로봇 · 햄찌팡 · 신내린 · Pi 앱 */}
         <nav className="uaTabBar" role="tablist" aria-label="현황 탭">
           {TOP_TABS.map((t) => (
             <button
@@ -399,6 +402,10 @@ export default function UnifiedAdminDashboard() {
                   <span>오늘 햄찌팡</span>
                   <b>{ham.visits.status === 'ok' ? fmt(ham.visits.todayVisitors) : '—'}</b>
                 </div>
+                <div className="uaHeroCell" data-admin="summary-today-shinaerin">
+                  <span>오늘 신내린</span>
+                  <b>{sina.visits.status === 'ok' ? fmt(sina.visits.daily) : '—'}</b>
+                </div>
               </div>
             </section>
 
@@ -419,6 +426,11 @@ export default function UnifiedAdminDashboard() {
                 <span data-admin="summary-ham-payments">햄찌팡 {fmt(completed.byApp.hamjjipang.count)}건 · {fmtPi(completed.byApp.hamjjipang.totalPi)} π</span>
               </div>
               <div className="uaHeroNote">{completed.note}</div>
+              <div className="uaHeroNote" data-admin="summary-shinaerin-krw">
+                신내린 AI(원화): 구독 활성{' '}
+                {sina.visits.status === 'ok' ? fmt(sina.visits.premiumActive) : '—'}건 · 리포트{' '}
+                {sina.visits.status === 'ok' ? fmt(sina.visits.singleReports) : '—'}건 · Play 테스트 결제 포함 가능 (Pi 합계와 별도)
+              </div>
               {data.robotTestnet.count > 0 ? (
                 <div className="uaHeroNote">
                   로봇 테스트넷 {fmt(data.robotTestnet.count)}건 · {fmtPi(data.robotTestnet.totalPi)} π (합계 제외)
@@ -670,7 +682,15 @@ export default function UnifiedAdminDashboard() {
             </section>
 
             {/* 4. 신내린 AI */}
-            <section className="uaCard" aria-label="신내린 AI">
+            <section
+              className="uaCard uaCardTap"
+              aria-label="신내린 AI"
+              data-admin-app="shinaerin"
+              role="button"
+              tabIndex={0}
+              onClick={() => goTab('shinaerin')}
+              onKeyDown={cardKeyActivate('shinaerin')}
+            >
               <div className="uaCardHead">
                 <div className="uaAppTitle">
                   <span className="uaDot" style={{ background: sina.accent }} />
@@ -679,15 +699,28 @@ export default function UnifiedAdminDashboard() {
                     <p>dosa-ai.com</p>
                   </div>
                 </div>
-                <StatusBadge kind="wait" />
-              </div>
-              <div className="uaPayRow">
-                <div className="uaPayMain">
-                  <span>방문 · 결제</span>
-                  <b className="uaNoData">집계 전</b>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <StatusBadge kind={sina.visits.status === 'ok' ? 'ok' : 'warn'} />
+                  <span className="uaTapHint">탭 열기 ›</span>
                 </div>
-                <p className="uaMiniNote">{sina.visits.note ?? '방문·결제 DB 없음 — 집계 전'}</p>
               </div>
+
+              {sina.visits.status === 'ok' ? (
+                <>
+                  <VisitTriple
+                    today={sina.visits.daily}
+                    week={sina.visits.weekly}
+                    total={sina.visits.total}
+                    todayLabel="오늘 (KST)"
+                  />
+                  <p className="uaMiniNote" data-admin="summary-shinaerin-line">
+                    상담 {fmt(sina.visits.consultsToday)} · 비급 {fmt(sina.visits.bigeupToday)} (오늘) · 보상형 광고 {fmt(sina.visits.adsTotal)} (누적) ·
+                    프리미엄 활성 {fmt(sina.visits.premiumActive)} · 단건 리포트 {fmt(sina.visits.singleReports)}
+                  </p>
+                </>
+              ) : (
+                <p className="uaErr">방문 통계를 불러오지 못했습니다.</p>
+              )}
             </section>
 
             {/* 최근 통합 결제 */}
@@ -751,6 +784,9 @@ export default function UnifiedAdminDashboard() {
         ) : null}
         {tab === 'hamjjipang' ? (
           <UnifiedAdminHamTab refreshKey={refreshKey} onUnauthorized={handleUnauthorized} onBusy={setTabBusy} />
+        ) : null}
+        {tab === 'shinaerin' ? (
+          <UnifiedAdminShinaerinTab refreshKey={refreshKey} onUnauthorized={handleUnauthorized} onBusy={setTabBusy} />
         ) : null}
         {tab === 'piapps' ? (
           <UnifiedAdminPiAppsTab refreshKey={refreshKey} onUnauthorized={handleUnauthorized} onBusy={setTabBusy} />
