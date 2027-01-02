@@ -427,9 +427,10 @@ export default function UnifiedAdminDashboard() {
               </div>
               <div className="uaHeroNote">{completed.note}</div>
               <div className="uaHeroNote" data-admin="summary-shinaerin-krw">
-                신내린 AI(원화): 구독 활성{' '}
-                {sina.visits.status === 'ok' ? fmt(sina.visits.premiumActive) : '—'}건 · 리포트{' '}
-                {sina.visits.status === 'ok' ? fmt(sina.visits.singleReports) : '—'}건 · Play 테스트 결제 포함 가능 (Pi 합계와 별도)
+                신내린 AI(원화): 유료 구독 활성{' '}
+                {sina.visits.status === 'ok' ? fmt(sina.visits.premiumActive) : '—'}건 · VIP(무료){' '}
+                {sina.visits.status === 'ok' ? fmt(sina.visits.vipCount) : '—'}대 · 리포트{' '}
+                {sina.visits.status === 'ok' ? fmt(sina.visits.singleReports) : '—'}건 · 구독 매출 계산은 유료 활성만 × 9,900원 (VIP 무료 제외)
               </div>
               {data.robotTestnet.count > 0 ? (
                 <div className="uaHeroNote">
@@ -715,7 +716,7 @@ export default function UnifiedAdminDashboard() {
                   />
                   <p className="uaMiniNote" data-admin="summary-shinaerin-line">
                     상담 {fmt(sina.visits.consultsToday)} · 비급 {fmt(sina.visits.bigeupToday)} (오늘) · 보상형 광고 {fmt(sina.visits.adsTotal)} (누적) ·
-                    프리미엄 활성 {fmt(sina.visits.premiumActive)} · 단건 리포트 {fmt(sina.visits.singleReports)}
+                    프리미엄 활성 {fmt(sina.visits.premiumActive)} · VIP 무료 {fmt(sina.visits.vipCount)}대 · 단건 리포트 {fmt(sina.visits.singleReports)}
                   </p>
                 </>
               ) : (

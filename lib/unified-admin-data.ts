@@ -696,6 +696,7 @@ export async function loadUnifiedAdminData() {
               bigeupToday: shinaerin!.bigeupToday,
               adsTotal: shinaerin!.adsTotal,
               premiumActive: shinaerin!.premiumActive,
+              vipCount: shinaerin!.vipCount,
               singleReports: shinaerin!.singleReports,
               monthlyKrw: shinaerin!.monthlyKrw,
               since: '2027-01-02',

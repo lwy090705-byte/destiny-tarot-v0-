@@ -75,6 +75,17 @@ const SN_PRODUCT_ORDER = ['report_yearly2027_3900', 'report_wealth_4900', 'repor
 
 export const SN_SUB_STATES = ['ACTIVE', 'IN_GRACE_PERIOD', 'ON_HOLD', 'PAUSED', 'CANCELED', 'EXPIRED'] as const
 
+/** 오빠 폰 전용 무료 VIP 행 — base_plan_id 'vip_admin' 또는 purchase_token 'vip_admin:…'. 유료 활성·매출 계산에서 제외. */
+export const SN_VIP_PLAN_ID = 'vip_admin'
+
+type SnSubRow = { purchase_token?: string | null; state?: string | null; base_plan_id?: string | null }
+
+export function snIsVipRow(r: SnSubRow): boolean {
+  const bp = String(r.base_plan_id ?? '').trim()
+  const pt = String(r.purchase_token ?? '').trim()
+  return bp === SN_VIP_PLAN_ID || pt.startsWith(`${SN_VIP_PLAN_ID}:`)
+}
+
 export const SN_AD_PLACEMENT_LABEL: Record<string, string> = {
   daily_bokchae: '추가 질문',
   bigeup_reward: '비급',
@@ -129,6 +140,8 @@ export type ShinaerinTab = {
     states: SnStateCount[]
     active: number
     total: number
+    /** 무료 VIP 기기 수(base_plan_id vip_admin) — 유료 활성·매출 계산에서 제외 */
+    vipCount: number
     priceKrw: number
     monthlyKrw: number
     note: string
@@ -331,23 +344,32 @@ async function loadAds(admin: SupabaseAdmin, b: SnBounds) {
 }
 
 async function loadSubscriptions(admin: SupabaseAdmin) {
-  const { data, error } = await admin.from('sn_subscriptions').select('purchase_token, state').limit(1000)
+  const { data, error } = await admin.from('sn_subscriptions').select('purchase_token, state, base_plan_id').limit(1000)
   if (error) {
     return {
       status: (snMissing(error) ? 'table_missing' : 'error') as SnSectionStatus,
       states: [] as SnStateCount[],
       active: 0,
       total: 0,
+      vipCount: 0,
       priceKrw: SN_MONTHLY_PRICE_KRW,
       monthlyKrw: 0,
       note: SN_TEST_PAYMENT_NOTE,
       error: snErr(error),
     }
   }
-  const rows = (data ?? []) as { purchase_token?: string | null; state?: string | null }[]
+  const rows = (data ?? []) as SnSubRow[]
   const counts = new Map<string, number>()
   for (const s of SN_SUB_STATES) counts.set(s, 0)
+  let vipCount = 0
+  let paidTotal = 0
   for (const r of rows) {
+    // 무료 VIP 행은 유료 구독 상태·활성 수·매출 어디에도 넣지 않고 vipCount 로만 센다.
+    if (snIsVipRow(r)) {
+      vipCount += 1
+      continue
+    }
+    paidTotal += 1
     const state = String(r.state ?? '').trim().toUpperCase() || 'UNKNOWN'
     counts.set(state, (counts.get(state) ?? 0) + 1)
   }
@@ -357,7 +379,8 @@ async function loadSubscriptions(admin: SupabaseAdmin) {
     status: 'ok' as SnSectionStatus,
     states,
     active,
-    total: rows.length,
+    total: paidTotal,
+    vipCount,
     priceKrw: SN_MONTHLY_PRICE_KRW,
     monthlyKrw: active * SN_MONTHLY_PRICE_KRW,
     note: SN_TEST_PAYMENT_NOTE,
@@ -545,6 +568,7 @@ export async function loadShinaerinTab(): Promise<ShinaerinTab> {
       states: subs?.states ?? [],
       active: subs?.active ?? 0,
       total: subs?.total ?? 0,
+      vipCount: subs?.vipCount ?? 0,
       priceKrw: SN_MONTHLY_PRICE_KRW,
       monthlyKrw: subs?.monthlyKrw ?? 0,
       note: SN_TEST_PAYMENT_NOTE,
@@ -578,7 +602,10 @@ export type ShinaerinSummary = {
   consultsToday: number
   bigeupToday: number
   adsTotal: number
+  /** 유료 활성 구독 수(ACTIVE + IN_GRACE_PERIOD, vip_admin 제외) */
   premiumActive: number
+  /** 무료 VIP 기기 수(base_plan_id vip_admin) */
+  vipCount: number
   singleReports: number
   monthlyKrw: number
 }
@@ -596,6 +623,7 @@ export async function loadShinaerinSummary(admin: SupabaseAdmin, bounds: { today
     bigeupToday: 0,
     adsTotal: 0,
     premiumActive: 0,
+    vipCount: 0,
     singleReports: 0,
     monthlyKrw: 0,
   }
@@ -603,7 +631,7 @@ export async function loadShinaerinSummary(admin: SupabaseAdmin, bounds: { today
   const [dailyRes, adsRes, subsRes, purchasesRes] = await Promise.allSettled([
     admin.from('sn_daily_stats').select('day_kst, visits, consults, bigeup_views').order('day_kst', { ascending: true }).limit(2000),
     admin.from('sn_ad_events').select('event_id', { count: 'exact', head: true }),
-    admin.from('sn_subscriptions').select('state').limit(1000),
+    admin.from('sn_subscriptions').select('state, base_plan_id, purchase_token').limit(1000),
     admin.from('sn_purchases').select('revoked_at').limit(1000),
   ])
 
@@ -631,8 +659,13 @@ export async function loadShinaerinSummary(admin: SupabaseAdmin, bounds: { today
   if (adsRes.status === 'fulfilled' && !adsRes.value.error) adsTotal = snCount(adsRes.value.count)
 
   let premiumActive = 0
+  let vipCount = 0
   if (subsRes.status === 'fulfilled' && !subsRes.value.error) {
-    for (const r of (subsRes.value.data ?? []) as { state?: string | null }[]) {
+    for (const r of (subsRes.value.data ?? []) as SnSubRow[]) {
+      if (snIsVipRow(r)) {
+        vipCount += 1
+        continue
+      }
       const st = String(r.state ?? '').trim().toUpperCase()
       if (st === 'ACTIVE' || st === 'IN_GRACE_PERIOD') premiumActive += 1
     }
@@ -654,6 +687,7 @@ export async function loadShinaerinSummary(admin: SupabaseAdmin, bounds: { today
     bigeupToday,
     adsTotal,
     premiumActive,
+    vipCount,
     singleReports,
     monthlyKrw: premiumActive * SN_MONTHLY_PRICE_KRW,
   }

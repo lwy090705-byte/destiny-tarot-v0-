@@ -250,15 +250,15 @@ export default function UnifiedAdminShinaerinTab({
           <>
             <div className="uaGrid2">
               <div className="uaStat" data-admin="sn-premium-active">
-                <span>활성 구독 수</span>
+                <span>유료 활성 구독 수</span>
                 <b>{fmt(subs.active)}건</b>
                 <i>ACTIVE + IN_GRACE_PERIOD</i>
-                <em>전체 구독 행 {fmt(subs.total)}건</em>
+                <em>유료 구독 행 {fmt(subs.total)}건</em>
               </div>
               <div className="uaStat" data-admin="sn-premium-mrr">
-                <span>월 예상 매출 (활성 × {fmt(subs.priceKrw)}원)</span>
+                <span>월 예상 매출 (유료 활성 × {fmt(subs.priceKrw)}원)</span>
                 <b>{fmt(subs.monthlyKrw)}원</b>
-                <em>Play 테스트 결제 포함 가능</em>
+                <em>Play 테스트 결제 포함 가능 · VIP 무료 제외</em>
               </div>
             </div>
             <div className="uaKinds" data-admin="sn-premium-states">
@@ -267,10 +267,17 @@ export default function UnifiedAdminShinaerinTab({
                   {SUB_STATE_KO[s.state] ?? s.state} {s.state} <b>{fmt(s.count)}</b>
                 </span>
               ))}
+              <span
+                className="uaKind"
+                data-admin="sn-premium-vip"
+                style={{ borderColor: 'rgba(125,211,252,.5)', background: 'rgba(56,189,248,.12)' }}
+              >
+                VIP 무료 <b>{fmt(subs.vipCount)}대</b> (매출 계산 제외)
+              </span>
             </div>
             <p className="uaMiniNote">
-              활성 구독 수는 ACTIVE + IN_GRACE_PERIOD 만 셉니다(CANCELED 라도 만료 전이면 위 활성 수에는 넣지 않음). 월 예상 매출은 활성 ×{' '}
-              {fmt(subs.priceKrw)}원 단순 환산입니다.
+              유료 활성은 ACTIVE + IN_GRACE_PERIOD 만 셉니다(CANCELED 라도 만료 전이면 활성 수에 넣지 않음). 무료 VIP(base_plan_id vip_admin)는 유료 활성 수·월
+              매출에서 제외하고 <b>VIP 무료 {fmt(subs.vipCount)}대</b>로 따로 표시합니다. 월 예상 매출 = 유료 활성 × {fmt(subs.priceKrw)}원.
             </p>
           </>
         ) : subs.status === 'table_missing' ? (
