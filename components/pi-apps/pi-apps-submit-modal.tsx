@@ -549,7 +549,10 @@ export function PiAppsSubmitModal({
                 type="text"
                 className="lg-input w-full px-3 py-2.5 text-sm"
                 value={appName}
-                onChange={(e) => setAppName(e.target.value)}
+                onChange={(e) => {
+                  setAppName(e.target.value)
+                  if (errorKey === "piApps.errForm" || errorKey === "piApps.errBlocked") setErrorKey(null)
+                }}
                 placeholder={t("piApps.fieldNamePh")}
                 maxLength={PI_SHOWCASE_LIMITS.nameMax}
                 autoComplete="off"
@@ -577,7 +580,10 @@ export function PiAppsSubmitModal({
                 type="text"
                 className="lg-input w-full px-3 py-2.5 text-sm"
                 value={tagline}
-                onChange={(e) => setTagline(e.target.value.slice(0, PI_SHOWCASE_LIMITS.taglineMax))}
+                onChange={(e) => {
+                  setTagline(e.target.value.slice(0, PI_SHOWCASE_LIMITS.taglineMax))
+                  if (errorKey === "piApps.errForm" || errorKey === "piApps.errBlocked") setErrorKey(null)
+                }}
                 placeholder={t("piApps.fieldTaglinePh")}
                 maxLength={PI_SHOWCASE_LIMITS.taglineMax}
                 autoComplete="off"
@@ -597,7 +603,10 @@ export function PiAppsSubmitModal({
                 inputMode="url"
                 className="lg-input w-full px-3 py-2.5 text-sm"
                 value={appUrl}
-                onChange={(e) => setAppUrl(e.target.value)}
+                onChange={(e) => {
+                  setAppUrl(e.target.value)
+                  if (errorKey === "piApps.errUrl" || errorKey === "piApps.errBlocked") setErrorKey(null)
+                }}
                 placeholder={t("piApps.fieldUrlPh")}
                 maxLength={PI_SHOWCASE_LIMITS.urlMax}
                 autoComplete="off"
