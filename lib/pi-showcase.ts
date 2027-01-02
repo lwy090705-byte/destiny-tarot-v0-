@@ -35,6 +35,58 @@ export const PI_SHOWCASE_LIMITS = {
   iconUrlMax: 300,
 } as const
 
+/** ── 아이콘 업로드(서버 업로드 전용) ─────────────────────────────────
+ * - 공개 읽기 버킷 하나만 사용하고, 쓰기는 서버(서비스 롤)만 한다(익명 정책 없음).
+ * - SVG 는 XSS 위험 때문에 절대 받지 않는다(PNG/JPEG/WebP 매직 바이트만).
+ */
+export const PI_SHOWCASE_ICON_BUCKET = 'pi-showcase-icons'
+export const PI_SHOWCASE_ICON_MAX_BYTES = 2 * 1024 * 1024
+export const PI_SHOWCASE_ICON_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const
+export type PiShowcaseIconMime = (typeof PI_SHOWCASE_ICON_MIME_TYPES)[number]
+export type PiShowcaseIconExt = 'png' | 'jpg' | 'webp'
+
+/**
+ * 파일 앞부분(매직 바이트)만으로 실제 이미지 종류를 판별한다.
+ * PNG `89 50 4E 47 0D 0A 1A 0A` · JPEG `FF D8 FF` · WebP `RIFF....WEBP`.
+ * 그 외(SVG·HTML·스크립트 등)는 전부 null.
+ */
+export function detectShowcaseIconType(
+  bytes: Uint8Array
+): { mime: PiShowcaseIconMime; ext: PiShowcaseIconExt } | null {
+  if (!bytes || bytes.length < 12) return null
+  // PNG
+  if (
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47 &&
+    bytes[4] === 0x0d &&
+    bytes[5] === 0x0a &&
+    bytes[6] === 0x1a &&
+    bytes[7] === 0x0a
+  ) {
+    return { mime: 'image/png', ext: 'png' }
+  }
+  // JPEG
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return { mime: 'image/jpeg', ext: 'jpg' }
+  }
+  // WebP (RIFF....WEBP)
+  if (
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return { mime: 'image/webp', ext: 'webp' }
+  }
+  return null
+}
+
 export type PiShowcaseApp = {
   id: string
   appName: string
@@ -240,7 +292,7 @@ export function parseHttpsUrl(value: unknown, opts: { pinetOnly?: boolean } = {}
 }
 
 /**
- * 신청서(앱 이름 + 한 줄 소개 + .pinet.com 주소 + 아이콘 URL 선택) 검증.
+ * 신청서(앱 이름 + 한 줄 소개 + https:// 앱 주소(*.pinet.com 권장) + 아이콘 URL 선택) 검증.
  * 필수 체크박스(`confirmed === true`)는 이 함수 밖에서 먼저 확인한다.
  */
 export function validateShowcaseSubmission(raw: {
@@ -271,12 +323,14 @@ export function validateShowcaseSubmission(raw: {
   if (rawUrl.length > PI_SHOWCASE_LIMITS.urlMax) {
     return { ok: false, code: 'INVALID_URL', message: 'App URL is too long' }
   }
-  const appUrl = parseHttpsUrl(rawUrl, { pinetOnly: true })
+  // 2027-01-02: 일반 https:// 공개 주소 허용(*.pinet.com 권장). http:/javascript:/data:,
+  // 자격증명·사설 IP·`..`·위험 스킴은 parseHttpsUrl 이 그대로 차단한다.
+  const appUrl = parseHttpsUrl(rawUrl, { pinetOnly: false })
   if (!appUrl) {
     return {
       ok: false,
       code: 'INVALID_URL',
-      message: 'Only https://*.pinet.com addresses are allowed',
+      message: 'App URL must be a public https:// address (*.pinet.com recommended)',
     }
   }
 

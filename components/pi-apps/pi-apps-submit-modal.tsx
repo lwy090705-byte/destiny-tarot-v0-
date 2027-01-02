@@ -1,9 +1,14 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Check, Loader2, ShieldCheck, X } from "lucide-react"
+import { Check, ImagePlus, Loader2, ShieldCheck, X } from "lucide-react"
 import { useLanguage } from "@/lib/language-context"
-import { PI_SHOWCASE_LIMITS, validateShowcaseSubmission } from "@/lib/pi-showcase"
+import {
+  PI_SHOWCASE_ICON_MAX_BYTES,
+  PI_SHOWCASE_ICON_MIME_TYPES,
+  PI_SHOWCASE_LIMITS,
+  validateShowcaseSubmission,
+} from "@/lib/pi-showcase"
 import { PiAppIcon } from "@/components/pi-apps/pi-app-icon"
 
 type FieldErrorKey =
@@ -11,9 +16,111 @@ type FieldErrorKey =
   | "piApps.errForm"
   | "piApps.errUrl"
   | "piApps.errIconUrl"
+  | "piApps.errIconUpload"
+  | "piApps.errIconType"
+  | "piApps.errIconSize"
   | "piApps.errBlocked"
   | "piApps.errRate"
   | "piApps.errGeneric"
+
+/** 아이콘을 항상 256×256 정사각형으로 중앙 크롭하고 WebP(미지원 시 PNG)로 압축한다. */
+const ICON_OUTPUT_SIZE = 256
+const ICON_MAX_SOURCE_BYTES = 20 * 1024 * 1024
+
+function isAllowedIconMime(type: string): boolean {
+  return (PI_SHOWCASE_ICON_MIME_TYPES as readonly string[]).includes(type)
+}
+
+async function decodeImageFile(
+  file: File
+): Promise<{ source: CanvasImageSource; width: number; height: number; close?: () => void }> {
+  if (typeof createImageBitmap === "function") {
+    try {
+      const bmp = await createImageBitmap(file)
+      return {
+        source: bmp,
+        width: bmp.width,
+        height: bmp.height,
+        close: () => {
+          try {
+            bmp.close()
+          } catch {
+            /* noop */
+          }
+        },
+      }
+    } catch {
+      /* fall through to <img> */
+    }
+  }
+  const url = URL.createObjectURL(file)
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image()
+      el.onload = () => resolve(el)
+      el.onerror = () => reject(new Error("decode failed"))
+      el.src = url
+    })
+    return { source: img, width: img.naturalWidth || img.width, height: img.naturalHeight || img.height }
+  } finally {
+    window.setTimeout(() => URL.revokeObjectURL(url), 5000)
+  }
+}
+
+function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob | null> {
+  return new Promise((resolve) => {
+    try {
+      canvas.toBlob((blob) => resolve(blob), type, quality)
+    } catch {
+      resolve(null)
+    }
+  })
+}
+
+type PreparedIcon = { blob: Blob; ext: "png" | "jpg" | "webp" } | { error: "type" | "size" }
+
+async function prepareIconFile(file: File): Promise<PreparedIcon> {
+  const declared = String(file.type || "").toLowerCase()
+  if (!isAllowedIconMime(declared)) return { error: "type" }
+  if (file.size > ICON_MAX_SOURCE_BYTES) return { error: "size" }
+
+  let close: (() => void) | undefined
+  try {
+    const decoded = await decodeImageFile(file)
+    close = decoded.close
+    const side = Math.min(decoded.width, decoded.height)
+    if (!side || side <= 0) throw new Error("empty image")
+    const sx = Math.floor((decoded.width - side) / 2)
+    const sy = Math.floor((decoded.height - side) / 2)
+    const canvas = document.createElement("canvas")
+    canvas.width = ICON_OUTPUT_SIZE
+    canvas.height = ICON_OUTPUT_SIZE
+    const ctx = canvas.getContext("2d")
+    if (!ctx) throw new Error("no 2d context")
+    ctx.imageSmoothingEnabled = true
+    ctx.imageSmoothingQuality = "high"
+    ctx.drawImage(decoded.source, sx, sy, side, side, 0, 0, ICON_OUTPUT_SIZE, ICON_OUTPUT_SIZE)
+
+    let out = await canvasToBlob(canvas, "image/webp", 0.9)
+    if (!out || !isAllowedIconMime(String(out.type || "").toLowerCase())) {
+      out = await canvasToBlob(canvas, "image/png")
+    }
+    if (out && out.size > 0 && out.size <= PI_SHOWCASE_ICON_MAX_BYTES) {
+      const outType = String(out.type || "").toLowerCase()
+      return { blob: out, ext: outType === "image/png" ? "png" : outType === "image/jpeg" ? "jpg" : "webp" }
+    }
+  } catch {
+    /* canvas 압축 실패 → 원본 직접 전송(2MB 이하일 때만) */
+  } finally {
+    close?.()
+  }
+
+  if (file.size <= PI_SHOWCASE_ICON_MAX_BYTES) {
+    const ext = declared === "image/png" ? "png" : declared === "image/jpeg" ? "jpg" : "webp"
+    return { blob: file, ext }
+  }
+  return { error: "size" }
+}
 
 function errorKeyFromCode(code: string | undefined, httpStatus: number): FieldErrorKey {
   switch (code) {
@@ -57,10 +164,14 @@ export function PiAppsSubmitModal({
   const [confirmed, setConfirmed] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [errorKey, setErrorKey] = useState<FieldErrorKey | null>(null)
+  const [iconErrorKey, setIconErrorKey] = useState<FieldErrorKey | null>(null)
+  const [uploading, setUploading] = useState(false)
+  const [showUrlInput, setShowUrlInput] = useState(false)
   const [success, setSuccess] = useState(false)
   const [tab, setTab] = useState<"apply" | "guide">("apply")
   const nameRef = useRef<HTMLInputElement | null>(null)
   const dialogRef = useRef<HTMLDivElement | null>(null)
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   // 열릴 때마다 새 폼 + `신청하기` 탭으로 초기화
   useEffect(() => {
@@ -72,11 +183,54 @@ export function PiAppsSubmitModal({
     setConfirmed(false)
     setSubmitting(false)
     setErrorKey(null)
+    setIconErrorKey(null)
+    setUploading(false)
+    setShowUrlInput(false)
     setSuccess(false)
     setTab("apply")
+    if (fileInputRef.current) fileInputRef.current.value = ""
     const timer = window.setTimeout(() => nameRef.current?.focus(), 60)
     return () => window.clearTimeout(timer)
   }, [open])
+
+  // 사진 선택 → 256×256 정사각형 크롭·압축 → 서버 업로드 → 미리보기 URL 반영
+  const handleIconFile = useCallback(async (file: File | null | undefined) => {
+    if (!file || uploading) return
+    setIconErrorKey(null)
+    const prepared = await prepareIconFile(file)
+    if ("error" in prepared) {
+      setIconErrorKey(prepared.error === "type" ? "piApps.errIconType" : "piApps.errIconSize")
+      if (fileInputRef.current) fileInputRef.current.value = ""
+      return
+    }
+    setUploading(true)
+    try {
+      const fd = new FormData()
+      fd.append("file", prepared.blob, `icon.${prepared.ext}`)
+      const res = await fetch("/api/shared/pi-apps/icon", { method: "POST", body: fd })
+      let data: { ok?: boolean; iconUrl?: string; code?: string } = {}
+      try {
+        data = (await res.json()) as typeof data
+      } catch {
+        /* non-json error */
+      }
+      if (
+        !res.ok ||
+        data.ok !== true ||
+        typeof data.iconUrl !== "string" ||
+        !/^https:\/\//i.test(data.iconUrl)
+      ) {
+        setIconErrorKey(data.code === "RATE_LIMITED" ? "piApps.errRate" : "piApps.errIconUpload")
+        return
+      }
+      setIconUrl(data.iconUrl)
+    } catch {
+      setIconErrorKey("piApps.errIconUpload")
+    } finally {
+      setUploading(false)
+      if (fileInputRef.current) fileInputRef.current.value = ""
+    }
+  }, [uploading])
 
   // Esc 닫기
   useEffect(() => {
@@ -91,7 +245,7 @@ export function PiAppsSubmitModal({
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault()
-      if (submitting) return
+      if (submitting || uploading) return
 
       if (!confirmed) {
         setErrorKey("piApps.errCheckbox")
@@ -153,7 +307,7 @@ export function PiAppsSubmitModal({
         setSubmitting(false)
       }
     },
-    [appName, tagline, appUrl, iconUrl, confirmed, submitting]
+    [appName, tagline, appUrl, iconUrl, confirmed, submitting, uploading]
   )
 
   if (!open) return null
@@ -176,8 +330,8 @@ export function PiAppsSubmitModal({
         aria-modal="true"
         aria-labelledby="pi-apps-submit-title"
         data-testid="pi-apps-submit-modal"
-        className="pia-modal-card lg-modal-card relative w-full max-w-md rounded-t-[28px] p-5 sm:rounded-[28px]"
-        style={{ maxHeight: "90vh", overflowY: "auto" }}
+        className="pia-modal-card lg-modal-card scroll-pb-7 relative w-full max-w-md rounded-t-[28px] p-5 sm:rounded-[28px]"
+        style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 28px)" }}
       >
         {/* 상단 금빛 반사 */}
         <span
@@ -357,8 +511,9 @@ export function PiAppsSubmitModal({
                 </section>
 
                 <div
-                  className="sticky bottom-0 z-[4] -mx-5 mt-2 px-5 pb-5 pt-3"
+                  className="sticky bottom-0 z-[4] -mx-5 -mb-5 mt-2 px-5 pt-3"
                   style={{
+                    paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 28px)",
                     background:
                       "linear-gradient(180deg, rgba(8,12,46,0) 0%, rgba(8,12,46,0.94) 34%, rgba(7,11,48,0.99) 100%)",
                   }}
@@ -430,7 +585,7 @@ export function PiAppsSubmitModal({
               />
             </div>
 
-            {/* .pinet.com 주소 */}
+            {/* 앱 주소 (https:// · *.pinet.com 권장) */}
             <div>
               <label htmlFor="pi-apps-url" className="mb-1.5 block text-[12px] font-bold" style={{ color: "#fbe8ad" }}>
                 {t("piApps.fieldUrl")} <span style={{ color: "#ff9c8a" }}>*</span>
@@ -451,31 +606,129 @@ export function PiAppsSubmitModal({
                 dir="ltr"
                 required
               />
+              <p className="mt-1.5 text-[10.5px] leading-snug" style={{ color: "#8f98c6" }}>
+                {t("piApps.fieldUrlHint")}
+              </p>
             </div>
 
-            {/* 아이콘 URL (선택) */}
+            {/* 앱 아이콘 (선택) — 사진 업로드 기본, URL 직접 입력은 토글로 유지 */}
             <div>
-              <label htmlFor="pi-apps-icon" className="mb-1.5 block text-[12px] font-bold" style={{ color: "#fbe8ad" }}>
+              <label htmlFor="pi-apps-icon-file" className="mb-1.5 block text-[12px] font-bold" style={{ color: "#fbe8ad" }}>
                 {t("piApps.fieldIcon")}
               </label>
-              <div className="flex items-center gap-2.5">
-                <PiAppIcon src={iconPreview} alt={appName || "icon"} size={42} radius={12} />
-                <input
-                  id="pi-apps-icon"
-                  data-testid="pi-apps-input-icon"
-                  type="url"
-                  inputMode="url"
-                  className="lg-input min-w-0 flex-1 px-3 py-2.5 text-sm"
-                  value={iconUrl}
-                  onChange={(e) => setIconUrl(e.target.value)}
-                  placeholder={t("piApps.fieldIconPh")}
-                  maxLength={PI_SHOWCASE_LIMITS.iconUrlMax}
-                  autoComplete="off"
-                  autoCapitalize="off"
-                  spellCheck={false}
-                  dir="ltr"
-                />
+              <div
+                className="flex items-center gap-3 rounded-2xl px-3 py-3"
+                style={{ background: "rgba(10,16,52,0.62)", border: "1px solid rgba(226,190,120,0.32)" }}
+              >
+                <PiAppIcon src={iconPreview} alt={appName || "icon"} size={56} radius={16} />
+                <div className="min-w-0 flex-1">
+                  <input
+                    ref={fileInputRef}
+                    id="pi-apps-icon-file"
+                    data-testid="pi-apps-icon-file"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="sr-only"
+                    onChange={(e) => {
+                      const f = e.target.files && e.target.files[0]
+                      void handleIconFile(f)
+                    }}
+                    disabled={uploading || submitting}
+                  />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={uploading || submitting}
+                      data-testid="pi-apps-icon-upload"
+                      className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[12px] font-extrabold transition active:scale-95 disabled:opacity-60"
+                      style={{
+                        color: "#2a1404",
+                        background: "linear-gradient(180deg, #ffef9e 0%, #fbd769 26%, #f3be49 58%, #eba734 82%, #e59d2b 100%)",
+                        border: "1px solid rgba(255,244,200,0.9)",
+                      }}
+                    >
+                      {uploading ? (
+                        <>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          {t("piApps.iconUploading")}
+                        </>
+                      ) : (
+                        <>
+                          <ImagePlus className="h-3.5 w-3.5" />
+                          {iconPreview ? t("piApps.iconChange") : t("piApps.iconUpload")}
+                        </>
+                      )}
+                    </button>
+                    {iconPreview && !uploading && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIconUrl("")
+                          setIconErrorKey(null)
+                        }}
+                        disabled={submitting}
+                        data-testid="pi-apps-icon-remove"
+                        className="rounded-xl px-3 py-2 text-[12px] font-bold transition active:scale-95 disabled:opacity-50"
+                        style={{
+                          color: "#ffd0c6",
+                          background: "rgba(120,30,40,0.36)",
+                          border: "1px solid rgba(255,140,130,0.4)",
+                        }}
+                      >
+                        {t("piApps.iconRemove")}
+                      </button>
+                    )}
+                  </div>
+                  <p className="mt-1.5 text-[10.5px] leading-snug" style={{ color: "#8f98c6" }}>
+                    {t("piApps.iconHint")}
+                  </p>
+                </div>
               </div>
+              {iconErrorKey && (
+                <p
+                  role="alert"
+                  data-testid="pi-apps-icon-error"
+                  className="mt-1.5 rounded-xl px-3 py-2 text-[11.5px] font-semibold leading-snug"
+                  style={{ color: "#ffd0c6", background: "rgba(120,30,40,0.42)", border: "1px solid rgba(255,140,130,0.45)" }}
+                >
+                  {t(iconErrorKey)}
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowUrlInput((v) => !v)}
+                aria-expanded={showUrlInput}
+                aria-controls="pi-apps-icon-url-wrap"
+                data-testid="pi-apps-icon-url-toggle"
+                className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold underline decoration-dotted underline-offset-2 transition active:opacity-70"
+                style={{ color: "#aab3dd" }}
+              >
+                {t("piApps.iconUrlToggle")}
+              </button>
+              {showUrlInput && (
+                <div id="pi-apps-icon-url-wrap" className="mt-2 flex items-center gap-2.5">
+                  <PiAppIcon src={iconPreview} alt={appName || "icon"} size={42} radius={12} />
+                  <input
+                    id="pi-apps-icon"
+                    data-testid="pi-apps-input-icon"
+                    type="url"
+                    inputMode="url"
+                    className="lg-input min-w-0 flex-1 px-3 py-2.5 text-sm"
+                    value={iconUrl}
+                    onChange={(e) => {
+                      setIconUrl(e.target.value)
+                      if (iconErrorKey) setIconErrorKey(null)
+                    }}
+                    placeholder={t("piApps.fieldIconPh")}
+                    maxLength={PI_SHOWCASE_LIMITS.iconUrlMax}
+                    autoComplete="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    dir="ltr"
+                  />
+                </div>
+              )}
             </div>
 
             {/* 필수 확인 체크박스 */}
@@ -529,12 +782,20 @@ export function PiAppsSubmitModal({
               </p>
             )}
 
-            {/* 버튼 */}
-            <div className="flex items-center gap-2.5 pt-1">
+            {/* 버튼 — 하단 고정 + 안드로이드 내비게이션 바(safe-area)만큼 아래 여백 확보 */}
+            <div
+              data-testid="pi-apps-submit-actions"
+              className="sticky bottom-0 z-[4] -mx-5 -mb-5 flex items-center gap-2.5 px-5 pt-3"
+              style={{
+                paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 28px)",
+                background:
+                  "linear-gradient(180deg, rgba(8,12,46,0) 0%, rgba(8,12,46,0.95) 30%, rgba(7,11,48,0.99) 100%)",
+              }}
+            >
               <button
                 type="button"
-                onClick={() => !submitting && onClose()}
-                disabled={submitting}
+                onClick={() => !submitting && !uploading && onClose()}
+                disabled={submitting || uploading}
                 className="flex-1 rounded-2xl px-4 py-3 text-[13.5px] font-bold disabled:opacity-50"
                 style={{ color: "#d6dcf8", background: "rgba(255,255,255,0.06)", border: "1px solid rgba(226,190,120,0.32)" }}
               >
@@ -543,7 +804,7 @@ export function PiAppsSubmitModal({
               <button
                 type="submit"
                 data-testid="pi-apps-submit-send"
-                disabled={submitting}
+                disabled={submitting || uploading}
                 className="lg-btn-gold flex-[1.4] inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-[14px] font-extrabold disabled:opacity-60"
               >
                 {submitting ? (

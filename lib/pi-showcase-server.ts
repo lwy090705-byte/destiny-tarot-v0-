@@ -5,14 +5,18 @@
  * ⚠️ 이 파일은 서버(서버 컴포넌트 · 라우트 핸들러)에서만 import 한다.
  *    서비스 롤 키를 쓰므로 클라이언트 컴포넌트에서 import 하면 빌드 오류가 난다.
  */
+import { randomUUID } from 'node:crypto'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import {
+  PI_SHOWCASE_ICON_BUCKET,
   PI_SHOWCASE_SEED_APPS,
   PI_SHOWCASE_SEED_FEATURED_ID,
   PI_SHOWCASE_SLOTS,
   PI_SHOWCASE_PAGE_SIZE,
   shufflePiShowcase,
   type PiShowcaseApp,
+  type PiShowcaseIconExt,
+  type PiShowcaseIconMime,
   type PiShowcaseFeatured,
   type PiShowcasePayload,
 } from '@/lib/pi-showcase'
@@ -461,5 +465,71 @@ export async function insertPendingShowcaseApp(input: {
   } catch (err) {
     console.warn('[pi-showcase] pending insert db unreachable:', err instanceof Error ? err.message : 'error')
     return null
+  }
+}
+
+// ── 아이콘 업로드 (서버 서비스 롤 전용) ────────────────────────────
+
+export type ShowcaseIconUploadResult =
+  | { ok: true; iconUrl: string; path: string }
+  | { ok: false; status: number; code: 'DB_UNAVAILABLE' | 'ICON_UPLOAD_FAILED'; error: string }
+
+/**
+ * 아이콘 이미지를 공개 버킷 `pi-showcase-icons` 의 `icons/<YYYY-MM>/<uuid>.<ext>` 로 업로드.
+ * - 브라우저에서 곧바로 올리지 않고 반드시 이 서버 함수(서비스 롤)만 쓴다.
+ * - 업로드 실패·env 미설정은 명확한 코드로 돌려준다.
+ */
+export async function uploadShowcaseIcon(input: {
+  data: Uint8Array
+  mime: PiShowcaseIconMime
+  ext: PiShowcaseIconExt
+}): Promise<ShowcaseIconUploadResult> {
+  const admin = createShowcaseAdmin(8000)
+  if (!admin) {
+    return {
+      ok: false,
+      status: 503,
+      code: 'DB_UNAVAILABLE',
+      error: 'Supabase storage is not configured on the server',
+    }
+  }
+  const yyyymm = new Date().toISOString().slice(0, 7)
+  const path = `icons/${yyyymm}/${randomUUID()}.${input.ext}`
+  try {
+    const { error: upErr } = await admin.storage
+      .from(PI_SHOWCASE_ICON_BUCKET)
+      .upload(path, input.data, {
+        contentType: input.mime,
+        cacheControl: '31536000',
+        upsert: false,
+      })
+    if (upErr) {
+      console.warn('[pi-showcase] icon upload failed:', upErr.message)
+      return {
+        ok: false,
+        status: 502,
+        code: 'ICON_UPLOAD_FAILED',
+        error: 'Icon upload failed',
+      }
+    }
+    const { data: pub } = admin.storage.from(PI_SHOWCASE_ICON_BUCKET).getPublicUrl(path)
+    const iconUrl = pub?.publicUrl ? String(pub.publicUrl) : ''
+    if (!/^https:\/\//i.test(iconUrl)) {
+      return {
+        ok: false,
+        status: 502,
+        code: 'ICON_UPLOAD_FAILED',
+        error: 'Icon public URL could not be built',
+      }
+    }
+    return { ok: true, iconUrl, path }
+  } catch (err) {
+    console.warn('[pi-showcase] icon upload threw:', err instanceof Error ? err.message : 'error')
+    return {
+      ok: false,
+      status: 502,
+      code: 'ICON_UPLOAD_FAILED',
+      error: 'Icon upload failed',
+    }
   }
 }

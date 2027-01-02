@@ -28,7 +28,8 @@ function hashIp(ip: string): string {
  *
  * 방어선(모두 서버에서 강제):
  *  1. 필수 체크박스(`confirmed === true`) — 아니면 400 CHECKBOX_REQUIRED
- *  2. `https://` + `*.pinet.com` 주소만 허용 (`javascript:`·`data:`·`http:` 차단)
+ *  2. `https://` 공개 주소만 허용 — `*.pinet.com` 권장, 일반 `https://` 도 가능
+ *     (`http:`·`javascript:`·`data:`·사설 IP·자격증명 URL·`..` 는 계속 차단)
  *  3. 불법·도박·스캠·성인·피싱·과장 수익 키워드 차단 필터
  *  4. 저장은 **항상 `status='pending'` 고정** — 자동 게시 없음(목록에 절대 바로 노출되지 않음)
  *  5. IP당 10분에 5회 제한
@@ -65,7 +66,7 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  // ②③ 검증 (이름·소개·.pinet.com 주소·아이콘 URL·금지 키워드)
+  // ②③ 검증 (이름·소개·https:// 앱 주소(*.pinet.com 권장)·아이콘 URL·금지 키워드)
   const check = validateShowcaseSubmission({
     appName: body.appName,
     tagline: body.tagline,
