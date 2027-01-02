@@ -11,6 +11,8 @@ import { ProfileManager } from "@/components/profile-manager"
 import { CategoryTabs } from "@/components/category-tabs"
 // Play v4.0 — ‘프리미엄’ 카드 5종(전생·길일·손금·관상 + 2027 맞춤 행운 부적).
 import { HomeV4FeatureCards } from "@/components/home-v4-feature-cards"
+// 자매 앱 배너 — ‘이번 주 행운번호 3D’ 바로 아래 · ‘프리미엄’ 위 (갓 신내린 AI → Google Play).
+import { SisterAppBanner } from "@/components/sister-app-banner"
 import type { PlayV4CardId } from "@/lib/i18n/play-v4-cards"
 
 /**
@@ -482,6 +484,10 @@ export function HomeClient({ children }: HomeClientProps) {
             ›
           </span>
         </button>
+
+        {/* 자매 앱 배너 — `갓 신내린 AI`(갓 쓴 로봇 도사 1:1 점집)로 가는 1줄 카드.
+            `이번 주 행운번호 3D` 바로 아래, `✦ 프리미엄` 섹션 바로 위 (2026-12-28 확정 시안). */}
+        <SisterAppBanner />
 
         {/* Play v4.0 — ‘프리미엄’ 섹션(전생 리포트·길일 캘린더·손금 분석·AI 관상 + 2027 맞춤 행운 부적 배너).
             `이번 주 행운번호 3D` 바로 아래, `카테고리 선택` 그리드 위에 독립 섹션으로 둔다. */}
